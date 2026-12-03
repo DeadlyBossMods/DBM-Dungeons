@@ -21,7 +21,7 @@
 ## X-DBM-Mod-Type: PARTY
 ## X-DBM-Mod-Category: MIDNIGHT
 ## X-DBM-StatTypes: follower,normal,heroic,mythic,challenge
-## X-DBM-Mod-SubCategoriesID: 2805, 2813, 2811, 2859, 2825, 2923, 2874, 2915, 2993
+## X-DBM-Mod-SubCategoriesID: 2805, 2813, 2811, 2859, 2825, 2923, 2874, 2915, 2993, 3062
 ## X-DBM-Mod-Name: Dungeons (Midnight)
 ## X-DBM-Mod-Name-deDE: Dungeons (Midnight)
 ## X-DBM-Mod-Name-esES: Mazmorras (Midnight)
@@ -34,7 +34,7 @@
 ## X-DBM-Mod-Name-zhCN: 地下城 (至暗之夜)
 ## X-DBM-Mod-Name-zhTW: 地下城 (至暗之夜)
 ## X-DBM-Mod-Sort: 105
-## X-DBM-Mod-MapID: 2805, 2813, 2811, 2859, 2825, 2923, 2874, 2915, 2993
+## X-DBM-Mod-MapID: 2805, 2813, 2811, 2859, 2825, 2923, 2874, 2915, 2993, 3062
 ## X-DBM-Mod-MapIDNameOverrides: 2993 = "Altar of Fangs"
 ## X-DBM-Mod-MinCoreRevision: 20260522000000
 ## X-DBM-Mod-MinExpansion: 11
@@ -81,3 +81,6 @@ AltarofFangs\Ravi.lua
 AltarofFangs\TheWrithingCoil.lua
 AltarofFangs\Zuljan.lua
 AltarofFangs\AltarofFangsTrash.lua
+ThraegarsStand\DeepskarForemen.lua
+ThraegarsStand\Monokk.lua
+ThraegarsStand\Stenvarg.lua
