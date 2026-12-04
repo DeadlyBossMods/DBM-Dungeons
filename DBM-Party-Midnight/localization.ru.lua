@@ -52,7 +52,7 @@ L:SetGeneralLocalization({
 L = DBM:GetModLocalization("MagistersTerraceTrash")
 
 L:SetGeneralLocalization({
-	name =	"Magisters' Terrace Trash"
+	name =	"Трэш: Терраса Магистров"
 })
 
 -----------------------
@@ -61,7 +61,7 @@ L:SetGeneralLocalization({
 L = DBM:GetModLocalization("MaisaraCavernsTrash")
 
 L:SetGeneralLocalization({
-	name =	"Maisara Caverns Trash"
+	name =	"Трэш: Пещеры Маисара"
 })
 
 -----------------------
@@ -70,5 +70,5 @@ L:SetGeneralLocalization({
 L = DBM:GetModLocalization("ThraegarsStandTrash")
 
 L:SetGeneralLocalization({
-	name =	"Thraegar's Stand Trash"
+	name =	"Трэш: Застава Траэгаров"
 })
