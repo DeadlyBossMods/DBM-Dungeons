@@ -1,4 +1,4 @@
-## Interface: 50504, 120105, 120107
+## Interface: 50504, 120107, 120200
 ## AllowLoadGameType: mists, standard
 ## Version: @project-version@
 ## Category: DBM
