@@ -58,6 +58,7 @@ MagistersTerrace\ArcanotronCustos.lua
 MagistersTerrace\SeranelSunlash.lua
 MagistersTerrace\Gemellus.lua
 MagistersTerrace\Degentrius.lua
+MagistersTerrace\MagistersTerraceTrash.lua
 TheBlindingVale\LightblossomTrinity.lua
 TheBlindingVale\IkuzztheLightHunter.lua
 TheBlindingVale\LightwardenRuia.lua
@@ -74,6 +75,7 @@ VoidscarArena\VoidscarArenaTrash.lua
 MaisaraCaverns\MurojinandNekraxx.lua
 MaisaraCaverns\Vordaza.lua
 MaisaraCaverns\Raktul.lua
+MaisaraCaverns\MaisaraCavernsTrash.lua
 NexusPointXenas\Lothraxion.lua
 NexusPointXenas\CorewardenNysarra.lua
 NexusPointXenas\ChiefCorewrightKasreth.lua
@@ -84,3 +86,4 @@ AltarofFangs\AltarofFangsTrash.lua
 ThraegarsStand\DeepskarForemen.lua
 ThraegarsStand\Monokk.lua
 ThraegarsStand\Stenvarg.lua
+ThraegarsStand\ThraegarsStandTrash.lua

@@ -262,3 +262,12 @@ L = DBM:GetModLocalization("UBRSTrash")
 L:SetGeneralLocalization({
 	name =	"Enemigos menores"
 })
+
+-----------------------
+--Iron Docks Trash
+-----------------------
+L = DBM:GetModLocalization("IronDocksTrash")
+
+L:SetGeneralLocalization({
+	name =	"Iron Docks Trash"
+})

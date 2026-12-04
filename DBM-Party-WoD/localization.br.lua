@@ -263,3 +263,12 @@ L = DBM:GetModLocalization("UBRSTrash")
 L:SetGeneralLocalization({
 	name =	"PRNS Trash"
 })
+
+-----------------------
+--Iron Docks Trash
+-----------------------
+L = DBM:GetModLocalization("IronDocksTrash")
+
+L:SetGeneralLocalization({
+	name =	"Iron Docks Trash"
+})

@@ -287,3 +287,12 @@ L = DBM:GetModLocalization("UBRSTrash")
 L:SetGeneralLocalization({
 	name =	"검은바위 첨탑 상층 일반몹"
 })
+
+-----------------------
+--Iron Docks Trash
+-----------------------
+L = DBM:GetModLocalization("IronDocksTrash")
+
+L:SetGeneralLocalization({
+	name =	"Iron Docks Trash"
+})

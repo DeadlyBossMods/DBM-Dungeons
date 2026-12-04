@@ -287,3 +287,12 @@ L = DBM:GetModLocalization("UBRSTrash")
 L:SetGeneralLocalization({
 	name =	"Трэш: Верхняя часть пика Черной горы"
 })
+
+-----------------------
+--Iron Docks Trash
+-----------------------
+L = DBM:GetModLocalization("IronDocksTrash")
+
+L:SetGeneralLocalization({
+	name =	"Iron Docks Trash"
+})

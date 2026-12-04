@@ -44,3 +44,30 @@ L = DBM:GetModLocalization("DenofNalorakkTrash")
 L:SetGeneralLocalization({
 	name =	"Den of Nalorakk Trash"
 })
+
+-----------------------
+--Magisters' Terrace Trash
+-----------------------
+L = DBM:GetModLocalization("MagistersTerraceTrash")
+
+L:SetGeneralLocalization({
+	name =	"Magisters' Terrace Trash"
+})
+
+-----------------------
+--Maisara Caverns Trash
+-----------------------
+L = DBM:GetModLocalization("MaisaraCavernsTrash")
+
+L:SetGeneralLocalization({
+	name =	"Maisara Caverns Trash"
+})
+
+-----------------------
+--Thraegar's Stand Trash
+-----------------------
+L = DBM:GetModLocalization("ThraegarsStandTrash")
+
+L:SetGeneralLocalization({
+	name =	"Thraegar's Stand Trash"
+})

@@ -67,6 +67,7 @@ IronDocks\Nokgar.lua
 IronDocks\GrimrailEnforcers.lua
 IronDocks\Oshir.lua
 IronDocks\Skulloc.lua
+IronDocks\IronDocksTrash.lua
 EverBloom\Witherbark.lua
 EverBloom\AncientProtectors.lua
 EverBloom\ArchmageSol.lua
