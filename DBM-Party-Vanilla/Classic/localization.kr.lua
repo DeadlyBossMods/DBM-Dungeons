@@ -63,6 +63,15 @@ L:SetGeneralLocalization{
 	name 		= "대심문관 게르스탄"
 }
 -----------------------------
+--  Theldren  --
+-----------------------------
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "텔드렌"
+}
+
+-----------------------------
 --  Lord Roccor  --
 -----------------------------
 L = DBM:GetModLocalization(370)
@@ -209,6 +218,15 @@ L = DBM:GetModLocalization(388)
 L:SetGeneralLocalization{
 	name 		= "대영주 오모크"
 }
+-----------------------------
+--  Mor Grayhoof  --
+-----------------------------
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "모르 그레이후프"
+}
+
 -----------------------------
 --  Shadow Hunter Vosh'gajin  --
 -----------------------------
@@ -429,6 +447,15 @@ L = DBM:GetModLocalization(402)
 L:SetGeneralLocalization{
 	name 		= "제브림 쏜후프"
 }
+-----------------------------
+--  Isalien  --
+-----------------------------
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "이살리엔"
+}
+
 -----------------------------
 --  Hydrospawn  --
 -----------------------------
@@ -1164,6 +1191,15 @@ L = DBM:GetModLocalization(443)
 L:SetGeneralLocalization{
 	name 		= "하스싱어 포레스턴"
 }
+-----------------------------
+--  Jarien and Sothos  --
+-----------------------------
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "자리엔과 소도스"
+}
+
 
 -----------------------------
 --  Timmy the Cruel  --
@@ -1689,28 +1725,4 @@ L:SetWarningLocalization{
 
 L:SetOptionLocalization{
 	WarnDoom = "$spell:1221577 저주 해제 알림 보기"
-}
-
-L = DBM:GetModLocalization("Theldren")
-
-L:SetGeneralLocalization{
-	name = "텔드렌"
-}
-
-L = DBM:GetModLocalization("Isalien")
-
-L:SetGeneralLocalization{
-	name = "이살리엔"
-}
-
-L = DBM:GetModLocalization("JarienandSothos")
-
-L:SetGeneralLocalization{
-	name = "자리엔과 소도스"
-}
-
-L = DBM:GetModLocalization("MorGrayhoof")
-
-L:SetGeneralLocalization{
-	name = "모르 그레이후프"
 }

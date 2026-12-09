@@ -62,6 +62,15 @@ L = DBM:GetModLocalization(369)
 L:SetGeneralLocalization{
 	name 		= "Suprema Interrogadora Gerstahn"
 }
+-----------------------------
+--  Theldren  --
+-----------------------------
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "Theldren"
+}
+
 -----------------
 -- Lord Roccor --
 -----------------
@@ -208,6 +217,15 @@ L = DBM:GetModLocalization(388)
 L:SetGeneralLocalization{
 	name 		= "Grão-lorde Omokk"
 }
+-----------------------------
+--  Mor Grayhoof  --
+-----------------------------
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "Mor Casco Gris"
+}
+
 -----------------------------
 --  Shadow Hunter Vosh'gajin  --
 -----------------------------
@@ -423,6 +441,15 @@ L = DBM:GetModLocalization(402)
 L:SetGeneralLocalization{
 	name 		= "Zevrim Cascardo"
 }
+-----------------------------
+--  Isalien  --
+-----------------------------
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "Isalien"
+}
+
 ------------------
 -- Hydrospawn --
 ------------------
@@ -1157,6 +1184,15 @@ L = DBM:GetModLocalization(443)
 L:SetGeneralLocalization{
 	name 		= "Cantalar Forresten"
 }
+-----------------------------
+--  Jarien and Sothos  --
+-----------------------------
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "Jil e Soeiro"
+}
+
 
 -----------------------------
 --  Timmy the Cruel  --
@@ -1683,28 +1719,4 @@ L:SetWarningLocalization{
 
 L:SetOptionLocalization{
 	WarnDoom = "Exibir anúncio para remover $spell:1221577"
-}
-
-L = DBM:GetModLocalization("Theldren")
-
-L:SetGeneralLocalization{
-	name = "Theldren"
-}
-
-L = DBM:GetModLocalization("Isalien")
-
-L:SetGeneralLocalization{
-	name = "Isalien"
-}
-
-L = DBM:GetModLocalization("JarienandSothos")
-
-L:SetGeneralLocalization{
-	name = "Jil e Soeiro"
-}
-
-L = DBM:GetModLocalization("MorGrayhoof")
-
-L:SetGeneralLocalization{
-	name = "Mor Casco Gris"
 }

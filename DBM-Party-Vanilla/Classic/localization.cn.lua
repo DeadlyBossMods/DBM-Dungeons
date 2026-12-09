@@ -64,6 +64,15 @@ L:SetGeneralLocalization{
 	name 		= "审讯官格斯塔恩"
 }
 -----------------------------
+--  Theldren  --
+-----------------------------
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "塞尔德林"
+}
+
+-----------------------------
 --  Lord Roccor  --
 -----------------------------
 L = DBM:GetModLocalization(370)
@@ -210,6 +219,15 @@ L = DBM:GetModLocalization(388)
 L:SetGeneralLocalization{
 	name 		= "欧莫克大王"
 }
+-----------------------------
+--  Mor Grayhoof  --
+-----------------------------
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "莫尔·灰蹄"
+}
+
 -----------------------------
 --  Shadow Hunter Vosh'gajin  --
 -----------------------------
@@ -428,6 +446,15 @@ L = DBM:GetModLocalization(402)
 L:SetGeneralLocalization{
 	name 		= "瑟雷姆·刺蹄"
 }
+-----------------------------
+--  Isalien  --
+-----------------------------
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "伊萨莉恩"
+}
+
 -----------------------------
 --  Hydrospawn  --
 -----------------------------
@@ -1163,6 +1190,15 @@ L = DBM:GetModLocalization(443)
 L:SetGeneralLocalization{
 	name 		= "弗雷斯特恩"
 }
+-----------------------------
+--  Jarien and Sothos  --
+-----------------------------
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "亚雷恩和索托斯"
+}
+
 
 -----------------------------
 --  Timmy the Cruel  --
@@ -1689,28 +1725,4 @@ L:SetWarningLocalization{
 
 L:SetOptionLocalization{
 	WarnDoom = "Show announce to decurse $spell:1221577"
-}
-
-L = DBM:GetModLocalization("Theldren")
-
-L:SetGeneralLocalization{
-	name = "塞尔德林"
-}
-
-L = DBM:GetModLocalization("Isalien")
-
-L:SetGeneralLocalization{
-	name = "伊萨莉恩"
-}
-
-L = DBM:GetModLocalization("JarienandSothos")
-
-L:SetGeneralLocalization{
-	name = "亚雷恩和索托斯"
-}
-
-L = DBM:GetModLocalization("MorGrayhoof")
-
-L:SetGeneralLocalization{
-	name = "莫尔·灰蹄"
 }
