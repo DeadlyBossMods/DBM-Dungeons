@@ -108,6 +108,7 @@ Shared\BlackrockDepths\AmbassadorFlamelash.lua
 Shared\BlackrockDepths\TheSeven.lua
 Shared\BlackrockDepths\Magmus.lua
 Shared\BlackrockDepths\EmperorDagranThaurissan.lua
+Shared\BlackrockDepths\Theldren.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Shared\LowerBlackrockSpire\HighlordOmokk.lua
 Shared\LowerBlackrockSpire\ShadowHunterVoshgajin.lua
 Shared\LowerBlackrockSpire\WarMasterVoone.lua
@@ -117,6 +118,7 @@ Shared\LowerBlackrockSpire\QuartermasterZigris.lua
 Shared\LowerBlackrockSpire\Halycon.lua
 Shared\LowerBlackrockSpire\Gizrul.lua
 Shared\LowerBlackrockSpire\OverlordWyrmthalak.lua
+Shared\LowerBlackrockSpire\MorGrayhoof.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 
 Classic\UpperBlackrockSpire\PyroguardEmberseer.lua [ExcludeLoadGameType standard]
 Classic\UpperBlackrockSpire\SolakarFlamewreath.lua [ExcludeLoadGameType standard]
@@ -151,6 +153,7 @@ Shared\DireMaul\GuardSlipkik.lua
 Shared\DireMaul\CaptainKromcrush.lua
 Shared\DireMaul\ChoRush.lua
 Shared\DireMaul\KingGordok.lua
+Shared\DireMaul\Isalien.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Shared\Gnomeregan\Grubbis.lua
 Shared\Gnomeregan\ViscousFallout.lua
 Shared\Gnomeregan\Electrocutioner6000.lua
@@ -234,6 +237,7 @@ Shared\Stratholme\MalekithePallid.lua
 Shared\Stratholme\MagistrateBarthilas.lua
 Shared\Stratholme\RamsteintheGorger.lua
 Shared\Stratholme\LordAuriusRivendare.lua
+Shared\Stratholme\JarienandSothos.lua [AllowLoadGameType camelot][ExcludeLoadGameType standard, classic]
 Shared\SunkenTemple\Atalalarion.lua [ExcludeLoadGameType standard, vanilla, cata, mists]
 Shared\SunkenTemple\AvatarofHakkar.lua
 Shared\SunkenTemple\JammalantheProphet.lua

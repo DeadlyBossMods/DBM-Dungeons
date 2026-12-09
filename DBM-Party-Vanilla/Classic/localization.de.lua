@@ -1682,3 +1682,27 @@ L:SetOptionLocalization{
 	WarnDoom = "Zeige Warnung wenn $spell:1221577 entflucht werden muss"
 }
 
+
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "Theldren"
+}
+
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "Isalien"
+}
+
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "Jarien und Sothos"
+}
+
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "Mor Grayhoof"
+}

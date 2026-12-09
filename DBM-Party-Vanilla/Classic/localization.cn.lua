@@ -1690,3 +1690,27 @@ L:SetWarningLocalization{
 L:SetOptionLocalization{
 	WarnDoom = "Show announce to decurse $spell:1221577"
 }
+
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "塞尔德林"
+}
+
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "伊萨莉恩"
+}
+
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "亚雷恩和索托斯"
+}
+
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "莫尔·灰蹄"
+}

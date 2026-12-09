@@ -1687,3 +1687,27 @@ L = DBM:GetModLocalization("KCTrash")
 L:SetGeneralLocalization{
 	name = "Трэш: Склепы Каражана"
 }
+
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "Телдрен"
+}
+
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "Изалиен"
+}
+
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "Джариен и Сотос"
+}
+
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "Мор Серое Копыто"
+}

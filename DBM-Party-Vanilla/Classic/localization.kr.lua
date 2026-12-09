@@ -1690,3 +1690,27 @@ L:SetWarningLocalization{
 L:SetOptionLocalization{
 	WarnDoom = "$spell:1221577 저주 해제 알림 보기"
 }
+
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "텔드렌"
+}
+
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "이살리엔"
+}
+
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "자리엔과 소도스"
+}
+
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "모르 그레이후프"
+}

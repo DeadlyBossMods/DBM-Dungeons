@@ -1684,3 +1684,27 @@ L:SetWarningLocalization{
 L:SetOptionLocalization{
 	WarnDoom = "Exibir anúncio para remover $spell:1221577"
 }
+
+L = DBM:GetModLocalization("Theldren")
+
+L:SetGeneralLocalization{
+	name = "Theldren"
+}
+
+L = DBM:GetModLocalization("Isalien")
+
+L:SetGeneralLocalization{
+	name = "Isalien"
+}
+
+L = DBM:GetModLocalization("JarienandSothos")
+
+L:SetGeneralLocalization{
+	name = "Jil e Soeiro"
+}
+
+L = DBM:GetModLocalization("MorGrayhoof")
+
+L:SetGeneralLocalization{
+	name = "Mor Casco Gris"
+}
