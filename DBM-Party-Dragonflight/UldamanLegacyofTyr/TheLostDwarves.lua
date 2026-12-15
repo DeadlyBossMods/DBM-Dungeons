@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2475, "DBM-Party-Dragonflight", 2, 1197)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(184580, 184581, 184582)
 mod:SetEncounterID(2555)
 mod:SetBossHPInfoToHighest()
@@ -15,6 +15,17 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then
 	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
 	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(375286, true, 375286, 1, 1, "placeholder", 2)--Searing Cannonfire
+	--mod:AddAuraSoundOption(369563, true, 369563, 1, 1, "placeholder", 2)--Wild Cleave
+	--mod:AddAuraSoundOption({369573, 455242}, true, 369573, 1, 1, "placeholder", 2)--Heavy Arrow
+	--mod:AddAuraSoundOption(369603, true, 369603, 1, 1, "placeholder", 2)--Defensive Bulwark
+	--mod:AddAuraSoundOption(369677, true, 369677, 1, 1, "placeholder", 2)--Ricocheting Shield
+	--mod:AddAuraSoundOption(369791, true, 369791, 1, 1, "placeholder", 2)--Skullcracker
+	--mod:AddAuraSoundOption(369781, true, 369781, 1, 1, "placeholder", 2)--Dagger Throw
+	--mod:AddAuraSoundOption(375398, true, 375398, 1, 1, "placeholder", 2)--Hasty Rearming
+	--mod:AddAuraSoundOption(377825, true, 375286, 1, 1, "placeholder", 2)--Burning Pitch (Searing Cannonfire)
+	--mod:AddAuraSoundOption(395647, true, 395647, 1, 1, "placeholder", 2)--Fiery Surge
 
 	--local badStateDetected = false
 

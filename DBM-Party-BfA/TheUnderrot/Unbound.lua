@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2158, "DBM-Party-BfA", 8, 1022)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(133007)
 mod:SetEncounterID(2123)
 mod:SetHotfixNoticeRev(20230528000000)
@@ -12,8 +12,25 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnVileExpulsion	= mod:NewSpecialWarningCount(269842, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCleansingLight	= mod:NewSpecialWarningCount(1331874, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBloodVisages	= mod:NewSpecialWarningCount(269292, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnWaveOfDecay		= mod:NewSpecialWarningCount(1331889, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerVileExpulsionCD	= mod:NewCDCountTimer(20.5, 269842, nil, nil, nil, 3)
+	--local timerCleansingLightCD	= mod:NewCDCountTimer(20.5, 1331874, nil, nil, nil, 3)
+	--local timerWaveOfDecayCD		= mod:NewCDCountTimer(20.5, 1331889, nil, nil, nil, 3)
+
+	--Uncertain timer candidates
+	--local timerBloodVisagesCD		= mod:NewCDCountTimer(20.5, 269292, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(269301, true, 269301, 1, 1, "placeholder", 2)--Putrid Blood
+	--mod:AddAuraSoundOption(1331894, true, 1331894, 1, 1, "placeholder", 2)--Purging Slam
+	--mod:AddAuraSoundOption(1331900, true, 1331900, 1, 1, "placeholder", 2)--Purification Beam
+	--mod:AddAuraSoundOption(1331891, true, 1331889, 1, 1, "placeholder", 2)--Rotting Spore (Wave of Decay)
+	--mod:AddAuraSoundOption(1331886, true, 1331889, 1, 1, "placeholder", 2)--Rot Eruption (Wave of Decay)
+	--mod:AddAuraSoundOption(269838, true, 269842, 1, 1, "placeholder", 2)--Lingering Corruption (Vile Expulsion)
 
 	--local badStateDetected = false
 
@@ -22,9 +39,19 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnVileExpulsion:SetAlert(1218, "placeholder", 2, 2)
+			--specWarnCleansingLight:SetAlert(1219, "placeholder", 2, 2)
+			--specWarnBloodVisages:SetAlert(1220, "placeholder", 2, 2)
+			--specWarnWaveOfDecay:SetAlert(1253, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerVileExpulsionCD:SetTimeline(1218, onlyColor)
+		--timerCleansingLightCD:SetTimeline(1219, onlyColor)
+		--timerWaveOfDecayCD:SetTimeline(1253, onlyColor)
+
+		--Uncertain timer candidates
+		--timerBloodVisagesCD:SetTimeline(1220, onlyColor)
 	end
 	--]]
 

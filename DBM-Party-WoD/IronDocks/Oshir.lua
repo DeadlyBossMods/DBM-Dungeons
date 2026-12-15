@@ -5,15 +5,32 @@ mod.statTypes = "normal,heroic,mythic,challenge,timewalker"
 mod.upgradedMPlus = true
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(79852)
 mod:SetEncounterID(1750)
 
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnBreakout		= mod:NewSpecialWarningCount(1322377, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnRupturingPounce	= mod:NewSpecialWarningCount(1327315, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnFeralSwings		= mod:NewSpecialWarningCount(161530, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnDeafeningRoar	= mod:NewSpecialWarningCount(1322330, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnEruptingStomp	= mod:NewSpecialWarningCount(1327307, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerBreakoutCD			= mod:NewCDCountTimer(20.5, 1322377, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerRupturingPounceCD	= mod:NewCDCountTimer(20.5, 1327315, nil, nil, nil, 3, nil, DBM_COMMON_L.BLEED_ICON)
+	--local timerDeafeningRoarCD	= mod:NewCDCountTimer(20.5, 1322330, nil, nil, nil, 3)
+	--local timerEruptingStompCD	= mod:NewCDCountTimer(20.5, 1327307, nil, nil, nil, 3)
+
+	--Uncertain timer candidates
+	--local timerFeralSwingsCD		= mod:NewCDCountTimer(20.5, 161530, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(178155, true, 1322377, 1, 1, "placeholder", 2)--Acid Spit (Breakout)
+	--mod:AddAuraSoundOption(178139, true, 1322377, 1, 1, "placeholder", 2)--Fixate (Breakout)
+	--mod:AddAuraSoundOption(178156, true, 1322377, 1, 1, "placeholder", 2)--Acid Splash (Breakout)
+	--mod:AddAuraSoundOption(1322367, true, 1322377, 1, 1, "placeholder", 2)--Ravenous (Breakout)
 
 	--local badStateDetected = false
 
@@ -22,9 +39,21 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnBreakout:SetAlert(1092, "placeholder", 2, 2)
+			--specWarnRupturingPounce:SetAlert(1093, "placeholder", 2, 2)
+			--specWarnFeralSwings:SetAlert(1094, "placeholder", 2, 2)
+			--specWarnDeafeningRoar:SetAlert(1095, "placeholder", 2, 2)
+			--specWarnEruptingStomp:SetAlert(1182, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerBreakoutCD:SetTimeline(1092, onlyColor)
+		--timerRupturingPounceCD:SetTimeline(1093, onlyColor)
+		--timerDeafeningRoarCD:SetTimeline(1095, onlyColor)
+		--timerEruptingStompCD:SetTimeline(1182, onlyColor)
+
+		--Uncertain timer candidates
+		--timerFeralSwingsCD:SetTimeline(1094, onlyColor)
 	end
 	--]]
 

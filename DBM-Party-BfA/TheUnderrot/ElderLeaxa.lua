@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2157, "DBM-Party-BfA", 8, 1022)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(131318)
 mod:SetEncounterID(2111)
 mod:SetZone(1841)
@@ -11,8 +11,24 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnTaintOfGhuun	= mod:NewSpecialWarningCount(1328533, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCreepingShadow	= mod:NewSpecialWarningCount(1328541, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBloodMirror		= mod:NewSpecialWarningCount(264603, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
+	--local specWarnSanguineFeast	= mod:NewSpecialWarningCount(264747, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerTaintOfGhuunCD		= mod:NewCDCountTimer(20.5, 1328533, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerBloodMirrorCD		= mod:NewCDCountTimer(20.5, 264603, nil, nil, nil, 3, nil, DBM_COMMON_L.MYTHIC_ICON)--Mythic only
+
+	--Uncertain timer candidates
+	--local timerCreepingShadowCD	= mod:NewCDCountTimer(20.5, 1328541, nil, nil, nil, 3)
+	--local timerSanguineFeastCD		= mod:NewCDCountTimer(20.5, 264747, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(1328538, true, 1328538, 1, 1, "placeholder", 2)--Corrupted Blood Pool
+	--mod:AddAuraSoundOption(1328540, true, 1328533, 1, 1, "placeholder", 2)--Tainted Explosion (Taint of G'huun)
+	--mod:AddAuraSoundOption(1328539, true, 1328538, 1, 1, "placeholder", 2)--Corrupted Blood (Corrupted Blood Pool)
+	--mod:AddAuraSoundOption(1328535, true, 1328533, 1, 1, "placeholder", 2)--Sanguine Rupture (Taint of G'huun)
+	--mod:AddAuraSoundOption(1335550, true, 264603, 1, 1, "placeholder", 2)--Piercing Blood (Blood Mirror)
 
 	--local badStateDetected = false
 
@@ -21,9 +37,19 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnTaintOfGhuun:SetAlert(1189, "placeholder", 2, 2)
+			--specWarnCreepingShadow:SetAlert(1190, "placeholder", 2, 2)
+			--specWarnBloodMirror:SetAlert(1191, "placeholder", 2, 2)
+			--specWarnSanguineFeast:SetAlert(1192, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerTaintOfGhuunCD:SetTimeline(1189, onlyColor)
+		--timerBloodMirrorCD:SetTimeline(1191, onlyColor)
+
+		--Uncertain timer candidates
+		--timerCreepingShadowCD:SetTimeline(1190, onlyColor)
+		--timerSanguineFeastCD:SetTimeline(1192, onlyColor)
 	end
 	--]]
 

@@ -5,7 +5,7 @@ mod.statTypes = "normal,heroic,mythic,challenge,timewalker"
 mod.upgradedMPlus = true
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(81297, 81305)
 mod:SetEncounterID(1749)
 mod:SetBossHPInfoToHighest(false)
@@ -13,8 +13,18 @@ mod:SetBossHPInfoToHighest(false)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnViciousSwing		= mod:NewSpecialWarningCount(1321891, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBurningArrows	= mod:NewSpecialWarningCount(164635, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnMassiveCleave	= mod:NewSpecialWarningCount(1321875, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnFerociousHowl	= mod:NewSpecialWarningCount(1321898, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnSavageLeap		= mod:NewSpecialWarningCount(1321893, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerViciousSwingCD		= mod:NewCDCountTimer(20.5, 1321891, nil, nil, nil, 3)
+	--local timerBurningArrowsCD	= mod:NewCDCountTimer(20.5, 164635, nil, nil, nil, 3)
+	--local timerMassiveCleaveCD	= mod:NewCDCountTimer(20.5, 1321875, nil, nil, nil, 3)
+	--local timerFerociousHowlCD	= mod:NewCDCountTimer(20.5, 1321898, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
+	--local timerSavageLeapCD		= mod:NewCDCountTimer(20.5, 1321893, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.BLEED_ICON)
 
 	--local badStateDetected = false
 
@@ -23,9 +33,19 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnViciousSwing:SetAlert(1079, "placeholder", 2, 2)
+			--specWarnBurningArrows:SetAlert(1080, "placeholder", 2, 2)
+			--specWarnMassiveCleave:SetAlert(1081, "placeholder", 2, 2)
+			--specWarnFerociousHowl:SetAlert(1082, "placeholder", 2, 2)
+			--specWarnSavageLeap:SetAlert(1083, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerViciousSwingCD:SetTimeline(1079, onlyColor)
+		--timerBurningArrowsCD:SetTimeline(1080, onlyColor)
+		--timerMassiveCleaveCD:SetTimeline(1081, onlyColor)
+		--timerFerociousHowlCD:SetTimeline(1082, onlyColor)
+		--timerSavageLeapCD:SetTimeline(1083, onlyColor)
 	end
 	--]]
 

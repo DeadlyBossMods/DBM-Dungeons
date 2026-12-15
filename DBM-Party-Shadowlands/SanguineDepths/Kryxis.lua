@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2388, "DBM-Party-Shadowlands", 8, 1189)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(162100)
 mod:SetEncounterID(2360)
 mod:SetZone(2284)
@@ -10,8 +10,21 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnSeveringSmash		= mod:NewSpecialWarningCount(1320222, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnViciousHeadbutt		= mod:NewSpecialWarningCount(319650, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnDevourEssence		= mod:NewSpecialWarningCount(1320573, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnJuggernautShockwave	= mod:NewSpecialWarningCount(1320391, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerSeveringSmashCD		= mod:NewCDCountTimer(20.5, 1320222, nil, nil, nil, 3)
+	--local timerViciousHeadbuttCD		= mod:NewCDCountTimer(20.5, 319650, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerDevourEssenceCD		= mod:NewCDCountTimer(20.5, 1320573, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerJuggernautShockwaveCD	= mod:NewCDCountTimer(20.5, 1320391, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(319657, true, 1320573, 1, 1, "placeholder", 2)--Essence Surge (Devour Essence)
+	--mod:AddAuraSoundOption(319684, true, 1320573, 1, 1, "placeholder", 2)--Coalesced Essence (Devour Essence)
+	--mod:AddAuraSoundOption(1320484, true, 1320391, 1, 1, "placeholder", 2)--Shockwave Rubble (Juggernaut Shockwave)
+	--mod:AddAuraSoundOption(1320211, true, 1320211, 1, 1, "placeholder", 2)--Severed Essence (Triggered by: Severing Smash, Devour Essence)
 
 	--local badStateDetected = false
 
@@ -20,9 +33,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnSeveringSmash:SetAlert({1038, 1065}, "placeholder", 2, 2)
+			--specWarnViciousHeadbutt:SetAlert(1063, "placeholder", 2, 2)
+			--specWarnDevourEssence:SetAlert(1064, "placeholder", 2, 2)
+			--specWarnJuggernautShockwave:SetAlert(1066, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerSeveringSmashCD:SetTimeline({1038, 1065}, onlyColor)
+		--timerViciousHeadbuttCD:SetTimeline(1063, onlyColor)
+		--timerDevourEssenceCD:SetTimeline(1064, onlyColor)
+		--timerJuggernautShockwaveCD:SetTimeline(1066, onlyColor)
 	end
 	--]]
 

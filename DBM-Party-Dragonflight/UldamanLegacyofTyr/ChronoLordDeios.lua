@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2479, "DBM-Party-Dragonflight", 2, 1197)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(184125)
 mod:SetEncounterID(2559)
 mod:SetHotfixNoticeRev(20230510000000)
@@ -13,8 +13,24 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnEternityOrbs		= mod:NewSpecialWarningCount(376292, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnTemporalImplosion	= mod:NewSpecialWarningCount(377405, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnWingBuffet			= mod:NewSpecialWarningCount(376049, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnRewindTimeflow		= mod:NewSpecialWarningCount(376208, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnSandBreath			= mod:NewSpecialWarningCount(1330606, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerTemporalImplosionCD	= mod:NewCDCountTimer(20.5, 377405, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
+	--local timerWingBuffetCD			= mod:NewCDCountTimer(20.5, 376049, nil, nil, nil, 3)
+	--local timerRewindTimeflowCD		= mod:NewCDCountTimer(20.5, 376208, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerSandBreathCD			= mod:NewCDCountTimer(20.5, 1330606, nil, nil, nil, 3)
+
+	--Likely secondary timers
+	--local timerEternityOrbsCD			= mod:NewCDCountTimer(20.5, 376292, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(376325, true, 376208, 1, 1, "placeholder", 2)--Eternity Zones (Rewind Timeflow)
+	--mod:AddAuraSoundOption(1330639, true, 377405, 1, 1, "placeholder", 2)--Time Sink (Temporal Implosion)
+	--mod:AddAuraSoundOption(1333121, true, 376049, 1, 1, "placeholder", 2)--Buffeted Sand (Wing Buffet)
 
 	--local badStateDetected = false
 
@@ -23,9 +39,21 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnEternityOrbs:SetAlert(1235, "placeholder", 2, 2)
+			--specWarnTemporalImplosion:SetAlert(1236, "placeholder", 2, 2)
+			--specWarnWingBuffet:SetAlert(1237, "placeholder", 2, 2)
+			--specWarnRewindTimeflow:SetAlert(1238, "placeholder", 2, 2)
+			--specWarnSandBreath:SetAlert(1264, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerTemporalImplosionCD:SetTimeline(1236, onlyColor)
+		--timerWingBuffetCD:SetTimeline(1237, onlyColor)
+		--timerRewindTimeflowCD:SetTimeline(1238, onlyColor)
+		--timerSandBreathCD:SetTimeline(1264, onlyColor)
+
+		--Likely secondary timers
+		--timerEternityOrbsCD:SetTimeline(1235, onlyColor)
 	end
 	--]]
 

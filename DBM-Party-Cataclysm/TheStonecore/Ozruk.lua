@@ -4,7 +4,7 @@ local L		= mod:GetLocalizedStrings()
 mod.statTypes = "normal,heroic,timewalker"
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(42188)
 mod:SetEncounterID(1058)
 mod:SetZone(725)
@@ -12,8 +12,21 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnElementiumBulwark	= mod:NewSpecialWarningCount(1323840, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnPetrifyingAura		= mod:NewSpecialWarningCount(1230565, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnTectonicStomp		= mod:NewSpecialWarningCount(1323957, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnShatteringSlam		= mod:NewSpecialWarningCount(1324942, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerElementiumBulwarkCD	= mod:NewCDCountTimer(20.5, 1323840, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON..DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerPetrifyingAuraCD		= mod:NewCDCountTimer(20.5, 1230565, nil, nil, nil, 3)
+	--local timerTectonicStompCD		= mod:NewCDCountTimer(20.5, 1323957, nil, nil, nil, 3)
+	--local timerShatteringSlamCD		= mod:NewCDCountTimer(20.5, 1324942, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(1323946, true, 1323840, 1, 1, "placeholder", 2)--Broken (Elementium Bulwark)
+	--mod:AddAuraSoundOption(1323947, true, 1323840, 1, 1, "placeholder", 2)--Quaking Earth (Elementium Bulwark)
+	--mod:AddAuraSoundOption(1228358, true, 1228358, 1, 1, "placeholder", 2)--Elementium Fist
+	--mod:AddAuraSoundOption(1324807, true, 1323840, 1, 1, "placeholder", 2)--Falling Boulder (Elementium Bulwark)
 
 	--local badStateDetected = false
 
@@ -22,9 +35,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnElementiumBulwark:SetAlert(1126, "placeholder", 2, 2)
+			--specWarnPetrifyingAura:SetAlert(1127, "placeholder", 2, 2)
+			--specWarnTectonicStomp:SetAlert(1128, "placeholder", 2, 2)
+			--specWarnShatteringSlam:SetAlert(1139, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerElementiumBulwarkCD:SetTimeline(1126, onlyColor)
+		--timerPetrifyingAuraCD:SetTimeline(1127, onlyColor)
+		--timerTectonicStompCD:SetTimeline(1128, onlyColor)
+		--timerShatteringSlamCD:SetTimeline(1139, onlyColor)
 	end
 	--]]
 

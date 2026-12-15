@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2131, "DBM-Party-BfA", 8, 1022)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(131817)
 mod:SetEncounterID(2118)
 mod:SetHotfixNoticeRev(20230528000000)
@@ -12,8 +12,19 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnTantrum		= mod:NewSpecialWarningCount(260333, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
+	--local specWarnIndigestion	= mod:NewSpecialWarningCount(260793, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCharge		= mod:NewSpecialWarningCount(260290, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerTantrumCD		= mod:NewCDCountTimer(20.5, 260333, nil, nil, nil, 5, nil, DBM_COMMON_L.HEROIC_ICON..DBM_COMMON_L.HEALER_ICON)--Heroic+Mythic only
+	--local timerIndigestionCD	= mod:NewCDCountTimer(20.5, 260793, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerChargeCD		= mod:NewCDCountTimer(20.5, 260290, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
+
+	--mod:AddAuraSoundOption(260477, true, 260477, 1, 1, "placeholder", 2)--Infested
+	--mod:AddAuraSoundOption(260455, true, 260477, 1, 1, "placeholder", 2)--Serrated Fangs (Infested)
+	--mod:AddAuraSoundOption(260416, true, 260477, 1, 1, "placeholder", 2)--Metamorphosis (Infested)
+	--mod:AddAuraSoundOption(278641, true, 260477, 1, 1, "placeholder", 2)--Blood Burst (Infested)
 
 	--local badStateDetected = false
 
@@ -22,9 +33,15 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnTantrum:SetAlert(1193, "placeholder", 2, 2)
+			--specWarnIndigestion:SetAlert(1194, "placeholder", 2, 2)
+			--specWarnCharge:SetAlert(1195, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerTantrumCD:SetTimeline(1193, onlyColor)
+		--timerIndigestionCD:SetTimeline(1194, onlyColor)
+		--timerChargeCD:SetTimeline(1195, onlyColor)
 	end
 	--]]
 

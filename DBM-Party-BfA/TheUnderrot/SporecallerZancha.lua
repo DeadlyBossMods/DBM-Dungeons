@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2130, "DBM-Party-BfA", 8, 1022)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(131383)
 mod:SetEncounterID(2112)
 mod:SetHotfixNoticeRev(20230520000000)
@@ -12,8 +12,19 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnBoundlessRot	= mod:NewSpecialWarningCount(259830, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnVolatilePods	= mod:NewSpecialWarningCount(273271, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
+	--local specWarnShockwave		= mod:NewSpecialWarningCount(272457, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnUpheaval		= mod:NewSpecialWarningCount(259717, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerBoundlessRotCD		= mod:NewCDCountTimer(20.5, 259830, nil, nil, nil, 3)
+	--local timerVolatilePodsCD		= mod:NewCDCountTimer(20.5, 273271, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON)--Heroic+Mythic only
+	--local timerShockwaveCD		= mod:NewCDCountTimer(20.5, 272457, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerUpheavalCD		= mod:NewCDCountTimer(20.5, 259717, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+
+	--mod:AddAuraSoundOption(259732, true, 259732, 1, 1, "placeholder", 2)--Festering Harvest
+	--mod:AddAuraSoundOption(273226, true, 273226, 1, 1, "placeholder", 2)--Decaying Spores
 
 	--local badStateDetected = false
 
@@ -22,9 +33,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnBoundlessRot:SetAlert(1196, "placeholder", 2, 2)
+			--specWarnVolatilePods:SetAlert({1197, 1198}, "placeholder", 2, 2)
+			--specWarnShockwave:SetAlert(1199, "placeholder", 2, 2)
+			--specWarnUpheaval:SetAlert(1200, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerBoundlessRotCD:SetTimeline(1196, onlyColor)
+		--timerVolatilePodsCD:SetTimeline({1197, 1198}, onlyColor)
+		--timerShockwaveCD:SetTimeline(1199, onlyColor)
+		--timerUpheavalCD:SetTimeline(1200, onlyColor)
 	end
 	--]]
 

@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2484, "DBM-Party-Dragonflight", 2, 1197)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(184124)
 mod:SetEncounterID(2557)
 --mod:SetHotfixNoticeRev(20220322000000)
@@ -13,8 +13,19 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnCrushingStomp	= mod:NewSpecialWarningCount(372701, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnRadiantEjection	= mod:NewSpecialWarningCount(1329833, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnUnstablePower	= mod:NewSpecialWarningCount(1329758, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnResonatingOrbs	= mod:NewSpecialWarningCount(372623, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerCrushingStompCD	= mod:NewCDCountTimer(20.5, 372701, nil, nil, nil, 3)
+	--local timerRadiantEjectionCD	= mod:NewCDCountTimer(20.5, 1329833, nil, nil, nil, 3)
+	--local timerUnstablePowerCD	= mod:NewCDCountTimer(20.5, 1329758, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerResonatingOrbsCD	= mod:NewCDCountTimer(20.5, 372623, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(1329756, true, 1329758, 1, 1, "placeholder", 2)--Shattered Defense (Unstable Power)
+	--mod:AddAuraSoundOption(1329761, true, 1329761, 1, 1, "placeholder", 2)--Sanitizing Pulses
 
 	--local badStateDetected = false
 
@@ -23,9 +34,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnCrushingStomp:SetAlert(1227, "placeholder", 2, 2)
+			--specWarnRadiantEjection:SetAlert(1228, "placeholder", 2, 2)
+			--specWarnUnstablePower:SetAlert(1229, "placeholder", 2, 2)
+			--specWarnResonatingOrbs:SetAlert(1230, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerCrushingStompCD:SetTimeline(1227, onlyColor)
+		--timerRadiantEjectionCD:SetTimeline(1228, onlyColor)
+		--timerUnstablePowerCD:SetTimeline(1229, onlyColor)
+		--timerResonatingOrbsCD:SetTimeline(1230, onlyColor)
 	end
 	--]]
 

@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2487, "DBM-Party-Dragonflight", 2, 1197)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(184018)
 mod:SetEncounterID(2556)
 mod:SetHotfixNoticeRev(20230508000000)
@@ -13,8 +13,20 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnShockingRelic	= mod:NewSpecialWarningCount(382306, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnQuakingSlam		= mod:NewSpecialWarningCount(369703, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnChieftainsCall	= mod:NewSpecialWarningCount(369605, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerShockingRelicCD	= mod:NewCDCountTimer(20.5, 382306, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerQuakingSlamCD		= mod:NewCDCountTimer(20.5, 369703, nil, nil, nil, 3)
+	--local timerChieftainsCallCD	= mod:NewCDCountTimer(20.5, 369605, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(369697, true, 369605, 1, 1, "placeholder", 2)--Ambush (Chieftain's Call)
+	--mod:AddAuraSoundOption(1327861, true, 369605, 1, 1, "placeholder", 2)--Geovolley (Chieftain's Call)
+	--mod:AddAuraSoundOption(1329395, true, 382306, 1, 1, "placeholder", 2)--Megashock (Shocking Relic)
+	--mod:AddAuraSoundOption(1329322, true, 369605, 1, 1, "placeholder", 2)--Grounding Brand (Chieftain's Call)
+	--mod:AddAuraSoundOption(1329350, true, 369703, 1, 1, "placeholder", 2)--Cave In (Quaking Slam)
 
 	--local badStateDetected = false
 
@@ -23,9 +35,15 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnShockingRelic:SetAlert(1222, "placeholder", 2, 2)
+			--specWarnQuakingSlam:SetAlert(1223, "placeholder", 2, 2)
+			--specWarnChieftainsCall:SetAlert(1224, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerShockingRelicCD:SetTimeline(1222, onlyColor)
+		--timerQuakingSlamCD:SetTimeline(1223, onlyColor)
+		--timerChieftainsCallCD:SetTimeline(1224, onlyColor)
 	end
 	--]]
 

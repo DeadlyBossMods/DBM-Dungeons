@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2476, "DBM-Party-Dragonflight", 2, 1197)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(184422)
 mod:SetEncounterID(2558)
 mod:SetHotfixNoticeRev(20230810000000)
@@ -13,8 +13,23 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnScorchingEmbers	= mod:NewSpecialWarningCount(1330252, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnSearingClap		= mod:NewSpecialWarningCount(369061, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnPurgingFlames	= mod:NewSpecialWarningCount(368990, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
+	--local specWarnInfernoBarrier	= mod:NewSpecialWarningCount(369029, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
+
+	--Likely primary timers
+	--local timerScorchingEmbersCD	= mod:NewCDCountTimer(20.5, 1330252, nil, nil, nil, 3)
+	--local timerSearingClapCD		= mod:NewCDCountTimer(20.5, 369061, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerPurgingFlamesCD	= mod:NewCDCountTimer(20.5, 368990, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON..DBM_COMMON_L.IMPORTANT_ICON)--Heroic+Mythic only
+
+	--Likely secondary timers
+	--local timerInfernoBarrierCD	= mod:NewCDCountTimer(20.5, 369029, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON)--Heroic+Mythic only
+
+	--mod:AddAuraSoundOption(369033, true, 369033, 1, 1, "placeholder", 2)--Activate Keepers
+	--mod:AddAuraSoundOption(369052, true, 369033, 1, 1, "placeholder", 2)--Traveling Flames (Activate Keepers)
+	--mod:AddAuraSoundOption(1330540, true, 369061, 1, 1, "placeholder", 2)--Searing Nova (Searing Clap)
+	--mod:AddAuraSoundOption(369025, true, 368990, 1, 1, "placeholder", 2)--Blazing Flares (Purging Flames)
 
 	--local badStateDetected = false
 
@@ -23,9 +38,19 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnScorchingEmbers:SetAlert(1231, "placeholder", 2, 2)
+			--specWarnSearingClap:SetAlert(1232, "placeholder", 2, 2)
+			--specWarnPurgingFlames:SetAlert(1233, "placeholder", 2, 2)
+			--specWarnInfernoBarrier:SetAlert(1234, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerScorchingEmbersCD:SetTimeline(1231, onlyColor)
+		--timerSearingClapCD:SetTimeline(1232, onlyColor)
+		--timerPurgingFlamesCD:SetTimeline(1233, onlyColor)
+
+		--Likely secondary timers
+		--timerInfernoBarrierCD:SetTimeline(1234, onlyColor)
 	end
 	--]]
 

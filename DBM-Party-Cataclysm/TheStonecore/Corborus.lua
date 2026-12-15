@@ -4,7 +4,7 @@ local L		= mod:GetLocalizedStrings()
 mod.statTypes = "normal,heroic,timewalker"
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(43438)
 mod:SetEncounterID(1056)
 mod:SetZone(725)
@@ -12,8 +12,19 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnQuake				= mod:NewSpecialWarningCount(1229342, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBurrow				= mod:NewSpecialWarningCount(1229316, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnRockBlast			= mod:NewSpecialWarningCount(1228449, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnTailSwipe			= mod:NewSpecialWarningCount(1326174, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerQuakeCD				= mod:NewCDCountTimer(20.5, 1229342, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
+	--local timerBurrowCD				= mod:NewCDCountTimer(20.5, 1229316, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerRockBlastCD			= mod:NewCDCountTimer(20.5, 1228449, nil, nil, nil, 3, nil, DBM_COMMON_L.BLEED_ICON)
+	--local timerTailSwipeCD			= mod:NewCDCountTimer(20.5, 1326174, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+
+	--mod:AddAuraSoundOption(1229338, true, 1229316, 1, 1, "placeholder", 2)--Shattering Bite (Burrow)
+	--mod:AddAuraSoundOption(1229330, true, 1229316, 1, 1, "placeholder", 2)--Sink Hole (Burrow)
 
 	--local badStateDetected = false
 
@@ -22,9 +33,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnQuake:SetAlert(1101, "placeholder", 2, 2)
+			--specWarnBurrow:SetAlert(1102, "placeholder", 2, 2)
+			--specWarnRockBlast:SetAlert(1103, "placeholder", 2, 2)
+			--specWarnTailSwipe:SetAlert(1156, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerQuakeCD:SetTimeline(1101, onlyColor)
+		--timerBurrowCD:SetTimeline(1102, onlyColor)
+		--timerRockBlastCD:SetTimeline(1103, onlyColor)
+		--timerTailSwipeCD:SetTimeline(1156, onlyColor)
 	end
 	--]]
 

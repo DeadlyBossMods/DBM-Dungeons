@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2421, "DBM-Party-Shadowlands", 8, 1189)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(162102)
 mod:SetEncounterID(2362)
 mod:SetZone(2284)
@@ -10,8 +10,19 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnIronSpikes		= mod:NewSpecialWarningCount(325254, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnRiteOfSupremacy	= mod:NewSpecialWarningCount(325791, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnAgonize			= mod:NewSpecialWarningCount(328593, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnEndlessTorment	= mod:NewSpecialWarningCount(326039, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerIronSpikesCD		= mod:NewCDCountTimer(20.5, 325254, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerRiteOfSupremacyCD	= mod:NewCDCountTimer(20.5, 325791, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerAgonizeCD			= mod:NewCDCountTimer(20.5, 328593, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
+	--local timerEndlessTormentCD	= mod:NewCDCountTimer(20.5, 326039, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(325885, true, 326039, 1, 1, "placeholder", 2)--Anguished Cries (Endless Torment)
+	--mod:AddAuraSoundOption(328737, true, 325791, 1, 1, "placeholder", 2)--Fragment of Radiance (Rite of Supremacy)
 
 	--local badStateDetected = false
 
@@ -20,9 +31,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnIronSpikes:SetAlert(1069, "placeholder", 2, 2)
+			--specWarnRiteOfSupremacy:SetAlert(1070, "placeholder", 2, 2)
+			--specWarnAgonize:SetAlert(1071, "placeholder", 2, 2)
+			--specWarnEndlessTorment:SetAlert(1072, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerIronSpikesCD:SetTimeline(1069, onlyColor)
+		--timerRiteOfSupremacyCD:SetTimeline(1070, onlyColor)
+		--timerAgonizeCD:SetTimeline(1071, onlyColor)
+		--timerEndlessTormentCD:SetTimeline(1072, onlyColor)
 	end
 	--]]
 

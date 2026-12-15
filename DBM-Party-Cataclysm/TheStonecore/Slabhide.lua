@@ -4,7 +4,7 @@ local L		= mod:GetLocalizedStrings()
 mod.statTypes = "normal,heroic,timewalker"
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(43214)
 mod:SetEncounterID(1059)
 mod:SetZone(725)
@@ -12,8 +12,20 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnCrystallineFracture	= mod:NewSpecialWarningCount(1324993, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnEruptingRoar		= mod:NewSpecialWarningCount(1324990, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnWingsOfRuin			= mod:NewSpecialWarningCount(1326268, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnStoneBreath			= mod:NewSpecialWarningCount(1329822, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerCrystallineFractureCD	= mod:NewCDCountTimer(20.5, 1324993, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerEruptingRoarCD			= mod:NewCDCountTimer(20.5, 1324990, nil, nil, nil, 3)
+	--local timerWingsOfRuinCD			= mod:NewCDCountTimer(20.5, 1326268, nil, nil, nil, 3)
+	--local timerStoneBreathCD			= mod:NewCDCountTimer(20.5, 1329822, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+
+	--mod:AddAuraSoundOption(1325001, true, 1324993, 1, 1, "placeholder", 2)--Rupture (Crystalline Fracture)
+	--mod:AddAuraSoundOption(1323138, true, 1324990, 1, 1, "placeholder", 2)--Stalagmite (Erupting Roar)
+	--mod:AddAuraSoundOption(1329932, true, 1326268, 1, 1, "placeholder", 2)--Shattered Stalagmite (Wings of Ruin)
 
 	--local badStateDetected = false
 
@@ -22,9 +34,17 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnCrystallineFracture:SetAlert(1104, "placeholder", 2, 2)
+			--specWarnEruptingRoar:SetAlert({1105, 1106}, "placeholder", 2, 2)
+			--specWarnWingsOfRuin:SetAlert(1164, "placeholder", 2, 2)
+			--specWarnStoneBreath:SetAlert(1226, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerCrystallineFractureCD:SetTimeline(1104, onlyColor)
+		--timerEruptingRoarCD:SetTimeline({1105, 1106}, onlyColor)
+		--timerWingsOfRuinCD:SetTimeline(1164, onlyColor)
+		--timerStoneBreathCD:SetTimeline(1226, onlyColor)
 	end
 	--]]
 

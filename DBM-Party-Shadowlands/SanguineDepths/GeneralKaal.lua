@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2407, "DBM-Party-Shadowlands", 8, 1189)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(162099)
 mod:SetEncounterID(2363)
 mod:SetZone(2284)
@@ -10,8 +10,16 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnWickedRush		= mod:NewSpecialWarningCount(323845, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnPiercingBlur	= mod:NewSpecialWarningCount(323821, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnGloomSquall	= mod:NewSpecialWarningCount(322895, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerWickedRushCD		= mod:NewCDCountTimer(20.5, 323845, nil, nil, nil, 3)
+	--local timerPiercingBlurCD		= mod:NewCDCountTimer(20.5, 323821, nil, nil, nil, 3)
+	--local timerGloomSquallCD		= mod:NewCDCountTimer(20.5, 322895, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON..DBM_COMMON_L.IMPORTANT_ICON)
+
+	--mod:AddAuraSoundOption(324086, true, 322895, 1, 1, "placeholder", 2)--Shining Radiance (Gloom Squall)
 
 	--local badStateDetected = false
 
@@ -20,9 +28,15 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnWickedRush:SetAlert({1062, 1076}, "placeholder", 2, 2)
+			--specWarnPiercingBlur:SetAlert(1077, "placeholder", 2, 2)
+			--specWarnGloomSquall:SetAlert(1078, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerWickedRushCD:SetTimeline({1062, 1076}, onlyColor)
+		--timerPiercingBlurCD:SetTimeline(1077, onlyColor)
+		--timerGloomSquallCD:SetTimeline(1078, onlyColor)
 	end
 	--]]
 

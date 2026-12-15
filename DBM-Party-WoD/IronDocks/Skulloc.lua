@@ -5,15 +5,30 @@ mod.statTypes = "normal,heroic,mythic,challenge,timewalker"
 mod.upgradedMPlus = true
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(83612)
 mod:SetEncounterID(1754)
 
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnFocusedFire	= mod:NewSpecialWarningCount(1322510, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnIronSiegeBomb	= mod:NewSpecialWarningCount(1324696, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
+	--local specWarnRive			= mod:NewSpecialWarningCount(1322566, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCannonBarrage	= mod:NewSpecialWarningCount(168927, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCrushingSlam	= mod:NewSpecialWarningCount(1327396, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerFocusedFireCD		= mod:NewCDCountTimer(20.5, 1322510, nil, nil, nil, 3)
+	--local timerIronSiegeBombCD	= mod:NewCDCountTimer(20.5, 1324696, nil, nil, nil, 3, nil, DBM_COMMON_L.MYTHIC_ICON..DBM_COMMON_L.IMPORTANT_ICON)--Mythic only
+	--local timerRiveCD			= mod:NewCDCountTimer(20.5, 1322566, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerCannonBarrageCD	= mod:NewCDCountTimer(20.5, 168927, nil, nil, nil, 3)
+	--local timerCrushingSlamCD		= mod:NewCDCountTimer(20.5, 1327396, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(169129, true, 168927, 1, 1, "placeholder", 2)--Backdraft (Cannon Barrage)
+	--mod:AddAuraSoundOption(1322584, true, 1322584, 1, 1, "placeholder", 2)--Frenzy
+	--mod:AddAuraSoundOption(1322479, true, 1322479, 1, 1, "placeholder", 2)--Massive Fists
+	--mod:AddAuraSoundOption(1324703, true, 1324696, 1, 1, "placeholder", 2)--Triggered Explosion (Iron Siege Bomb)
 
 	--local badStateDetected = false
 
@@ -22,9 +37,19 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnFocusedFire:SetAlert(1096, "placeholder", 2, 2)
+			--specWarnIronSiegeBomb:SetAlert(1097, "placeholder", 2, 2)
+			--specWarnRive:SetAlert(1098, "placeholder", 2, 2)
+			--specWarnCannonBarrage:SetAlert(1099, "placeholder", 2, 2)
+			--specWarnCrushingSlam:SetAlert(1138, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerFocusedFireCD:SetTimeline(1096, onlyColor)
+		--timerIronSiegeBombCD:SetTimeline(1097, onlyColor)
+		--timerRiveCD:SetTimeline(1098, onlyColor)
+		--timerCannonBarrageCD:SetTimeline(1099, onlyColor)
+		--timerCrushingSlamCD:SetTimeline(1138, onlyColor)
 	end
 	--]]
 

@@ -2,7 +2,7 @@ local mod	= DBM:NewMod(2415, "DBM-Party-Shadowlands", 8, 1189)
 local L		= mod:GetLocalizedStrings()
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(162103)
 mod:SetEncounterID(2361)
 mod:SetZone(2284)
@@ -10,8 +10,17 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnCastigate				= mod:NewSpecialWarningCount(1321786, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnCoalesceManifestation	= mod:NewSpecialWarningCount(1331437, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerCastigateCD				= mod:NewCDCountTimer(20.5, 1321786, nil, nil, nil, 3)
+	--local timerCoalesceManifestationCD	= mod:NewCDCountTimer(20.5, 1331437, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(1320913, true, 1331437, 1, 1, "placeholder", 2)--Residue (Coalesce Manifestation)
+	--mod:AddAuraSoundOption(1320909, true, 1331437, 1, 1, "placeholder", 2)--Overflowing Pride (Coalesce Manifestation)
+	--mod:AddAuraSoundOption(328494, true, 328494, 1, 1, "placeholder", 2)--Sintouched Anima
+	--mod:AddAuraSoundOption(1321905, true, 1321905, 1, 1, "placeholder", 2)--Executioner's Pursuit
 
 	--local badStateDetected = false
 
@@ -20,9 +29,13 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnCastigate:SetAlert(1067, "placeholder", 2, 2)
+			--specWarnCoalesceManifestation:SetAlert(1068, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerCastigateCD:SetTimeline(1067, onlyColor)
+		--timerCoalesceManifestationCD:SetTimeline(1068, onlyColor)
 	end
 	--]]
 

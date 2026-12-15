@@ -5,7 +5,7 @@ mod.statTypes = "normal,heroic,mythic,challenge,timewalker"
 mod.upgradedMPlus = true
 
 mod:SetRevision("@file-date-integer@")
-mod.logsNeeded = true
+mod.logsNeeded = DBM:GetTOC() >= 120200
 mod:SetCreatureID(80805, 80816, 80808)
 mod:SetEncounterID(1748)
 mod:SetBossHPInfoToHighest()
@@ -13,8 +13,26 @@ mod:SetBossHPInfoToHighest()
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
-	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
+	--local specWarnFlamingSlash						= mod:NewSpecialWarningCount(1321957, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBombsquad						= mod:NewSpecialWarningCount(1322002, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnSanguineSphere					= mod:NewSpecialWarningCount(1322108, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBurningBlade						= mod:NewSpecialWarningCount(1321947, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnMalfunctioningJumperCables9000XL	= mod:NewSpecialWarningCount(163376, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local specWarnBloodTeleport					= mod:NewSpecialWarningCount(1327301, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+
+	--Likely primary timers
+	--local timerFlamingSlashCD						= mod:NewCDCountTimer(20.5, 1321957, nil, nil, nil, 3)
+	--local timerBombsquadCD							= mod:NewCDCountTimer(20.5, 1322002, nil, nil, nil, 3)
+	--local timerSanguineSphereCD					= mod:NewCDCountTimer(20.5, 1322108, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON..DBM_COMMON_L.IMPORTANT_ICON)
+	--local timerBurningBladeCD						= mod:NewCDCountTimer(20.5, 1321947, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
+	--local timerMalfunctioningJumperCables9000XLCD	= mod:NewCDCountTimer(20.5, 163376, nil, nil, nil, 3)
+	--local timerBloodTeleportCD						= mod:NewCDCountTimer(20.5, 1327301, nil, nil, nil, 3)
+
+	--mod:AddAuraSoundOption(163740, true, 163740, 1, 1, "placeholder", 2)--Tainted Blood
+	--mod:AddAuraSoundOption(1321997, true, 1322002, 1, 1, "placeholder", 2)--Targeted Destruction (Bombsquad)
+	--mod:AddAuraSoundOption(165122, true, 165122, 1, 1, "placeholder", 2)--Blood Bolt
+	--mod:AddAuraSoundOption(1321987, true, 1321957, 1, 1, "placeholder", 2)--Fiery Cyclone (Flaming Slash)
+	--mod:AddAuraSoundOption(1324121, true, 1324121, 1, 1, "placeholder", 2)--Empowered
 
 	--local badStateDetected = false
 
@@ -23,9 +41,21 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-
+			--specWarnFlamingSlash:SetAlert(1085, "placeholder", 2, 2)
+			--specWarnBombsquad:SetAlert(1086, "placeholder", 2, 2)
+			--specWarnSanguineSphere:SetAlert(1087, "placeholder", 2, 2)
+			--specWarnBurningBlade:SetAlert(1088, "placeholder", 2, 2)
+			--specWarnMalfunctioningJumperCables9000XL:SetAlert(1089, "placeholder", 2, 2)
+			--specWarnBloodTeleport:SetAlert(1181, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
+		--Likely primary timers
+		--timerFlamingSlashCD:SetTimeline(1085, onlyColor)
+		--timerBombsquadCD:SetTimeline(1086, onlyColor)
+		--timerSanguineSphereCD:SetTimeline(1087, onlyColor)
+		--timerBurningBladeCD:SetTimeline(1088, onlyColor)
+		--timerMalfunctioningJumperCables9000XLCD:SetTimeline(1089, onlyColor)
+		--timerBloodTeleportCD:SetTimeline(1181, onlyColor)
 	end
 	--]]
 
