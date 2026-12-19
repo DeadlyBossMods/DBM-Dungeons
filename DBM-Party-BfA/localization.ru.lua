@@ -27,8 +27,8 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	warnGoodBrew		= "Показывать предупреждение, когда применяется $spell:264608 и $spell:265088",
-	specWarnBrewOnBoss	= "Показывать спецпредупреждение, когда $spell:264608 и $spell:265088 под боссом"
+	warnGoodBrew		= "Предупреждение о применении $spell:264608 и $spell:265088",
+	specWarnBrewOnBoss	= "Спецпредупреждение, когда $spell:264608 и $spell:265088 под боссом"
 })
 
 L:SetMiscLocalization({
