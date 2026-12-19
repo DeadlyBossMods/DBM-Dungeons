@@ -111,12 +111,12 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	warnHeathen			= "Показывать предупреждение для Стража-язычника",
-	timerHeathen		= "Отсчет времени до появления Стража-язычника",
-	warnReaver			= "Показывать предупреждение для Стражника-разорителя",
-	timerReaver			= "Отсчет времени до появления Стражника-разорителя",
-	warnSharpShooter	= "Показывать предупреждение для Меткого стрелка-страж",
-	timerSharpShooter	= "Отсчет времени до появления Меткого стрелка-стража"
+	warnHeathen			= "Предупреждение о Стражах-язычниках",
+	timerHeathen		= "Таймер появления Стража-язычника",
+	warnReaver			= "Предупреждение о Стражниках-разорителях",
+	timerReaver			= "Таймер появления Стражника-разорителя",
+	warnSharpShooter	= "Предупреждение о Метких стрелках-стражах",
+	timerSharpShooter	= "Таймер появления Меткого стрелка-стража"
 })
 
 ------------------
@@ -207,11 +207,11 @@ L:SetGeneralLocalization{
 }
 
 L:SetWarningLocalization({
-	warnSummon	= "Механик паровой оснастки - переключитесь"
+	warnSummon	= "Механик — переключитесь"
 })
 
 L:SetOptionLocalization({
-	warnSummon	= "Показывать предупреждение для Механика паровой оснастки"
+	warnSummon	= "Предупреждение о Механике паровой оснастки"
 })
 
 L:SetMiscLocalization({
@@ -310,7 +310,7 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	warnSummon	= "Показывать предупреждение для призванных элементалей"
+	warnSummon	= "Предупреждение о призванных элементалях"
 })
 
 ------------
@@ -328,8 +328,8 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	warnBrood	= "Показывать предупреждение для Потомка Анзу",
-	warnStoned	= "Показывать предупреждение для духов, превращающихся в камень"
+	warnBrood	= "Предупреждение о Потомках Анзу",
+	warnStoned	= "Предупреждение о духах, превращающихся в камень"
 })
 
 L:SetMiscLocalization({
@@ -453,7 +453,7 @@ L:SetGeneralLocalization({
 L:SetWarningLocalization({
     WarnWavePortalSoon	= "Скоро новый портал",
     WarnWavePortal		= "Портал %d",
-    WarnBossPortal		= "Появился босс"
+    WarnBossPortal		= "Босс"
 })
 
 L:SetTimerLocalization({
@@ -462,10 +462,10 @@ L:SetTimerLocalization({
 
 L:SetOptionLocalization({
     WarnWavePortalSoon	= "Заранее предупреждать о новом портале",
-    WarnWavePortal		= "Показывать предупреждение для нового портала",
-    WarnBossPortal		= "Показывать предупреждение для появления босса",
-	TimerNextPortal		= "Отсчет времени до следующего портала (после Босса)",
-	ShowAllPortalTimers	= "Отсчет времени для всех порталов (неточно)"
+    WarnWavePortal		= "Предупреждение о новых порталах",
+    WarnBossPortal		= "Предупреждение о появлении босса",
+	TimerNextPortal		= "Таймер следующего портала (после босса)",
+	ShowAllPortalTimers	= "Таймер всех порталов (неточно)"
 })
 
 L:SetMiscLocalization({
@@ -609,13 +609,13 @@ L:SetGeneralLocalization{
 }
 
 L:SetWarningLocalization({
-	warnSplitSoon	= "Скоро появится Иллюзия Предвестника",
+	warnSplitSoon	= "Скоро Иллюзия Предвестника",
 	warnSplit		= "Иллюзия Предвестника"
 })
 
 L:SetOptionLocalization({
-	warnSplitSoon	= "Показывать предупреждение о скором появлении Иллюзии Предвестника",
-	warnSplit		= "Показывать предупреждение для Иллюзии Предвестника"
+	warnSplitSoon	= "Предупреждение о скором появлении Иллюзии Предвестника",
+	warnSplit		= "Предупреждение об Иллюзии Предвестника"
 })
 
 L:SetMiscLocalization({
@@ -642,8 +642,8 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	warningFelCrystal	= "Показывать спецпредупреждение для переключения на Кристалл Скверны",
-    timerFelCrystal		= "Отсчет времени до появления Кристалла Скверны"
+	warningFelCrystal	= "Спецпредупреждение о переключении на Кристалл Скверны",
+    timerFelCrystal		= "Таймер появления Кристалла Скверны"
 })
 
 ----------------
@@ -656,11 +656,11 @@ L:SetGeneralLocalization{
 }
 
 L:SetWarningLocalization({
-	warnEnergy	= "Чистая энергия - переключитесь"
+	warnEnergy	= "Чистая энергия — переключитесь"
 })
 
 L:SetOptionLocalization({
-	warnEnergy	= "Показывать предупреждение для Чистой энергии"
+	warnEnergy	= "Предупреждение о Чистой энергии"
 })
 
 --------------------------
