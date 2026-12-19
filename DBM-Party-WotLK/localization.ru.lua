@@ -835,7 +835,7 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	WarnWave	= "Предупреждение для следующих волн"
+	WarnWave	= "Предупреждение о следующих волнах"
 })
 
 L:SetMiscLocalization({
