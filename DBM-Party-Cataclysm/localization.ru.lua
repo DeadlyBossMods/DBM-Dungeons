@@ -14,11 +14,11 @@ L= DBM:GetModLocalization(105)
 L= DBM:GetModLocalization(106)
 
 L:SetWarningLocalization({
-	WarnAdd		= "Адд освобожден"
+	WarnAdd		= "Адд освобождён"
 })
 
 L:SetOptionLocalization({
-	WarnAdd		= "Показывать предупреждение, когда на адде истекает бафф $spell:75608"
+	WarnAdd		= "Предупреждение, когда на адде спадает $spell:75608"
 })
 
 -----------------------
@@ -31,7 +31,7 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	TimerSuperheated	= "Показывать таймер длительности $spell:75846"
+	TimerSuperheated	= "Таймер длительности $spell:75846"
 })
 
 ------------
@@ -199,7 +199,7 @@ L= DBM:GetModLocalization(117)
 L= DBM:GetModLocalization(118)
 
 L:SetOptionLocalization{
-	RangeFrame	= "Показывать окно проверки дистанции (5 м.)"
+	RangeFrame	= "Инфофрейм проверки дистанции (5 м.)"
 }
 
 ----------
@@ -226,7 +226,7 @@ L:SetWarningLocalization{
 }
 
 L:SetOptionLocalization{
-	specWarnPhase2Soon	= "Показывать спецпредупреждение перед началом 2-й фазы (5 сек.)"
+	specWarnPhase2Soon	= "Спецпредупреждение перед началом 2-й фазы (5 сек.)"
 }
 
 -----------------------
@@ -247,11 +247,11 @@ L= DBM:GetModLocalization(97)
 L= DBM:GetModLocalization(98)
 
 L:SetTimerLocalization({
-	TimerAdds		= "След. Адды"
+	TimerAdds		= "След. адды"
 })
 
 L:SetOptionLocalization{
-	TimerAdds		= "Отсчет времени до следующих аддов"
+	TimerAdds		= "Таймер до следующих аддов"
 }
 
 L:SetMiscLocalization{
@@ -264,12 +264,12 @@ L:SetMiscLocalization{
 L= DBM:GetModLocalization(99)
 
 L:SetWarningLocalization{
-	specWarnCoagulant	= "Зеленая смесь - двигайтесь!",
-	specWarnRedMix		= "Красная смесь - не двигайтесь!"
+	specWarnCoagulant	= "Зелёная смесь — двигайтесь!",
+	specWarnRedMix		= "Красная смесь — не двигайтесь!"
 }
 
 L:SetOptionLocalization{
-	RedLightGreenLight	= "Сообщать о красной/зеленой очередности движений"
+	RedLightGreenLight	= "Сообщать о красной/зелёной очерёдности движений"
 }
 
 ------------------
@@ -295,10 +295,10 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	WarnEmerge		= "Показывать предупреждение о появлении",
-	WarnSubmerge	= "Показывать предупреждение о погружении",
-	TimerEmerge		= "Отсчет времени до появления",
-	TimerSubmerge	= "Отсчет времени до погружения",
+	WarnEmerge		= "Предупреждение о появлении",
+	WarnSubmerge	= "Предупреждение о погружении",
+	TimerEmerge		= "Таймер до появления",
+	TimerSubmerge	= "Таймер до погружения",
 	RangeFrame		= "Показывать окно проверки дистанции (5 м.)"
 })
 
@@ -310,20 +310,20 @@ L= DBM:GetModLocalization(111)
 L:SetWarningLocalization({
 	WarnAirphase				= "Воздушная фаза",
 	WarnGroundphase				= "Наземная фаза",
-	specWarnCrystalStorm		= "Кристальная буря - в укрытие!"
+	specWarnCrystalStorm		= "Кристальная буря — в укрытие!"
 })
 
 L:SetTimerLocalization({
-	TimerAirphase				= "След. Воздушная фаза",
-	TimerGroundphase			= "След. Наземная фаза"
+	TimerAirphase				= "След. воздушная фаза",
+	TimerGroundphase			= "След. наземная фаза"
 })
 
 L:SetOptionLocalization({
-	WarnAirphase				= "Показывать предупреждение, когда Камнешкур взлетает",
-	WarnGroundphase				= "Показывать предупреждение, когда Камнешкур приземляется",
-	TimerAirphase				= "Отсчет времени до следующей воздушной фазы",
-	TimerGroundphase			= "Отсчет времени до следующей наземной фазы",
-	specWarnCrystalStorm		= "Показывать спецпредупреждение для $spell:92265"
+	WarnAirphase				= "Предупреждение, когда Камнешкур взлетает",
+	WarnGroundphase				= "Предупреждение, когда Камнешкур приземляется",
+	TimerAirphase				= "Таймер до следующей воздушной фазы",
+	TimerGroundphase			= "Таймер до следующей наземной фазы",
+	specWarnCrystalStorm		= "Спецпредупреждение для $spell:92265"
 })
 
 -----------
@@ -402,7 +402,7 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization{
-	TimerPhase		= "Отсчет времени до 2-й фазы"
+	TimerPhase		= "Таймер до 2-й фазы"
 }
 
 L:SetMiscLocalization{
@@ -447,13 +447,13 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization{
-	WarnBear		= "Показывать предупреждение для облика медведя",
-	WarnBearSoon	= "Показывать предупреждение о скорой смене облика на медвежий",
-	WarnNormal		= "Показывать предупреждение для обычного облика",
-	WarnNormalSoon	= "Показывать предупреждение о скорой смене облика на обычный",
-	TimerBear		= "Отсчет времени до облика медведя",
-	TimerNormal		= "Отсчет времени до обычного облика",
-	InfoFrame		= "Показывать инфофрейм для игроков, на которых $spell:42402"
+	WarnBear		= "Предупреждение для облика медведя",
+	WarnBearSoon	= "Предупреждение о скорой смене облика на медвежий",
+	WarnNormal		= "Предупреждение для обычного облика",
+	WarnNormalSoon	= "Предупреждение о скорой смене облика на обычный",
+	TimerBear		= "Таймер до облика медведя",
+	TimerNormal		= "Таймер до обычного облика",
+	InfoFrame		= "Инфофрейм для игроков с $spell:42402"
 }
 
 L:SetMiscLocalization{
@@ -488,8 +488,8 @@ L:SetWarningLocalization{
 }
 
 L:SetOptionLocalization{
-	WarnSpirit	= "Показывать предупреждение для фазы духа",
-	WarnNormal	= "Показывать предупреждение для обычной фазы "
+	WarnSpirit	= "Предупреждение для фазы духа",
+	WarnNormal	= "Предупреждение для обычной фазы"
 }
 
 L:SetMiscLocalization{
@@ -507,7 +507,7 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization{
-	TimerSiphon	= "Отсчет времени до $spell:43501"
+	TimerSiphon	= "Таймер до $spell:43501"
 }
 
 L:SetMiscLocalization{
@@ -520,12 +520,12 @@ L:SetMiscLocalization{
 L= DBM:GetModLocalization(191)
 
 L:SetTimerLocalization{
-	timerNextForm	= "След. Смена формы"
+	timerNextForm	= "След. смена формы"
 }
 
 L:SetOptionLocalization{
-	timerNextForm	= "Отсчет времени до следующей смены формы",
-	InfoFrame		= "Показывать инфофрейм для игроков, на которых $spell:42402",
+	timerNextForm	= "Таймер до следующей смены формы",
+	InfoFrame		= "Инфофрейм для игроков с $spell:42402",
 	ThrowIcon		= DBM_CORE_L.AUTO_ICONS_OPTION_TARGETS:format(43093),
 	ClawRageIcon	= DBM_CORE_L.AUTO_ICONS_OPTION_TARGETS:format(43150)
 }
@@ -553,7 +553,7 @@ L:SetWarningLocalization{
 
 L:SetOptionLocalization{
 	WarnRevive		= "Показывать количество оставшихся духов",
-	SpecWarnOhgan	= "Показывать предупреждение, когда Оган возрождается"
+	SpecWarnOhgan	= "Предупреждение, когда Оган возрождается"
 }
 
 ----------------------
@@ -594,8 +594,8 @@ L:SetWarningLocalization{
 }
 
 L:SetOptionLocalization{
-	SpecWarnToxic	= "Показывать спецпредупреждение, если у Вас отсутствует дебафф $spell:96328",
-	InfoFrame		= "Показывать инфофрейм для игроков, на которых отсутствует дебафф $spell:96328"
+	SpecWarnToxic	= "Спецпредупреждение об отсутствии дебаффа $spell:96328",
+	InfoFrame		= "Инфофрейм для игроков без дебаффа $spell:96328"
 }
 
 L:SetMiscLocalization{
@@ -608,11 +608,11 @@ L:SetMiscLocalization{
 L= DBM:GetModLocalization(185)
 
 L:SetWarningLocalization{
-	WarnBarrierDown	= "Барьер над цепями Хаккара снят - осталось %d/3"
+	WarnBarrierDown	= "Барьер над цепями Хаккара снят — осталось %d/3"
 }
 
 L:SetOptionLocalization{
-	WarnBarrierDown	= "Показывать предупреждение, когда спадает барьер над цепями Хаккара",
+	WarnBarrierDown	= "Предупреждение о спадении барьера над цепями Хаккара",
 	BodySlamIcon	= DBM_CORE_L.AUTO_ICONS_OPTION_TARGETS:format(97198)
 }
 
@@ -637,7 +637,7 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization{
-	TimerFlarecoreDetonate	= "Отсчет времени до взрыва $spell:101927"
+	TimerFlarecoreDetonate	= "Таймер до взрыва $spell:101927"
 }
 
 ----------------------
@@ -680,12 +680,12 @@ L:SetWarningLocalization{
 }
 
 L:SetTimerLocalization{
-	TimerAdds	= "След. Адды"
+	TimerAdds	= "След. адды"
 }
 
 L:SetOptionLocalization{
-	WarnAdds	= "Показывать предупреждение о скором появлении новых аддов",
-	TimerAdds	= "Отсчет времени до появления новых аддов"
+	WarnAdds	= "Предупреждение о скором появлении новых аддов",
+	TimerAdds	= "Таймер до появления новых аддов"
 }
 
 L:SetMiscLocalization{
@@ -702,7 +702,7 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization{
-	TimerTyrandeHelp	= "Отсчет времени до момента, когда Тиранде понадобится помощь"
+	TimerTyrandeHelp	= "Таймер до момента, когда Тиранде понадобится помощь"
 }
 
 L:SetMiscLocalization{
