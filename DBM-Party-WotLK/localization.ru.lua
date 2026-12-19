@@ -138,9 +138,9 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	WarningWaveNow	= "Показывать предупреждение о новой волне",
-	TimerWaveIn		= "Отсчет времени до cледующей волны (после 5-й волны босса)",
-	TimerRoleplay	= "Отсчет времени до Ролевой игры"
+	WarningWaveNow	= "Предупреждение о новой волне",
+	TimerWaveIn		= "Таймер до следующей волны (после 5-й волны босса)",
+	TimerRoleplay	= "Таймер ролевой игры"
 })
 
 L:SetMiscLocalization({
@@ -337,8 +337,8 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	WarningPhase	= "Показывать предупреждение о смене фазы",
-	timerEvent		= "Показывать таймер длительности события"
+	WarningPhase	= "Предупреждение о смене фазы",
+	timerEvent		= "Таймер длительности события"
 })
 
 L:SetMiscLocalization({
@@ -420,7 +420,7 @@ L:SetGeneralLocalization{
 }
 
 L:SetOptionLocalization({
-	MakeitCountTimer	= "Отсчет времени до \"Вам всем зачтется\" (достижение)"
+	MakeitCountTimer	= "Таймер достижения \"Вам всем зачтется\""
 })
 
 L:SetMiscLocalization({
@@ -531,11 +531,11 @@ L:SetGeneralLocalization{
 }
 
 L:SetTimerLocalization({
-	timerRoleplay		= "Свала Вечноскорбящая активируется"
+	timerRoleplay		= "Активация Свалы Вечноскорбящей"
 })
 
 L:SetOptionLocalization({
-	timerRoleplay		= "Отсчет времени до ролевой игры перед активацией Свалы Вечноскорбящей"
+	timerRoleplay		= "Таймер до ролевой игры перед активацией Свалы Вечноскорбящей"
 })
 
 L:SetMiscLocalization({
@@ -631,20 +631,20 @@ L:SetGeneralLocalization({
 
 L:SetWarningLocalization({
 	WarningPortalSoon	= "Скоро новый портал",
-	WarningPortalNow	= "Портал #%d",
-	WarningBossNow		= "Прибытие Босса"
+	WarningPortalNow	= "Портал %d",
+	WarningBossNow		= "Босс"
 })
 
 L:SetTimerLocalization({
-	TimerPortalIn	= "Портал #%d" ,
+	TimerPortalIn	= "Портал %d",
 })
 
 L:SetOptionLocalization({
-	WarningPortalNow		= "Показывать предупреждение о новом портале",
+	WarningPortalNow		= "Предупреждение о новом портале",
 	WarningPortalSoon		= "Заранее предупреждать о новом портале",
-	WarningBossNow			= "Показывать предупреждение о появлении босса",
-	TimerPortalIn			= "Отсчет времени до следующего портала (после босса)",
-	ShowAllPortalTimers		= "Отсчет времени для всех порталов (неточно)"
+	WarningBossNow			= "Предупреждение о появлении босса",
+	TimerPortalIn			= "Таймер до следующего портала (после босса)",
+	ShowAllPortalTimers		= "Таймеры для всех порталов (неточно)"
 })
 
 L:SetMiscLocalization({
@@ -792,14 +792,14 @@ L:SetWarningLocalization({
 })
 
 L:SetTimerLocalization({
-	TimerNextWave	= "След. Волна"
+	TimerNextWave	= "След. волна"
 })
 
 L:SetOptionLocalization({
-	WarnNewWave			= "Показывать предупреждение о вступлении босса в бой",
+	WarnNewWave			= "Предупреждение о вступлении босса в бой",
 	WarnNewWaveSoon		= "Заранее предупреждать о новой волне (после 5-й волны босса)",
-	ShowAllWaveWarnings	= "Показывать предупреждения для всех волн",
-	TimerNextWave		= "Отсчет времени до следующей волны (после 5-й волны босса)",
+	ShowAllWaveWarnings	= "Предупреждения для всех волн",
+	TimerNextWave		= "Таймер до следующей волны (после 5-й волны босса)",
 	ShowAllWaveTimers	= "Заранее предупреждать и отсчитывать время для всех волн (неточно)"
 })
 
@@ -835,7 +835,7 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	WarnWave	= "Показывать предупреждение для прибывающих волн"
+	WarnWave	= "Предупреждение для следующих волн"
 })
 
 L:SetMiscLocalization({
