@@ -401,8 +401,8 @@ L:SetGeneralLocalization({
 
 L:SetWarningLocalization({
 	WarningPortalSoon	= "Скоро новый портал",
-	WarningPortalNow	= "Портал %d",
-	WarningBossNow		= "Босс"
+	WarningPortalNow	= "Портал #%d",
+	WarningBossNow		= "Босс появился"
 })
 
 L:SetTimerLocalization({
