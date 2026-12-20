@@ -2,6 +2,41 @@ if GetLocale() ~= "frFR" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "Représentants de la faction brèchentaille"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "Angoisse d’Astalor"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "Gren-Bal-Dar l’Inarrêtable"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "Dentpuante le mange-mots"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "Xel'anegh la Ressuscitée"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "Commandant Ensorcelor"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "L’écho vide"
+})
+
 L = DBM:GetModLocalization("InfiltratorGulkat")
 L:SetGeneralLocalization({
 	name = "Infiltrateur Gulkat"

@@ -1,6 +1,48 @@
 if GetLocale() ~= "koKR" then return end
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+
+L:SetGeneralLocalization({
+	name =	"깊은흉터 진영 평판"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+
+L:SetGeneralLocalization({
+	name =	"아스탈로르의 고뇌"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+
+L:SetGeneralLocalization({
+	name =	"막강한 그렌발다르"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+
+L:SetGeneralLocalization({
+	name =	"글자 먹는 구린이빨"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+
+L:SetGeneralLocalization({
+	name =	"돌아온 젤라네그"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+
+L:SetGeneralLocalization({
+	name =	"대군주 엔소슬라"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+
+L:SetGeneralLocalization({
+	name =	"텅 빈 메아리"
+})
+
 -----------------------
 -- <<< Infiltrator Gulkat >>> --
 -----------------------

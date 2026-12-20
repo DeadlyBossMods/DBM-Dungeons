@@ -216,15 +216,11 @@ do
 		[4] = L.Endless,
 	}
 	function mod:CHAT_MSG_WHISPER(msg, name, _, _, _, status)
-		if DBM.Options.AutoRespond and started then
+		if not self:IsRestricted() and DBM.Options.AutoRespond and started then
 			if status ~= "GM" then--Filter GMs
 				name = Ambiguate(name, "none")
 				local diffID, currWave = C_Scenario.GetProvingGroundsInfo()--, maxWave, duration
 				local message = L.ReplyWhisper:format(UnitName("player"), mode[diffID], currWave)
-				if self:IsRestricted() then
-					--Post midnight yell restrictions in instances
-					return
-				end
 				if msg == "status" then
 					SendChatMessage(message, "WHISPER", nil, name)
 				elseif self:AntiSpam(20, name) then--If not "status" then auto respond only once per 20 seconds per person.
@@ -233,8 +229,8 @@ do
 			end
 		end
 	end
-	function mod:CHAT_MSG_BN_WHISPER(msg, ...)
-		if DBM.Options.AutoRespond and started then
+	function mod:CHAT_MSG_BN_WHISPER(_, ...)
+		if not self:IsRestricted() and DBM.Options.AutoRespond and started then
 			local presenceId = select(12, ...)
 			local diffID, currWave = C_Scenario.GetProvingGroundsInfo()--, maxWave, duration
 			local message = L.ReplyWhisper:format(UnitName("player"), mode[diffID], currWave)

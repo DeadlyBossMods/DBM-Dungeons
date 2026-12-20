@@ -2,6 +2,41 @@ if GetLocale() ~= "itIT" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "Reputazione della Fazione di Sfregiofondo"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "Angoscia di Astalor"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "Gren-Bal-Dar il Possente"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "Divoramondo Dentemarcio"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "Xel'anegh la Ritornata"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "Ammaliatore Supremo"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "Eco Vuota"
+})
+
 L = DBM:GetModLocalization("InfiltratorGulkat")
 L:SetGeneralLocalization({
 	name = "Infiltrato Gulkat"

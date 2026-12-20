@@ -2,6 +2,48 @@ if GetLocale() ~= "zhCN" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+
+L:SetGeneralLocalization({
+	name =	"深痕阵营代表"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+
+L:SetGeneralLocalization({
+	name =	"阿斯塔洛的苦痛"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+
+L:SetGeneralLocalization({
+	name =	"威猛的格伦巴尔达"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+
+L:SetGeneralLocalization({
+	name =	"食字者臭牙"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+
+L:SetGeneralLocalization({
+	name =	"归来者谢尔安格"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+
+L:SetGeneralLocalization({
+	name =	"主宰恩索塞拉尔"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+
+L:SetGeneralLocalization({
+	name =	"空寂回响"
+})
+
 -----------------------
 -- <<< Infiltrator Gulkat >>> --
 -----------------------

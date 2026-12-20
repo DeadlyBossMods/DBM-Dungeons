@@ -2,6 +2,48 @@ if GetLocale() ~= "ruRU" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+
+L:SetGeneralLocalization({
+	name =	"Репутация фракции Глубокого Шрама"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+
+L:SetGeneralLocalization({
+	name =	"Страдания Асталора"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+
+L:SetGeneralLocalization({
+	name =	"Гренбалдар Могучий"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+
+L:SetGeneralLocalization({
+	name =	"Гнилозуб Буквоед"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+
+L:SetGeneralLocalization({
+	name =	"Ксел'анег Возвращенная"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+
+L:SetGeneralLocalization({
+	name =	"Владыка Очаровейр"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+
+L:SetGeneralLocalization({
+	name =	"Полое эхо"
+})
+
 -----------------------
 -- <<< Infiltrator Gulkat >>> --
 -----------------------
