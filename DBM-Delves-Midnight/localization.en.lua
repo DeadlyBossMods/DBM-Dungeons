@@ -1,6 +1,62 @@
 local L
 
 -----------------------
+-- <<< Deepskar Faction Reps >>> --
+-----------------------
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "Deepskar Faction Reps"
+})
+
+-----------------------
+-- <<< Astalor's Anguish >>> --
+-----------------------
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "Astalor's Anguish"
+})
+
+-----------------------
+-- <<< Gren-Bal-Dar the Mighty >>> --
+-----------------------
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "Gren-Bal-Dar the Mighty"
+})
+
+-----------------------
+-- <<< Stinktooth Word-Eater >>> --
+-----------------------
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "Stinktooth Word-Eater"
+})
+
+-----------------------
+-- <<< Xel'anegh the Returned >>> --
+-----------------------
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "Xel'anegh the Returned"
+})
+
+-----------------------
+-- <<< Overlord Ensorcelar >>> --
+-----------------------
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "Overlord Ensorcelar"
+})
+
+-----------------------
+-- <<< The Empty Echo >>> --
+-----------------------
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "The Empty Echo"
+})
+
+-----------------------
 -- <<< Infiltrator Gulkat >>> --
 -----------------------
 L = DBM:GetModLocalization("InfiltratorGulkat")

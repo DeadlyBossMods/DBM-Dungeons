@@ -2,6 +2,41 @@ if GetLocale() ~= "deDE" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "Fraktionsvertreter der Tiefschlucht"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "Astalors Pein"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "Gren-Bal-Dar der Mächtige"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "Stinkzahn Wortesser"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "Xel'anegh die Zurückgekehrte"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "Oberanführer Ensorcelar"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "Das leere Echo"
+})
+
 L = DBM:GetModLocalization("InfiltratorGulkat")
 L:SetGeneralLocalization({
 	name = "Spitzel Gulkat"

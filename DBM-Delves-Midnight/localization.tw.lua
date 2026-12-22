@@ -2,6 +2,41 @@ if GetLocale() ~= "zhTW" then return end
 
 local L
 
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "深痕陣營聲望"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "阿斯塔樂的苦痛"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "『強者』葛倫巴達"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "臭牙語詞吞噬者"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "『回歸者』席拉涅"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "恩索瑟拉霸主"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "空無回音"
+})
+
 L = DBM:GetModLocalization("InfiltratorGulkat")
 L:SetGeneralLocalization({
 	name = "滲透者古卡特"

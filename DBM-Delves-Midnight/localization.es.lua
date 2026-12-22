@@ -1,6 +1,42 @@
 if GetLocale() ~= "esES" and GetLocale() ~= "esMX" then return end
 
 local L
+
+L = DBM:GetModLocalization("DeepskarFactionReps")
+L:SetGeneralLocalization({
+	name = "Reputaciones de la facción de Brechabisal"
+})
+
+L = DBM:GetModLocalization("AstalorsAnguish")
+L:SetGeneralLocalization({
+	name = "Angustia de Astalor"
+})
+
+L = DBM:GetModLocalization("GrenBalDartheMighty")
+L:SetGeneralLocalization({
+	name = "Gren-Bal-Dar el Poderoso"
+})
+
+L = DBM:GetModLocalization("StinktoothWordEater")
+L:SetGeneralLocalization({
+	name = "Tragapalabras Dientediondo"
+})
+
+L = DBM:GetModLocalization("XelaneghtheReturned")
+L:SetGeneralLocalization({
+	name = "Xel'anegh el Regresado"
+})
+
+L = DBM:GetModLocalization("OverlordEnsorcelar")
+L:SetGeneralLocalization({
+	name = "Señor Supremo ensalmador"
+})
+
+L = DBM:GetModLocalization("TheEmptyEcho")
+L:SetGeneralLocalization({
+	name = "El Eco Vacío"
+})
+
 local isSpanishMX = GetLocale() == "esMX"
 
 L = DBM:GetModLocalization("InfiltratorGulkat")
