@@ -85,7 +85,7 @@ L= DBM:GetModLocalization(2405)
 
 L:SetWarningLocalization({
 	warnInfestor					= "Паразит-заразитель на %s",
-	specWarnParasiticInfesterKick	= "Паразит-заразитель - Прервать! (%s)"
+	specWarnParasiticInfesterKick	= "Паразит-заразитель — Прервать! (%s)"
 })
 
 L:SetTimerLocalization{
@@ -93,9 +93,9 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization({
-	warnInfestor					= "Показывать предупреждение для целей, на которых Паразит-заразитель",
-	specWarnParasiticInfesterKick	= "Показывать спецпредупреждение для прерывания каста Паразиту-заразителю (с подсчетом)",
-	timerParasiticInfesterCD		= "Отсчет времени до появления Паразита-заразителя (с подсчетом)",
+	warnInfestor					= "Предупреждение о целях, на которых Паразит-заразитель",
+	specWarnParasiticInfesterKick	= "Спецпредупреждение о прерывании каста Паразиту-заразителю (с подсчётом)",
+	timerParasiticInfesterCD		= "Таймер появления Паразита-заразителя (с подсчётом)",
 	yellParasiticInfester			= "Кричать, когда на Вас Паразит-заразитель"
 })
 

@@ -111,7 +111,7 @@ L:SetMiscLocalization{
 L = DBM:GetModLocalization(2582)
 
 L:SetWarningLocalization({
-	specWarnVoidCorruption	= "Порча Бездны — двигайтесь РЯДОМ с Разломом (не в него)"
+	specWarnVoidCorruption	= "Порча Бездны — двигайтесь РЯДОМ с Разломом"
 })
 
 L:SetOptionLocalization({
@@ -215,7 +215,7 @@ L:SetGeneralLocalization({
 })
 
 L:SetOptionLocalization({
-	AGBuffs		= "Автоматически выбирать диалог для активации положительных эффектов при взаимодействии с объектами профессий"
+	AGBuffs		= "Автовыбор диалога для активации баффов при взаимодействии с объектами профессий"
 })
 
 -------------------------

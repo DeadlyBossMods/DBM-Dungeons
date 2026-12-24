@@ -23,7 +23,7 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization({
-	TrioActiveTimer		= "Отсчет времени до схватки с Тремя аптекарями"
+	TrioActiveTimer		= "Таймер до схватки с Тремя аптекарями"
 })
 
 L:SetMiscLocalization({
@@ -37,7 +37,7 @@ L = DBM:GetModLocalization("d286")
 
 L:SetWarningLocalization({
 	Emerged			= "Ахун появился",
-	specWarnAttack	= "Ахун уязвим - атакуйте сейчас!"
+	specWarnAttack	= "Ахун уязвим — атакуйте сейчас!"
 })
 
 L:SetTimerLocalization{
@@ -46,10 +46,10 @@ L:SetTimerLocalization{
 }
 
 L:SetOptionLocalization({
-	Emerged			= "Показывать предупреждение, когда Ахун появляется",
-	specWarnAttack	= "Показывать спецпредупреждение, когда Ахун становится уязвим",
-	SubmergeTimer	= "Отсчет времени до исчезновения",
-	EmergeTimer		= "Отсчет времени до появления"
+	Emerged			= "Предупреждение о появлении Ахуна",
+	specWarnAttack	= "Спецпредупреждение об уязвимости Ахуна",
+	SubmergeTimer	= "Таймер до исчезновения",
+	EmergeTimer		= "Таймер до появления"
 })
 
 L:SetMiscLocalization({
@@ -62,13 +62,13 @@ L:SetMiscLocalization({
 L = DBM:GetModLocalization("d287")
 
 L:SetWarningLocalization({
-	specWarnBrew		= "Избавьтесь от варева, прежде чем она бросит вам другое!",
-	specWarnBrewStun	= "СОВЕТ: Вы получили удар, не забудьте выпить варево в следующий раз!"
+	specWarnBrew		= "Избавьтесь от варева до следующего!",
+	specWarnBrewStun	= "Вас оглушили — выпейте варево в следующий раз!"
 })
 
 L:SetOptionLocalization({
-	specWarnBrew		= "Показывать спецпредупреждение для $spell:47376",
-	specWarnBrewStun	= "Показывать спецпредупреждение для $spell:47340"
+	specWarnBrew		= "Спецпредупреждение для $spell:47376",
+	specWarnBrewStun	= "Спецпредупреждение для $spell:47340"
 })
 
 L:SetMiscLocalization({
@@ -85,7 +85,7 @@ L:SetGeneralLocalization({
 })
 
 L:SetOptionLocalization({
-	NormalizeVolume			= "Автоматически нормализовать громкость звукового канала DIALOG, чтобы она соответствовала громкости музыкального звукового канала в зоне Хмельного фестиваля, чтобы он не был таким раздражающе громким.<br/>Если громкость звука музыки не установлена, то громкость будет отключена."
+	NormalizeVolume			= "Автоматически выравнивать громкость канала DIALOG по громкости музыки в зоне Хмельного фестиваля, чтобы он не был таким громким.<br/>Если громкость музыки не задана, звук будет отключён."
 })
 
 -----------------------------
@@ -100,13 +100,13 @@ L:SetGeneralLocalization({
 L:SetWarningLocalization({
 	WarnPhase				= "Фаза %d",
 	warnHorsemanSoldiers	= "Призыв Пульсирующих тыкв",
-	warnHorsemanHead		= "Появилась голова всадника!"
+	warnHorsemanHead		= "Всадник без головы!"
 })
 
 L:SetOptionLocalization({
-	WarnPhase				= "Показывать предупреждение о смене фаз",
-	warnHorsemanSoldiers	= "Показывать предупреждение о призыве Пульсирующих тыкв",
-	warnHorsemanHead		= "Показывать предупреждение о появлении Всадника без головы"
+	WarnPhase				= "Предупреждение о смене фаз",
+	warnHorsemanSoldiers	= "Предупреждение о призыве Пульсирующих тыкв",
+	warnHorsemanHead		= "Предупреждение о появлении Всадника без головы"
 })
 
 L:SetMiscLocalization({
@@ -133,18 +133,18 @@ L:SetGeneralLocalization({
 })
 
 L:SetWarningLocalization({
-	warnTotalAdds	= "Всего появилось зомби с прошлой большой волны: %d",
+	warnTotalAdds	= "Зомби с прошлой большой волны: %d",
 	specWarnWave	= "Большая волна!"
 })
 
 L:SetTimerLocalization{
-	timerWave		= "След. Большая волна"
+	timerWave		= "След. большая волна"
 }
 
 L:SetOptionLocalization({
-	warnTotalAdds	= "Объявлять общее число появившихся аддов между каждой большой волной",
-	specWarnWave	= "Показывать спецпредупреждение, когда начинается большая волна",
-	timerWave		= "Отсчет времени до следующей большой волны"
+	warnTotalAdds	= "Объявлять число аддов между большими волнами",
+	specWarnWave	= "Спецпредупреждение о начале большой волны",
+	timerWave		= "Таймер до следующей большой волны"
 })
 
 L:SetMiscLocalization({
@@ -155,11 +155,11 @@ L:SetMiscLocalization({
 L = DBM:GetModLocalization("EscortQuests")
 
 L:SetGeneralLocalization{
-	name = "Сопровождения NPC",
+	name = "Сопровождение НИП",
 }
 
 L:SetOptionLocalization{
-	Timers = "Показывать таймеры для некоторых заданий, требующих сопровождения NPC"
+	Timers = "Показывать таймеры для некоторых заданий с сопровождением НИП"
 }
 
 
@@ -211,15 +211,15 @@ L:SetMiscLocalization{
 }
 
 L:SetOptionLocalization{
-	WarnEmerge				= "Показывать предупреждение о появлении",
+	WarnEmerge				= "Предупреждение о появлении",
 	WarnEmergeSoon			= "Заранее предупреждать о появлении",
-	WarnSubmerge			= "Показывать предупреждение о закапывании",
+	WarnSubmerge			= "Предупреждение о закапывании",
 	WarnSubmergeSoon		= "Заранее предупреждать о закапывании",
-	TimerEmerge				= "Отсчет времени до появления",
-	TimerSubmerge			= "Отсчет времени до закапывания",
-	WarningTeleportNow		= "Показывать предупреждение для телепортации",
+	TimerEmerge				= "Таймер до появления",
+	TimerSubmerge			= "Таймер до закапывания",
+	WarningTeleportNow		= "Предупреждение о телепортации",
 	WarningTeleportSoon		= "Заранее предупреждать о телепортации",
-	TimerTeleport			= "Отсчет времени до телепортации"
+	TimerTeleport			= "Таймер до телепортации"
 }
 
 --------------------------
@@ -237,8 +237,8 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	warnSplittingBlow			= "Показывать предупреждение о местоположении для $spell:98951",
-	warnEngulfingFlame			= "Показывать предупреждение о местоположении для $spell:99171"
+	warnSplittingBlow			= "Предупреждение о местоположении для $spell:98951",
+	warnEngulfingFlame			= "Предупреждение о местоположении для $spell:99171"
 })
 
 ----------------------------------
@@ -253,7 +253,7 @@ L:SetGeneralLocalization{
 }
 
 L:SetMiscLocalization({
-	Pull		= "За Легион! За Кил'Джедена!"
+	Pull		= "За Легион! За Кил'джедена!"
 })
 
 -- Azuregos (Azshara)
@@ -275,7 +275,7 @@ L:SetGeneralLocalization{
 }
 
 L:SetMiscLocalization({
-	Pull		= "Мир - всего лишь мимолетный сон! Пусть царит КОШМАР!"
+	Pull		= "Мир – это всего лишь мимолетный сон. Пусть правит КОШМАР!"
 })
 
 -- Ysondre (Feralas)
@@ -308,7 +308,7 @@ L:SetGeneralLocalization{
 }
 
 L:SetMiscLocalization({
-	Pull		= "Надежда - это БОЛЕЗНЬ души! Эта земля засохнет и умрет!"
+	Pull		= "Надежда – это БОЛЕЗНЬ души! Эта земля зачахнет и умрет!"
 })
 
 -- Doomwalker (Tanaris)
@@ -360,17 +360,17 @@ L:SetGeneralLocalization({
 
 L:SetWarningLocalization({
 	warnGameOverQuest	= "Заработано %d из %d возможных очков",
-	warnGameOverNoQuest	= "Игра закончилась с общим количеством возможных очков %d",
+	warnGameOverNoQuest	= "Игра окончена. Максимум очков: %d",
 	warnGnoll			= "Гнолл появился",
 	warnHogger			= "Хоггер появился",
 	specWarnHogger		= "Хоггер появился!"
 })
 
 L:SetOptionLocalization({
-	warnGameOver	= "Объявлять максимальное количество очков после завершения игры",
-	warnGnoll		= "Показывать предупреждение о появлении Гнолла",
-	warnHogger		= "Показывать предупреждение о появлении Хоггера",
-	specWarnHogger	= "Показывать спецпредупреждение о появлении Хоггера"
+	warnGameOver	= "Объявлять максимум очков после игры",
+	warnGnoll		= "Предупреждение о появлении Гнолла",
+	warnHogger		= "Предупреждение о появлении Хоггера",
+	specWarnHogger	= "Спецпредупреждение о появлении Хоггера"
 })
 
 ------------------------
@@ -383,7 +383,7 @@ L:SetGeneralLocalization({
 })
 
 L:SetOptionLocalization({
-	SetBubbles			= "Автоматически отключать сообщения в облачках во время $spell:101871<br/>(восстанавливает их после завершения игры)"
+	SetBubbles			= "Автоотключение сообщений в облачках во время $spell:101871<br/>(восстанавливает их после игры)"
 })
 
 ----------------------
@@ -423,8 +423,8 @@ L:SetGeneralLocalization({
 })
 
 L:SetWarningLocalization({
-	specWarnCallPack		= "Призыв стаи - Отбегите на > 40 метров от Лунной волчицы!",
-	specWarnMoonfangCurse	= "Проклятие Лунной волчицы - Отбегите на > 10 метров от Лунной волчицы!"
+	specWarnCallPack		= "Призыв стаи — отбегите на > 40 м. от Лунной волчицы!",
+	specWarnMoonfangCurse	= "Проклятие Лунной волчицы — отбегите на > 10 м. от Лунной волчицы!"
 })
 
 L:SetOptionLocalization({

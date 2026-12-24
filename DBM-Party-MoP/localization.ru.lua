@@ -70,7 +70,7 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	SpecWarnFizzyBubbles	= "Показывать спецпредупреждение, если у Вас отсутствует дебафф $spell:114459",
+	SpecWarnFizzyBubbles	= "Спецпредупреждение об отсутствии $spell:114459",
 	RangeFrame				= DBM_CORE_L.AUTO_RANGE_OPTION_TEXT:format(10, 106546)
 })
 
@@ -96,11 +96,11 @@ L:SetOptionLocalization({
 L= DBM:GetModLocalization(657)
 
 L:SetWarningLocalization({
-	warnRemainingNovice	= "Осталось учеников: %d"
+	warnRemainingNovice	= "Учеников: %d"
 })
 
 L:SetOptionLocalization({
-	warnRemainingNovice	= "Показывать количество оставшихся учеников"
+	warnRemainingNovice	= "Предупреждение об оставшихся учениках"
 })
 
 L:SetMiscLocalization({
@@ -124,7 +124,7 @@ L:SetMiscLocalization({
 L= DBM:GetModLocalization(686)
 
 L:SetOptionLocalization({
-	InfoFrame			= "Показывать инфофрейм для $journal:5827"
+	InfoFrame			= "Инфофрейм для $journal:5827"
 })
 
 -----------------------
@@ -199,7 +199,7 @@ L:SetTimerLocalization({
 })
 
 L:SetOptionLocalization({
-	TimerWave	= "Отсчет времени до следующей волны подкреплений"
+	TimerWave	= "Таймер до следующей волны подкреплений"
 })
 
 L:SetMiscLocalization({
@@ -240,9 +240,9 @@ L:SetWarningLocalization({
 })
 
 L:SetOptionLocalization({
-	SpecWarnGetBoned	= "Показывать спецпредупреждение, если у Вас отсутствует дебафф $spell:113996",
-	SpecWarnDoctor		= "Показывать спецпредупреждение, когда появляется Доктор Теолен Крастинов",
-	InfoFrame			= "Показывать инфофрейм для игроков, на которых отсутствует дебафф $spell:113996"
+	SpecWarnGetBoned	= "Спецпредупреждение об отсутствии $spell:113996",
+	SpecWarnDoctor		= "Спецпредупреждение о появлении Доктора Теолен Крастинов",
+	InfoFrame			= "Инфофрейм об отсутствии $spell:113996"
 })
 
 L:SetMiscLocalization({
