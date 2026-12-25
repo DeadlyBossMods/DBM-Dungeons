@@ -1,3 +1,8 @@
+-- Diablohu(diablohudream@gmail.com)
+-- yleaf(yaroot@gmail.com)
+-- Mini_Dragon(projecteurs@gmail.com)
+-- Yike Xia
+-- Last update: Sep 23 2015, 06:10 UTC@14543
 -- 泰坦重铸时光服-时光2-法师-旺仔芒果/椰奶冻-2026.11.13--
 
 if GetLocale() ~= "zhCN" then return end

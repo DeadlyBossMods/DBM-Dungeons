@@ -1,3 +1,10 @@
+-- Simplified Chinese by Diablohu
+-- http://wow.gamespot.com.cn
+-- Last Update: 12/13/2008
+
+-- author: callmejames @《凤凰之翼》 一区藏宝海湾
+-- commit by: yaroot <yaroot AT gmail.com>
+-- Last Update: 9/16/2010
 -- 泰坦重铸时光服-时光2-法师-旺仔芒果/椰奶冻-2026.11.13--
 
 if GetLocale() ~= "zhCN" then return end

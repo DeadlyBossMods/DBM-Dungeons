@@ -1,3 +1,5 @@
+-- Simplified Chinese by Diablohu(diablohudream@gmail.com)
+-- Last update: 1/4/2013
 -- 泰坦重铸时光服-时光2-法师-旺仔芒果/椰奶冻-2026.11.13--
 
 if GetLocale() ~= "zhCN" then return end
