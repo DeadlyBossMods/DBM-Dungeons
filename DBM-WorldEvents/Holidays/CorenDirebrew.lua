@@ -16,7 +16,7 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then return end
 
 if GetLocale() == "zhCN" then
-	DBM:AddRename(47340, "黑铁美酒女郎的重击")--该法术在中文客户端无译名，强制使用中文名
+	DBM:RegisterAltSpellName(47340, "黑铁美酒女郎的重击")--该法术在中文客户端无译名，强制使用中文名
 end
 
 mod:RegisterEventsInCombat(
