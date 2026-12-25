@@ -2,7 +2,7 @@
 local mod	= DBM:NewMod("d287", "DBM-WorldEvents", 1)
 local L		= mod:GetLocalizedStrings()
 
-mod:SetRevision("20261019224209")
+mod:SetRevision("@file-date-integer@")
 if DBM:IsRetail() then
 	mod:EnableGenericTrash()
 end
