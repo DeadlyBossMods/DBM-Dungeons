@@ -1,3 +1,4 @@
+if DBM:GetTOC() < 120200 then return end
 local mod	= DBM:NewMod("AstalorsAnguish", "DBM-Delves-Midnight", 1)
 
 mod.statTypes = "normal,mythic"
