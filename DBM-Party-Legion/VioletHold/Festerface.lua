@@ -17,9 +17,9 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe an infoframe for oozes remaining, similar to Iron Reaver in HFC
-local specWarnOozes					= mod:NewSpecialWarningSwitch(-12646, "-Healer", nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnBlackBile				= mod:NewSpecialWarningSwitch(-12651, nil, nil, nil, 3, 2, nil, nil, "mobsoon")
-local specWarnOozeGTFO				= mod:NewSpecialWarningMove(202266, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnOozes					= mod:Warning({type = "switch", spellId = -12646, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn-12646switch"})
+local warnBlackBile				= mod:Warning({type = "switch", spellId = -12651, color = 3, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn-12651switch"})
+local warnOozeGTFO				= mod:Warning({type = "move", spellId = 202266, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn202266move"})
 
 local timerOozesCD					= mod:NewNextTimer(51, 201598, nil, nil, nil, 1, nil, nil, nil, 1, 4)
 
@@ -30,19 +30,19 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 201598 then
-		specWarnOozes:Show()
-		specWarnOozes:Play("mobsoon")
+		warnOozes:Show()
+		warnOozes:Play("mobsoon")
 		timerOozesCD:Start()
 	elseif spellId == 201729 then
-		specWarnBlackBile:Show()
-		specWarnBlackBile:Play("mobsoon")
+		warnBlackBile:Show()
+		warnBlackBile:Play("mobsoon")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 202266 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnOozeGTFO:Show()
-		specWarnOozeGTFO:Play("runaway")
+		warnOozeGTFO:Show()
+		warnOozeGTFO:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

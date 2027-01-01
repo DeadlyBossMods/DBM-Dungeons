@@ -13,13 +13,15 @@ mod:RegisterCombat("combat")
 
 DBM:RegisterAltSpellName(472043, DBM_COMMON_L.ADDS)--Rallying Bellow -> Adds
 
-local warnRecklessLeap				= mod:NewCountAnnounce(1283247, 2)
-local warnBladestorm				= mod:NewCountAnnounce(470966, 2, nil, false)
+--Regular Warnings
+local warnRecklessLeap				= mod:Warning({type = "count", spellId = 1283247, color = 1, legacyOption = "announce1283247count"})
+local warnBladestorm				= mod:Warning({type = "count", spellId = 470966, color = 1, optionDefault = false, legacyOption = "announce470966count"})
 
-local specWarnRampage				= mod:NewSpecialWarningCount(467620, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnIntimidatingShout		= mod:NewSpecialWarningCount(1253026, nil, nil, nil, 2, 2, nil, nil, "gathershare")
-local specWarnRallyingBellow		= mod:NewSpecialWarningSwitchCount(472043, nil, nil, nil, 2, 3, nil, nil, "mobsoon")
-local specWarnRecklessLeap			= mod:NewSpecialWarningBlizzYou(1283247, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnRampage				= mod:Warning({type = "count", spellId = 467620, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn467620count"})
+local warnIntimidatingShout		= mod:Warning({type = "count", spellId = 1253026, color = 2, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn1253026count"})
+local warnRallyingBellow		= mod:Warning({type = "switchcount", spellId = 472043, color = 2, special = true, voiceVersion = 3, voice = "mobsoon", legacyOption = "SpecWarn472043switchcount"})
+local warnRecklessLeapBlizzYou			= mod:Warning({type = "blizzyou", spellId = 1283247, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn1283247blizzyou"})
 
 local timerRampageCD				= mod:NewCDCountTimer("d30", 467620, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerIntimidatingShoutCD		= mod:NewCDCountTimer("d45", 1253026, nil, nil, nil, 2, nil, DBM_COMMON_L.MYTHIC_ICON)
@@ -45,11 +47,11 @@ local lastRallyingBellow = 0
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnRampage:SetAlert({210, 556}, "defensive", 2)
+			warnRampage:SetAlert({210, 556}, "defensive", 2)
 		end
-		specWarnIntimidatingShout:SetAlert({211, 213}, "gathershare", 2)
-		specWarnRallyingBellow:SetAlert(215, "mobsoon", 2, 3, 0)
-		specWarnRecklessLeap:SetAlert({212, 214}, "runout", 2, 2, 0)
+		warnIntimidatingShout:SetAlert({211, 213}, "gathershare", 2)
+		warnRallyingBellow:SetAlert(215, "mobsoon", 2, 3, 0)
+		warnRecklessLeapBlizzYou:SetAlert({212, 214}, "runout", 2, 2, 0)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -140,8 +142,8 @@ do
 			if eventType and eventType ~= "bladestorm" and GetTime() - lastRallyingBellow > 5 then
 				lastRallyingBellow = GetTime()
 				self.vb.rallyingBellowCount = self.vb.rallyingBellowCount + 1
-				specWarnRallyingBellow:Show(self.vb.rallyingBellowCount)
-				specWarnRallyingBellow:Play("mobsoon")
+				warnRallyingBellow:Show(self.vb.rallyingBellowCount)
+				warnRallyingBellow:Play("mobsoon")
 				--Bladestorm always begins 4 seconds after rally
 				timerBladestormCD:Start(4, self.vb.bladestormCount)
 			end
@@ -151,15 +153,15 @@ do
 			if finishedEventType and eventCount then
 				if finishedEventType == "rampage" then
 					if self:IsTank() then
-						specWarnRampage:Show(eventCount)
-						specWarnRampage:Play("defensive")
+						warnRampage:Show(eventCount)
+						warnRampage:Play("defensive")
 					end
 				elseif finishedEventType == "intimidatingShout" then
-					specWarnIntimidatingShout:Show(eventCount)
-					specWarnIntimidatingShout:Play("gathershare")
+					warnIntimidatingShout:Show(eventCount)
+					warnIntimidatingShout:Play("gathershare")
 				elseif finishedEventType == "recklessLeap" then
 					warnRecklessLeap:Show(eventCount)
-					specWarnRecklessLeap:Show(eventCount, "runout", 5)
+					warnRecklessLeapBlizzYou:Show(eventCount, "runout", 5)
 				elseif finishedEventType == "bladestorm" then
 					warnBladestorm:Show(eventCount)
 				end

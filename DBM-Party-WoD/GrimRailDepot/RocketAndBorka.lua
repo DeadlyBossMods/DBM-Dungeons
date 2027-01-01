@@ -19,12 +19,14 @@ mod:RegisterEventsInCombat(
 )
 
 --This mod needs an overhaul, but dungeon not likely to re-enter rotation any time soon so problem for another day
-local warnVX18B					= mod:NewCountAnnounce(162500, 2)--Cast twice, 3rd cast is X2101, then repeats
+--Regular Warnings
+local warnVX18B					= mod:Warning({type = "count", spellId = 162500, color = 1, legacyOption = "announce162500count"})--Cast twice, 3rd cast is X2101, then repeats
 
-local specWarnX2101AMissile		= mod:NewSpecialWarningSpell(162407, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Large AOE damage
-local specWarnMadDash			= mod:NewSpecialWarningSpell(161090, nil, nil, nil, 2, 2, nil, nil, "farfromline")--DPS version of this warning
-local specWarnMadDashInterrupt	= mod:NewSpecialWarningMoveTo(161090, nil, nil, nil, 3, 1, nil, nil, "targetyou")--It's actually an interrupt warning for OTHER boss, not caster of this spell
-local specWarnSlam				= mod:NewSpecialWarningCast(162617, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopcast")
+--Special Warnings
+local warnX2101AMissile		= mod:Warning({type = "spell", spellId = 162407, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn162407spell"})--Large AOE damage
+local warnMadDash			= mod:Warning({type = "spell", spellId = 161090, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn161090spell"})--DPS version of this warning
+local warnMadDashInterrupt	= mod:Warning({type = "moveto", spellId = 161090, color = 3, special = true, voiceVersion = 1, voice = "targetyou", legacyOption = "SpecWarn161090moveto"})--It's actually an interrupt warning for OTHER boss, not caster of this spell
+local warnSlam				= mod:Warning({type = "stopcast", spellId = 162617, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn162617cast"})
 
 --local timerVX18BCD				= mod:NewCDTimer(33, 162500, nil, nil, nil, 3)
 --local timerX2101AMissileCD		= mod:NewCDTimer(40, 162407, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.TANK_ICON)
@@ -69,8 +71,8 @@ function mod:SPELL_CAST_START(args)
 --		end
 	elseif spellId == 162407 then
 		self.vb.VXCast = 0
-		specWarnX2101AMissile:Show()
-		specWarnX2101AMissile:Play("aesoon")
+		warnX2101AMissile:Show()
+		warnX2101AMissile:Play("aesoon")
 --		timerX2101AMissileCD:Start()
 	elseif spellId == 161090 then
 		self.vb.SlamCast = 0
@@ -78,18 +80,18 @@ function mod:SPELL_CAST_START(args)
 			getBorkaID(self)
 		end
 		if borkaID and self:IsTanking("player", borkaID, nil, true) then--failsafe 2
-			specWarnMadDashInterrupt:Show(rocketsName)
-			specWarnMadDashInterrupt:Play("targetyou")--bleh voice choice
+			warnMadDashInterrupt:Show(rocketsName)
+			warnMadDashInterrupt:Play("targetyou")--bleh voice choice
 		else
-			specWarnMadDash:Show()
-			specWarnMadDash:Play("farfromline")
+			warnMadDash:Show()
+			warnMadDash:Play("farfromline")
 		end
 --		timerMadDashCD:Start()
 	elseif spellId == 162617 then
 		self.vb.SlamCast = self.vb.SlamCast + 1
-		specWarnSlam:Show()
+		warnSlam:Show()
 		timerSlam:Start()
-		specWarnSlam:Play("stopcast")
+		warnSlam:Play("stopcast")
 --		if self.vb.SlamCast == 2 then
 --			timerSlamCD:Start(30)
 --		else

@@ -22,8 +22,8 @@ else
 		"SPELL_AURA_APPLIED 18267 20800"
 	)
 
-	local warningCurseofWeakness			= mod:NewTargetNoFilterAnnounce(18267, 2)
-	local warningImmolate					= mod:NewTargetNoFilterAnnounce(20800, 2, nil, "Healer|RemoveMagic")
+	local warningCurseofWeakness			= mod:Warning({type = "target", spellId = 18267, color = 1, noFilter = true, legacyOption = "announce18267target"})
+	local warningImmolate					= mod:Warning({type = "target", spellId = 20800, color = 1, optionDefault = "Healer|RemoveMagic", noFilter = true, legacyOption = "announce20800target"})
 
 	local timerCurseofWeaknessCD			= mod:NewAITimer(180, 18267, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 	local timerImmolateCD					= mod:NewAITimer(180, 20800, nil, "Healer|RemoveMagic", nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)

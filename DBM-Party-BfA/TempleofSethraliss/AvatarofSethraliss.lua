@@ -16,9 +16,11 @@ if DBM:IsRestricted() then
 	--TODO: https://www.wowhead.com/ptr/spell=1301963/cleansed has an encounter event ID of 827, but it's not visible in my logs. Healer only message?
 	--TODO, add aura applied sound for https://www.wowhead.com/ptr/spell=1303446/tainted-strike ? depends on frequency of application
 	--NOTE: Most of this bosses abilities are ignored by blizzard timeline and warning API, so DBM has to also ignore the mechanics since they can't be disambiguated
-	local warnCleansed				= mod:NewCountAnnounce(1301963, 1)
+	--Regular Warnings
+	local warnCleansed				= mod:Warning({type = "count", spellId = 1301963, color = 0, legacyOption = "announce1301963count"})
 
-	local specWarnDefilingTaint		= mod:NewSpecialWarningCount(1301202, nil, nil, nil, 1, 2, nil, nil, "phasechange")
+	--Special Warnings
+	local warnDefilingTaint		= mod:Warning({type = "count", spellId = 1301202, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1301202count"})
 
 	local timerStageOne				= mod:NewCDTimer(32.5, 1273408, nil, nil, nil, 6)
 	local timerDefilingTaintCD		= mod:NewCDCountTimer(15, 1301202, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -35,7 +37,7 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnDefilingTaint:SetAlert(828, "phasechange", 2, 2)
+			warnDefilingTaint:SetAlert(828, "phasechange", 2, 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerStageOne:SetTimeline(354, onlyColor)
@@ -100,8 +102,8 @@ if DBM:IsRestricted() then
 			if eventState == 2 then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType == "defilingTaint" and eventCount then
-					specWarnDefilingTaint:Show(eventCount)
-					specWarnDefilingTaint:Play("phasechange")
+					warnDefilingTaint:Show(eventCount)
+					warnDefilingTaint:Play("phasechange")
 				elseif eventType == "stageOne" and eventCount then
 					warnCleansed:Show(eventCount)
 					--warnCleansed:Play("heal")
@@ -121,14 +123,16 @@ else
 	)
 
 	--TODO, work on Cds if adds long enough for more than 1 cast each wave
-	local warnTaint						= mod:NewSpellAnnounce(273677, 2)
-	local warnPulse						= mod:NewSpellAnnounce(268024, 3)
-	local warnLifeForce					= mod:NewSpellAnnounce(274149, 1)
+	--Regular Warnings
+	local warnTaint						= mod:Warning({type = "spell", spellId = 273677, color = 1, legacyOption = "announce273677spell"})
+	local warnPulse						= mod:Warning({type = "spell", spellId = 268024, color = 2, legacyOption = "announce268024spell"})
+	local warnLifeForce					= mod:Warning({type = "spell", spellId = 274149, color = 0, legacyOption = "announce274149spell"})
 
-	local specWarnChainLightning		= mod:NewSpecialWarningInterrupt(268061, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnRainofToads			= mod:NewSpecialWarningSpell(269688, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
-	local specWarnPlague				= mod:NewSpecialWarningDispel(269686, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnSnakeCharm			= mod:NewSpecialWarningDispel(268008, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
+	--Special Warnings
+	local warnChainLightning		= mod:Warning({type = "interrupt", spellId = 268061, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268061interrupt"})
+	local warnRainofToads			= mod:Warning({type = "spell", spellId = 269688, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn269688spell"})
+	local warnPlague				= mod:Warning({type = "dispel", spellId = 269686, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn269686dispel"})
+	local warnSnakeCharm			= mod:Warning({type = "dispel", spellId = 268008, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn268008dispel2"})
 
 	--local timerRainofToadsCD			= mod:NewCDTimer(20, 269688, nil, nil, nil, 1)--More work needed
 	local timerPlague					= mod:NewTargetTimer(10, 269686, nil, "RemoveDisease", nil, 5, nil, DBM_COMMON_L.DISEASE_ICON)
@@ -158,15 +162,15 @@ else
 				DBM.Nameplate:Show(true, args.destGUID, spellId, nil, 15)
 			end
 		elseif spellId == 269686 and self:CheckDispelFilter("disease") then
-			specWarnPlague:Show(args.destName)
-			specWarnPlague:Play("helpdispel")
+			warnPlague:Show(args.destName)
+			warnPlague:Play("helpdispel")
 			timerPlague:Start(args.destName)
 		elseif spellId == 268024 and self:AntiSpam(3, 1) then
 			warnPulse:Show()
 			timerPulseCD:Start()
 		elseif spellId == 268008 and self:AntiSpam(3, 3) and self:CheckDispelFilter("magic") then
-			specWarnSnakeCharm:Show(args.destName)
-			specWarnSnakeCharm:Play("helpdispel")
+			warnSnakeCharm:Show(args.destName)
+			warnSnakeCharm:Play("helpdispel")
 		end
 	end
 
@@ -186,8 +190,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 268061 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnChainLightning:Show(args.sourceName)
-			specWarnChainLightning:Play("kickcast")
+			warnChainLightning:Show(args.sourceName)
+			warnChainLightning:Play("kickcast")
 		end
 	end
 
@@ -204,8 +208,8 @@ else
 
 	function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 		if msg:find("spell:269688") and self:AntiSpam(5, 4) then
-			specWarnRainofToads:Show()
-			specWarnRainofToads:Play("mobsoon")
+			warnRainofToads:Show()
+			warnRainofToads:Play("mobsoon")
 			--timerRainofToadsCD:Start()
 		end
 	end

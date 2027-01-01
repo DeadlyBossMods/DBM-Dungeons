@@ -23,8 +23,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 31422"
 )
 
-local warnFrenzy		= mod:NewSpellAnnounce(37605, 3)
-local warnTimeStop		= mod:NewSpellAnnounce(31422, 3)
+local warnFrenzy		= mod:Warning({type = "spell", spellId = 37605, color = 2, legacyOption = "announce37605spell"})
+local warnTimeStop		= mod:Warning({type = "spell", spellId = 31422, color = 2, legacyOption = "announce31422spell"})
 
 local timerTimeStop		= mod:NewBuffActiveTimer(4, 31422, nil, nil, nil, 3)
 

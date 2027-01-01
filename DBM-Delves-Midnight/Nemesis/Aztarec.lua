@@ -24,18 +24,20 @@ DBM:RegisterAltSpellName(1294963, DBM_COMMON_L.INTERRUPT)--Soul Extinction
 DBM:RegisterAltSpellName(1293825, DBM_COMMON_L.TANKBUSTER)
 DBM:RegisterAltSpellName(1293824, DBM_COMMON_L.DEBUFF)
 
-local warnVoidToxin							= mod:NewCountAnnounce(1293824, 2)--Hardcode Only
-local warnEchoCast							= mod:NewCountAnnounce(1288125, 3)
+--Regular Warnings
+local warnVoidToxin							= mod:Warning({type = "count", spellId = 1293824, color = 1, legacyOption = "announce1293824count"})--Hardcode Only
+local warnEchoCast							= mod:Warning({type = "count", spellId = 1288125, color = 2, legacyOption = "announce1288125count"})
 
+--Special Warnings
 --Memory Game/intermission
-local specWarnSermonofUlatek				= mod:NewSpecialWarningCount(1309375, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnEchoofUlatek					= mod:NewSpecialWarningCount(1288125, nil, nil, nil, 2, 2, nil, nil, "stilldanger")
+local warnSermonofUlatek				= mod:Warning({type = "count", spellId = 1309375, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1309375count"})
+local warnEchoofUlatek					= mod:Warning({type = "begincount", spellId = 1288125, color = 2, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn1288125count"})
 
 --reg Abilities
-local specWarnNoxiousBile					= mod:NewSpecialWarningDodgeCount(1291555, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnSerpentsStrike				= mod:NewSpecialWarningDefensive(1293825, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSoulExtinction				= mod:NewSpecialWarningInterruptCount(1294963, nil, nil, nil, 3, 2, nil, nil, "kickcast")
-local specWarnVenomStorm					= mod:NewSpecialWarningDodgeCount(1309418, nil, nil, nil, 2, 2, nil, nil, "watchwave")
+local warnNoxiousBile					= mod:Warning({type = "dodgecount", spellId = 1291555, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1291555dodgecount"})
+local warnSerpentsStrike				= mod:Warning({type = "defensive", spellId = 1293825, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1293825defensive"})
+local warnSoulExtinction				= mod:Warning({type = "interruptcount", spellId = 1294963, color = 3, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1294963interruptcount"})
+local warnVenomStorm					= mod:Warning({type = "dodgecount", spellId = 1309418, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn1309418dodgecount"})
 
 --All bars need allow double because on mythic difficulty boss clones itself and abilities for clone AND boss both have own bars
 local timerNoxiousBileCD					= mod:NewCDCountTimer("d20.5", 1291555, nil, nil, nil, 3)
@@ -64,11 +66,11 @@ mod.vb.expectedWaves = 5
 local function setFallback(self, dontSetAlerts)
 	--Blizz API fallbacks
 	if not dontSetAlerts then
-		specWarnNoxiousBile:SetAlert({978, 983}, "frontal", 15, 2)
+		warnNoxiousBile:SetAlert({978, 983}, "frontal", 15, 2)
 		warnVoidToxin:SetAlert({979, 984}, "incomingdebuff", 15, 2)
-		specWarnSerpentsStrike:SetAlert({980, 985}, "defensive", 2, 2)
-		specWarnSoulExtinction:SetAlert({981, 986}, "kickcast", 2, 2)
-		specWarnVenomStorm:SetAlert({982, 987}, "watchwave", 2, 2)
+		warnSerpentsStrike:SetAlert({980, 985}, "defensive", 2, 2)
+		warnSoulExtinction:SetAlert({981, 986}, "kickcast", 2, 2)
+		warnVenomStorm:SetAlert({982, 987}, "watchwave", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerNoxiousBileCD:SetTimeline({978, 983}, onlyColor)
@@ -116,8 +118,8 @@ end
 
 function mod:UNIT_SPELLCAST_CHANNEL_START()
 	self.vb.sermonCount = self.vb.sermonCount + 1
-	specWarnSermonofUlatek:Show(self.vb.sermonCount)
-	specWarnSermonofUlatek:Play("phasechange")
+	warnSermonofUlatek:Show(self.vb.sermonCount)
+	warnSermonofUlatek:Play("phasechange")
 	if self.vb.sermonCount == 1 then
 		self.vb.expectedWaves = self:IsMythic() and 5 or 3
 	elseif self.vb.sermonCount == 2 then
@@ -130,15 +132,14 @@ function mod:UNIT_SPELLCAST_CHANNEL_START()
 end
 
 function mod:UNIT_SPELLCAST_CHANNEL_STOP()
-	specWarnEchoofUlatek:Show(self.vb.sermonCount)
-	specWarnEchoofUlatek:Play("stilldanger")
+	warnEchoofUlatek:Show(self.vb.sermonCount)
+	warnEchoofUlatek:Play("stilldanger")
 end
 
 --Needs more work, it's not a fixed count
 function mod:UNIT_SPELLCAST_START()
 	if not self.vb.echoFinished then
 		self.vb.echoCount = self.vb.echoCount + 1
-		---@diagnostic disable-next-line: param-type-mismatch
 		warnEchoCast:Show(self.vb.echoCount .. "/" .. self.vb.expectedWaves)
 		if self.vb.echoCount == self.vb.expectedWaves then
 			self.vb.echoFinished = true
@@ -223,19 +224,19 @@ do
 	local function showTimelineWarning(eventType, eventCount)
 		if not eventType or not eventCount then return end
 		if eventType == "noxiousBile" then
-			specWarnNoxiousBile:Show(eventCount)
-			specWarnNoxiousBile:Play("frontal")
+			warnNoxiousBile:Show(eventCount)
+			warnNoxiousBile:Play("frontal")
 		elseif eventType == "voidToxin" then
 			warnVoidToxin:Show(eventCount)
 		elseif eventType == "serpentsStrike" then
-			specWarnSerpentsStrike:Show()
-			specWarnSerpentsStrike:Play("defensive")
+			warnSerpentsStrike:Show()
+			warnSerpentsStrike:Play("defensive")
 		elseif eventType == "soulExtinction" then
-			specWarnSoulExtinction:Show(L.name, eventCount)
-			specWarnSoulExtinction:Play("kickcast")
+			warnSoulExtinction:Show(L.name, eventCount)
+			warnSoulExtinction:Play("kickcast")
 		elseif eventType == "venomStorm" then
-			specWarnVenomStorm:Show(eventCount)
-			specWarnVenomStorm:Play("watchwave")
+			warnVenomStorm:Show(eventCount)
+			warnVenomStorm:Play("watchwave")
 		end
 	end
 

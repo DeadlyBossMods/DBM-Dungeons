@@ -22,8 +22,8 @@ else
 	)
 
 	--TODO, Change timers to sourcename timers when not AI
-	local warnWingFlap						= mod:NewSpellAnnounce(12882, 2)
-	local warnAcidBreath					= mod:NewSpellAnnounce(12884, 2)
+	local warnWingFlap						= mod:Warning({type = "spell", spellId = 12882, color = 1, legacyOption = "announce12882spell"})
+	local warnAcidBreath					= mod:Warning({type = "spell", spellId = 12884, color = 1, legacyOption = "announce12884spell"})
 
 	local timerWingFlapCD					= mod:NewAITimer(180, 12882, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerAcidBreathCD					= mod:NewAITimer(180, 12884, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)

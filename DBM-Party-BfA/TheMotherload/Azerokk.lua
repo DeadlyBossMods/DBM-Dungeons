@@ -19,16 +19,18 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnRagingGaze				= mod:NewTargetAnnounce(257582, 2)
-local warnPulse						= mod:NewCastAnnounce(258622, 3)
+--Regular Warnings
+local warnRagingGaze				= mod:Warning({type = "target", spellId = 257582, color = 1, legacyOption = "announce257582target"})
+local warnPulse						= mod:Warning({type = "cast", spellId = 258622, color = 2, legacyOption = "announce258622cast"})
 
-local specWarnCallEarthRager		= mod:NewSpecialWarningCount(257593, nil, nil, nil, 1, 2, nil, nil, "bigmob")
-local specWarnRagingGaze			= mod:NewSpecialWarningRun(257582, nil, nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnCallEarthRager		= mod:Warning({type = "count", spellId = 257593, color = 1, special = true, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn257593count"})
+local warnRagingGazeRun			= mod:Warning({type = "run", spellId = 257582, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn257582run"})
 local yellRagingGaze				= mod:NewYell(257582)
-local specWarnInfusion				= mod:NewSpecialWarningSwitchCount(271698, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
---local specWarnResonantPulse		= mod:NewSpecialWarningDodge(258622, nil, nil, nil, 2, 2)
-local specWarnTectonicSmash			= mod:NewSpecialWarningDodgeCount(275907, nil, nil, 2, 1, 15, nil, nil, "frontal")
-local specWarnQuake					= mod:NewSpecialWarningDodge(258627, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnInfusion				= mod:Warning({type = "switchcount", spellId = 271698, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn271698switchcount"})
+--local warnResonantPulse		= mod:Warning({type = "dodge", spellId = 258622, color = 2, special = true, voiceVersion = 2})
+local warnTectonicSmash			= mod:Warning({type = "dodgecount", spellId = 275907, color = 1, special = true, optionVersion = 2, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn275907dodgecount2"})
+local warnQuake					= mod:Warning({type = "dodge", spellId = 258627, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn258627dodge"})
 
 local timerCallEarthragerCD			= mod:NewVarCountTimer("v42.5-44.9", 257593, nil, nil, nil, 1)
 local timerInfusionCD				= mod:NewVarCountTimer("v40.9-45", 271698, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON)--Health based?
@@ -104,8 +106,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 257593 then
 		self.vb.addCount = self.vb.addCount + 1
-		specWarnCallEarthRager:Show(self.vb.addCount)
-		specWarnCallEarthRager:Play("bigmob")
+		warnCallEarthRager:Show(self.vb.addCount)
+		warnCallEarthRager:Play("bigmob")
 		timerCallEarthragerCD:Start(nil, self.vb.addCount+1)
 	elseif spellId == 258622 then
 		self.vb.pulseCount = self.vb.pulseCount + 1
@@ -114,17 +116,17 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 275907 then
 		self.vb.smashCount = self.vb.smashCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTectonicSmash:Show(self.vb.smashCount)
-			specWarnTectonicSmash:Play("frontal")
+			warnTectonicSmash:Show(self.vb.smashCount)
+			warnTectonicSmash:Play("frontal")
 		end
 		timerTectonicSmashCD:Start(nil, self.vb.smashCount+1)
 	elseif spellId == 258627 and self:AntiSpam(3.5, 1) then
-		specWarnQuake:Show()
-		specWarnQuake:Play("watchstep")
+		warnQuake:Show()
+		warnQuake:Play("watchstep")
 	elseif spellId == 271698 and self:AntiSpam(3.5, 2) then
 		self.vb.infusionCount = self.vb.infusionCount + 1
-		specWarnInfusion:Show(self.vb.infusionCount)
-		specWarnInfusion:Play("targetchange")
+		warnInfusion:Show(self.vb.infusionCount)
+		warnInfusion:Play("targetchange")
 		timerInfusionCD:Start(nil, self.vb.infusionCount+1)
 	end
 end
@@ -143,9 +145,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 257582 and self:AntiSpam(3.5, args.destName) then
 		warnRagingGaze:CombinedShow(0.5, args.destName)--In case two adds are up
 		if args:IsPlayer() and self:AntiSpam(3.5, 3) then
-			specWarnRagingGaze:Show()
-			specWarnRagingGaze:Play("justrun")
-			specWarnRagingGaze:ScheduleVoice(1.5, "keepmove")
+			warnRagingGazeRun:Show()
+			warnRagingGazeRun:Play("justrun")
+			warnRagingGazeRun:ScheduleVoice(1.5, "keepmove")
 			yellRagingGaze:Yell()
 		end
 	elseif spellId == 271698 then
@@ -160,8 +162,8 @@ end
 --"Azerite Infusion-271698-npc:129227-000034EF63 = pull:5.2, 40.9, 45.0, 45.0",
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 257596 and self:AntiSpam(3.5, 2) then--Backup
-		specWarnInfusion:Show(self.vb.infusionCount)
-		specWarnInfusion:Play("killmob")
+		warnInfusion:Show(self.vb.infusionCount)
+		warnInfusion:Play("killmob")
 		timerInfusionCD:Start(nil, self.vb.infusionCount+1)
 	end
 end

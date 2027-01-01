@@ -29,16 +29,18 @@ or ability.id = 424795 and type = "applydebuff"
 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --NOTE, timers are obsolete, needs new timers as of June 25th beta patch notes
-local warnRefractingBeam					= mod:NewTargetNoFilterAnnounce(424795, 3)
-local warnSeismicReverberation				= mod:NewTargetNoFilterAnnounce(424889, 3, nil, "RemoveMagic|Tank")
-local warnEarthShield						= mod:NewTargetNoFilterAnnounce(424893, 3, nil, false)
+--Regular Warnings
+local warnRefractingBeam					= mod:Warning({type = "target", spellId = 424795, color = 2, noFilter = true, legacyOption = "announce424795target"})
+local warnSeismicReverberation				= mod:Warning({type = "target", spellId = 424889, color = 2, optionDefault = "RemoveMagic|Tank", noFilter = true, legacyOption = "announce424889target"})
+local warnEarthShield						= mod:Warning({type = "target", spellId = 424893, color = 2, optionDefault = false, noFilter = true, legacyOption = "announce424893target"})
 
-local specWarnRefractingBeam				= mod:NewSpecialWarningYou(424795, nil, nil, nil, 1, 2, nil, nil, "laserrun")
+--Special Warnings
+local warnRefractingBeamYou				= mod:Warning({type = "you", spellId = 424795, color = 1, special = true, voiceVersion = 2, voice = "laserrun", legacyOption = "SpecWarn424795you"})
 local yellRefractingBeam					= mod:NewYell(424795)
-local specWarnEarthShatterer				= mod:NewSpecialWarningCount(424879, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnSeismicSmash					= mod:NewSpecialWarningDefensive(424888, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnVolatileSpike					= mod:NewSpecialWarningCount(424903, nil, nil, nil, 2, 2, nil, nil, "watchstep")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+local warnEarthShatterer				= mod:Warning({type = "count", spellId = 424879, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn424879count"})
+local warnSeismicSmash					= mod:Warning({type = "defensive", spellId = 424888, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn424888defensive"})
+local warnVolatileSpike					= mod:Warning({type = "count", spellId = 424903, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn424903count"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerRefractingBeamCD					= mod:NewCDCountTimer(10.9, 424795, nil, nil, nil, 3)--20 28 alternating
 local timerEarthShattererCD					= mod:NewCDCountTimer(48, 424879, nil, nil, nil, 2, nil, DBM_COMMON_L.MYTHIC_ICON)
@@ -77,8 +79,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 424879 then
 		self.vb.shatterCount = self.vb.shatterCount + 1
-		specWarnEarthShatterer:Show(self.vb.shatterCount)
-		specWarnEarthShatterer:Play("aesoon")
+		warnEarthShatterer:Show(self.vb.shatterCount)
+		warnEarthShatterer:Play("aesoon")
 		timerEarthShattererCD:Start(nil, self.vb.shatterCount+1)
 	elseif spellId == 424888 then
 		self.vb.smashCount = self.vb.smashCount + 1
@@ -88,13 +90,13 @@ function mod:SPELL_CAST_START(args)
 			timerSeismicSmashCD:Start(20, self.vb.smashCount+1)
 		end
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSeismicSmash:Show()
-			specWarnSeismicSmash:Play("defensive")
+			warnSeismicSmash:Show()
+			warnSeismicSmash:Play("defensive")
 		end
 	elseif spellId == 424903 then
 		self.vb.spikeCount = self.vb.spikeCount + 1
-		specWarnVolatileSpike:Show(self.vb.spikeCount)
-		specWarnVolatileSpike:Play("watchstep")
+		warnVolatileSpike:Show(self.vb.spikeCount)
+		warnVolatileSpike:Play("watchstep")
 		if self:IsMythic() then
 			if self.vb.spikeCount % 2 == 0 then
 				timerVolatileSpikeCD:Start(28, self.vb.spikeCount+1)
@@ -137,8 +139,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			warnRefractingBeam:CombinedShow(0.7, args.destName)
 		end
 		if args:IsPlayer() then
-			specWarnRefractingBeam:Show()
-			specWarnRefractingBeam:Play("laserrun")
+			warnRefractingBeamYou:Show()
+			warnRefractingBeamYou:Play("laserrun")
 			yellRefractingBeam:Yell()
 		end
 	elseif spellId == 424889 then
@@ -152,8 +154,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

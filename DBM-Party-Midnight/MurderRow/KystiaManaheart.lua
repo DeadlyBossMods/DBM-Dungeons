@@ -17,9 +17,9 @@ mod:RegisterCombat("combat")
 --NOTE: Chaos Barrage has no event ID, but some wierd spell called "escape" (https://www.wowhead.com/spell=1248184/escape) does
 DBM:RegisterAltSpellName(1253811, DBM_COMMON_L.FRONTAL)--Fel Spray --> Frontal
 DBM:RegisterAltSpellName(1264095, DBM_COMMON_L.INTERRUPTS)--Mirror Images --> Interrupts
-local specWarnMirrorImages					= mod:NewSpecialWarningCount(1264095, nil, nil, nil, 1, 2, nil, nil, "crowdcontrol")
-local specWarnFelSpray						= mod:NewSpecialWarningBlizzTarget(1253811, nil, nil, nil, 2, 2, nil, nil, "frontal")
-local specWarnFelNova						= mod:NewSpecialWarningCount(474240, nil, nil, nil, 2, 3, nil, nil, "watchstep")
+local warnMirrorImages					= mod:Warning({type = "count", spellId = 1264095, color = 1, special = true, voiceVersion = 2, voice = "crowdcontrol", legacyOption = "SpecWarn1264095count"})
+local warnFelSpray						= mod:Warning({type = "blizztarget", spellId = 1253811, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1253811blizztarget"})
+local warnFelNova						= mod:Warning({type = "count", spellId = 474240, color = 2, special = true, voiceVersion = 3, voice = "watchstep", legacyOption = "SpecWarn474240count"})
 
 local timerMirrorImagesCD					= mod:NewCDCountTimer(20.5, 1264095, nil, nil, nil, 1)
 local timerFelSprayCD						= mod:NewCDCountTimer(20.5, 1253811, nil, nil, nil, 3)
@@ -46,9 +46,9 @@ local batchTimerValues = {
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnMirrorImages:SetAlert(120, "crowdcontrol", 3, 2)
-		specWarnFelSpray:SetAlert(122, "frontal", 15, 2)
-		specWarnFelNova:SetAlert(202, "watchstep", 2, 3)
+		warnMirrorImages:SetAlert(120, "crowdcontrol", 3, 2)
+		warnFelSpray:SetAlert(122, "frontal", 15, 2)
+		warnFelNova:SetAlert(202, "watchstep", 2, 3)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerMirrorImagesCD:SetTimeline(120, onlyColor)
@@ -118,13 +118,13 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "felSpray" then
-					specWarnFelSpray:Show(eventCount, "frontal")
+					warnFelSpray:Show(eventCount, "frontal")
 				elseif eventType == "mirrorImages" then
-					specWarnMirrorImages:Show(eventCount)
-					specWarnMirrorImages:Play("crowdcontrol")
+					warnMirrorImages:Show(eventCount)
+					warnMirrorImages:Play("crowdcontrol")
 				elseif eventType == "felNova" then
-					specWarnFelNova:Show(eventCount)
-					specWarnFelNova:Play("watchstep")
+					warnFelNova:Show(eventCount)
+					warnFelNova:Play("watchstep")
 				end
 			end
 		elseif eventState == 3 then

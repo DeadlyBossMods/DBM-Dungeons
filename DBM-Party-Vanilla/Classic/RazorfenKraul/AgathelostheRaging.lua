@@ -22,7 +22,7 @@ else
 	)
 
 	--https://classic.wowhead.com/spell=8555/left-for-dead nani? is wowhead tripping? no mention of this in comments or guides
-	local warningEnrage				= mod:NewTargetNoFilterAnnounce(8269, 2)
+	local warningEnrage				= mod:Warning({type = "target", spellId = 8269, color = 1, noFilter = true, legacyOption = "announce8269target"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(8269) and args:IsDestTypeHostile() then

@@ -13,7 +13,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 149955"
 )
 
-local specWarnDevouringBlackness			= mod:NewSpecialWarningInterrupt(149955, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnDevouringBlackness			= mod:Warning({type = "interrupt", spellId = 149955, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn149955interrupt"})
 
 local timerDevouringBlacknessCD			= mod:NewAITimer(180, 149955, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 
@@ -24,8 +24,8 @@ end
 function mod:SPELL_CAST_START(args)
 	timerDevouringBlacknessCD:Start()
 	if args.spellId == 149955 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDevouringBlackness:Show(args.sourceName)
-		specWarnDevouringBlackness:Play("kickcast")
+		warnDevouringBlackness:Show(args.sourceName)
+		warnDevouringBlackness:Play("kickcast")
 	end
 end
 

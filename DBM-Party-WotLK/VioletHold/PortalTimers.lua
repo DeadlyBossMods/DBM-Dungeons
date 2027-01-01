@@ -12,9 +12,9 @@ mod:RegisterEvents(
 )
 mod.noStatistics = true
 
-local warningPortalNow	= mod:NewAnnounce("WarningPortalNow", 2, 57687)
-local warningPortalSoon	= mod:NewAnnounce("WarningPortalSoon", 1, 57687)
-local warningBossNow	= mod:NewAnnounce("WarningBossNow", 4, 33341)
+local warningPortalNow	= mod:Warning({type = "text", text = "WarningPortalNow", color = 1, icon = 57687})
+local warningPortalSoon	= mod:Warning({type = "text", text = "WarningPortalSoon", color = 0, icon = 57687})
+local warningBossNow	= mod:Warning({type = "text", text = "WarningBossNow", color = 3, icon = 33341})
 
 local timerPortalIn	= mod:NewTimer(122, "TimerPortalIn", 57687, nil, nil, 1)
 

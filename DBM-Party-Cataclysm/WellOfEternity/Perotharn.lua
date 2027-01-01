@@ -18,11 +18,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 105544"
 )
 
-local warnFelFlames			= mod:NewTargetNoFilterAnnounce(108141, 3)
-local warnDecay				= mod:NewTargetNoFilterAnnounce(105544, 3, nil, "Healer")
-local warnFelQuickening		= mod:NewTargetNoFilterAnnounce(104905, 3, nil, "Tank|Healer")
+--Regular Warnings
+local warnFelFlames			= mod:Warning({type = "target", spellId = 108141, color = 2, noFilter = true, legacyOption = "announce108141target"})
+local warnDecay				= mod:Warning({type = "target", spellId = 105544, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce105544target"})
+local warnFelQuickening		= mod:Warning({type = "target", spellId = 104905, color = 2, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce104905target"})
 
-local specWarnFelFlames		= mod:NewSpecialWarningMove(108141, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnFelFlamesMove		= mod:Warning({type = "move", spellId = 108141, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn108141move"})
 
 local timerFelFlamesCD		= mod:NewNextTimer(8.4, 108141, nil, nil, nil, 3)
 local timerDecay			= mod:NewTargetTimer(10, 105544, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -33,8 +35,8 @@ local function showFelFlamesWarning()
 	local targetname = mod:GetBossTarget(55085)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnFelFlames:Show()
-		specWarnFelFlames:Play("watchstep")
+		warnFelFlamesMove:Show()
+		warnFelFlamesMove:Play("watchstep")
 	else
 		warnFelFlames:Show(targetname)
 	end

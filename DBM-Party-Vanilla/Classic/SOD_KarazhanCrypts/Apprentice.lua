@@ -27,7 +27,7 @@ else
 
 	-- Kaigy
 	--"Incendiary Boulder-1222943-npc:238233-00001A42B7 = pull:13.5, 17.8, 19.4, 17.8, 19.4, 17.8, 19.4",
-	local warnBoulder = mod:NewSpellAnnounce(1222943, 2)
+	local warnBoulder = mod:Warning({type = "spell", spellId = 1222943, color = 1, legacyOption = "announce1222943spell"})
 	local timerBoulder = mod:NewNextTimer(17.8, 1222943)
 
 	-- Sairuh
@@ -38,11 +38,11 @@ else
 	-- Dodge or something, I don't seem anything relevant in the log for a GTFO
 	-- 21.03, 71.17
 
-	local warnFreezingField		= mod:NewCastAnnounce(1220882)
+	local warnFreezingField		= mod:Warning({type = "cast", spellId = 1220882, color = 2, legacyOption = "announce1220882cast"})
 	local timerFreezingField	= mod:NewCDTimer(50, 1220882, nil, nil, nil, 2)
 	local timerBlizzard			= mod:NewCDTimer(22.2, 1220862, nil, nil, nil, 3)
 
-	local specWarnGTFO	= mod:NewSpecialWarningGTFO(1220862, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO	= mod:Warning({type = "gtfo", spellId = 1220862, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn1220862gtfo"})
 
 
 	mod.vb.boulderCount = 0
@@ -96,15 +96,15 @@ else
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(1220862) and args:IsPlayer() and self:AntiSpam(3.5, "gtfo") then
-			specWarnGTFO:Show()
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show()
+			warnGTFO:Play("watchfeet")
 		end
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 1220862 and destGUID == UnitGUID("player") and self:AntiSpam(3.5, "gtfo") then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

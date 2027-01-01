@@ -19,14 +19,16 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, Fulminating and succulant lashers after first. Mythic pull logs I have too short
-local warnSpores					= mod:NewSpellAnnounce(236524, 2)
+--Regular Warnings
+local warnSpores					= mod:Warning({type = "spell", spellId = 236524, color = 1, legacyOption = "announce236524spell"})
 
-local specWarnTimberSmash			= mod:NewSpecialWarningDefensive(235751, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnChokingVine			= mod:NewSpecialWarningRun(238598, nil, nil, nil, 4, 2, nil, nil, "runaway")
-local specWarnSucculentSecretion	= mod:NewSpecialWarningMove(240065, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnFulminatingLashers	= mod:NewSpecialWarningSwitch(236527, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnSucculentLashers		= mod:NewSpecialWarningSwitch(236639, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnFixate				= mod:NewSpecialWarningRun(238674, nil, nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnTimberSmash			= mod:Warning({type = "defensive", spellId = 235751, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn235751defensive"})
+local warnChokingVine			= mod:Warning({type = "run", spellId = 238598, color = 4, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn238598run"})
+local warnSucculentSecretion	= mod:Warning({type = "move", spellId = 240065, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn240065move"})
+local warnFulminatingLashers	= mod:Warning({type = "switch", spellId = 236527, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn236527switch"})
+local warnSucculentLashers		= mod:Warning({type = "switch", spellId = 236639, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn236639switch"})
+local warnFixate				= mod:Warning({type = "run", spellId = 238674, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn238674run"})
 local yellFixate					= mod:NewYell(238674)
 
 local timerTimberSmashCD			= mod:NewCDTimer(21.7, 235751, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, 2, 4)
@@ -49,8 +51,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 235751 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTimberSmash:Show()
-			specWarnTimberSmash:Play("carefly")
+			warnTimberSmash:Show()
+			warnTimberSmash:Play("carefly")
 		end
 		timerTimberSmashCD:Start()
 	end
@@ -59,12 +61,12 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 236527 then
-		specWarnFulminatingLashers:Show()
-		specWarnFulminatingLashers:Play("killmob")
+		warnFulminatingLashers:Show()
+		warnFulminatingLashers:Play("killmob")
 		--timerFulminatingLashersCD:Start()
 	elseif spellId == 236639 then
-		specWarnSucculentLashers:Show()
-		specWarnSucculentLashers:Play("killmob")
+		warnSucculentLashers:Show()
+		warnSucculentLashers:Play("killmob")
 		--timerSucculentLashersCD:Start()
 	elseif spellId == 236524 then
 		warnSpores:Show()
@@ -75,24 +77,24 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 238598 and args:IsPlayer() then
-		specWarnChokingVine:Show()
-		specWarnChokingVine:Play("runaway")
+		warnChokingVine:Show()
+		warnChokingVine:Play("runaway")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 240065 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnSucculentSecretion:Show()
-		specWarnSucculentSecretion:Play("runaway")
+		warnSucculentSecretion:Show()
+		warnSucculentSecretion:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:238674") then
-		specWarnFixate:Show()
-		specWarnFixate:Play("justrun")
-		specWarnFixate:ScheduleVoice(1, "keepmove")
+		warnFixate:Show()
+		warnFixate:Play("justrun")
+		warnFixate:ScheduleVoice(1, "keepmove")
 		yellFixate:Yell()
 	end
 end

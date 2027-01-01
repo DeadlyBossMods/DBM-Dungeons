@@ -24,16 +24,18 @@ else
 	)
 
 	--TODO, Add https://www.wowhead.com/spell=21793/twisted-tranquility using right event?
-	local warningEntanglingRoots		= mod:NewTargetNoFilterAnnounce(12747, 2)
-	local warningCorruptForces			= mod:NewSpellAnnounce(21968, 2, nil, false)
+	--Regular Warnings
+	local warningEntanglingRoots		= mod:Warning({type = "target", spellId = 12747, color = 1, noFilter = true, legacyOption = "announce12747target"})
+	local warningCorruptForces			= mod:Warning({type = "spell", spellId = 21968, color = 1, optionDefault = false, legacyOption = "announce21968spell"})
 
-	local specWarnWrath					= mod:NewSpecialWarningInterrupt(21807, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnWrath					= mod:Warning({type = "interrupt", spellId = 21807, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn21807interrupt"})
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(21807) then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnWrath:Show(args.sourceName)
-				specWarnWrath:Play("kickcast")
+				warnWrath:Show(args.sourceName)
+				warnWrath:Play("kickcast")
 			end
 		end
 	end

@@ -40,17 +40,19 @@ else
 	end
 
 	--Only retail, he was reworked in cataclysm, so it'll likely also apply to cataclysm classic
-	local warningPound, specWarnSteamBlast, timerSteamBlastCD, timerPoundCD
+	local warningPound, warnSteamBlast, timerSteamBlastCD, timerPoundCD
 	local warningKnockAway, timerKnockAwayCD
 	if isRetail or isCata then
-		warningPound				= mod:NewTargetNoFilterAnnounce(32346, 2)
+		--Regular Warnings
+		warningPound				= mod:Warning({type = "target", spellId = 32346, color = 1, noFilter = true, legacyOption = "announce32346target"})
 
-		specWarnSteamBlast			= mod:NewSpecialWarningInterrupt(93655, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+		--Special Warnings
+		warnSteamBlast			= mod:Warning({type = "interrupt", spellId = 93655, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn93655interrupt"})
 
 		timerSteamBlastCD			= mod:NewAITimer(180, 93655, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 		timerPoundCD				= mod:NewAITimer(180, 74720, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	else--All Classic Flavors have this (including wrath and maybe cata?
-		warningKnockAway			= mod:NewSpellAnnounce(10101, 2)
+		warningKnockAway			= mod:Warning({type = "spell", spellId = 10101, color = 1, legacyOption = "announce10101spell"})
 
 		timerKnockAwayCD			= mod:NewAITimer(180, 10101, nil, nil, nil, 2)
 	end
@@ -58,7 +60,7 @@ else
 	--Only vanilla and tbc have this
 	local warningActivateBomb
 	if isClassic or isBCC then
-		warningActivateBomb			= mod:NewSpellAnnounce(11518, 2, "133709")
+		warningActivateBomb			= mod:Warning({type = "spell", spellId = 11518, color = 1, icon = "133709", legacyOption = "announce11518spell"})
 	end
 
 	function mod:OnCombatStart(delay)
@@ -74,8 +76,8 @@ else
 		if args.spellId == 93655 then--Doesn't need IsSpell, its only registered on retail
 			timerSteamBlastCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnSteamBlast:Show(args.sourceName)
-				specWarnSteamBlast:Play("kickcast")
+				warnSteamBlast:Show(args.sourceName)
+				warnSteamBlast:Play("kickcast")
 			end
 		end
 	end

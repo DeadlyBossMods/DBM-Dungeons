@@ -15,27 +15,27 @@ mod:RegisterEvents(
 )
 
 --https://www.wowhead.com/guides/spires-of-ascension-shadowlands-dungeon-strategy-guide
---local warnDuelistDash					= mod:NewTargetNoFilterAnnounce(274400, 4)
+--local warnDuelistDash					= mod:Warning({type = "target", spellId = 274400, color = 3, noFilter = true})
 
 --General
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 --Notable Kin-Tara Trash
-local specWarnForswornDoctrine				= mod:NewSpecialWarningInterrupt(317936, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnForswornDoctrineDispel		= mod:NewSpecialWarningDispel(317936, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnBurdenofKnowledge				= mod:NewSpecialWarningInterrupt(317963, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBurdenofKnowledgeDispel		= mod:NewSpecialWarningDispel(317963, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnRebelliousFist				= mod:NewSpecialWarningInterrupt(327413, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnForswornDoctrine				= mod:Warning({type = "interrupt", spellId = 317936, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn317936interrupt"})
+local warnForswornDoctrineDispel		= mod:Warning({type = "dispel", spellId = 317936, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn317936dispel"})
+local warnBurdenofKnowledge				= mod:Warning({type = "interrupt", spellId = 317963, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn317963interrupt"})
+local warnBurdenofKnowledgeDispel		= mod:Warning({type = "dispel", spellId = 317963, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn317963dispel"})
+local warnRebelliousFist				= mod:Warning({type = "interrupt", spellId = 327413, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn327413interrupt"})
 --Notable Ventunax Trash
-local specWarnInsidiousVenomDispel			= mod:NewSpecialWarningDispel(317661, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+local warnInsidiousVenomDispel			= mod:Warning({type = "dispel", spellId = 317661, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn317661dispel"})
 --Notable Oryphrion Trash
-local specWarnGreaterMending				= mod:NewSpecialWarningInterrupt(328295, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDarkPulse						= mod:NewSpecialWarningInterrupt(328137, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnForcedConfession				= mod:NewSpecialWarningInterrupt(328331, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnForcedConfessionDispel		= mod:NewSpecialWarningDispel(328331, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnForcedConfessionYou			= mod:NewSpecialWarningMoveAway(328331, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnGreaterMending				= mod:Warning({type = "interrupt", spellId = 328295, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328295interrupt"})
+local warnDarkPulse						= mod:Warning({type = "interrupt", spellId = 328137, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328137interrupt"})
+local warnForcedConfession				= mod:Warning({type = "interrupt", spellId = 328331, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328331interrupt"})
+local warnForcedConfessionDispel		= mod:Warning({type = "dispel", spellId = 328331, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn328331dispel"})
+local warnForcedConfessionYou			= mod:Warning({type = "moveaway", spellId = 328331, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn328331moveaway"})
 local yellForcedConfession					= mod:NewYell(328331)
 --Unknown Location
-local specCrashingStrike					= mod:NewSpecialWarningDodge(317985, nil, nil, nil, 2, 2, nil, nil, "watchstep")--Forsworn Squad-Leader
+local specCrashingStrike					= mod:Warning({type = "dodge", spellId = 317985, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn317985dodge"})--Forsworn Squad-Leader
 
 --Antispam IDs for this mod: 1 run away, 2 dodge, 3 dispel, 4 incoming damage, 5 you/role
 
@@ -43,23 +43,23 @@ function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 317936 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnForswornDoctrine:Show(args.sourceName)
-		specWarnForswornDoctrine:Play("kickcast")
+		warnForswornDoctrine:Show(args.sourceName)
+		warnForswornDoctrine:Play("kickcast")
 	elseif spellId == 317963 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBurdenofKnowledge:Show(args.sourceName)
-		specWarnBurdenofKnowledge:Play("kickcast")
+		warnBurdenofKnowledge:Show(args.sourceName)
+		warnBurdenofKnowledge:Play("kickcast")
 	elseif spellId == 327413 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRebelliousFist:Show(args.sourceName)
-		specWarnRebelliousFist:Play("kickcast")
+		warnRebelliousFist:Show(args.sourceName)
+		warnRebelliousFist:Play("kickcast")
 	elseif spellId == 328295 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnGreaterMending:Show(args.sourceName)
-		specWarnGreaterMending:Play("kickcast")
+		warnGreaterMending:Show(args.sourceName)
+		warnGreaterMending:Play("kickcast")
 	elseif spellId == 328137 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDarkPulse:Show(args.sourceName)
-		specWarnDarkPulse:Play("kickcast")
+		warnDarkPulse:Show(args.sourceName)
+		warnDarkPulse:Play("kickcast")
 	elseif spellId == 328331 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnForcedConfession:Show(args.sourceName)
-		specWarnForcedConfession:Play("kickcast")
+		warnForcedConfession:Show(args.sourceName)
+		warnForcedConfession:Play("kickcast")
 	elseif spellId == 328331 and self:AntiSpam(3, 2) then
 		specCrashingStrike:Show()
 		specCrashingStrike:Play("watchstep")
@@ -70,25 +70,25 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 317936 and self:AntiSpam(3, 5) then
-		specWarnForswornDoctrineDispel:Show(args.destName)
-		specWarnForswornDoctrineDispel:Play("helpdispel")
+		warnForswornDoctrineDispel:Show(args.destName)
+		warnForswornDoctrineDispel:Play("helpdispel")
 	elseif spellId == 317963 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-		specWarnBurdenofKnowledgeDispel:Show(args.destName)
-		specWarnBurdenofKnowledgeDispel:Play("helpdispel")
+		warnBurdenofKnowledgeDispel:Show(args.destName)
+		warnBurdenofKnowledgeDispel:Play("helpdispel")
 	elseif spellId == 317661 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-		specWarnInsidiousVenomDispel:Show(args.destName)
-		specWarnInsidiousVenomDispel:Play("helpdispel")
+		warnInsidiousVenomDispel:Show(args.destName)
+		warnInsidiousVenomDispel:Play("helpdispel")
 	elseif spellId == 328331 then
 		local dispelWarned = false
-		if self.Options.SpecWarn328331dispel and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-			specWarnForcedConfessionDispel:Show(args.destName)
-			specWarnForcedConfessionDispel:Play("helpdispel")
+		if (warnForcedConfessionDispel.option and self.Options[warnForcedConfessionDispel.option]) and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
+			warnForcedConfessionDispel:Show(args.destName)
+			warnForcedConfessionDispel:Play("helpdispel")
 			dispelWarned = true
 		end
 		if args:IsPlayer() then
 			if not dispelWarned then--If player is a dispeller, they may have already gotten alert to dispel themselves
-				specWarnForcedConfessionYou:Show()
-				specWarnForcedConfessionYou:Play("runout")
+				warnForcedConfessionYou:Show()
+				warnForcedConfessionYou:Play("runout")
 			end
 			yellForcedConfession:Yell()
 		end

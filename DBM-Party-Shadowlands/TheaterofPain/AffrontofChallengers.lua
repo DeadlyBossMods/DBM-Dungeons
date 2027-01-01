@@ -27,26 +27,30 @@ mod:RegisterEventsInCombat(
 --]]
 --Dessia the Decapitator
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(21582))
-local warnMortalStrike					= mod:NewTargetNoFilterAnnounce(320069, 3, nil, "Tank|Healer")
+--Regular Warnings
+local warnMortalStrike					= mod:Warning({type = "target", spellId = 320069, color = 2, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce320069target"})
 
-local specWarnMightySmash				= mod:NewSpecialWarningCount(1215741, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnMightySmash				= mod:Warning({type = "count", spellId = 1215741, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1215741count"})
 
 local timerMightySmashCD				= mod:NewCDCountTimer(15.8, 1215741, nil, nil, nil, 2, nil)--Ultimate
 local timerMortalStrikeCD				= mod:NewCDCountTimer(17, 320069, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--17-21.8--delays happen from specials only
 --Paceran the Virulent
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(21581))
-local specWarnDecayingBreath			= mod:NewSpecialWarningDodgeCount(1215738, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(320180, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnDecayingBreath			= mod:Warning({type = "dodgecount", spellId = 1215738, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn1215738dodgecount"})
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 320180, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn320180gtfo"})
 
 local timerNoxiousSporeCD				= mod:NewCDCountTimer(15.8, 320180, nil, nil, nil, 3)--Ultimate
 local timerDecayingBreathCD				= mod:NewCDCountTimer(14.6, 1215738, nil, nil, nil, 3)--14.6 or 29.9 when casts are skipped due to specials
 --Sathel the Accursed
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(21591))
-local warnSearingDeath					= mod:NewTargetAnnounce(333231, 3)
+--Regular Warnings
+local warnSearingDeath					= mod:Warning({type = "target", spellId = 333231, color = 2, legacyOption = "announce333231target"})
 
-local specWarnSearingDeath				= mod:NewSpecialWarningMoveAway(333231, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnSearingDeathMoveAway				= mod:Warning({type = "moveaway", spellId = 333231, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn333231moveaway"})
 local yellSearingDeath					= mod:NewYell(333231)
-local specWarnWitheringTouch			= mod:NewSpecialWarningDispel(1215600, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+local warnWitheringTouch			= mod:Warning({type = "dispel", spellId = 1215600, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn1215600dispel"})
 
 local timerSearingDeathCD				= mod:NewCDCountTimer(42.5, 333231, nil, nil, nil, 3)--Ultimate
 local timerWitheringTouchCD				= mod:NewVarCountTimer("v17-25.3", 1215600, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)--No clean way to correct so we'll use variance timer
@@ -91,8 +95,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 1215741 then
 		self.vb.smashCount = self.vb.smashCount + 1
-		specWarnMightySmash:Show(self.vb.smashCount)
-		specWarnMightySmash:Play("aesoon")
+		warnMightySmash:Show(self.vb.smashCount)
+		warnMightySmash:Play("aesoon")
 		local timer = self.vb.willCount == 2 and 15.8 or self.vb.willCount == 1 and 29.1 or 43.7
 		timerMightySmashCD:Start(timer, self.vb.smashCount+1, args.sourceGUID)
 		--If < 4.5 seconds remaining on mortal strike, it'll be delayed until after mighty smash
@@ -102,8 +106,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 1215738 then
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnDecayingBreath:Show(self.vb.breathCount)
-		specWarnDecayingBreath:Play("breathsoon")
+		warnDecayingBreath:Show(self.vb.breathCount)
+		warnDecayingBreath:Play("breathsoon")
 		timerDecayingBreathCD:Start(nil, self.vb.breathCount+1, args.sourceGUID)
 	elseif spellId == 320069 then
 		self.vb.mortalStrikeCount = self.vb.mortalStrikeCount + 1
@@ -131,22 +135,22 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnMortalStrike:Show(args.destName)
 	elseif spellId == 333231 then
 		if args:IsPlayer() then
-			specWarnSearingDeath:Show()
-			specWarnSearingDeath:Play("runout")
+			warnSearingDeathMoveAway:Show()
+			warnSearingDeathMoveAway:Play("runout")
 			yellSearingDeath:Yell()
 		else
 			warnSearingDeath:Show(args.destName)
 		end
 	elseif spellId == 1215600 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnWitheringTouch:Show(args.destName)
-		specWarnWitheringTouch:Play("helpdispel")
+		warnWitheringTouch:Show(args.destName)
+		warnWitheringTouch:Play("helpdispel")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 320180 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

@@ -21,7 +21,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 44320"
 )
 
-local specWarnChannel		= mod:NewSpecialWarning("warningFelCrystal", "-Healer", nil, nil, 1, 2, nil, nil, nil, nil, "targetchange")--(-5081, "targetchange")
+local warnChannel		= mod:Warning({type = "text", text = "warningFelCrystal", color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "targetchange"})--(-5081, "targetchange")
 
 local timerChannelCD		= mod:NewTimer(47, "timerFelCrystal", 44320, nil, nil, 1)--(-5081)
 
@@ -31,8 +31,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 44320 then--Mana Rage, triggers right before CHAT_MSG_RAID_BOSS_EMOTE
-		specWarnChannel:Show()
-		specWarnChannel:Play("targetchange")
+		warnChannel:Show()
+		warnChannel:Play("targetchange")
 		timerChannelCD:Start()
 	end
 end

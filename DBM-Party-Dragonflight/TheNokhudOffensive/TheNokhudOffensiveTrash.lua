@@ -24,34 +24,36 @@ mod:RegisterEvents(
 (ability.id = 373395 or ability.id = 387411 or ability.id = 388801 or ability.id = 373395 or ability.id = 383823 or ability.id = 384365 or ability.id = 387440 or ability.id = 384336 or ability.id = 386024) and type = "begincast"
  or (ability.id = 382267 or ability.id = 384476) and type = "cast"
 --]]
-local warnTotemicOverload					= mod:NewCastAnnounce(387145, 3)
-local warnChantoftheDead					= mod:NewCastAnnounce(387614, 3)
-local warnTempest							= mod:NewCastAnnounce(386024, 4)
-local warnDeathBoltVolley					= mod:NewCastAnnounce(387411, 3)
-local warnBloodcurdlingShout				= mod:NewCastAnnounce(373395, 3)
-local warnRallytheClan						= mod:NewCastAnnounce(383823, 4, nil, nil, nil, nil, nil, 3)--Has to be stunned/disrupted
-local warnDisruptiveShout					= mod:NewCastAnnounce(384365, 3)
-local warnStormsurge						= mod:NewCastAnnounce(386694, 3)
-local warnThunderstrike						= mod:NewCastAnnounce(387125, 3, nil, nil, "Tank")
-local warnSwiftStab							= mod:NewCastAnnounce(381683, 3)
-local warnDesecratingRoar					= mod:NewCastAnnounce(387440, 4, nil, nil, nil, nil, nil, 3)--Has to be stunned/disrupted
-local warnRottingWind						= mod:NewCastAnnounce(436841, 3)
-local warnSwiftWind							= mod:NewCastAnnounce(387596, 3)
+--Regular Warnings
+local warnTotemicOverload					= mod:Warning({type = "cast", spellId = 387145, color = 2, legacyOption = "announce387145cast"})
+local warnChantoftheDead					= mod:Warning({type = "cast", spellId = 387614, color = 2, legacyOption = "announce387614cast"})
+local warnTempest							= mod:Warning({type = "cast", spellId = 386024, color = 3, legacyOption = "announce386024cast"})
+local warnDeathBoltVolley					= mod:Warning({type = "cast", spellId = 387411, color = 2, legacyOption = "announce387411cast"})
+local warnBloodcurdlingShout				= mod:Warning({type = "cast", spellId = 373395, color = 2, legacyOption = "announce373395cast"})
+local warnRallytheClan						= mod:Warning({type = "cast", spellId = 383823, color = 3, voiceVersion = 3, legacyOption = "announce383823cast"})--Has to be stunned/disrupted
+local warnDisruptiveShout					= mod:Warning({type = "cast", spellId = 384365, color = 2, legacyOption = "announce384365cast"})
+local warnStormsurge						= mod:Warning({type = "cast", spellId = 386694, color = 2, legacyOption = "announce386694cast"})
+local warnThunderstrike						= mod:Warning({type = "cast", spellId = 387125, color = 2, optionDefault = "Tank", legacyOption = "announce387125cast"})
+local warnSwiftStab							= mod:Warning({type = "cast", spellId = 381683, color = 2, legacyOption = "announce381683cast"})
+local warnDesecratingRoar					= mod:Warning({type = "cast", spellId = 387440, color = 3, voiceVersion = 3, legacyOption = "announce387440cast"})--Has to be stunned/disrupted
+local warnRottingWind						= mod:Warning({type = "cast", spellId = 436841, color = 2, legacyOption = "announce436841cast"})
+local warnSwiftWind							= mod:Warning({type = "cast", spellId = 387596, color = 2, legacyOption = "announce387596cast"})
 
-local specWarnShatterSoul					= mod:NewSpecialWarningMoveTo(395035, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnChainLightning				= mod:NewSpecialWarningMoveAway(387127, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnShatterSoul					= mod:Warning({type = "moveto", spellId = 395035, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn395035moveto"})
+local warnChainLightning				= mod:Warning({type = "moveaway", spellId = 387127, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn387127moveaway"})
 local yellChainLightning					= mod:NewYell(387127)
-local specWarnVehementCharge				= mod:NewSpecialWarningMoveAway(382277, nil, nil, nil, 1, 2, nil, nil, "chargemove")
+local warnVehementCharge				= mod:Warning({type = "moveaway", spellId = 382277, color = 1, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn382277moveaway"})
 local yellVehementCharge					= mod:NewYell(382277)
-local specWarnHuntPrey						= mod:NewSpecialWarningYou(334610, nil, nil, nil, 1, 2, nil, nil, "targetyou")--This might throw duplicate spell alert in debug, that's cause it is in fact used in necrotic wake too
-local specWarnWarStomp						= mod:NewSpecialWarningDodge(384336, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBroadStomp					= mod:NewSpecialWarningDodge(382233, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnRainofArrows					= mod:NewSpecialWarningDodge(384476, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnStormshield					= mod:NewSpecialWarningDispel(386223, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnTempest						= mod:NewSpecialWarningInterrupt(386024, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDeathBoltVolley				= mod:NewSpecialWarningInterrupt(387411, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBloodcurdlingShout			= mod:NewSpecialWarningInterrupt(373395, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDisruptiveShout				= mod:NewSpecialWarningInterrupt(384365, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnHuntPrey						= mod:Warning({type = "you", spellId = 334610, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn334610you"})--This might throw duplicate spell alert in debug, that's cause it is in fact used in necrotic wake too
+local warnWarStomp						= mod:Warning({type = "dodge", spellId = 384336, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn384336dodge"})
+local warnBroadStomp					= mod:Warning({type = "dodge", spellId = 382233, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn382233dodge"})
+local warnRainofArrows					= mod:Warning({type = "dodge", spellId = 384476, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn384476dodge"})
+local warnStormshield					= mod:Warning({type = "dispel", spellId = 386223, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn386223dispel"})
+local warnTempestInterrupt						= mod:Warning({type = "interrupt", spellId = 386024, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn386024interrupt"})
+local warnDeathBoltVolleyInterrupt				= mod:Warning({type = "interrupt", spellId = 387411, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn387411interrupt"})
+local warnBloodcurdlingShoutInterrupt			= mod:Warning({type = "interrupt", spellId = 373395, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn373395interrupt"})
+local warnDisruptiveShoutInterrupt				= mod:Warning({type = "interrupt", spellId = 384365, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn384365interrupt"})
 
 local timerRallytheClanCD					= mod:NewCDNPTimer(20.6, 383823, nil, nil, nil, 5)--20-23
 local timerWarStompCD						= mod:NewCDNPTimer(15.7, 384336, nil, nil, nil, 3)
@@ -78,8 +80,8 @@ function mod:CLTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnChainLightning:Show()
-			specWarnChainLightning:Play("runout")
+			warnChainLightning:Show()
+			warnChainLightning:Play("runout")
 		end
 		yellChainLightning:Yell()
 	end
@@ -92,25 +94,25 @@ function mod:SPELL_CAST_START(args)
 		warnTotemicOverload:Show()
 	elseif spellId == 386024 then
 		timerTempestCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn386024interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTempest:Show(args.sourceName)
-			specWarnTempest:Play("kickcast")
+		if (warnTempestInterrupt.option and self.Options[warnTempestInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTempestInterrupt:Show(args.sourceName)
+			warnTempestInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnTempest:Show()
 		end
 	elseif spellId == 387411 then
 		timerDeathBoltVolleyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn387411interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDeathBoltVolley:Show(args.sourceName)
-			specWarnDeathBoltVolley:Play("kickcast")
+		if (warnDeathBoltVolleyInterrupt.option and self.Options[warnDeathBoltVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDeathBoltVolleyInterrupt:Show(args.sourceName)
+			warnDeathBoltVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDeathBoltVolley:Show()
 		end
 	elseif spellId == 373395 then
 		timerBloodcurdlingShoutCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn373395interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBloodcurdlingShout:Show(args.sourceName)
-			specWarnBloodcurdlingShout:Play("kickcast")
+		if (warnBloodcurdlingShoutInterrupt.option and self.Options[warnBloodcurdlingShoutInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBloodcurdlingShoutInterrupt:Show(args.sourceName)
+			warnBloodcurdlingShoutInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBloodcurdlingShout:Show()
 		end
@@ -128,9 +130,9 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 384365 then
 		timerDisruptingShoutCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn384365interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDisruptiveShout:Show(args.sourceName)
-			specWarnDisruptiveShout:Play("kickcast")
+		if (warnDisruptiveShoutInterrupt.option and self.Options[warnDisruptiveShoutInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDisruptiveShoutInterrupt:Show(args.sourceName)
+			warnDisruptiveShoutInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDisruptiveShout:Show()
 		end
@@ -139,8 +141,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 384336 then
 		timerWarStompCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnWarStomp:Show()
-			specWarnWarStomp:Play("watchstep")
+			warnWarStomp:Show()
+			warnWarStomp:Play("watchstep")
 		end
 	elseif (spellId == 436841 or spellId == 387629) then--387629 is season 1 version, 436841 season 4
 		timerRottingWindCD:Start(nil, args.sourceGUID)
@@ -153,8 +155,8 @@ function mod:SPELL_CAST_START(args)
 			warnSwiftWind:Show()
 		end
 	elseif spellId == 382233 and self:AntiSpam(3, 2) then
-		specWarnBroadStomp:Show()
-		specWarnBroadStomp:Play("shockwave")
+		warnBroadStomp:Show()
+		warnBroadStomp:Play("shockwave")
 	elseif spellId == 387614 and self:AntiSpam(5, 6) then
 		warnChantoftheDead:Show()
 	elseif spellId == 386694 and self:AntiSpam(3, 6) then
@@ -180,14 +182,14 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 384476 then
 		timerRainofArrowsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRainofArrows:Show()
-			specWarnRainofArrows:Play("watchstep")
+			warnRainofArrows:Show()
+			warnRainofArrows:Play("watchstep")
 		end
 	elseif spellId == 382267 then
 		timerVehementChargeCD:Start(nil, args.sourceGUID)
 		if args:IsPlayer() then
-			specWarnVehementCharge:Show()
-			specWarnVehementCharge:Play("chargemove")
+			warnVehementCharge:Show()
+			warnVehementCharge:Play("chargemove")
 			yellVehementCharge:Yell()
 		end
 	end
@@ -197,14 +199,14 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 395035 and args:IsPlayer() then
-		specWarnShatterSoul:Show(L.Soul)
-		specWarnShatterSoul:Play("targetyou")
+		warnShatterSoul:Show(L.Soul)
+		warnShatterSoul:Play("targetyou")
 	elseif spellId == 334610 and args:IsPlayer() and not self:IsTank() and self:AntiSpam(3, 5) then
-		specWarnHuntPrey:Show()
-		specWarnHuntPrey:Play("targetyou")
+		warnHuntPrey:Show()
+		warnHuntPrey:Play("targetyou")
 	elseif spellId == 386223 and args:IsDestTypeHostile() and self:AntiSpam(3, 3) then
-		specWarnStormshield:Show(args.destName)
-		specWarnStormshield:Play("helpdispel")
+		warnStormshield:Show(args.destName)
+		warnStormshield:Play("helpdispel")
 	elseif spellId == 345561 and self:AntiSpam(5, 8) then--Life Link
 		---@diagnostic disable-next-line: dbm-sync-checker
 		teeramod:SendSync("TeeraRP")

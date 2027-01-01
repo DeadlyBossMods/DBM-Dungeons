@@ -26,15 +26,17 @@ mod:RegisterEventsInCombat(
  or (ability.id = 257305 or ability.id = 257314) and type = "applydebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
-local warnPhase						= mod:NewPhaseChangeAnnounce(2, nil, nil, nil, nil, nil, nil, 2)
-local warnBlackPowder				= mod:NewTargetAnnounce(257314, 4)
-local warnCannonBarrage				= mod:NewTargetAnnounce(257305, 3)
-local warnWhirlingDagger			= mod:NewCountAnnounce(413131, 3)
+local warnPhase						= mod:Warning({type = "stagechange", spellId = 0, color = 1, voiceVersion = 2, legacyOption = "announce0stagechange"})
+--Regular Warnings
+local warnBlackPowder				= mod:Warning({type = "target", spellId = 257314, color = 3, legacyOption = "announce257314target"})
+local warnCannonBarrage				= mod:Warning({type = "target", spellId = 257305, color = 2, legacyOption = "announce257305target"})
+local warnWhirlingDagger			= mod:Warning({type = "count", spellId = 413131, color = 2, legacyOption = "announce413131count"})
 
-local specWarnBlackPowder			= mod:NewSpecialWarningRun(257314, nil, nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnBlackPowderRun			= mod:Warning({type = "run", spellId = 257314, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn257314run"})
 local yellBlackPowder				= mod:NewYell(257314)
-local specWarnSwiftwindSaber		= mod:NewSpecialWarningDodge(257278, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-local specWarnCannonBarrage			= mod:NewSpecialWarningDodge(257305, nil, nil, nil, 3, 2, nil, nil, "watchstep")
+local warnSwiftwindSaber		= mod:Warning({type = "dodge", spellId = 257278, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn257278dodge"})
+local warnCannonBarrageDodge			= mod:Warning({type = "dodge", spellId = 257305, color = 3, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn257305dodge"})
 local yellCannonBarrage				= mod:NewYell(257305)
 
 local timerAvastyeCD				= mod:NewCDTimer(13, 257316, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -86,8 +88,8 @@ function mod:SPELL_CAST_START(args)
 			timerWhirlingDaggerCD:Start(13.3, self.vb.daggerCount+1)
 		end
 	elseif spellId == 413145 or spellId == 413147 then--Shadowlands S2 version
-		specWarnSwiftwindSaber:Show()
-		specWarnSwiftwindSaber:Play("watchwave")
+		warnSwiftwindSaber:Show()
+		warnSwiftwindSaber:Play("watchwave")
 		if self:GetStage(3) then
 			timerSwiftwindSaberCD:Start(12.5)--12.5-14
 		else
@@ -113,8 +115,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 			timerAvastyeCD:Start(25.5)--25.5--27
 		end
 --	elseif spellId == 257278 then--Legacy version
---		specWarnSwiftwindSaber:Show()
---		specWarnSwiftwindSaber:Play("watchwave")
+--		warnSwiftwindSaber:Show()
+--		warnSwiftwindSaber:Play("watchwave")
 --		timerSwiftwindSaberCD:Start()
 	end
 end
@@ -124,8 +126,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 257314 and args:IsDestTypePlayer() then
 		warnBlackPowder:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnBlackPowder:Show()
-			specWarnBlackPowder:Play("justrun")
+			warnBlackPowderRun:Show()
+			warnBlackPowderRun:Play("justrun")
 			yellBlackPowder:Yell()
 		end
 	elseif spellId == 257305 then
@@ -133,9 +135,9 @@ function mod:SPELL_AURA_APPLIED(args)
 			warnCannonBarrage:CombinedShow(0.3, args.destName)
 		end
 		if args:IsPlayer() then
-			specWarnCannonBarrage:Show()
-			specWarnCannonBarrage:Play("watchstep")
-			--specWarnCannonBarrage:ScheduleVoice(1.5, "keepmove")
+			warnCannonBarrageDodge:Show()
+			warnCannonBarrageDodge:Play("watchstep")
+			--warnCannonBarrageDodge:ScheduleVoice(1.5, "keepmove")
 			yellCannonBarrage:Yell()
 		else
 			if self:GetStage(1) then--Only one target

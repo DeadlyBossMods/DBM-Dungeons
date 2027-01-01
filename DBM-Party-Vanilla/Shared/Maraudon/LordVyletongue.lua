@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 7964"
 	)
 
-	local warningSmokeBomb				= mod:NewSpellAnnounce(7964, 2)
+	local warningSmokeBomb				= mod:Warning({type = "spell", spellId = 7964, color = 1, legacyOption = "announce7964spell"})
 
 	local timerSmokeBombCD				= mod:NewCDTimer(14.6, 7964, nil, nil, nil, 3)
 

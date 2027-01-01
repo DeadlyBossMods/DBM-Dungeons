@@ -12,10 +12,10 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnVileExpulsion	= mod:NewSpecialWarningCount(269842, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnCleansingLight	= mod:NewSpecialWarningCount(1331874, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnBloodVisages	= mod:NewSpecialWarningCount(269292, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnWaveOfDecay		= mod:NewSpecialWarningCount(1331889, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnVileExpulsion	= mod:Warning({type = "count", spellId = 269842, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnCleansingLight	= mod:Warning({type = "count", spellId = 1331874, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnBloodVisages	= mod:Warning({type = "count", spellId = 269292, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnWaveOfDecay		= mod:Warning({type = "count", spellId = 1331889, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerVileExpulsionCD	= mod:NewCDCountTimer(20.5, 269842, nil, nil, nil, 3)
@@ -39,10 +39,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnVileExpulsion:SetAlert(1218, "placeholder", 2, 2)
-			--specWarnCleansingLight:SetAlert(1219, "placeholder", 2, 2)
-			--specWarnBloodVisages:SetAlert(1220, "placeholder", 2, 2)
-			--specWarnWaveOfDecay:SetAlert(1253, "placeholder", 2, 2)
+			--warnVileExpulsion:SetAlert(1218, "placeholder", 2, 2)
+			--warnCleansingLight:SetAlert(1219, "placeholder", 2, 2)
+			--warnBloodVisages:SetAlert(1220, "placeholder", 2, 2)
+			--warnWaveOfDecay:SetAlert(1253, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -109,12 +109,14 @@ else
 	(ability.id = 269843 or ability.id = 269310) and type = "begincast"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnVisage					= mod:NewAddsLeftAnnounce(-18312, 2, 269692)
+	--Regular Warnings
+	local warnVisage					= mod:Warning({type = "addsleft", spellId = -18312, color = 1, icon = 269692, legacyOption = "announce-18312addsleft"})
 
-	local specWarnBloodVisage			= mod:NewSpecialWarningSwitch(-18312, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnVileExpulsion			= mod:NewSpecialWarningDodge(269843, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-	local specWarnCleansingLight		= mod:NewSpecialWarningSpell(269310, nil, nil, nil, 1, 2, nil, nil, "gathershare")
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(269838, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnBloodVisage			= mod:Warning({type = "switch", spellId = -18312, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-18312switch"})
+	local warnVileExpulsion			= mod:Warning({type = "dodge", spellId = 269843, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn269843dodge"})
+	local warnCleansingLight		= mod:Warning({type = "spell", spellId = 269310, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn269310spell"})
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 269838, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn269838gtfo"})
 
 	local timerBloodVisageCD			= mod:NewCDTimer(15.7, -18312, nil, nil, nil, 1, 269692)
 	local timerVileExpulsionCD			= mod:NewNextTimer(15.7, 269843, nil, nil, nil, 3)
@@ -144,20 +146,20 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 269843 then
-			specWarnVileExpulsion:Show()
-			specWarnVileExpulsion:Play("watchwave")
+			warnVileExpulsion:Show()
+			warnVileExpulsion:Play("watchwave")
 			timerVileExpulsionCD:Start()
 		elseif spellId == 269310 then
-			specWarnCleansingLight:Show()
-			specWarnCleansingLight:Play("gathershare")
+			warnCleansingLight:Show()
+			warnCleansingLight:Play("gathershare")
 			timerCleansingLightCD:Start()
 		end
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 269838 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -172,8 +174,8 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 		if spellId == 272663 and self:AntiSpam(2, 1) then--Blood Clone Cosmetic
-			specWarnBloodVisage:Show()
-			specWarnBloodVisage:Play("killmob")
+			warnBloodVisage:Show()
+			warnBloodVisage:Play("killmob")
 			timerBloodVisageCD:Start(31.5)
 		end
 	end

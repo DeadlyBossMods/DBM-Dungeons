@@ -22,9 +22,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 31467"
 )
 
-local warnArcaneDischarge		= mod:NewSpellAnnounce(38539, 2)
+--Regular Warnings
+local warnArcaneDischarge		= mod:Warning({type = "spell", spellId = 38539, color = 1, legacyOption = "announce38539spell"})
 
-local specwarnTimeLapse			= mod:NewSpecialWarningDispel(31467, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
+--Special Warnings
+local warnTimeLapse			= mod:Warning({type = "dispel", spellId = 31467, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn31467dispel2"})
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(38539, 31472) then
@@ -34,7 +36,7 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 31467 and self:CheckDispelFilter("magic") then
-		specwarnTimeLapse:Show(args.destName)
-		specwarnTimeLapse:Play("dispelnow")
+		warnTimeLapse:Show(args.destName)
+		warnTimeLapse:Play("dispelnow")
 	end
 end

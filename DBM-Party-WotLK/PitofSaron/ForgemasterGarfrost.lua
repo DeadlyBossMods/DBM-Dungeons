@@ -16,13 +16,15 @@ end
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	local warnThrowSaronite					= mod:NewCountAnnounce(1261286, 3)
+	--Regular Warnings
+	local warnThrowSaronite					= mod:Warning({type = "count", spellId = 1261286, color = 2, legacyOption = "announce1261286count"})
 
-	local specWarnOrebreakerYou				= mod:NewSpecialWarningBlizzYou(1261546, nil, nil, nil, 1, 2, nil, nil, "targetyou")--Debuff target
-	local specWarnThrowSaronite				= mod:NewSpecialWarningBlizzYou(1261286, nil, nil, nil, 1, 2, nil, nil, "debuffyou")
-	local specWarnOrebreaker				= mod:NewSpecialWarningDodgeCount(1261546, nil, nil, nil, 2, 2, nil, nil, "watchstep")--The dodge 4-5 seconds after orebreaker debuffs
-	local specWarnCryostomp					= mod:NewSpecialWarningCount(1261847, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnGlacialOverload			= mod:NewSpecialWarningCount(1262029, nil, nil, nil, 2, 12, nil, nil, "breaklos")
+	--Special Warnings
+	local warnOrebreakerYou				= mod:Warning({type = "blizzyou", spellId = 1261546, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn1261546blizzyou"})--Debuff target
+	local warnThrowSaroniteBlizzYou				= mod:Warning({type = "blizzyou", spellId = 1261286, color = 1, special = true, voiceVersion = 2, voice = "debuffyou", legacyOption = "SpecWarn1261286blizzyou"})
+	local warnOrebreaker				= mod:Warning({type = "dodgecount", spellId = 1261546, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1261546dodgecount"})--The dodge 4-5 seconds after orebreaker debuffs
+	local warnCryostomp					= mod:Warning({type = "count", spellId = 1261847, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1261847count"})
+	local warnGlacialOverload			= mod:Warning({type = "count", spellId = 1262029, color = 2, special = true, voiceVersion = 12, voice = "breaklos", legacyOption = "SpecWarn1262029count"})
 
 	local timerOrebreakerCD					= mod:NewCDCountTimer(20.5, 1261546, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerCryostompCD					= mod:NewCDCountTimer(20.5, 1261847, nil, nil, nil, 2)
@@ -48,10 +50,10 @@ if DBM:IsRestricted() then
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Blizz API fallbacks
 		if not dontSetAlerts then
-			specWarnOrebreakerYou:SetAlert(144, "targetyou", 2, 3, 0)
-			specWarnCryostomp:SetAlert(145, "aesoon", 2)
-			specWarnThrowSaronite:SetAlert(146, "debuffyou", 17, 3, 0)
-			specWarnGlacialOverload:SetAlert(147, "breaklos", 12)
+			warnOrebreakerYou:SetAlert(144, "targetyou", 2, 3, 0)
+			warnCryostomp:SetAlert(145, "aesoon", 2)
+			warnThrowSaroniteBlizzYou:SetAlert(146, "debuffyou", 17, 3, 0)
+			warnGlacialOverload:SetAlert(147, "breaklos", 12)
 		end
 		timerOrebreakerCD:SetTimeline(144, onlyColor)
 		timerCryostompCD:SetTimeline(145, onlyColor)
@@ -125,18 +127,18 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "cryostomp" then
-						specWarnCryostomp:Show(eventCount)
-						specWarnCryostomp:Play("aesoon")
+						warnCryostomp:Show(eventCount)
+						warnCryostomp:Play("aesoon")
 					elseif eventType == "saronite" then
 						warnThrowSaronite:Show(eventCount)
-						specWarnThrowSaronite:Show(eventCount, "debuffyou", 4)--Needs extended duration for 2nd target cast around 3.3
+						warnThrowSaroniteBlizzYou:Show(eventCount, "debuffyou", 4)--Needs extended duration for 2nd target cast around 3.3
 					elseif eventType == "glacial" then
-						specWarnGlacialOverload:Show(eventCount)
-						specWarnGlacialOverload:Play("breaklos")
+						warnGlacialOverload:Show(eventCount)
+						warnGlacialOverload:Play("breaklos")
 					elseif eventType == "orebreaker" then
-						specWarnOrebreakerYou:Show(eventCount, "targetyou")
-						specWarnOrebreaker:Schedule(4, eventCount)
-						specWarnOrebreaker:ScheduleVoice(4, "watchstep")
+						warnOrebreakerYou:Show(eventCount, "targetyou")
+						warnOrebreaker:Schedule(4, eventCount)
+						warnOrebreaker:ScheduleVoice(4, "watchstep")
 					end
 				end
 			elseif eventState == 3 then
@@ -155,13 +157,15 @@ else
 		"CHAT_MSG_ADDON"
 	)
 
-	local warnForgeWeapon			= mod:NewSpellAnnounce(68785, 2)
-	local warnDeepFreeze			= mod:NewTargetNoFilterAnnounce(70381, 2)
-	local warnSaroniteRock			= mod:NewTargetAnnounce(68789, 3)
+	--Regular Warnings
+	local warnForgeWeapon			= mod:Warning({type = "spell", spellId = 68785, color = 1, legacyOption = "announce68785spell"})
+	local warnDeepFreeze			= mod:Warning({type = "target", spellId = 70381, color = 1, noFilter = true, legacyOption = "announce70381target"})
+	local warnSaroniteRock			= mod:Warning({type = "target", spellId = 68789, color = 2, legacyOption = "announce68789target"})
 
-	local specWarnSaroniteRock		= mod:NewSpecialWarningYou(68789, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnSaroniteRockYou		= mod:Warning({type = "you", spellId = 68789, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn68789you"})
 	local yellRock					= mod:NewYell(68789)
-	local specWarnPermafrost		= mod:NewSpecialWarningStack(68786, nil, 9, nil, nil, 1, 2, nil, nil, "stackhigh")
+	local warnPermafrost		= mod:Warning({type = "stackyou", spellId = 68786, color = 1, special = true, stacks = 9, voiceVersion = 2, voice = "stackhigh", legacyOption = "SpecWarn68786stack"})
 
 	local timerSaroniteRockCD		= mod:NewCDTimer(15.5, 68789, nil, nil, nil, 3)--15.5-20
 	local timerDeepFreezeCD			= mod:NewCDTimer(19, 70381, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -192,8 +196,8 @@ else
 		if args.spellId == 68786 then
 			local amount = args.amount or 1
 			if amount >= 9 and args:IsPlayer() and self:AntiSpam(5) then --11 stacks is what's needed for achievement, 9 to give you time to clear/dispel
-				specWarnPermafrost:Show(amount)
-				specWarnPermafrost:Play("stackhigh")
+				warnPermafrost:Show(amount)
+				warnPermafrost:Play("stackhigh")
 			end
 		end
 	end
@@ -206,8 +210,8 @@ else
 	function mod:RAID_BOSS_WHISPER(msg)
 		--Commented out string check for now, since it should be the only thing on fight sending RAID_BOSS_WHISPER
 	--	if msg == L.SaroniteRockThrow or msg:match(L.SaroniteRockThrow) then
-			specWarnSaroniteRock:Show()
-			specWarnSaroniteRock:Play("watchstep")
+			warnSaroniteRockYou:Show()
+			warnSaroniteRockYou:Play("watchstep")
 			yellRock:Yell()
 	--	end
 	end

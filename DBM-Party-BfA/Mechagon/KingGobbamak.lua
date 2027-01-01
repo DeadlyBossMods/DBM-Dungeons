@@ -21,15 +21,17 @@ ability.id = 297254 and type = "cast"
  or (ability.id = 297465 or ability.id = 297261) and type = "cast"
 --]]
 --TODO, add nameplate aura for https://ptr.wowhead.com/spell=297318/powered-up if it's on a unit with nameplate
-local warnElectricalCharge			= mod:NewTargetAnnounce(297257, 2)
---local warnGetEm						= mod:NewSpellAnnounce(297465, 2)
+--Regular Warnings
+local warnElectricalCharge			= mod:Warning({type = "target", spellId = 297257, color = 1, legacyOption = "announce297257target"})
+--local warnGetEm						= mod:Warning({type = "spell", spellId = 297465, color = 1})
 
-local specWarnChargedSmash			= mod:NewSpecialWarningCount(297254, nil, nil, nil, 2, 2, nil, nil, "helpsoak")
---local specWarnHowlingFear			= mod:NewSpecialWarningInterrupt(257791, "HasInterrupt", nil, nil, 1, 2)
-local specWarnElectricalCharge		= mod:NewSpecialWarningYou(297257, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnChargedSmash			= mod:Warning({type = "count", spellId = 297254, color = 2, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn297254count"})
+--local warnHowlingFear			= mod:Warning({type = "interrupt", spellId = 257791, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2})
+local warnElectricalChargeYou		= mod:Warning({type = "you", spellId = 297257, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn297257you"})
 local yellElectricalCharge			= mod:NewYell(297257, nil, false)
-local specWarnRumble				= mod:NewSpecialWarningCount(297261, nil, nil, nil, 2, 2, nil, nil, "aesoon")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+local warnRumble				= mod:Warning({type = "count", spellId = 297261, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn297261count"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 --local timerHowlingFearCD			= mod:NewCDTimer(13.4, 257791, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 local timerChargedSmashCD			= mod:NewNextCountTimer(32.7, 297254, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -51,8 +53,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 297254 then
 		self.vb.smashCount = self.vb.smashCount + 1
-		specWarnChargedSmash:Show(self.vb.smashCount)
-		specWarnChargedSmash:Play("helpsoak")
+		warnChargedSmash:Show(self.vb.smashCount)
+		warnChargedSmash:Play("helpsoak")
 		timerChargedSmashCD:Start(nil, self.vb.smashCount+1)
 	end
 end
@@ -64,8 +66,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		--timerGetEmCD:Start()
 	elseif spellId == 297261 then
 		self.vb.rubbleCount = self.vb.rubbleCount + 1
-		specWarnRumble:Show(self.vb.rubbleCount)
-		specWarnRumble:Play("aesoon")
+		warnRumble:Show(self.vb.rubbleCount)
+		warnRumble:Play("aesoon")
 		timerRumbleCD:Start(nil, self.vb.rubbleCount+1)
 	end
 end
@@ -74,8 +76,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 297257 then
 		if args:IsPlayer() then
-			specWarnElectricalCharge:Show()
-			specWarnElectricalCharge:Play("targetyou")
+			warnElectricalChargeYou:Show()
+			warnElectricalChargeYou:Play("targetyou")
 			yellElectricalCharge:Yell()
 		end
 		warnElectricalCharge:CombinedShow(0.5, args.destName)

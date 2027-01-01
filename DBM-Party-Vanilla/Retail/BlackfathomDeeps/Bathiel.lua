@@ -13,7 +13,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 150020"
 )
 
-local warningWaters			= mod:NewSpellAnnounce(150020, 3)
+local warningWaters			= mod:Warning({type = "spell", spellId = 150020, color = 2, legacyOption = "announce150020spell"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 150020 then

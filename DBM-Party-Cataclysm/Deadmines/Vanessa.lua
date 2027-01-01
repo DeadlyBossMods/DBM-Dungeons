@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 92614 92622"
 )
 
-local warnDeflection	= mod:NewSpellAnnounce(92614, 3)
-local warnDeadlyBlades	= mod:NewSpellAnnounce(92622, 3)
+--Regular Warnings
+local warnDeflection	= mod:Warning({type = "spell", spellId = 92614, color = 2, legacyOption = "announce92614spell"})
+local warnDeadlyBlades	= mod:Warning({type = "spell", spellId = 92622, color = 2, legacyOption = "announce92622spell"})
 
-local specWarnDeflection	= mod:NewSpecialWarningReflect(92614, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopattack")
+--Special Warnings
+local warnDeflectionReflect	= mod:Warning({type = "reflect", spellId = 92614, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn92614reflect"})
 
 local timerDeflection	= mod:NewBuffActiveTimer(10, 92614, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerDeadlyBlades	= mod:NewBuffActiveTimer(5, 92622, nil, nil, nil, 3)
@@ -34,9 +36,9 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 92614 then
 		timerDeflection:Start()
-		if self.Options.SpecWarn92614reflect then
-			specWarnDeflection:Show(args.destName)
-			specWarnDeflection:Play("stopattack")
+		if (warnDeflectionReflect.option and self.Options[warnDeflectionReflect.option]) then
+			warnDeflectionReflect:Show(args.destName)
+			warnDeflectionReflect:Play("stopattack")
 		else
 			warnDeflection:Show()
 		end

@@ -34,22 +34,26 @@ mod:RegisterEventsInCombat(
 --General
 ----Announce Brews
 --text, color, icon, optionDefault, optionName, soundOption, spellID
-local warnGoodBrew					= mod:NewAnnounce("warnGoodBrew", 1, 265088, nil, nil, nil, 264605)
-local warnCausticBrew				= mod:NewCastAnnounce(265168, 4)
-local warnCausticBrewOnBoss			= mod:NewTargetNoFilterAnnounce(278467, 1)
+--Regular Warnings
+local warnGoodBrew					= mod:Warning({type = "text", text = "warnGoodBrew", color = 0, spellId = 264605, icon = 265088})
+local warnCausticBrew				= mod:Warning({type = "cast", spellId = 265168, color = 3, legacyOption = "announce265168cast"})
+local warnCausticBrewOnBoss			= mod:Warning({type = "target", spellId = 278467, color = 0, noFilter = true, legacyOption = "announce278467target"})
 
-local specWarnBrewOnBoss			= mod:NewSpecialWarning("specWarnBrewOnBoss", "Tank", nil, nil, 1, 2, nil, nil, nil, nil, "moveboss")
+--Special Warnings
+local warnBrewOnBoss				= mod:Warning({type = "text", text = "specWarnBrewOnBoss", color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss"})
 
 local timerTendingBarCD				= mod:NewNextTimer(8, 264605, nil, nil, nil, 3)
 
 --mod:GroupSpells(264605, 265168)--Group good brew and bad brew with "tending Bar"
 --Jolly
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17025))
-local warnLuckySevens				= mod:NewSpellAnnounce(257117, 1)
+--Regular Warnings
+local warnLuckySevens				= mod:Warning({type = "spell", spellId = 257117, color = 0, legacyOption = "announce257117spell"})
 
-local specWarnCuttingSurge			= mod:NewSpecialWarningDodge(267522, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnWhirlpoolofBlades		= mod:NewSpecialWarningDodge(267533, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(272397, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnCuttingSurge			= mod:Warning({type = "dodge", spellId = 267522, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn267522dodge"})
+local warnWhirlpoolofBlades		= mod:Warning({type = "dodge", spellId = 267533, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn267533dodge"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 272397, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn272397gtfo"})
 
 ----Hostile
 local timerCuttingSurgeCD			= mod:NewCDTimer(22.7, 267522, nil, nil, nil, 3)
@@ -60,10 +64,12 @@ local timerTradeWindsVigorCD		= mod:NewNextTimer(26.7, 281329, nil, nil, nil, 5)
 
 --Raoul
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17023))
-local warnTappedKeg					= mod:NewSpellAnnounce(272884, 1)
+--Regular Warnings
+local warnTappedKeg					= mod:Warning({type = "spell", spellId = 272884, color = 0, legacyOption = "announce272884spell"})
 
-local specWarnBarrelSmash			= mod:NewSpecialWarningRun(256589, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnBlackoutBarrel		= mod:NewSpecialWarningSwitch(258338, "-Healer", nil, 2, 1, 2, nil, nil, "changetarget")
+--Special Warnings
+local warnBarrelSmash			= mod:Warning({type = "run", spellId = 256589, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn256589run"})
+local warnBlackoutBarrel		= mod:Warning({type = "switch", spellId = 258338, color = 1, special = true, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 2, voice = "changetarget", legacyOption = "SpecWarn258338switch2"})
 
 ----Hostile
 local timerBarrelSmashCD			= mod:NewCDTimer(22.9, 256589, nil, "Melee", nil, 3)--22.9-24.5
@@ -72,11 +78,13 @@ local timerBlackoutBarrelCD			= mod:NewCDTimer(46.1, 258338, nil, nil, nil, 3, n
 local timerTappedKegCD				= mod:NewNextTimer(22.3, 272884, nil, nil, nil, 5)
 --Eudora
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17024))
-local warnChainShot					= mod:NewSpellAnnounce(272902, 1)
-local warnPowderShot				= mod:NewTargetNoFilterAnnounce(256979, 3)
+--Regular Warnings
+local warnChainShot					= mod:Warning({type = "spell", spellId = 272902, color = 0, legacyOption = "announce272902spell"})
+local warnPowderShot				= mod:Warning({type = "target", spellId = 256979, color = 2, noFilter = true, legacyOption = "announce256979target"})
 
-local specWarnGrapeShot				= mod:NewSpecialWarningDodge(258381, nil, nil, nil, 3, 2, nil, nil, "stilldanger")
-local specWarnPowderShot			= mod:NewSpecialWarningYou(256979, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnGrapeShot				= mod:Warning({type = "dodge", spellId = 258381, color = 3, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn258381dodge"})
+local warnPowderShotYou			= mod:Warning({type = "you", spellId = 256979, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn256979you"})
 
 ----Hostile
 local timerGrapeShotCD				= mod:NewNextTimer(30.2, 258381, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -134,8 +142,8 @@ end
 function mod:PowderShotTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnPowderShot:Show()
-		specWarnPowderShot:Play("targetyou")
+		warnPowderShotYou:Show()
+		warnPowderShotYou:Play("targetyou")
 	else
 		warnPowderShot:Show(targetname)
 	end
@@ -156,12 +164,12 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 258338 then
-		specWarnBlackoutBarrel:Show()
-		specWarnBlackoutBarrel:Play("changetarget")
+		warnBlackoutBarrel:Show()
+		warnBlackoutBarrel:Play("changetarget")
 		timerBlackoutBarrelCD:Start(nil, args.sourceGUID)
 	elseif spellId == 256589 then
-		specWarnBarrelSmash:Show()
-		specWarnBarrelSmash:Play("justrun")
+		warnBarrelSmash:Show()
+		warnBarrelSmash:Play("justrun")
 		timerBarrelSmashCD:Start(nil, args.sourceGUID)
 	elseif spellId == 257117 then
 		warnLuckySevens:Show()
@@ -170,15 +178,15 @@ function mod:SPELL_CAST_START(args)
 
 		timerTradeWindsVigorCD:Start(nil, args.sourceGUID)
 	elseif spellId == 267522 then
-		specWarnCuttingSurge:Show()
-		specWarnCuttingSurge:Play("chargemove")
+		warnCuttingSurge:Show()
+		warnCuttingSurge:Play("chargemove")
 		timerCuttingSurgeCD:Start(nil, args.sourceGUID)
 	elseif spellId == 272884 then
 		warnTappedKeg:Show()
 		timerTappedKegCD:Start(nil, args.sourceGUID)
 	elseif spellId == 267533 then
-		specWarnWhirlpoolofBlades:Show()
-		specWarnWhirlpoolofBlades:Play("watchstep")
+		warnWhirlpoolofBlades:Show()
+		warnWhirlpoolofBlades:Play("watchstep")
 		timerWhirlpoolofBladesCD:Start(nil, args.sourceGUID)
 	elseif spellId == 272902 then
 		warnChainShot:Show()
@@ -200,8 +208,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 258381 then
-		specWarnGrapeShot:Show()
-		specWarnGrapeShot:Play("stilldanger")
+		warnGrapeShot:Show()
+		warnGrapeShot:Play("stilldanger")
 		timerGrapeShotCD:Start(nil, args.sourceGUID)
 	end
 end
@@ -211,8 +219,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if (spellId == 265085 or spellId == 265056) and self:AntiSpam(3, 2) then
 		local unitId = self:GetUnitIdFromGUID(args.destGUID, true)
 		if unitId and UnitIsEnemy("player", unitId) then
-			specWarnBrewOnBoss:Show(args.destName)
-			specWarnBrewOnBoss:Play("moveboss")
+			warnBrewOnBoss:Show(args.destName)
+			warnBrewOnBoss:Play("moveboss")
 		end
 	elseif spellId == 278467 and self:AntiSpam(3, 2) then
 		local unitId = self:GetUnitIdFromGUID(args.destGUID, true)
@@ -224,8 +232,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 272397 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) and not self:IsTank() then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

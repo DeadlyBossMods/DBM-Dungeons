@@ -15,11 +15,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 93423 93720"
 )
 
-local warnPain				= mod:NewTargetAnnounce(93581, 3)
-local warnWracking			= mod:NewSpellAnnounce(93720, 2)
-local warnArchangel			= mod:NewSpellAnnounce(93757, 4)
+--Regular Warnings
+local warnPain				= mod:Warning({type = "target", spellId = 93581, color = 2, legacyOption = "announce93581target"})
+local warnWracking			= mod:Warning({type = "spell", spellId = 93720, color = 1, legacyOption = "announce93720spell"})
+local warnArchangel			= mod:Warning({type = "spell", spellId = 93757, color = 3, legacyOption = "announce93757spell"})
 
-local specWarnStayExec		= mod:NewSpecialWarningInterrupt(93468, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnStayExec		= mod:Warning({type = "interrupt", spellId = 93468, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn93468interrupt"})
 
 local timerAsphyxiate		= mod:NewCDTimer(45, 93423, nil, nil, nil, 2)
 
@@ -37,8 +39,8 @@ function mod:SPELL_CAST_START(args)
 	if args.spellId == 93757 then
 		warnArchangel:Show()
 	elseif args.spellId == 93468 and self:CheckInterruptFilter(args.sourceGUID, false, true, true) then
-		specWarnStayExec:Show(args.sourceName)
-		specWarnStayExec:Play("kickcast")
+		warnStayExec:Show(args.sourceName)
+		warnStayExec:Play("kickcast")
 	end
 end
 

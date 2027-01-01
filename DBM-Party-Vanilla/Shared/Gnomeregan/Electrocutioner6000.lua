@@ -22,10 +22,12 @@ else
 		"SPELL_CAST_SUCCESS 11084"
 	)
 
-	local warningShock				= mod:NewSpellAnnounce(11084, 2, nil, "Tank|Healer")
+	--Regular Warnings
+	local warningShock				= mod:Warning({type = "spell", spellId = 11084, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce11084spell"})
 
-	local specWarnMegavolt			= mod:NewSpecialWarningInterrupt(11082, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnChainBolt			= mod:NewSpecialWarningInterrupt(11085, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnMegavolt			= mod:Warning({type = "interrupt", spellId = 11082, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn11082interrupt"})
+	local warnChainBolt			= mod:Warning({type = "interrupt", spellId = 11085, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn11085interrupt"})
 
 	local timerMegavoltCD			= mod:NewAITimer(180, 11082, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerChainBoltCD			= mod:NewAITimer(180, 11085, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -41,14 +43,14 @@ else
 		if args:IsSpell(11082) then
 			timerMegavoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnMegavolt:Show(args.sourceName)
-				specWarnMegavolt:Play("kickcast")
+				warnMegavolt:Show(args.sourceName)
+				warnMegavolt:Play("kickcast")
 			end
 		elseif args:IsSpell(11085) then
 			timerChainBoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainBolt:Show(args.sourceName)
-				specWarnChainBolt:Play("kickcast")
+				warnChainBolt:Show(args.sourceName)
+				warnChainBolt:Play("kickcast")
 			end
 		end
 	end

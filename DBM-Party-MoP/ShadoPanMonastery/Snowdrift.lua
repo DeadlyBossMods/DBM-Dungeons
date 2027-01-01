@@ -28,14 +28,16 @@ mod:RegisterEventsInCombat(
 
 --TODO, updated phase 3 detection, old detection invalid now
 --Chi blast warns very spammy. and not useful.
-local warnTornadoKick		= mod:NewSpellAnnounce(106434, 3)
-local warnPhase2			= mod:NewPhaseAnnounce(2)
-local warnChaseDown			= mod:NewTargetAnnounce(118961, 3)--Targeting spell for Tornado Slam (106352)
+local warnTornadoKick		= mod:Warning({type = "spell", spellId = 106434, color = 2, legacyOption = "announce106434spell"})
+local warnPhase2			= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnChaseDown			= mod:Warning({type = "target", spellId = 118961, color = 2, legacyOption = "announce118961target"})--Targeting spell for Tornado Slam (106352)
 -- phase3 ability not found yet.
-local warnPhase3			= mod:NewPhaseAnnounce(3)
+--Regular Warnings
+local warnPhase3			= mod:Warning({type = "stage", spellId = 3, color = 1, legacyOption = "announce3stage"})
 
-local specWarnFists			= mod:NewSpecialWarningDodge(106853, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnChaseDown		= mod:NewSpecialWarningYou(118961, nil, nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnFists			= mod:Warning({type = "dodge", spellId = 106853, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn106853dodge"})
+local warnChaseDownYou		= mod:Warning({type = "you", spellId = 118961, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn118961you"})
 
 local timerFistsOfFuryCD	= mod:NewCDTimer(23, 106853, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Not enough data to really verify this
 local timerTornadoKickCD	= mod:NewCDTimer(32, 106434, nil, nil, nil, 2)--Or this
@@ -51,8 +53,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerChaseDown:Start(args.destName)
 --		timerChaseDownCD:Start()
 		if args:IsPlayer() then
-			specWarnChaseDown:Show()
-			specWarnChaseDown:Play("justrun")
+			warnChaseDownYou:Show()
+			warnChaseDownYou:Play("justrun")
 		else
 			warnChaseDown:Show(args.destName)
 		end
@@ -67,8 +69,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 106853 then
-		specWarnFists:Show()
-		specWarnFists:Play("shockwave")
+		warnFists:Show()
+		warnFists:Play("shockwave")
 		timerFistsOfFuryCD:Start()
 	elseif args.spellId == 106434 then
 		warnTornadoKick:Show()

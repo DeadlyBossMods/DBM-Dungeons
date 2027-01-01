@@ -33,33 +33,35 @@ mod:RegisterEvents(
 ability.id = 427342 and (type = "removebuff" or type = "cast")
 --]]
 --All normal Trash
-local warnThunderclap						= mod:NewSpellAnnounce(448492, 2)
-local warnPotShot							= mod:NewYouAnnounce(462859, 3)
-local warnMortalStrike						= mod:NewStackAnnounce(426964, 2, nil, "Tank|Healer")
-local warnBurstofLight						= mod:NewCastAnnounce(427601, 4)--SUPER obvious so doesn't need a special warning for now i think
-local warnGreaterHeal						= mod:NewCastAnnounce(427356, 3)--High Prio Interrupt
-local warnDefend							= mod:NewSpellAnnounce(427342, 4, nil, nil, nil, nil, nil, 3)
-local warnPounce							= mod:NewCastAnnounce(446776, 3, nil, nil, false, nil, nil, 3)
-local warnHeatWave							= mod:NewCastAnnounce(427897, 3)
-local warnSacredToll						= mod:NewCastAnnounce(448791, 3)
-local warnLightExpulsion					= mod:NewCastAnnounce(435156, 3)--On death spell, no CD
-local warnBlazingStrike						= mod:NewCastAnnounce(435165, 3, nil, nil, "Tank|Healer")
-local warnSealofFlame						= mod:NewCastAnnounce(427950, 3)
-local warnImpale							= mod:NewTargetNoFilterAnnounce(427621, 3, nil, "Healer|RemoveBleed")
-local warnPurification						= mod:NewTargetNoFilterAnnounce(448787, 4, nil, "Healer")
-local warnReflectiveShield					= mod:NewTargetNoFilterAnnounce(464240, 3)
+--Regular Warnings
+local warnThunderclap						= mod:Warning({type = "spell", spellId = 448492, color = 1, legacyOption = "announce448492spell"})
+local warnPotShot							= mod:Warning({type = "you", spellId = 462859, color = 2, legacyOption = "announce462859you"})
+local warnMortalStrike						= mod:Warning({type = "stack", spellId = 426964, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce426964stack"})
+local warnBurstofLight						= mod:Warning({type = "cast", spellId = 427601, color = 3, legacyOption = "announce427601cast"})--SUPER obvious so doesn't need a special warning for now i think
+local warnGreaterHeal						= mod:Warning({type = "cast", spellId = 427356, color = 2, legacyOption = "announce427356cast"})--High Prio Interrupt
+local warnDefend							= mod:Warning({type = "spell", spellId = 427342, color = 3, voiceVersion = 3, legacyOption = "announce427342spell"})
+local warnPounce							= mod:Warning({type = "cast", spellId = 446776, color = 2, optionDefault = false, voiceVersion = 3, legacyOption = "announce446776cast"})
+local warnHeatWave							= mod:Warning({type = "cast", spellId = 427897, color = 2, legacyOption = "announce427897cast"})
+local warnSacredToll						= mod:Warning({type = "cast", spellId = 448791, color = 2, legacyOption = "announce448791cast"})
+local warnLightExpulsion					= mod:Warning({type = "cast", spellId = 435156, color = 2, legacyOption = "announce435156cast"})--On death spell, no CD
+local warnBlazingStrike						= mod:Warning({type = "cast", spellId = 435165, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce435165cast"})
+local warnSealofFlame						= mod:Warning({type = "cast", spellId = 427950, color = 2, legacyOption = "announce427950cast"})
+local warnImpale							= mod:Warning({type = "target", spellId = 427621, color = 2, optionDefault = "Healer|RemoveBleed", noFilter = true, legacyOption = "announce427621target"})
+local warnPurification						= mod:Warning({type = "target", spellId = 448787, color = 3, optionDefault = "Healer", noFilter = true, legacyOption = "announce448787target"})
+local warnReflectiveShield					= mod:Warning({type = "target", spellId = 464240, color = 2, noFilter = true, legacyOption = "announce464240target"})
 
-local specWarnDisruptingShout				= mod:NewSpecialWarningCast(427609, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopcast")
-local specWarnCaltrops						= mod:NewSpecialWarningDodge(453458, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFlamestrike					= mod:NewSpecialWarningDodge(427484, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnPurification					= mod:NewSpecialWarningYou(448787, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnShieldSlam					= mod:NewSpecialWarningDefensive(448485, nil, nil, nil, 1, 2, nil, nil, "carefly")
+--Special Warnings
+local warnDisruptingShout				= mod:Warning({type = "stopcast", spellId = 427609, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn427609cast"})
+local warnCaltrops						= mod:Warning({type = "dodge", spellId = 453458, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn453458dodge"})
+local warnFlamestrike					= mod:Warning({type = "dodge", spellId = 427484, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn427484dodge"})
+local warnPurificationYou					= mod:Warning({type = "you", spellId = 448787, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn448787you"})
+local warnShieldSlam					= mod:Warning({type = "defensive", spellId = 448485, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn448485defensive"})
 --local yellChainLightning					= mod:NewYell(387127)
-local specWarnGreaterHeal					= mod:NewSpecialWarningInterrupt(427356, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHolySmite						= mod:NewSpecialWarningInterrupt(427357, false, nil, 2, 1, 2, nil, nil, "kickcast")--Off by default so as not to interfere with greater heal
-local specWarnFireballVolley				= mod:NewSpecialWarningInterrupt(444743, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTemplarsWrath					= mod:NewSpecialWarningDispel(444728, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(424430, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGreaterHealInterrupt					= mod:Warning({type = "interrupt", spellId = 427356, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427356interrupt"})
+local warnHolySmite						= mod:Warning({type = "interrupt", spellId = 427357, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427357interrupt2"})--Off by default so as not to interfere with greater heal
+local warnFireballVolley				= mod:Warning({type = "interrupt", spellId = 444743, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn444743interrupt"})
+local warnTemplarsWrath					= mod:Warning({type = "dispel", spellId = 444728, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn444728dispel"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 424430, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn424430gtfo"})
 
 local timerCaltropsCD						= mod:NewCDNPTimer(26.6, 453458, nil, nil, nil, 3)--S3 updated
 local timerFlamestrikeCD					= mod:NewCDNPTimer(22.6, 427484, nil, nil, nil, 3)
@@ -86,23 +88,23 @@ local timerBlazingStrikeCD					= mod:NewCDNPTimer(13.4, 435165, nil, nil, nil, 5
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(27840))
 --Sergeant Shaynemail
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(27825))
-local specWarnBrutalSmash					= mod:NewSpecialWarningDodge(424621, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnLungingStrike					= mod:NewSpecialWarningMoveAway(424423, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnBrutalSmash					= mod:Warning({type = "dodge", spellId = 424621, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn424621dodge"})
+local warnLungingStrike					= mod:Warning({type = "moveaway", spellId = 424423, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn424423moveaway"})
 
 local timerBrutalSmashCD					= mod:NewCDTimer(29.2, 424621, nil, nil, nil, 3)--Using full timer instead of nameplate only so we can cleaner update it
 local timerLungingStrikeCD					= mod:NewCDTimer(14.5, 424423, nil, nil, nil, 3)
 --Elaena Emberlanz
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(27828))
-local specWarnHolyRadiance					= mod:NewSpecialWarningSpell(424431, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnDivineJudgement				= mod:NewSpecialWarningDefensive(448515, nil, nil, nil, 2, 2, nil, nil, "defensive")
+local warnHolyRadiance					= mod:Warning({type = "spell", spellId = 424431, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn424431spell"})
+local warnDivineJudgement				= mod:Warning({type = "defensive", spellId = 448515, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn448515defensive"})
 
 local timerHolyRadianceCD					= mod:NewCDTimer(25.5, 424431, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
 local timerDivineJudgementCD				= mod:NewCDTimer(14.6, 448515, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 
 --Taener Duelmal
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(27831))
-local specWarnEmberStorm					= mod:NewSpecialWarningDodge(424462, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCinderblast					= mod:NewSpecialWarningInterrupt(424420, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--No longer cast in 11.2? nothing on WCL
+local warnEmberStorm					= mod:Warning({type = "dodge", spellId = 424462, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn424462dodge"})
+local warnCinderblast					= mod:Warning({type = "interrupt", spellId = 424420, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn424420interrupt"})--No longer cast in 11.2? nothing on WCL
 
 local timerEmberStormCD						= mod:NewCDTimer(24.3, 424462, nil, nil, nil, 3)--24.3-40
 local timerCinderblastCD					= mod:NewCDTimer(15.6, 424420, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--Can be MASSIVE delayed by cinderstorm or just rng
@@ -123,8 +125,8 @@ end
 function mod:Purtarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnPurification:Show()
-		specWarnPurification:Play("targetyou")
+		warnPurificationYou:Show()
+		warnPurificationYou:Play("targetyou")
 	else
 		warnPurification:Show(targetname)
 	end
@@ -137,52 +139,52 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 424621 then
 		timerBrutalSmashCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBrutalSmash:Show()
-			specWarnBrutalSmash:Play("watchstep")
+			warnBrutalSmash:Show()
+			warnBrutalSmash:Play("watchstep")
 		end
 	elseif spellId == 427356 then
-		if self.Options.SpecWarn427356interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnGreaterHeal:Show(args.sourceName)
-			specWarnGreaterHeal:Play("kickcast")
+		if (warnGreaterHealInterrupt.option and self.Options[warnGreaterHealInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnGreaterHealInterrupt:Show(args.sourceName)
+			warnGreaterHealInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnGreaterHeal:Show()
 		end
 	elseif spellId == 427357 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHolySmite:Show(args.sourceName)
-		specWarnHolySmite:Play("kickcast")
+		warnHolySmite:Show(args.sourceName)
+		warnHolySmite:Play("kickcast")
 	elseif spellId == 424462 then
 		timerEmberStormCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnEmberStorm:Show()
-			specWarnEmberStorm:Play("watchstep")
+			warnEmberStorm:Show()
+			warnEmberStorm:Play("watchstep")
 		end
 	elseif spellId == 424423 then
 		timerLungingStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnLungingStrike:Show()
-			specWarnLungingStrike:Play("scatter")
+			warnLungingStrike:Show()
+			warnLungingStrike:Play("scatter")
 		end
 	elseif spellId == 424431 then
 		timerHolyRadianceCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnHolyRadiance:Show()
-			specWarnHolyRadiance:Play("aesoon")
+			warnHolyRadiance:Show()
+			warnHolyRadiance:Play("aesoon")
 		end
 	elseif spellId == 448515 then
 		timerDivineJudgementCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnDivineJudgement:Show()
-			specWarnDivineJudgement:Play("defensive")
+			warnDivineJudgement:Show()
+			warnDivineJudgement:Play("defensive")
 		end
 	elseif spellId == 424420 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCinderblast:Show(args.sourceName)
-			specWarnCinderblast:Play("kickcast")
+			warnCinderblast:Show(args.sourceName)
+			warnCinderblast:Play("kickcast")
 		end
 	elseif spellId == 427484 then
 		if self:AntiSpam(3, 2) then
-			specWarnFlamestrike:Show()
-			specWarnFlamestrike:Play("watchstep")
+			warnFlamestrike:Show()
+			warnFlamestrike:Play("watchstep")
 		end
 	elseif spellId == 427601 then
 		if self:AntiSpam(3, 6) then
@@ -191,8 +193,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 427609 then
 		timerDisruptingShoutCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnDisruptingShout:Show()
-			specWarnDisruptingShout:Play("stopcast")
+			warnDisruptingShout:Show()
+			warnDisruptingShout:Play("stopcast")
 		end
 	elseif spellId == 462859 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "Pottarget", 0.1, 8)
@@ -206,8 +208,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 448485 then
 		timerShieldSlamCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnShieldSlam:Show()
-			specWarnShieldSlam:Play("carefly")
+			warnShieldSlam:Show()
+			warnShieldSlam:Play("carefly")
 		end
 	elseif spellId == 448492 then
 		timerThunderclapCD:Start(nil, args.sourceGUID)
@@ -236,8 +238,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 444743 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFireballVolley:Show(args.sourceName)
-			specWarnFireballVolley:Play("kickcast")
+			warnFireballVolley:Show(args.sourceName)
+			warnFireballVolley:Play("kickcast")
 		end
 	elseif spellId == 435165 then
 		timerBlazingStrikeCD:Start(nil, args.sourceGUID)
@@ -258,8 +260,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 453458 then
 		timerCaltropsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnCaltrops:Show()
-			specWarnCaltrops:Play("watchstep")
+			warnCaltrops:Show()
+			warnCaltrops:Play("watchstep")
 		end
 	elseif spellId == 427484 then
 		timerFlamestrikeCD:Start(18.5, args.sourceGUID)--23-4.5
@@ -313,13 +315,13 @@ function mod:SPELL_AURA_APPLIED(args)
 			warnMortalStrike:Show(args.destName, amount)
 		end
 	elseif spellId == 424430 and args:IsPlayer() and self:AntiSpam(3, 8) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 427621 then
 		warnImpale:CombinedShow(0.5, args.destName)
 	elseif spellId == 444728 and args:IsDestTypeHostile() and self:AntiSpam(3, 3) then
-		specWarnTemplarsWrath:Show(args.destName)
-		specWarnTemplarsWrath:Play("dispelboss")
+		warnTemplarsWrath:Show(args.destName)
+		warnTemplarsWrath:Play("dispelboss")
 	elseif spellId == 424419 then--Warcry from Captain Dailcry
 		local cid = self:GetCIDFromGUID(args.destGUID)
 		if cid == 211291 or cid == 239836 then--sergeant-shaynemail (boss/trash)

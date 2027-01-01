@@ -23,13 +23,15 @@ mod:RegisterEventsInCombat(
 ability.id = 285440 and type = "begincast"
  or (ability.id = 285454 or ability.id = 294855 or ability.id = 294853 or ability.id = 292332) and type = "cast"
 --]]
-local warnDiscomBomb				= mod:NewCountAnnounce(285454, 2)
-local warnSelfTrimmingHedge			= mod:NewCountAnnounce(294954, 2)
-local warnPlant						= mod:NewCountAnnounce(294853, 2)
+--Regular Warnings
+local warnDiscomBomb				= mod:Warning({type = "count", spellId = 285454, color = 1, legacyOption = "announce285454count"})
+local warnSelfTrimmingHedge			= mod:Warning({type = "count", spellId = 294954, color = 1, legacyOption = "announce294954count"})
+local warnPlant						= mod:Warning({type = "count", spellId = 294853, color = 1, legacyOption = "announce294853count"})
 
-local specWarnFlameCannon			= mod:NewSpecialWarningCount(285440, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnDiscomBomb			= mod:NewSpecialWarningDispel(285454, "RemoveMagic", nil, nil, 2, 2, nil, nil, "helpdispel")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnFlameCannon			= mod:Warning({type = "count", spellId = 285440, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn285440count"})
+local warnDiscomBombDispel			= mod:Warning({type = "dispel", spellId = 285454, color = 2, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn285454dispel"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerDiscomBombCD				= mod:NewNextCountTimer(20.6, 285454, nil, nil, nil, 3)
 local timerFlameCannonCD			= mod:NewCDCountTimer(47.4, 285440, nil, nil, nil, 2)
@@ -56,8 +58,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 285440 then
 		self.vb.cannonCount = self.vb.cannonCount + 1
-		specWarnFlameCannon:Show(self.vb.cannonCount)
-		specWarnFlameCannon:Play("aesoon")
+		warnFlameCannon:Show(self.vb.cannonCount)
+		warnFlameCannon:Play("aesoon")
 		timerFlameCannonCD:Start(nil, self.vb.cannonCount+1)
 	end
 end
@@ -83,7 +85,7 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 285460 and self:CheckDispelFilter("magic") then
-		specWarnDiscomBomb:Show(args.destName)
-		specWarnDiscomBomb:Play("helpdispel")
+		warnDiscomBombDispel:Show(args.destName)
+		warnDiscomBombDispel:Play("helpdispel")
 	end
 end

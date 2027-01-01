@@ -28,15 +28,17 @@ mod:RegisterEventsInCombat(
  or ability.id = 444034 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
---local warnLightningDash					= mod:NewTargetNoFilterAnnounce(419870, 3)
---local warnStormheart						= mod:NewCountAnnounce(444324, 3)
+--Regular Warnings
+--local warnLightningDash					= mod:Warning({type = "target", spellId = 419870, color = 2, noFilter = true, legacyOption = "announce419870target"})
+--local warnStormheart						= mod:Warning({type = "count", spellId = 444324, color = 2, legacyOption = "announce444324count"})
 
-local specWarnLightningTorrent				= mod:NewSpecialWarningDodgeCount(444123, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-local specWarnLightningDash					= mod:NewSpecialWarningDodgeCount(419870, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-local specWarnCrashingThunder				= mod:NewSpecialWarningDodgeCount(1214325, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnWildLightning					= mod:NewSpecialWarningDodgeCount(474018, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnLightningTorrent				= mod:Warning({type = "dodgecount", spellId = 444123, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn444123dodgecount"})
+local warnLightningDashDodgeCount					= mod:Warning({type = "dodgecount", spellId = 419870, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn419870dodgecount"})
+local warnCrashingThunder				= mod:Warning({type = "dodgecount", spellId = 1214325, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1214325dodgecount"})
+local warnWildLightning					= mod:Warning({type = "dodgecount", spellId = 474018, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn474018dodgecount"})
 --local yellSLightningDash					= mod:NewYell(419870)
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerLightningTorrentCD				= mod:NewNextCountTimer(55.9, 444123, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
 local timerLightningTorrent					= mod:NewCastTimer(19, 444034, nil, nil, nil, 5, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -74,16 +76,16 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 419870 then
 		self.vb.dashCount = self.vb.dashCount + 1
-		specWarnLightningDash:Show(self.vb.dashCount)
-		specWarnLightningDash:Play("watchstep")
+		warnLightningDashDodgeCount:Show(self.vb.dashCount)
+		warnLightningDashDodgeCount:Play("watchstep")
 	--elseif spellId == 444324 then
 	--	self.vb.stormheartCount = self.vb.stormheartCount + 1
 	--	warnStormheart:Show(self.vb.stormheartCount)
 	--	timerStormheartCD:Start()
 	elseif spellId == 1214325 then
 		self.vb.crashingThunderCount = self.vb.crashingThunderCount + 1
-		specWarnCrashingThunder:Show(self.vb.crashingThunderCount)
-		specWarnCrashingThunder:Play("watchstep")
+		warnCrashingThunder:Show(self.vb.crashingThunderCount)
+		warnCrashingThunder:Play("watchstep")
 		--"Crashing Thunder-1214325-npc:209230-000034D362 = pull:5.8, 42.5, 15.8, 40.1, 15.8",
 		if self.vb.crashingThunderCount == 1 then
 			timerCrashingThunderCD:Start(41.3, 2)
@@ -96,8 +98,8 @@ function mod:SPELL_CAST_START(args)
 		timerLightningTorrent:Start()
 	elseif spellId == 474018 then
 		self.vb.wildCount = self.vb.wildCount + 1
-		specWarnWildLightning:Show(self.vb.wildCount)
-		specWarnWildLightning:Play("watchstep")
+		warnWildLightning:Show(self.vb.wildCount)
+		warnWildLightning:Play("watchstep")
 		--"Wild Lightning-474018-npc:209230-000034D362 = pull:9.4, 42.1, 15.8, 40.1, 15.8",
 		if self.vb.wildCount == 1 then
 			timerWildLightningCD:Start(42.1, 2)
@@ -113,8 +115,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 444034 then--Faster than SPELL_CAST_START but may be hidden later so SCS backup remains
 		self.vb.torrentCount = self.vb.torrentCount + 1
-		specWarnLightningTorrent:Show(self.vb.torrentCount)
-		specWarnLightningTorrent:Play("watchstep")
+		warnLightningTorrent:Show(self.vb.torrentCount)
+		warnLightningTorrent:Play("watchstep")
 		timerLightningTorrentCD:Start(nil, self.vb.torrentCount+1)
 		--Better to start this here, since boss always comes out of torrent with a lightning dash
 		timerLightningDashCD:Start(22.5, self.vb.dashCount+1)
@@ -131,8 +133,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

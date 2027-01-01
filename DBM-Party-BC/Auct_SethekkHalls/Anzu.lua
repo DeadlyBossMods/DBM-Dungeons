@@ -26,12 +26,14 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_EMOTE"
 )
 
-local warnBirds             = mod:NewAnnounce("warnBrood", 2, 32038)--(-5253)
-local warnStoned            = mod:NewAnnounce("warnStoned", 1, 32810, false)
-local warnCyclone           = mod:NewTargetAnnounce(40321, 2)
-local warnSpellBomb         = mod:NewTargetAnnounce(40303, 2)
+--Regular Warnings
+local warnBirds             = mod:Warning({type = "text", text = "warnBrood", color = 1, icon = 32038})--(-5253)
+local warnStoned            = mod:Warning({type = "text", text = "warnStoned", color = 0, icon = 32810, optionDefault = false})
+local warnCyclone           = mod:Warning({type = "target", spellId = 40321, color = 1, legacyOption = "announce40321target"})
+local warnSpellBomb         = mod:Warning({type = "target", spellId = 40303, color = 1, legacyOption = "announce40303target"})
 
-local specWarnScreech		= mod:NewSpecialWarningSpell(40184, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnScreech		= mod:Warning({type = "spell", spellId = 40184, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn40184spell"})
 
 local timerScreech          = mod:NewCastTimer(5, 40184, nil, nil, nil, 2)
 local timerScreechDebuff    = mod:NewBuffActiveTimer(6, 40184, nil, nil, nil, 3)
@@ -50,8 +52,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 40184 then
-		specWarnScreech:Show()
-		specWarnScreech:Play("aesoon")
+		warnScreech:Show()
+		warnScreech:Play("aesoon")
 		timerScreech:Start()
 		timerScreechCD:Start()
 	end

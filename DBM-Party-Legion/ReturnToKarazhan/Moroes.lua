@@ -24,20 +24,20 @@ mod:RegisterEventsInCombat(
 
 --TODO, build more upon CC list and make sure it actually works
 --Moroes
-local warnVanish					= mod:NewSpellAnnounce(227737, 2)
-local warnGhastlyPurge				= mod:NewSpellAnnounce(227872, 4)
+local warnVanish					= mod:Warning({type = "spell", spellId = 227737, color = 1, legacyOption = "announce227737spell"})
+local warnGhastlyPurge				= mod:Warning({type = "spell", spellId = 227872, color = 3, legacyOption = "announce227872spell"})
 --Baroness Dorothea Millstipe
-local warnManaDrain					= mod:NewCastAnnounce(227545, 3)
+local warnManaDrain					= mod:Warning({type = "cast", spellId = 227545, color = 2, legacyOption = "announce227545cast"})
 --Lady Lady Catriona Von'Indi
-local warnHealingStream				= mod:NewCastAnnounce(227578, 4)
+local warnHealingStream				= mod:Warning({type = "cast", spellId = 227578, color = 3, legacyOption = "announce227578cast"})
 --Lady Keira Berrybuck
-local warnEmpoweredArms				= mod:NewTargetAnnounce(227616, 3)
+local warnEmpoweredArms				= mod:Warning({type = "target", spellId = 227616, color = 2, legacyOption = "announce227616target"})
 
 --Moroes
-local specWarnCoatCheck				= mod:NewSpecialWarningDefensive(227832, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnCoatCheckHealer		= mod:NewSpecialWarningDispel(227832, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
+local warnCoatCheck				= mod:Warning({type = "defensive", spellId = 227832, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn227832defensive"})
+local warnCoatCheckHealer		= mod:Warning({type = "dispel", spellId = 227832, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn227832dispel2"})
 --Lord Crispin Ference
-local specWarnWillBreaker			= mod:NewSpecialWarningSpell(227672, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
+local warnWillBreaker			= mod:Warning({type = "spell", spellId = 227672, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn227672spell"})
 
 --Moroes
 local timerCoatCheckCD				= mod:NewNextTimer(32.7, 227832, nil, "Tank|Healer", nil, 5)
@@ -102,8 +102,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227672 then
-		specWarnWillBreaker:Show()
-		specWarnWillBreaker:Play("shockwave")
+		warnWillBreaker:Show()
+		warnWillBreaker:Play("shockwave")
 		timerWillBreakerCD:Start()
 	elseif spellId == 227578 then
 		warnHealingStream:Show()
@@ -131,12 +131,12 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 227832 then
 		timerCoatCheckCD:Start()
 		if args:IsPlayer() then
-			specWarnCoatCheck:Show()
-			specWarnCoatCheck:Play("defensive")
+			warnCoatCheck:Show()
+			warnCoatCheck:Play("defensive")
 		else
-			specWarnCoatCheckHealer:Show(args.destName)
-			if self.Options.SpecWarn227832dispel then
-				specWarnCoatCheckHealer:Play("dispelnow")
+			warnCoatCheckHealer:Show(args.destName)
+			if warnCoatCheckHealer.option and self.Options[warnCoatCheckHealer.option] then
+				warnCoatCheckHealer:Play("dispelnow")
 			end
 		end
 	elseif spellId == 227616 then

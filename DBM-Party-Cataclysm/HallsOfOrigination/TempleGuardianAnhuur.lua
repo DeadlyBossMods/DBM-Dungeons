@@ -16,12 +16,14 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH boss1"
 )
 
-local warnShield				= mod:NewSpellAnnounce(74938, 3)
-local warnShieldSoon			= mod:NewSoonAnnounce(74938, 2)
-local warnReckoning				= mod:NewTargetNoFilterAnnounce(75592, 4)
+--Regular Warnings
+local warnShield				= mod:Warning({type = "spell", spellId = 74938, color = 2, legacyOption = "announce74938spell"})
+local warnShieldSoon			= mod:Warning({type = "soon", spellId = 74938, color = 1, legacyOption = "announce74938soon"})
+local warnReckoning				= mod:Warning({type = "target", spellId = 75592, color = 3, noFilter = true, legacyOption = "announce75592target"})
 
-local specWarnLight				= mod:NewSpecialWarningMove(75117, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
-local specWarnDivineReckoning	= mod:NewSpecialWarningDispel(75592, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnLight				= mod:Warning({type = "move", spellId = 75117, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn75117move"})
+local warnDivineReckoning	= mod:Warning({type = "dispel", spellId = 75592, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn75592dispel2"})
 
 local timerReckoning			= mod:NewTargetTimer(8, 75592, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
 
@@ -35,9 +37,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 74938 then
 		warnShield:Show()
 	elseif args.spellId == 75592 then
-		if self.Options.SpecWarn75592dispel and self:CheckDispelFilter("magic") then
-			specWarnDivineReckoning:Show(args.destName)
-			specWarnDivineReckoning:Play("helpdispel")
+		if warnDivineReckoning.option and self.Options[warnDivineReckoning.option] and self:CheckDispelFilter("magic") then
+			warnDivineReckoning:Show(args.destName)
+			warnDivineReckoning:Play("helpdispel")
 		else
 			warnReckoning:Show(args.destName)
 		end
@@ -53,8 +55,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 75117 and destGUID == UnitGUID("player") and self:AntiSpam(5) then
-		specWarnLight:Show()
-		specWarnLight:Play("watchfeet")
+		warnLight:Show()
+		warnLight:Play("watchfeet")
 	end
 end
 

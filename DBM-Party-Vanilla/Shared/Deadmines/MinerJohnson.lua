@@ -28,7 +28,7 @@ else
 		"SPELL_AURA_APPLIED 12097"
 	)
 
-	local warningPierceArmor			= mod:NewTargetNoFilterAnnounce(12097, 2)
+	local warningPierceArmor			= mod:Warning({type = "target", spellId = 12097, color = 1, noFilter = true, legacyOption = "announce12097target"})
 
 	local timerPierceArmorCD			= mod:NewAITimer(180, 12097, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 

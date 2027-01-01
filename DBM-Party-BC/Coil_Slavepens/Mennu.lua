@@ -23,15 +23,17 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, add a switch warning for the totem you actually want to kill (healing one probably)
-local WarnStoneskinTotem		= mod:NewSpellAnnounce(31985, 2)
-local WarnHealingWard			= mod:NewSpellAnnounce(34980, 3)
+--Regular Warnings
+local WarnStoneskinTotem		= mod:Warning({type = "spell", spellId = 31985, color = 1, legacyOption = "announce31985spell"})
+local WarnHealingWard			= mod:Warning({type = "spell", spellId = 34980, color = 2, legacyOption = "announce34980spell"})
 
-local specWarnCorruptedNova		= mod:NewSpecialWarningMove(31991, false, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnCorruptedNova		= mod:Warning({type = "move", spellId = 31991, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn31991move"})
 
 function mod:SPELL_SUMMON(args)
 	if args.spellId == 31991 then
-		specWarnCorruptedNova:Show()
-		specWarnCorruptedNova:Play("runaway")
+		warnCorruptedNova:Show()
+		warnCorruptedNova:Play("runaway")
 	elseif args.spellId == 31985 then
 		WarnStoneskinTotem:Show()
 	elseif args.spellId == 34980 then

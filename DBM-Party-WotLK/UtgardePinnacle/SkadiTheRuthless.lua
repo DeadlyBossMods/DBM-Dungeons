@@ -21,10 +21,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 59331 50255"
 )
 
-local warnPhase2		= mod:NewPhaseAnnounce(2)
-local warningPoison		= mod:NewTargetNoFilterAnnounce(59331, 2, nil, "Healer")
+--Regular Warnings
+local warnPhase2		= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warningPoison		= mod:Warning({type = "target", spellId = 59331, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce59331target"})
 
-local specWarnWhirlwind	= mod:NewSpecialWarningRun(59322, nil, nil, 2, 4, 2, nil, nil, "runout")
+--Special Warnings
+local warnWhirlwind	= mod:Warning({type = "run", spellId = 59322, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn59322run2"})
 
 local timerPoison		= mod:NewTargetTimer(12, 59331, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON)
 local timerWhirlwindCD	= mod:NewCDTimer(23, 59322, nil, nil, nil, 2)
@@ -37,8 +39,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif args:IsSpellID(59322, 50228) then
 		timerWhirlwindCD:Start()
 		if not self:IsTrivial() then
-			specWarnWhirlwind:Show()
-			specWarnWhirlwind:Play("runout")
+			warnWhirlwind:Show()
+			warnWhirlwind:Play("runout")
 		end
 	end
 end

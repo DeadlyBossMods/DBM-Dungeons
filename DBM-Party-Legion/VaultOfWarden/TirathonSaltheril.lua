@@ -26,10 +26,10 @@ mod:RegisterEventsInCombat(
 				["204151-Darkstrikes"] = "pull:47.0, 23.2",
 			},
 --]]
-local specWarnDarkStrikes			= mod:NewSpecialWarningDefensive(204151, nil, nil, nil, 3, 2, nil, nil, "defensive")
-local specWarnFuriousBlast			= mod:NewSpecialWarningInterrupt(191823, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnFelMortar				= mod:NewSpecialWarningDodge(202913, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFelMortarGTFO			= mod:NewSpecialWarningGTFO(202919, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnDarkStrikes			= mod:Warning({type = "defensive", spellId = 204151, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn204151defensive"})
+local warnFuriousBlast			= mod:Warning({type = "interrupt", spellId = 191823, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn191823interrupt"})
+local warnFelMortar				= mod:Warning({type = "dodge", spellId = 202913, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn202913dodge"})
+local warnFelMortarGTFO			= mod:Warning({type = "gtfo", spellId = 202919, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn202919gtfo"})
 
 local timerDarkStrikes				= mod:NewBuffActiveTimer(11, 191941, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--tooltip says 15 but every log was 10-11
 
@@ -55,15 +55,15 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if (spellId == 204151 or spellId == 191941) and self:AntiSpam(3, 1) then--Why two Ids?
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDarkStrikes:Show()
-			specWarnDarkStrikes:Play("defensive")
+			warnDarkStrikes:Show()
+			warnDarkStrikes:Play("defensive")
 		end
 	elseif spellId == 191823 then
-		specWarnFuriousBlast:Show(args.sourceName)
-		specWarnFuriousBlast:Play("kickcast")
+		warnFuriousBlast:Show(args.sourceName)
+		warnFuriousBlast:Play("kickcast")
 	elseif spellId == 202913 then
-		specWarnFelMortar:Show()
-		specWarnFelMortar:Play("watchstep")
+		warnFelMortar:Show()
+		warnFelMortar:Play("watchstep")
 	end
 end
 
@@ -71,8 +71,8 @@ do
 	local playerGUID = UnitGUID("player")
 	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if spellId == 202919 and destGUID == playerGUID and self:AntiSpam(2, 2) then
-			specWarnFelMortarGTFO:Show()
-			specWarnFelMortarGTFO:Play("watchfeet")
+			warnFelMortarGTFO:Show()
+			warnFelMortarGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_MISSED = mod.SPELL_DAMAGE

@@ -9,14 +9,16 @@ mod:SetZone(1753)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	local warnDiscordantbeam			= mod:NewCountAnnounce(1265426, 2)
+	--Regular Warnings
+	local warnDiscordantbeam			= mod:Warning({type = "count", spellId = 1265426, color = 1, legacyOption = "announce1265426count"})
 
-	local specWarnDiscordantbeam		= mod:NewSpecialWarningBlizzYou(1265426, nil, nil, nil, 1, 19, nil, nil, "beamyou")
-	local specWarnDirge					= mod:NewSpecialWarningCount(1265421, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnDisintegrate			= mod:NewSpecialWarningDodgeCount(1264151, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-	local specWarnGrimChorus			= mod:NewSpecialWarningCount(1265689, nil, nil, nil, 2, 2, nil, nil, "stilldanger")
-	local specWarnSymphony				= mod:NewSpecialWarningCount(1266003, nil, nil, nil, 3, 2, nil, nil, "watchstep")
-	local specWarnBacklash				= mod:NewSpecialWarningCount(1266001, nil, nil, nil, 2, 2, nil, nil, "carefly")
+	--Special Warnings
+	local warnDiscordantbeamBlizzYou		= mod:Warning({type = "blizzyou", spellId = 1265426, color = 1, special = true, voiceVersion = 19, voice = "beamyou", legacyOption = "SpecWarn1265426blizzyou"})
+	local warnDirge					= mod:Warning({type = "count", spellId = 1265421, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1265421count"})
+	local warnDisintegrate			= mod:Warning({type = "dodgecount", spellId = 1264151, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn1264151dodgecount"})
+	local warnGrimChorus			= mod:Warning({type = "count", spellId = 1265689, color = 2, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn1265689count"})
+	local warnSymphony				= mod:Warning({type = "count", spellId = 1266003, color = 3, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1266003count"})
+	local warnBacklashCount				= mod:Warning({type = "count", spellId = 1266001, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1266001count"})
 
 	local timerDirgeCD					= mod:NewCDCountTimer(20.5, 1265421, nil, nil, nil, 2)
 	local timerDiscordantBeamCD			= mod:NewCDCountTimer(20.5, 1265426, nil, nil, nil, 3)
@@ -42,12 +44,12 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnDiscordantbeam:SetAlert(250, "beamyou", 19, 2, 0)
-			specWarnDirge:SetAlert(249, "aesoon", 2, 2)
-			specWarnDisintegrate:SetAlert(251, "farfromline", 2, 2)
-			specWarnGrimChorus:SetAlert(252, "stilldanger", 2, 2)
-			specWarnSymphony:SetAlert(253, "watchstep", 3, 2)
-			specWarnBacklash:SetAlert(254, "carefly", 2, 2)
+			warnDiscordantbeamBlizzYou:SetAlert(250, "beamyou", 19, 2, 0)
+			warnDirge:SetAlert(249, "aesoon", 2, 2)
+			warnDisintegrate:SetAlert(251, "farfromline", 2, 2)
+			warnGrimChorus:SetAlert(252, "stilldanger", 2, 2)
+			warnSymphony:SetAlert(253, "watchstep", 3, 2)
+			warnBacklashCount:SetAlert(254, "carefly", 2, 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -133,24 +135,24 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "dirge" then
-						specWarnDirge:Show(eventCount)
-						specWarnDirge:Play("aesoon")
+						warnDirge:Show(eventCount)
+						warnDirge:Play("aesoon")
 					elseif eventType == "discordantbeam" then
 						warnDiscordantbeam:Show(eventCount)
 						--Dispatch personal alert to fire on next ENCOUNTER_WARNING
-						specWarnDiscordantbeam:Show(eventCount, "beamyou")
+						warnDiscordantbeamBlizzYou:Show(eventCount, "beamyou")
 					elseif eventType == "disintegrate" then
-						specWarnDisintegrate:Show(eventCount)
-						specWarnDisintegrate:Play("farfromline")
+						warnDisintegrate:Show(eventCount)
+						warnDisintegrate:Play("farfromline")
 					elseif eventType == "grimchorus" then
-						specWarnGrimChorus:Show(eventCount)
-						specWarnGrimChorus:Play("stilldanger")
+						warnGrimChorus:Show(eventCount)
+						warnGrimChorus:Play("stilldanger")
 					elseif eventType == "symphony" then
-						specWarnSymphony:Show(eventCount)
-						specWarnSymphony:Play("watchstep")
+						warnSymphony:Show(eventCount)
+						warnSymphony:Play("watchstep")
 					elseif eventType == "backlash" then
-						specWarnBacklash:Show(eventCount)
-						specWarnBacklash:Play("carefly")
+						warnBacklashCount:Show(eventCount)
+						warnBacklashCount:Play("carefly")
 					end
 				end
 			elseif eventState == 3 then
@@ -171,12 +173,14 @@ else
 	--TODO, more timer work, with good english mythic or mythic+ transcriptor logs with start/stop properly used
 	--TODO, start grand shift timer on phase 2 trigger on mythic/mythic+ only
 	--TODO, RP timer
-	local warnBacklash						= mod:NewTargetAnnounce(247816, 1)
-	local warnNaarusLamen					= mod:NewTargetAnnounce(248535, 2)
+	--Regular Warnings
+	local warnBacklash						= mod:Warning({type = "target", spellId = 247816, color = 0, legacyOption = "announce247816target"})
+	local warnNaarusLamen					= mod:Warning({type = "target", spellId = 248535, color = 1, legacyOption = "announce248535target"})
 
-	local specWarnCalltoVoid				= mod:NewSpecialWarningSwitch(247795, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnFragmentOfDespair			= mod:NewSpecialWarningSpell(245164, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
-	local specWarnGrandShift				= mod:NewSpecialWarningDodge(249009, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnCalltoVoid				= mod:Warning({type = "switch", spellId = 247795, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn247795switch"})
+	local warnFragmentOfDespair			= mod:Warning({type = "spell", spellId = 245164, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn245164spell"})
+	local warnGrandShift				= mod:Warning({type = "dodge", spellId = 249009, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn249009dodge"})
 
 	--local timerCalltoVoidCD				= mod:NewAITimer(12, 247795, nil, nil, nil, 1)
 	local timerGrandShiftCD					= mod:NewCDTimer(14.6, 249009, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON)
@@ -191,15 +195,15 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 247795 then
-			specWarnCalltoVoid:Show()
-			specWarnCalltoVoid:Play("killmob")
+			warnCalltoVoid:Show()
+			warnCalltoVoid:Play("killmob")
 			--timerCalltoVoidCD:Start()
 		elseif spellId == 245164 and self:AntiSpam(3, 1) then
-			specWarnFragmentOfDespair:Show()
-			specWarnFragmentOfDespair:Play("helpsoak")
+			warnFragmentOfDespair:Show()
+			warnFragmentOfDespair:Play("helpsoak")
 		elseif spellId == 249009 then
-			specWarnGrandShift:Show()
-			specWarnGrandShift:Play("watchstep")
+			warnGrandShift:Show()
+			warnGrandShift:Play("watchstep")
 			timerGrandShiftCD:Start()
 		end
 	end

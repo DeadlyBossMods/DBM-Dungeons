@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 227297"
 )
 
-local warnEnergyVoid				= mod:NewSpellAnnounce(227523, 1)
-local warnArcaneBomb				= mod:NewSpellAnnounce(227618, 3)
+--Regular Warnings
+local warnEnergyVoid				= mod:Warning({type = "spell", spellId = 227523, color = 0, legacyOption = "announce227523spell"})
+local warnArcaneBomb				= mod:Warning({type = "spell", spellId = 227618, color = 2, legacyOption = "announce227618spell"})
 
-local specWarnDecimatingEssence		= mod:NewSpecialWarningSpell(227507, nil, nil, nil, 3, 2, nil, nil, "aesoon")
-local specWarnCoalescePower			= mod:NewSpecialWarningMoveTo(227297, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
+--Special Warnings
+local warnDecimatingEssence		= mod:Warning({type = "spell", spellId = 227507, color = 3, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn227507spell"})
+local warnCoalescePower			= mod:Warning({type = "moveto", spellId = 227297, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn227297moveto"})
 
 local timerEnergyVoidCD				= mod:NewCDTimer(20.6, 227523, nil, nil, nil, 3)
 local timerCoalescePowerCD			= mod:NewNextTimer(30, 227297, nil, nil, nil, 1, nil, nil, nil, 1, 4)
@@ -50,8 +52,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227507 then
-		specWarnDecimatingEssence:Show()
-		specWarnDecimatingEssence:Play("aesoon")
+		warnDecimatingEssence:Show()
+		warnDecimatingEssence:Play("aesoon")
 	end
 end
 
@@ -68,8 +70,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 227297 then
-		specWarnCoalescePower:Show(looseMana)
-		specWarnCoalescePower:Play("helpsoak")
+		warnCoalescePower:Show(looseMana)
+		warnCoalescePower:Play("helpsoak")
 		timerCoalescePowerCD:Start()
 	end
 end

@@ -26,18 +26,20 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (ability.id = 423080 or ability.id = 421817) and type = "applydebuff"
 --]]
-local warnWicklighterBarrage				= mod:NewTargetNoFilterAnnounce(421817, 2)
-local warnExtinguishingGust					= mod:NewIncomingCountAnnounce(421910, 2)
-local warnEnkindlingInferno					= mod:NewCountAnnounce(423109, 3)
-local warnDousingBreath						= mod:NewCountAnnounce(425394, 3)
-local warnBlazingStorms						= mod:NewSpellAnnounce(443835, 3)
+--Regular Warnings
+local warnWicklighterBarrage				= mod:Warning({type = "target", spellId = 421817, color = 1, noFilter = true, legacyOption = "announce421817target"})
+local warnExtinguishingGust					= mod:Warning({type = "incomingcount", spellId = 421910, color = 1, legacyOption = "announce421910incomingcount"})
+local warnEnkindlingInferno					= mod:Warning({type = "count", spellId = 423109, color = 2, legacyOption = "announce423109count"})
+local warnDousingBreath						= mod:Warning({type = "count", spellId = 425394, color = 2, legacyOption = "announce425394count"})
+local warnBlazingStorms						= mod:Warning({type = "spell", spellId = 443835, color = 2, legacyOption = "announce443835spell"})
 
-local specWarnWicklighterBarrage			= mod:NewSpecialWarningYou(421817, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnWicklighterBarrageYou			= mod:Warning({type = "you", spellId = 421817, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn421817you"})
 local yellWicklighterBarrage				= mod:NewShortPosYell(421817)
-local specWarnInciteFlames					= mod:NewSpecialWarningCount(424212, nil, nil, nil, 2, 2, nil, nil, "aesoon")
---local specWarnExtinguishingGust			= mod:NewSpecialWarningYou(429113, nil, nil, nil, 1, 2)
+local warnInciteFlames					= mod:Warning({type = "count", spellId = 424212, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn424212count"})
+--local warnExtinguishingGustYou			= mod:Warning({type = "you", spellId = 429113, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn429113you"})
 --local yellExtinguishingGust				= mod:NewShortYell(429113)
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerWicklighterBarrageCD				= mod:NewNextCountTimer(60.3, 421817, nil, nil, nil, 3)
 local timerInciteFlamesCD					= mod:NewNextCountTimer(60.3, 424212, nil, nil, nil, 2)
@@ -81,8 +83,8 @@ function mod:SPELL_CAST_START(args)
 		timerWicklighterBarrageCD:Start(nil, self.vb.wickCount+1)
 	elseif spellId == 424212 then
 		self.vb.inciteCount = self.vb.inciteCount + 1
-		specWarnInciteFlames:Show(self.vb.inciteCount)
-		specWarnInciteFlames:Play("aesoon")
+		warnInciteFlames:Show(self.vb.inciteCount)
+		warnInciteFlames:Play("aesoon")
 		timerInciteFlamesCD:Start(nil, self.vb.inciteCount+1)
 	elseif spellId == 421910 then
 		self.vb.gustCount = self.vb.gustCount + 1
@@ -106,8 +108,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 421817 then
 		warnWicklighterBarrage:PreciseShow(3, args.destName)
 		if args:IsPlayer() then
-			specWarnWicklighterBarrage:Show()
-			specWarnWicklighterBarrage:Play("targetyou")
+			warnWicklighterBarrageYou:Show()
+			warnWicklighterBarrageYou:Play("targetyou")
 			yellWicklighterBarrage:Yell(self.vb.debuffIcon, self.vb.debuffIcon)
 		end
 		if self.Options.IconOnWick then
@@ -117,8 +119,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	--elseif spellId == 423080 then
 	--	warnExtinguishingGust:CombinedShow(0.5, args.destName)--Change to PreciseShow once we confirm if it's 2 or 4 targets
 	--	if args:IsPlayer() then
-	--		specWarnExtinguishingGust:Show()
-	--		specWarnExtinguishingGust:Play("targetyou")
+	--		warnExtinguishingGustYou:Show()
+	--		warnExtinguishingGustYou:Play("targetyou")
 	--		yellExtinguishingGust:Yell()
 	--	end
 	end
@@ -137,8 +139,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

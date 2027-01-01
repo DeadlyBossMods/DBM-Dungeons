@@ -23,12 +23,14 @@ mod:RegisterEvents(
 (ability.id = 209602 or ability.id = 209676 or ability.id = 209628) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnSurge						= mod:NewTargetAnnounce(209602, 4)
+--Regular Warnings
+local warnSurge						= mod:Warning({type = "target", spellId = 209602, color = 3, legacyOption = "announce209602target"})
 
-local specWarnSurge					= mod:NewSpecialWarningYou(209602, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSurgeYou					= mod:Warning({type = "you", spellId = 209602, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn209602you"})
 local yellSurge						= mod:NewYell(209602)
-local specWarnSlicingMaelstrom		= mod:NewSpecialWarningSpell(209676, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnGale					= mod:NewSpecialWarningDodge(209628, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnSlicingMaelstrom		= mod:Warning({type = "spell", spellId = 209676, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn209676spell"})
+local warnGale					= mod:Warning({type = "dodge", spellId = 209628, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn209628dodge"})
 
 local timerRP						= mod:NewRPTimer(32.9)
 local timerSurgeCD					= mod:NewCDTimer(12.1, 209602, nil, nil, nil, 3)
@@ -43,8 +45,8 @@ function mod:SurgeTarget(targetname, uId)
 		return
 	end
 	if targetname == UnitName("player") then
-		specWarnSurge:Show()
-		specWarnSurge:Play("targetyou")
+		warnSurgeYou:Show()
+		warnSurgeYou:Play("targetyou")
 		yellSurge:Yell()
 	else
 		warnSurge:Show(targetname)
@@ -79,12 +81,12 @@ function mod:SPELL_CAST_START(args)
 		self:BossTargetScanner(104218, "SurgeTarget", 0.1, 16, true, nil, nil, nil, true)
 	elseif spellId == 209676 then
 		self.vb.slicingMaelstromCount = self.vb.slicingMaelstromCount + 1
-		specWarnSlicingMaelstrom:Show()
-		specWarnSlicingMaelstrom:Play("aesoon")
+		warnSlicingMaelstrom:Show()
+		warnSlicingMaelstrom:Play("aesoon")
 		timerMaelstromCD:Start(24.2, self.vb.slicingMaelstromCount+1)
 	elseif spellId == 209628 and self:AntiSpam(5, 1) then
-		specWarnGale:Show()
-		specWarnGale:Play("watchstep")
+		warnGale:Show()
+		warnGale:Play("watchstep")
 		timerGaleCD:Start()
 	end
 end

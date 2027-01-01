@@ -22,21 +22,25 @@ mod:RegisterEventsInCombat(
 --]]
 --Trixie
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(20200))
-local warnMegaTaze					= mod:NewTargetNoFilterAnnounce(302682, 3)
-local warnJumpStart					= mod:NewSpellAnnounce(298897, 3)
+--Regular Warnings
+local warnMegaTaze					= mod:Warning({type = "target", spellId = 302682, color = 2, noFilter = true, legacyOption = "announce302682target"})
+local warnJumpStart					= mod:Warning({type = "spell", spellId = 298897, color = 2, legacyOption = "announce298897spell"})
 
-local specWarnTaze					= mod:NewSpecialWarningInterrupt(298669, false, nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnMegaTaze				= mod:NewSpecialWarningMoveTo(302682, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnTaze					= mod:Warning({type = "interrupt", spellId = 298669, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn298669interrupt2"})
+local warnMegaTazeMoveTo				= mod:Warning({type = "moveto", spellId = 302682, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn302682moveto"})
 local yellMegaTaze					= mod:NewYell(302682)
 
 local timerMegaTazeCD				= mod:NewCDCountTimer(40.1, 302682, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
 --Naeno Megacrash
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(20203))
-local warnRoadkill					= mod:NewCountAnnounce(298946, 3)
-local warnBurnout					= mod:NewSpellAnnounce(298571, 3)
+--Regular Warnings
+local warnRoadkill					= mod:Warning({type = "count", spellId = 298946, color = 2, legacyOption = "announce298946count"})
+local warnBurnout					= mod:Warning({type = "spell", spellId = 298571, color = 2, legacyOption = "announce298571spell"})
 
-local specWarnBoltBuster			= mod:NewSpecialWarningDodgeCount(298940, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnPedaltotheMetal		= mod:NewSpecialWarningDodgeCount(298651, nil, nil, nil, 2, 2, nil, nil, "chargemove")
+--Special Warnings
+local warnBoltBuster			= mod:Warning({type = "dodgecount", spellId = 298940, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn298940dodgecount"})
+local warnPedaltotheMetal		= mod:Warning({type = "dodgecount", spellId = 298651, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn298651dodgecount"})
 
 local timerRoadKillCD				= mod:NewCDCountTimer(27, 298946, nil, nil, nil, 3)
 local timerBoltBusterCD				= mod:NewCDCountTimer(18.2, 298940, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -53,8 +57,8 @@ function mod:MegaTazeTarget(targetname)
 	if not targetname then return end
 	if self:AntiSpam(4, targetname) then--Antispam to lock out redundant later warning from firing if this one succeeds
 		if targetname == UnitName("player") then
-			specWarnMegaTaze:Show(SmokeBombName)
-			specWarnMegaTaze:Play("findshelter")
+			warnMegaTazeMoveTo:Show(SmokeBombName)
+			warnMegaTazeMoveTo:Play("findshelter")
 			yellMegaTaze:Yell()
 		else
 			warnMegaTaze:Show(targetname)
@@ -77,8 +81,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 298669 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTaze:Show(args.sourceName)
-			specWarnTaze:Play("kickcast")
+			warnTaze:Show(args.sourceName)
+			warnTaze:Play("kickcast")
 		end
 	elseif spellId == 302682 then
 		self.vb.tazeCount = self.vb.tazeCount + 1
@@ -89,8 +93,8 @@ function mod:SPELL_CAST_START(args)
 		warnJumpStart:Show()
 	elseif spellId == 298940 then
 		self.vb.boltCount = self.vb.boltCount + 1
-		specWarnBoltBuster:Show(self.vb.boltCount)
-		specWarnBoltBuster:Play("shockwave")
+		warnBoltBuster:Show(self.vb.boltCount)
+		warnBoltBuster:Play("shockwave")
 		--36.4, 18.2"
 		timerBoltBusterCD:Start(nil, self.vb.boltCount+1)
 	elseif spellId == 298946 then
@@ -100,8 +104,8 @@ function mod:SPELL_CAST_START(args)
 		timerRoadKillCD:Start(nil, self.vb.roadkillCount+1)
 	elseif spellId == 298651 or spellId == 299164 then
 		self.vb.MetalCast = self.vb.MetalCast + 1
-		specWarnPedaltotheMetal:Show(self.vb.MetalCast)
-		specWarnPedaltotheMetal:Play("chargemove")
+		warnPedaltotheMetal:Show(self.vb.MetalCast)
+		warnPedaltotheMetal:Play("chargemove")
 		--"Pedal to the Metal-298651-npc:153756 = pull:14.8, 60.7", -- [36]
 		--"Pedal to the Metal-299164-npc:153756 = pull:4.4, 61.5", -- [37]
 --		if self.vb.MetalCast % 2 == 0 then

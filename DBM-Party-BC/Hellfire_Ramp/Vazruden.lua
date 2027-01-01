@@ -20,9 +20,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 30689"
 )
 
-local warnMark      = mod:NewTargetNoFilterAnnounce(30689)
+--Regular Warnings
+local warnMark      = mod:Warning({type = "target", spellId = 30689, color = 2, noFilter = true, legacyOption = "announce30689target"})
 
-local specwarnMark  = mod:NewSpecialWarningYou(30689, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnMarkYou  = mod:Warning({type = "you", spellId = 30689, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn30689you"})
 local yellMark		= mod:NewYell(30689)
 
 local timerMark     = mod:NewTargetTimer(6, 30689, nil, nil, nil, 3)
@@ -31,8 +33,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 30689 then
 		timerMark:Start(args.destName)
 		if args:IsPlayer() then
-            specwarnMark:Show()
-            specwarnMark:Play("targetyou")
+            warnMarkYou:Show()
+            warnMarkYou:Play("targetyou")
             yellMark:Yell()
         else
 			warnMark:Show(args.destName)

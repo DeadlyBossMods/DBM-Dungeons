@@ -13,8 +13,8 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1309525, DBM_COMMON_L.AOEDAMAGE)--Induction --> AoE
 	DBM:RegisterAltSpellName(1291618, DBM_COMMON_L.GROUPSOAK .. " " .. DBM_COMMON_L.LINES)--Lightning Spire --> Pushback
-	local specWarnInduction			= mod:NewSpecialWarningCount(1309525, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnLightningSpire	= mod:NewSpecialWarningCount(1291618, nil, nil, nil, 2, 17, nil, nil, "soakbeam")
+	local warnInduction			= mod:Warning({type = "count", spellId = 1309525, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1309525count"})
+	local warnLightningSpire	= mod:Warning({type = "count", spellId = 1291618, color = 2, special = true, voiceVersion = 17, voice = "soakbeam", legacyOption = "SpecWarn1291618count"})
 
 	local timerInductionCD 			= mod:NewCDCountTimer(22, 1309525, nil, nil, nil, 3)
 	local timerLightningSpireCD		= mod:NewCDCountTimer(22, 1291618, nil, nil, nil, 5)
@@ -31,11 +31,11 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnInduction:SetAlert(697, "aesoon", 2, 2)
+			warnInduction:SetAlert(697, "aesoon", 2, 2)
 			if self:IsTank() then
-				specWarnLightningSpire:SetAlert(698, "farfromline", 17, 2)
+				warnLightningSpire:SetAlert(698, "farfromline", 17, 2)
 			else
-				specWarnLightningSpire:SetAlert(698, "soakbeam", 17, 2)
+				warnLightningSpire:SetAlert(698, "soakbeam", 17, 2)
 			end
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
@@ -111,14 +111,14 @@ if DBM:IsRestricted() then
 			if eventState == 2 then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType == "induction" and eventCount then
-					specWarnInduction:Show(eventCount)
-					specWarnInduction:Play("aesoon")
+					warnInduction:Show(eventCount)
+					warnInduction:Play("aesoon")
 				elseif eventType == "lightningSpire" and eventCount then
-					specWarnLightningSpire:Show(eventCount)
+					warnLightningSpire:Show(eventCount)
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnLightningSpire:Play("farfromline")
+						warnLightningSpire:Play("farfromline")
 					else
-						specWarnLightningSpire:Play("soakbeam")
+						warnLightningSpire:Play("soakbeam")
 					end
 				end
 			elseif eventState == 3 then
@@ -135,10 +135,12 @@ else
 
 	--TODO, fine tune stacks?
 	--TODO, chaotic Spark fixate?
-	local warnCapacitance				= mod:NewCountAnnounce(266511, 2)
+	--Regular Warnings
+	local warnCapacitance				= mod:Warning({type = "count", spellId = 266511, color = 1, legacyOption = "announce266511count"})
 
-	local specWarnConsumeCharge			= mod:NewSpecialWarningSpell(266512, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnGalvanize				= mod:NewSpecialWarningStack(266923, nil, 5, nil, nil, 1, 6, nil, nil, "stackhigh")
+	--Special Warnings
+	local warnConsumeCharge			= mod:Warning({type = "spell", spellId = 266512, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn266512spell"})
+	local warnGalvanize				= mod:Warning({type = "stackyou", spellId = 266923, color = 1, special = true, stacks = 5, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn266923stack"})
 
 	--local timerReapSoulCD				= mod:NewNextTimer(13, 194956, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
 
@@ -164,8 +166,8 @@ else
 		elseif spellId == 266923 and args:IsPlayer() then
 			local amount = args.amount or 1
 			if (amount >= 5) and self:AntiSpam(3, 1) then
-				specWarnGalvanize:Show(amount)
-				specWarnGalvanize:Play("stackhigh")
+				warnGalvanize:Show(amount)
+				warnGalvanize:Play("stackhigh")
 			end
 		end
 	end
@@ -174,8 +176,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 266512 then
-			specWarnConsumeCharge:Show()
-			specWarnConsumeCharge:Play("aesoon")
+			warnConsumeCharge:Show()
+			warnConsumeCharge:Play("aesoon")
 		end
 	end
 end

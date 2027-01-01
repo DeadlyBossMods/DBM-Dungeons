@@ -38,13 +38,13 @@ or ability.id = 1214147 and type = "cast"
 or (ability.id = 1217667 or ability.id = 1214052) and type = "removebuff"
 --]]
 --[[
-local warnBombs							= mod:NewCountAnnounce(1214147, 2, nil, nil, nil, nil, nil, 2)
-local warnMoltenCannon					= mod:NewSpellAnnounce(1214043, 2, nil, false, nil, nil, nil, 2)--Utterly spammed, so warning off by default
+local warnBombs							= mod:Warning({type = "count", spellId = 1214147, color = 1, voiceVersion = 2, legacyOption = "announce1214147count"})
+local warnMoltenCannon					= mod:Warning({type = "spell", spellId = 1214043, color = 1, optionDefault = false, voiceVersion = 2, legacyOption = "announce1214043spell"})--Utterly spammed, so warning off by default
 
-local specWarnShield					= mod:NewSpecialWarningCount(1214052, nil, nil, nil, 1, 2, nil, nil, "attackshield")
-local specWarnCrush						= mod:NewSpecialWarningDodgeCount(1213852, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnFlamethrower				= mod:NewSpecialWarningDodgeCount(1217371, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnCronies					= mod:NewSpecialWarningSwitchCount(1215521, nil, nil, nil, 1, 2, nil, nil, "killmob")
+local warnShield					= mod:Warning({type = "count", spellId = 1214052, color = 1, special = true, voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn1214052count"})
+local warnCrush						= mod:Warning({type = "dodgecount", spellId = 1213852, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn1213852dodgecount"})
+local warnFlamethrower				= mod:Warning({type = "dodgecount", spellId = 1217371, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1217371dodgecount"})
+local warnCronies					= mod:Warning({type = "switchcount", spellId = 1215521, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn1215521switchcount"})
 
 local timerShieldCD						= mod:NewVarCountTimer("v45-58.5", 1214052, nil, nil, nil, 5)--45 seconds til full power, but boss is a dicksucker and doesn't cast it right away
 local timerRechargeCast					= mod:NewCastTimer(15, 1214053, nil, nil, nil, 5)
@@ -82,21 +82,21 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 1214052 or args.spellId == 1217667 then
 		self.vb.shieldCount = self.vb.shieldCount + 1
-		specWarnShield:Show(self.vb.shieldCount)
-		specWarnShield:Play("attackshield")
+		warnShield:Show(self.vb.shieldCount)
+		warnShield:Play("attackshield")
 	elseif args.spellId == 1213852 then
 		self.vb.crushCount = self.vb.crushCount + 1
-		specWarnCrush:Show(self.vb.crushCount)
-		specWarnCrush:Play("shockwave")
+		warnCrush:Show(self.vb.crushCount)
+		warnCrush:Play("shockwave")
 		timerCrushCD:Start(self:IsMythic() and "v15.1-34.6" or "v20.2-45.4", self.vb.crushCount+1)
 	elseif args.spellId == 1217371 then
-		specWarnFlamethrower:Show(self.vb.crushCount)
-		specWarnFlamethrower:Play("frontal")
+		warnFlamethrower:Show(self.vb.crushCount)
+		warnFlamethrower:Play("frontal")
 		timerFlamethrowerCD:Start(self:IsMythic() and "v15.1-32.7" or "v20.2-42.5", self.vb.crushCount+1)
 	elseif args.spellId == 1215521 or args.spellId == 1217661 then
 		self.vb.addsCount = self.vb.addsCount + 1
-		specWarnCronies:Show(self.vb.addsCount)
-		specWarnCronies:Play("killmob")
+		warnCronies:Show(self.vb.addsCount)
+		warnCronies:Play("killmob")
 		timerCroniesCD:Start(self:IsMythic() and "v47.7-65.5" or "v67.9-89.4", self.vb.addsCount+1)
 	elseif args.spellId == 1214043 and self:AntiSpam(4, 1) then
 		warnMoltenCannon:Show()

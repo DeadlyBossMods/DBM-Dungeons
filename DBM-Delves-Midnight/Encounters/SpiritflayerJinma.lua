@@ -15,9 +15,11 @@ mod:RegisterSafeEventsInCombat(
 	"UNIT_SPELLCAST_CHANNEL_START boss1"
 )
 
-local warnClaimSpirits			= mod:NewCountAnnounce(1266337, 3)
+--Regular Warnings
+local warnClaimSpirits			= mod:Warning({type = "count", spellId = 1266337, color = 2, legacyOption = "announce1266337count"})
 
-local specWarnRagingSpirits		= mod:NewSpecialWarningCount(1265958, nil, nil, nil, 2, 2, nil, nil, "ghostsoon")
+--Special Warnings
+local warnRagingSpirits		= mod:Warning({type = "count", spellId = 1265958, color = 2, special = true, voiceVersion = 2, voice = "ghostsoon", legacyOption = "SpecWarn1265958count"})
 
 local timerRagingSpiritsCD		= mod:NewCDCountTimer(17, 1265958, nil, nil, nil, 5)
 local timerClaimSpiritsCD		= mod:NewCDCountTimer(42.4, 1266337, nil, nil, nil, 1)
@@ -43,8 +45,8 @@ function mod:UNIT_SPELLCAST_CHANNEL_START()
 		timerClaimSpiritsCD:Start(38.4, (self.vb.channelCount/3)+1)
 	else--Raging Spirits
 		self.vb.ragingCount = self.vb.ragingCount + 1
-		specWarnRagingSpirits:Show(self.vb.ragingCount)
-		specWarnRagingSpirits:Play("ghostsoon")
+		warnRagingSpirits:Show(self.vb.ragingCount)
+		warnRagingSpirits:Play("ghostsoon")
 		--Timers adjusted -1.5 to account for channel start vs cast start
 		if self.vb.ragingCount % 2 == 1 then--First RS of the set, 17 seconds until next one
 			timerRagingSpiritsCD:Start(15.5, self.vb.ragingCount+1)

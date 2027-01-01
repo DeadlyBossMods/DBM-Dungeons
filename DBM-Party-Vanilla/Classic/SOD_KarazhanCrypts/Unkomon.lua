@@ -35,10 +35,12 @@ else
 	-- Allegedly can't be dispelled by tranq shot despite the buff flags saying so?
 	-- "Demonic Frenzy-1221576-npc:238678-00001BE675 = pull:14.1, 6.5, 6.4, 8.1, 16.2, 9.7, 16.2, 11.4, 6.5, 8.1",
 
-	local warnFrenzy	= mod:NewStackAnnounce(1221576, 2, nil, "Tank|Healer|RemoveEnrage")
-	local warnDoom		= mod:NewAnnounce("WarnDoom", 1, 1221577, "RemoveCurse|Healer")
+	--Regular Warnings
+	local warnFrenzy	= mod:Warning({type = "stack", spellId = 1221576, color = 1, optionDefault = "Tank|Healer|RemoveEnrage", legacyOption = "announce1221576stack"})
+	local warnDoom		= mod:Warning({type = "text", text = "WarnDoom", color = 0, icon = 1221577, optionDefault = "RemoveCurse|Healer"})
 
-	local specWarnInterrupt = mod:NewSpecialWarningInterrupt(1220515, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnInterrupt = mod:Warning({type = "interrupt", spellId = 1220515, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1220515interrupt"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(1221576) then
@@ -56,8 +58,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(1220515) and self:CheckInterruptFilter(args.sourceGUID, true, false) then
-			specWarnInterrupt:Show(args.sourceName)
-			specWarnInterrupt:Play("kickcast")
+			warnInterrupt:Show(args.sourceName)
+			warnInterrupt:Play("kickcast")
 		end
 	end
 end

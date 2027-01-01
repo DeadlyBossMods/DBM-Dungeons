@@ -34,45 +34,47 @@ mod:RegisterEvents(
  or (ability.id = 368287 or ability.id = 383385 or ability.id = 382435 or ability.id = 384930 or ability.id = 372711) and type = "cast"
  or ability.id = 374057
 --]]
-local warnBurstofDecay						= mod:NewCastAnnounce(374544, 4)--Change to target scan?
-local warnHidiousCackle						= mod:NewCastAnnounce(367500, 4)
-local warnScreech							= mod:NewCastAnnounce(385029, 4)
-local warnDecayClaws						= mod:NewCastAnnounce(382787, 4, nil, nil, "Tank|Healer")
-local warnSummonLashers						= mod:NewCastAnnounce(383062, 2, nil, nil, "Tank")
-local warnDecayingRoots						= mod:NewCastAnnounce(373897, 3)
-local warnBurst								= mod:NewCastAnnounce(374569, 4)
-local warnWitheringContagion				= mod:NewTargetAnnounce(383087, 3)
-local warnWitheringBurst					= mod:NewTargetAnnounce(367503, 3)
-local warnInfuseCorruption					= mod:NewTargetNoFilterAnnounce(372711, 3)--Used as target warning but is off interrupt too
-local warnStealth							= mod:NewSpellAnnounce(384930, 3)
---local warnSummontotem						= mod:NewSpellAnnounce(374057, 4)--Despite tooltip showing cast time, only event in log is SPELL_SUMMON
+--Regular Warnings
+local warnBurstofDecay						= mod:Warning({type = "cast", spellId = 374544, color = 3, legacyOption = "announce374544cast"})--Change to target scan?
+local warnHidiousCackle						= mod:Warning({type = "cast", spellId = 367500, color = 3, legacyOption = "announce367500cast"})
+local warnScreech							= mod:Warning({type = "cast", spellId = 385029, color = 3, legacyOption = "announce385029cast"})
+local warnDecayClaws						= mod:Warning({type = "cast", spellId = 382787, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce382787cast"})
+local warnSummonLashers						= mod:Warning({type = "cast", spellId = 383062, color = 1, optionDefault = "Tank", legacyOption = "announce383062cast"})
+local warnDecayingRoots						= mod:Warning({type = "cast", spellId = 373897, color = 2, legacyOption = "announce373897cast"})
+local warnBurst								= mod:Warning({type = "cast", spellId = 374569, color = 3, legacyOption = "announce374569cast"})
+local warnWitheringContagion				= mod:Warning({type = "target", spellId = 383087, color = 2, legacyOption = "announce383087target"})
+local warnWitheringBurst					= mod:Warning({type = "target", spellId = 367503, color = 2, legacyOption = "announce367503target"})
+local warnInfuseCorruption					= mod:Warning({type = "target", spellId = 372711, color = 2, noFilter = true, legacyOption = "announce372711target"})--Used as target warning but is off interrupt too
+local warnStealth							= mod:Warning({type = "spell", spellId = 384930, color = 2, legacyOption = "announce384930spell"})
+--local warnSummontotem						= mod:Warning({type = "spell", spellId = 374057, color = 3})--Despite tooltip showing cast time, only event in log is SPELL_SUMMON
 
-local specWarnViolentWhirlwind				= mod:NewSpecialWarningRun(388046, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnRottenMeatYou					= mod:NewSpecialWarningRun(384974, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnViciousClawmangle				= mod:NewSpecialWarningRun(367484, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnRagestorm						= mod:NewSpecialWarningRun(382555, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnRagestormDispel				= mod:NewSpecialWarningDispel(382555, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnBloodyRage					= mod:NewSpecialWarningDispel(385827, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnWitheringPoison				= mod:NewSpecialWarningDispel(385058, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnRottenMeat					= mod:NewSpecialWarningDispel(384974, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnWithering						= mod:NewSpecialWarningDispel(368081, false, nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnWitheringContagion			= mod:NewSpecialWarningMoveAway(383087, nil, nil, nil, 1, 2, nil, nil, "range5")
-local specWarnStinkBreath					= mod:NewSpecialWarningDodge(388060, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnToxicTrap						= mod:NewSpecialWarningDodge(368287, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRottingSurge					= mod:NewSpecialWarningDodge(383385, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnStomp							= mod:NewSpecialWarningDodge(373943, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBloodthirstyCharge			= mod:NewSpecialWarningDodge(385832, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnSummontotem					= mod:NewSpecialWarningSwitch(374057, "Dps", nil, nil, 1, 2, nil, nil, "attacktotem")
-local specWarnRotchantingTotem				= mod:NewSpecialWarningSwitch(382435, "Dps", nil, nil, 1, 2, nil, nil, "attacktotem")
+--Special Warnings
+local warnViolentWhirlwind				= mod:Warning({type = "run", spellId = 388046, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn388046run"})
+local warnRottenMeatYou					= mod:Warning({type = "run", spellId = 384974, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn384974run"})
+local warnViciousClawmangle				= mod:Warning({type = "run", spellId = 367484, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn367484run"})
+local warnRagestorm						= mod:Warning({type = "run", spellId = 382555, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn382555run"})
+local warnRagestormDispel				= mod:Warning({type = "dispel", spellId = 382555, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn382555dispel"})
+local warnBloodyRage					= mod:Warning({type = "dispel", spellId = 385827, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn385827dispel"})
+local warnWitheringPoison				= mod:Warning({type = "dispel", spellId = 385058, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn385058dispel"})
+local warnRottenMeat					= mod:Warning({type = "dispel", spellId = 384974, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn384974dispel"})
+local warnWithering						= mod:Warning({type = "dispel", spellId = 368081, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn368081dispel"})
+local warnWitheringContagionMoveAway			= mod:Warning({type = "moveaway", spellId = 383087, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn383087moveaway"})
+local warnStinkBreath					= mod:Warning({type = "dodge", spellId = 388060, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn388060dodge"})
+local warnToxicTrap						= mod:Warning({type = "dodge", spellId = 368287, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn368287dodge"})
+local warnRottingSurge					= mod:Warning({type = "dodge", spellId = 383385, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn383385dodge"})
+local warnStomp							= mod:Warning({type = "dodge", spellId = 373943, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn373943dodge"})
+local warnBloodthirstyCharge			= mod:Warning({type = "dodge", spellId = 385832, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn385832dodge"})
+local warnSummontotemSwitch					= mod:Warning({type = "switch", spellId = 374057, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn374057switch"})
+local warnRotchantingTotem				= mod:Warning({type = "switch", spellId = 382435, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn382435switch"})
 local yellWitheringContagion				= mod:NewYell(383087)
-local specWarnWitheringBurst				= mod:NewSpecialWarningYou(367503, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnWitheringBurstYou				= mod:Warning({type = "you", spellId = 367503, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn367503you"})
 local yellWitheringBurst					= mod:NewYell(367503)
-local specWarnBurstofDecay					= mod:NewSpecialWarningInterrupt(374544, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHidiousCackle					= mod:NewSpecialWarningInterrupt(367500, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--46?
-local specWarnDecaySurge					= mod:NewSpecialWarningInterrupt(382474, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnScreech						= mod:NewSpecialWarningInterrupt(385029, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnNecroticBreath				= mod:NewSpecialWarningSpell(382712, nil, nil, nil, 2, 2, nil, nil, "breathsoon")--26.7-40?
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(383399, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnBurstofDecayInterrupt					= mod:Warning({type = "interrupt", spellId = 374544, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn374544interrupt"})
+local warnHidiousCackleInterrupt					= mod:Warning({type = "interrupt", spellId = 367500, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn367500interrupt"})--46?
+local warnDecaySurge					= mod:Warning({type = "interrupt", spellId = 382474, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn382474interrupt"})
+local warnScreechInterrupt						= mod:Warning({type = "interrupt", spellId = 385029, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn385029interrupt"})
+local warnNecroticBreath				= mod:Warning({type = "spell", spellId = 382712, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn382712spell"})--26.7-40?
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 383399, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn383399gtfo"})
 
 local timerDecayClawsCD						= mod:NewCDNPTimer(10.2, 382787, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerWitheringBurstCD					= mod:NewCDNPTimer(19.4, 367503, nil, nil, nil, 3)--19-26
@@ -93,8 +95,8 @@ function mod:BurstTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnWitheringBurst:Show()
-			specWarnWitheringBurst:Play("targetyou")
+			warnWitheringBurstYou:Show()
+			warnWitheringBurstYou:Play("targetyou")
 		end
 		yellWitheringBurst:Yell()
 	else
@@ -106,65 +108,65 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 382555 and self:AntiSpam(3, 1) then
-		specWarnRagestorm:Show()
-		specWarnRagestorm:Play("justrun")
+		warnRagestorm:Show()
+		warnRagestorm:Play("justrun")
 	elseif spellId == 367500 then
 		--38.815, 36.455, 42.439, 41.232, 41.273
 		timerHidousCackleCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn367500interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHidiousCackle:Show(args.sourceName)
-			specWarnHidiousCackle:Play("kickcast")
+		if (warnHidiousCackleInterrupt.option and self.Options[warnHidiousCackleInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHidiousCackleInterrupt:Show(args.sourceName)
+			warnHidiousCackleInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHidiousCackle:Show()
 		end
 	elseif spellId == 382474 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDecaySurge:Show(args.sourceName)
-			specWarnDecaySurge:Play("kickcast")
+			warnDecaySurge:Show(args.sourceName)
+			warnDecaySurge:Play("kickcast")
 		end
 	elseif spellId == 382712 then
 		timerNecroticBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnNecroticBreath:Show()
-			specWarnNecroticBreath:Play("breathsoon")
+			warnNecroticBreath:Show()
+			warnNecroticBreath:Play("breathsoon")
 		end
 	elseif spellId == 388060 then
 		if self:AntiSpam(3, 2) then
-			specWarnStinkBreath:Show()
-			specWarnStinkBreath:Play("breathsoon")
+			warnStinkBreath:Show()
+			warnStinkBreath:Play("breathsoon")
 		end
 		timerStinkBreathCD:Start(nil, args.sourceGUID)
 	elseif spellId == 373943 then
 		if self:AntiSpam(3, 2) then
-			specWarnStomp:Show()
-			specWarnStomp:Play("watchstep")
+			warnStomp:Show()
+			warnStomp:Play("watchstep")
 		end
 		timerStompCD:Start(nil, args.sourceGUID)
 	elseif spellId == 388046 then
 		if self:AntiSpam(3, 1) then
-			specWarnViolentWhirlwind:Show()
-			specWarnViolentWhirlwind:Play("justrun")
+			warnViolentWhirlwind:Show()
+			warnViolentWhirlwind:Play("justrun")
 		end
 		timerViolentWhirlwindCD:Start(nil, args.sourceGUID)
 	elseif spellId == 385832 and self:AntiSpam(3, 2) then
-		specWarnBloodthirstyCharge:Show()
-		specWarnBloodthirstyCharge:Play("chargemove")
+		warnBloodthirstyCharge:Show()
+		warnBloodthirstyCharge:Play("chargemove")
 	elseif spellId == 382787 then
 		timerDecayClawsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 7) then
 			warnDecayClaws:Show()
 		end
 	elseif spellId == 374544 then
-		if self.Options.SpecWarn374544interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBurstofDecay:Show(args.sourceName)
-			specWarnBurstofDecay:Play("kickcast")
+		if (warnBurstofDecayInterrupt.option and self.Options[warnBurstofDecayInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBurstofDecayInterrupt:Show(args.sourceName)
+			warnBurstofDecayInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBurstofDecay:Show()
 		end
 	elseif spellId == 385029 then
-		if self.Options.SpecWarn385029interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnScreech:Show(args.sourceName)
-			specWarnScreech:Play("kickcast")
+		if (warnScreechInterrupt.option and self.Options[warnScreechInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnScreechInterrupt:Show(args.sourceName)
+			warnScreechInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnScreech:Show()
 		end
@@ -193,24 +195,24 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 368287 and self:AntiSpam(3, 2) then
-		specWarnToxicTrap:Show()
-		specWarnToxicTrap:Play("watchstep")
+		warnToxicTrap:Show()
+		warnToxicTrap:Play("watchstep")
 	elseif spellId == 383385 then
 		timerRottingSurgeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRottingSurge:Show()
-			specWarnRottingSurge:Play("watchstep")
+			warnRottingSurge:Show()
+			warnRottingSurge:Play("watchstep")
 		end
 	elseif spellId == 382435 and self:AntiSpam(3, 5) then
-		specWarnRotchantingTotem:Show()
-		specWarnRotchantingTotem:Play("attacktotem")
+		warnRotchantingTotem:Show()
+		warnRotchantingTotem:Play("attacktotem")
 	elseif spellId == 384930 and self:AntiSpam(3, 5) then
 		warnStealth:Show()
 	elseif spellId == 372711 and self:AntiSpam(3, 7) then
 		warnInfuseCorruption:Show(args.destName)
 	elseif spellId == 382555 and self:AntiSpam(3, 3) then--Buff not in combat log, so success is used to assume buff went up
-		specWarnRagestormDispel:Show(args.sourceName)
-		specWarnRagestormDispel:Play("enrage")
+		warnRagestormDispel:Show(args.sourceName)
+		warnRagestormDispel:Play("enrage")
 	end
 end
 
@@ -218,8 +220,8 @@ function mod:SPELL_SUMMON(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 374057 and self:AntiSpam(3, 5) then
-		specWarnSummontotem:Show()
-		specWarnSummontotem:Play("attacktotem")
+		warnSummontotemSwitch:Show()
+		warnSummontotemSwitch:Play("attacktotem")
 	end
 end
 
@@ -227,35 +229,35 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 385827 and self:AntiSpam(3, 3) then
-		specWarnBloodyRage:Show(args.destName)
-		specWarnBloodyRage:Play("enrage")
+		warnBloodyRage:Show(args.destName)
+		warnBloodyRage:Play("enrage")
 	elseif spellId == 383087 then
 		warnWitheringContagion:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnWitheringContagion:Show()
-			specWarnWitheringContagion:Play("range5")
+			warnWitheringContagionMoveAway:Show()
+			warnWitheringContagionMoveAway:Play("range5")
 			yellWitheringContagion:Yell()
 		end
 	elseif spellId == 383399 and args:IsPlayer() and self:AntiSpam(3, 8) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 385058 and args:IsDestTypePlayer() and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
-		specWarnWitheringPoison:Show(args.destName)
-		specWarnWitheringPoison:Play("helpdispel")
+		warnWitheringPoison:Show(args.destName)
+		warnWitheringPoison:Play("helpdispel")
 	elseif spellId == 368081 and args:IsDestTypePlayer() and self:CheckDispelFilter("disease") and self:AntiSpam(3, 3) then
-		specWarnWithering:Show(args.destName)
-		specWarnWithering:Play("helpdispel")
+		warnWithering:Show(args.destName)
+		warnWithering:Play("helpdispel")
 	elseif spellId == 384974 and args:IsDestTypePlayer() then
-		if self.Options.SpecWarn384974dispel and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
-			specWarnRottenMeat:Show(args.destName)
-			specWarnRottenMeat:Play("helpdispel")
+		if (warnRottenMeat.option and self.Options[warnRottenMeat.option]) and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
+			warnRottenMeat:Show(args.destName)
+			warnRottenMeat:Play("helpdispel")
 		elseif args:IsPlayer() and self:AntiSpam(4, 1) then
-			specWarnRottenMeatYou:Show()
-			specWarnRottenMeatYou:Play("justrun")
+			warnRottenMeatYou:Show()
+			warnRottenMeatYou:Play("justrun")
 		end
 	elseif spellId == 367484 and args:IsPlayer() and self:AntiSpam(4, 1) then
-		specWarnViciousClawmangle:Show()
-		specWarnViciousClawmangle:Play("justrun")
+		warnViciousClawmangle:Show()
+		warnViciousClawmangle:Play("justrun")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -271,8 +273,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 383399 and destGUID == UnitGUID("player") and self:AntiSpam(2, 8) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

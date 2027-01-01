@@ -25,27 +25,29 @@ ability.id = 434802 and (type = "begincast" or type = "cast")
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 217531) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 217531)
 --]]
-local warnHorrifyingshrill					= mod:NewCastAnnounce(434802, 4)--High Prio Off interrupt
-local warnResonantBarrage					= mod:NewSpellAnnounce(434793, 4)--High Prio Off interrupt
-local warnVenomVolley						= mod:NewCastAnnounce(433841, 4)--High Prio Off interrupt
-local warnAlarmShill						= mod:NewCastAnnounce(432967, 4, nil, nil, nil, nil, nil, 2)
-local warnToxicRupture						= mod:NewSpellAnnounce(438622, 4, nil, "Melee")
-local warnCalloftheBrood					= mod:NewSpellAnnounce(438877, 3)
-local warnPoisonousCloud					= mod:NewSpellAnnounce(438826, 3)
+--Regular Warnings
+local warnHorrifyingshrill					= mod:Warning({type = "cast", spellId = 434802, color = 3, legacyOption = "announce434802cast"})--High Prio Off interrupt
+local warnResonantBarrage					= mod:Warning({type = "spell", spellId = 434793, color = 3, legacyOption = "announce434793spell"})--High Prio Off interrupt
+local warnVenomVolley						= mod:Warning({type = "cast", spellId = 433841, color = 3, legacyOption = "announce433841cast"})--High Prio Off interrupt
+local warnAlarmShill						= mod:Warning({type = "cast", spellId = 432967, color = 3, voiceVersion = 2, legacyOption = "announce432967cast"})
+local warnToxicRupture						= mod:Warning({type = "spell", spellId = 438622, color = 3, optionDefault = "Melee", legacyOption = "announce438622spell"})
+local warnCalloftheBrood					= mod:Warning({type = "spell", spellId = 438877, color = 2, legacyOption = "announce438877spell"})
+local warnPoisonousCloud					= mod:Warning({type = "spell", spellId = 438826, color = 2, legacyOption = "announce438826spell"})
 
-local specWarnMassiveSlam					= mod:NewSpecialWarningSpell(434252, nil, nil, nil, 2, 2, nil, nil, "stunsoon")
-local specWarnLocusSwarm					= mod:NewSpecialWarningSpell(1241693, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnWebSpray						= mod:NewSpecialWarningDodge(434824, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnImpale						= mod:NewSpecialWarningDodge(453161, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnEruptingWebs					= mod:NewSpecialWarningDodge(433845, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnMassiveSlam					= mod:Warning({type = "spell", spellId = 434252, color = 2, special = true, voiceVersion = 2, voice = "stunsoon", legacyOption = "SpecWarn434252spell"})
+local warnLocusSwarm					= mod:Warning({type = "spell", spellId = 1241693, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1241693spell"})
+local warnWebSpray						= mod:Warning({type = "dodge", spellId = 434824, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn434824dodge"})
+local warnImpale						= mod:Warning({type = "dodge", spellId = 453161, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn453161dodge"})
+local warnEruptingWebs					= mod:Warning({type = "dodge", spellId = 433845, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn433845dodge"})
 --local yellChainLightning					= mod:NewYell(387127)
-local specWarnExtractionStrike				= mod:NewSpecialWarningDefensive(433002, nil, nil, nil, 1, 2, nil, nil, "defensive")
---local specWarnStormshield					= mod:NewSpecialWarningDispel(386223, "MagicDispeller", nil, nil, 1, 2)
-local specWarnHorrifyingShrill				= mod:NewSpecialWarningInterrupt(434802, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnResonantBarrage				= mod:NewSpecialWarningInterrupt(434793, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnPoisonBolt					= mod:NewSpecialWarningInterrupt(436322, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio (no CD timer, it's recast out of spell lockout regardless
-local specWarnRevoltingVolley				= mod:NewSpecialWarningInterrupt(448248, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnVenomVolley					= mod:NewSpecialWarningInterrupt(433841, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
+local warnExtractionStrike				= mod:Warning({type = "defensive", spellId = 433002, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn433002defensive"})
+--local warnStormshield					= mod:Warning({type = "dispel", spellId = 386223, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2})
+local warnHorrifyingShrill				= mod:Warning({type = "interrupt", spellId = 434802, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn434802interrupt"})--High Prio
+local warnResonantBarrageInterrupt				= mod:Warning({type = "interrupt", spellId = 434793, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn434793interrupt"})--High Prio
+local warnPoisonBolt					= mod:Warning({type = "interrupt", spellId = 436322, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn436322interrupt"})--High Prio (no CD timer, it's recast out of spell lockout regardless
+local warnRevoltingVolley				= mod:Warning({type = "interrupt", spellId = 448248, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn448248interrupt"})
+local warnVenomVolleyInterrupt					= mod:Warning({type = "interrupt", spellId = 433841, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn433841interrupt"})--High Prio
 
 local timerMassiveSlamCD					= mod:NewCDNPTimer(15.4, 434252, nil, nil, nil, 2)--Removed in 11.2? keeping object for now but not starting on engage
 local timerWebSprayCD						= mod:NewCDPNPTimer(7, 434824, nil, nil, nil, 3)--7-8.2 from last cast finish/kick
@@ -84,13 +86,13 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 434824 then
 		timerWebSprayCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnWebSpray:Show()
-			specWarnWebSpray:Play("frontal")
+			warnWebSpray:Show()
+			warnWebSpray:Play("frontal")
 		end
 	elseif spellId == 434802 then
-		if self.Options.SpecWarn434802interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHorrifyingShrill:Show(args.sourceName)
-			specWarnHorrifyingShrill:Play("kickcast")
+		if (warnHorrifyingShrill.option and self.Options[warnHorrifyingShrill.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHorrifyingShrill:Show(args.sourceName)
+			warnHorrifyingShrill:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHorrifyingshrill:Show()
 		end
@@ -101,53 +103,53 @@ function mod:SPELL_CAST_START(args)
 		--Even though high priorty, no off interrupt announce due to fact it'll be recast every 3-6 (based on spell lockout)
 		--We do not want to spam users in this way. By Quazii's SS, it's high prio but only if you can spare an interrupt CD for it.
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPoisonBolt:Show(args.sourceName)
-			specWarnPoisonBolt:Play("kickcast")
+			warnPoisonBolt:Show(args.sourceName)
+			warnPoisonBolt:Play("kickcast")
 		end
 	elseif spellId == 438826 then
 		warnPoisonousCloud:Show()
 		timerPoisonousCloudCD:Start(15.3, args.sourceGUID)
 	elseif spellId == 448248 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRevoltingVolley:Show(args.sourceName)
-			specWarnRevoltingVolley:Play("kickcast")
+			warnRevoltingVolley:Show(args.sourceName)
+			warnRevoltingVolley:Play("kickcast")
 		end
 	elseif spellId == 453161 then
 		timerImpaleCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnImpale:Show()
-			specWarnImpale:Play("frontal")
+			warnImpale:Show()
+			warnImpale:Play("frontal")
 		end
 	elseif spellId == 432967 and self:AntiSpam(5, 6) then
 		warnAlarmShill:Show()
 		warnAlarmShill:Play("crowdcontrol")
 	elseif spellId == 433841 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnVenomVolley:Show(args.sourceName)
-			specWarnVenomVolley:Play("kickcast")
+			warnVenomVolleyInterrupt:Show(args.sourceName)
+			warnVenomVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnVenomVolley:Show()
 		end
 	elseif spellId == 433845 then
 		timerEruptingWebsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnEruptingWebs:Show()
-			specWarnEruptingWebs:Play("watchstep")
+			warnEruptingWebs:Show()
+			warnEruptingWebs:Play("watchstep")
 		end
 	elseif spellId == 434252 then
 		timerMassiveSlamCD:Start(15.4, args.sourceGUID)
-		specWarnMassiveSlam:Show()
-		specWarnMassiveSlam:Play("stunsoon")
+		warnMassiveSlam:Show()
+		warnMassiveSlam:Play("stunsoon")
 	elseif spellId == 1241693 then
 		timerLocusSwarmCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnLocusSwarm:Show()
-			specWarnLocusSwarm:Play("aesoon")
+			warnLocusSwarm:Show()
+			warnLocusSwarm:Play("aesoon")
 		end
 	elseif spellId == 433002 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnExtractionStrike:Show()
-			specWarnExtractionStrike:Play("defensive")
+			warnExtractionStrike:Show()
+			warnExtractionStrike:Play("defensive")
 		end
 	end
 end
@@ -159,9 +161,9 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 434802 then
 		timerHorrifyingShrillCD:Start(nil, args.sourceGUID)
 	elseif spellId == 434793 then
-		if self.Options.SpecWarn434793interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnResonantBarrage:Show(args.sourceName)
-			specWarnResonantBarrage:Play("kickcast")
+		if (warnResonantBarrageInterrupt.option and self.Options[warnResonantBarrageInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnResonantBarrageInterrupt:Show(args.sourceName)
+			warnResonantBarrageInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnResonantBarrage:Show()
 		end

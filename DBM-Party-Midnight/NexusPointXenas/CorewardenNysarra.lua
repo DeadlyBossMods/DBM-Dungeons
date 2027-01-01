@@ -11,13 +11,15 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnEclipsingStep				= mod:NewCountAnnounce(1249020, 2)
+--Regular Warnings
+local warnEclipsingStep				= mod:Warning({type = "count", spellId = 1249020, color = 1, legacyOption = "announce1249020count"})
 
-local specWarnLightscareFlare		= mod:NewSpecialWarningCount(1264439, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnUmbralLash			= mod:NewSpecialWarningCount(1247937, "Tank", nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnNullVanguard			= mod:NewSpecialWarningCount(1252703, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnDevourTheUnworthy		= mod:NewSpecialWarningCount(1271684, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnEclipsingStep			= mod:NewSpecialWarningBlizzYou(1249020, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnLightscareFlare		= mod:Warning({type = "count", spellId = 1264439, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1264439count"})
+local warnUmbralLash			= mod:Warning({type = "count", spellId = 1247937, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1247937count"})
+local warnNullVanguard			= mod:Warning({type = "count", spellId = 1252703, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1252703count"})
+local warnDevourTheUnworthy		= mod:Warning({type = "count", spellId = 1271684, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1271684count"})
+local warnEclipsingStepBlizzYou			= mod:Warning({type = "blizzyou", spellId = 1249020, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1249020blizzyou"})
 
 local timerEclipsingStepCD			= mod:NewCDCountTimer(18, 1249020, nil, nil, nil, 3)
 local timerLightscareFlareCD		= mod:NewCDCountTimer(61, 1264439, nil, nil, nil, 5)
@@ -64,12 +66,12 @@ end
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnLightscareFlare:SetAlert(34, "watchstep", 2)
+		warnLightscareFlare:SetAlert(34, "watchstep", 2)
 		if self:IsTank() then
-			specWarnUmbralLash:SetAlert(35, "carefly", 2)
+			warnUmbralLash:SetAlert(35, "carefly", 2)
 		end
-		specWarnNullVanguard:SetAlert(36, "mobsoon", 2)
-		specWarnDevourTheUnworthy:SetAlert(37, "aesoon", 2)
+		warnNullVanguard:SetAlert(36, "mobsoon", 2)
+		warnDevourTheUnworthy:SetAlert(37, "aesoon", 2)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -223,21 +225,21 @@ do
 			if eventType and eventCount then
 				if eventType == "eclipsingStep" then
 					warnEclipsingStep:Show(eventCount)
-					specWarnEclipsingStep:Show(eventCount, "scatter")
+					warnEclipsingStepBlizzYou:Show(eventCount, "scatter")
 				elseif eventType == "lightscareFlare" then
-					specWarnLightscareFlare:Show(eventCount)
-					specWarnLightscareFlare:Play("watchstep")
+					warnLightscareFlare:Show(eventCount)
+					warnLightscareFlare:Play("watchstep")
 				elseif eventType == "umbralLash" then
 					if self:IsTank() then
-						specWarnUmbralLash:Show(eventCount)
-						specWarnUmbralLash:Play("carefly")
+						warnUmbralLash:Show(eventCount)
+						warnUmbralLash:Play("carefly")
 					end
 				elseif eventType == "nullVanguard" then
-					specWarnNullVanguard:Show(eventCount)
-					specWarnNullVanguard:Play("mobsoon")
+					warnNullVanguard:Show(eventCount)
+					warnNullVanguard:Play("mobsoon")
 				elseif eventType == "devourTheUnworthy" then
-					specWarnDevourTheUnworthy:Show(eventCount)
-					specWarnDevourTheUnworthy:Play("aesoon")
+					warnDevourTheUnworthy:Show(eventCount)
+					warnDevourTheUnworthy:Play("aesoon")
 					if self:GetStage(2) then
 						self:SetStage(1)
 					end

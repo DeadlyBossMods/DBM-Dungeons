@@ -55,25 +55,25 @@ mod:RegisterEventsInCombat(
 --]]
 --[[
 --Stage One: Unruly Patrons
-local warnRottenFood				= mod:NewSpellAnnounce(359222, 2)
-local warnSuppression				= mod:NewTargetNoFilterAnnounce(353835, 2)
-local warnSoundblast				= mod:NewTargetNoFilterAnnounce(1244630, 2, nil, "Healer")--Hard Mode
+local warnRottenFood				= mod:Warning({type = "spell", spellId = 359222, color = 1, legacyOption = "announce359222spell"})
+local warnSuppression				= mod:Warning({type = "target", spellId = 353835, color = 1, noFilter = true, legacyOption = "announce353835target"})
+local warnSoundblast				= mod:Warning({type = "target", spellId = 1244630, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce1244630target"})--Hard Mode
 --Stage Two: Closing Time
 
 --Hard Mode
-local warnDrumroll					= mod:NewSpellAnnounce(357513, 2)
-local warnRipChord					= mod:NewSpellAnnounce(357542, 2)
+local warnDrumroll					= mod:Warning({type = "spell", spellId = 357513, color = 1, legacyOption = "announce357513spell"})
+local warnRipChord					= mod:Warning({type = "spell", spellId = 357542, color = 1, legacyOption = "announce357542spell"})
 
 --Stage One: Unruly Patrons
-local specWarnSecuritySlam			= mod:NewSpecialWarningDefensive(350916, nil, nil, nil, 1, 2, nil, nil, "defensive")--Reused for boss too
-local specWarnMenacingShout			= mod:NewSpecialWarningInterrupt(350922, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(320366, nil, nil, nil, 1, 8)
+local warnSecuritySlam			= mod:Warning({type = "defensive", spellId = 350916, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn350916defensive"})--Reused for boss too
+local warnMenacingShout			= mod:Warning({type = "interrupt", spellId = 350922, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn350922interrupt"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 320366, color = 1, special = true, voiceVersion = 8})
 --Stage Two: Closing Time
-local specWarnSupressionSpark		= mod:NewSpecialWarningMoveAway(350916, nil, nil, nil, 2, 2, nil, nil, "scatter")
-local specWarnCrowdControl			= mod:NewSpecialWarningDodge(350919, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+local warnSupressionSpark		= mod:Warning({type = "moveaway", spellId = 350916, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn350916moveaway"})
+local warnCrowdControl			= mod:Warning({type = "dodge", spellId = 350919, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn350919dodge"})
 --Hard Mode Mechanics
-local specWarnDischordantSong		= mod:NewSpecialWarningInterrupt(357404, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnInfectiousSolo		= mod:NewSpecialWarningRun(357436, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnDischordantSong		= mod:Warning({type = "interrupt", spellId = 357404, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn357404interrupt"})
+local warnInfectiousSolo		= mod:Warning({type = "run", spellId = 357436, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn357436run"})
 
 --Stage One: Unruly Patrons
 --Oasis Security
@@ -117,8 +117,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 350916 or spellId == 359028 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 1) then
-			specWarnSecuritySlam:Show()
-			specWarnSecuritySlam:Play("defensive")
+			warnSecuritySlam:Show()
+			warnSecuritySlam:Play("defensive")
 		end
 		if spellId == 350916 then--Security Guards
 			timerSecuritySlamCD:Start(13.7, args.sourceGUID)
@@ -127,8 +127,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 350922 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMenacingShout:Show(args.sourceName)
-			specWarnMenacingShout:Play("kickcast")
+			warnMenacingShout:Show(args.sourceName)
+			warnMenacingShout:Play("kickcast")
 		end
 		if args:GetSrcCreatureID() == 176563 then--Main boss
 			timerMenacingShoutCD:Start(21.5, args.sourceGUID)
@@ -136,26 +136,26 @@ function mod:SPELL_CAST_START(args)
 			timerMenacingShoutCD:Start(23.1, args.sourceGUID)
 		end
 	elseif spellId == 355438 then
-		specWarnSupressionSpark:Show()
-		specWarnSupressionSpark:Play("scatter")
+		warnSupressionSpark:Show()
+		warnSupressionSpark:Play("scatter")
 		timerSupressionSparkCD:Start()--Insufficient data to determine lowest time, only know FIRST and second usually 37-39 apart
 	elseif spellId == 350919 then
-		specWarnCrowdControl:Show()
-		specWarnCrowdControl:Play("shockwave")
+		warnCrowdControl:Show()
+		warnCrowdControl:Play("shockwave")
 		timerCrowdControlCD:Stop()--Boss can stutter cast, no desire to get debug about it
 		timerCrowdControlCD:Start()--21.8
 	elseif spellId == 357404 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDischordantSong:Show(args.sourceName)
-			specWarnDischordantSong:Play("kickcast")
+			warnDischordantSong:Show(args.sourceName)
+			warnDischordantSong:Play("kickcast")
 		end
 		timerDischordantSongCD:Start(nil, args.sourceGUID)
 	elseif spellId == 357513 then
 		warnDrumroll:Show()
 		timerDrumrollCD:Start(nil, args.sourceGUID)
 	elseif spellId == 357436 then
-		specWarnInfectiousSolo:Show()
-		specWarnInfectiousSolo:Play("justrun")
+		warnInfectiousSolo:Show()
+		warnInfectiousSolo:Play("justrun")
 		timerInfectiousSoloCD:Start(nil, args.sourceGUID)
 	elseif spellId == 357542 then
 		warnRipChord:Show()

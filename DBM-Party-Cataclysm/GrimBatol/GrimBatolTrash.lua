@@ -26,31 +26,33 @@ mod:RegisterEvents(
  or ability.id = 456696 and (type = "begincast" or type = "cast")
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 211261) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 211261)
 --]]
-local warnRive							= mod:NewCastAnnounce(451378, 3, nil, nil, "Tank|Healer")
-local warnMassTremor					= mod:NewCastAnnounce(451871, 2)--High Prio off interrupt backup
-local warnSearMind						= mod:NewCastAnnounce(76711, 2)--High Prio off interrupt backup
-local warnMoltenWake					= mod:NewSpellAnnounce(451965, 2)
-local warnMindPiercer					= mod:NewTargetNoFilterAnnounce(451394, 4)
+--Regular Warnings
+local warnRive							= mod:Warning({type = "cast", spellId = 451378, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce451378cast"})
+local warnMassTremor					= mod:Warning({type = "cast", spellId = 451871, color = 1, legacyOption = "announce451871cast"})--High Prio off interrupt backup
+local warnSearMind						= mod:Warning({type = "cast", spellId = 76711, color = 1, legacyOption = "announce76711cast"})--High Prio off interrupt backup
+local warnMoltenWake					= mod:Warning({type = "spell", spellId = 451965, color = 1, legacyOption = "announce451965spell"})
+local warnMindPiercer					= mod:Warning({type = "target", spellId = 451394, color = 3, noFilter = true, legacyOption = "announce451394target"})
 
-local specWarnUmbralWind				= mod:NewSpecialWarningSpell(451939, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnAscension					= mod:NewSpecialWarningDodge(451387, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnObsidianStomp				= mod:NewSpecialWarningDodge(456696, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShadowlavaBlast			= mod:NewSpecialWarningDodge(456711, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnDarkEruption				= mod:NewSpecialWarningMoveAway(456713, nil, nil, nil, 2, 2, nil, nil, "range5")
-local specWarnDecapitate				= mod:NewSpecialWarningDodge(451067, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnMindPiercer				= mod:NewSpecialWarningDodge(451391, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBlazingShadowflame		= mod:NewSpecialWarningDodge(462216, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnTwilightFlames			= mod:NewSpecialWarningMoveAway(451612, nil, nil, nil, 2, 2, nil, nil, "runout")
-local specWarnLavaFist					= mod:NewSpecialWarningDefensive(451971, nil, nil, nil, 2, 2, nil, nil, "defensive")--12.8
-local specWarnShadowFlameSlash			= mod:NewSpecialWarningDefensive(451241, nil, nil, nil, 2, 2, nil, nil, "defensive")
-local specWarnCorrupt					= mod:NewSpecialWarningDefensive(451395, nil, nil, nil, 2, 2, nil, nil, "defensive")
+--Special Warnings
+local warnUmbralWind				= mod:Warning({type = "spell", spellId = 451939, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn451939spell"})
+local warnAscension					= mod:Warning({type = "dodge", spellId = 451387, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn451387dodge"})
+local warnObsidianStomp				= mod:Warning({type = "dodge", spellId = 456696, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn456696dodge"})
+local warnShadowlavaBlast			= mod:Warning({type = "dodge", spellId = 456711, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn456711dodge"})
+local warnDarkEruption				= mod:Warning({type = "moveaway", spellId = 456713, color = 2, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn456713moveaway"})
+local warnDecapitate				= mod:Warning({type = "dodge", spellId = 451067, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn451067dodge"})
+local warnMindPiercerDodge				= mod:Warning({type = "dodge", spellId = 451391, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn451391dodge"})
+local warnBlazingShadowflame		= mod:Warning({type = "dodge", spellId = 462216, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn462216dodge"})
+local warnTwilightFlames			= mod:Warning({type = "moveaway", spellId = 451612, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn451612moveaway"})
+local warnLavaFist					= mod:Warning({type = "defensive", spellId = 451971, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn451971defensive"})--12.8
+local warnShadowFlameSlash			= mod:Warning({type = "defensive", spellId = 451241, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn451241defensive"})
+local warnCorrupt					= mod:Warning({type = "defensive", spellId = 451395, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn451395defensive"})
 local yellTwilightFlames				= mod:NewShortYell(451612)
 local yellTwilightFlamesFades			= mod:NewShortFadesYell(451612)
-local specWarnRecklessTacticDispel		= mod:NewSpecialWarningDispel(451379, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnEnvelopingShadowflame		= mod:NewSpecialWarningDispel(451224, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnMassTremor				= mod:NewSpecialWarningInterrupt(451871, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnSearMind					= mod:NewSpecialWarningInterrupt(76711, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(451614, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnRecklessTacticDispel		= mod:Warning({type = "dispel", spellId = 451379, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn451379dispel"})
+local warnEnvelopingShadowflame		= mod:Warning({type = "dispel", spellId = 451224, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn451224dispel"})
+local warnMassTremorInterrupt				= mod:Warning({type = "interrupt", spellId = 451871, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn451871interrupt"})--High Prio
+local warnSearMindInterrupt					= mod:Warning({type = "interrupt", spellId = 76711, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn76711interrupt"})--High Prio
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 451614, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn451614gtfo"})
 
 local timerMassTremorCD					= mod:NewCDPNPTimer(23, 451871, nil, nil, nil, 2)--Valid August 11
 local timerObsidianStompCD				= mod:NewCDNPTimer(17, 456696, nil, nil, nil, 3)--Valid August 11
@@ -93,58 +95,58 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 451871 then
-		if self.Options.SpecWarn451871interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMassTremor:Show(args.sourceName)
-			specWarnMassTremor:Play("kickcast")
+		if (warnMassTremorInterrupt.option and self.Options[warnMassTremorInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMassTremorInterrupt:Show(args.sourceName)
+			warnMassTremorInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMassTremor:Show()
 		end
 	elseif spellId == 456696 then--Spammed by non combat enemies entire instance, if IsValidWarning above isn't enough, additional filter messages needed
 		if self:AntiSpam(2.5, 2) then
-			specWarnObsidianStomp:Show()
-			specWarnObsidianStomp:Play("watchstep")
+			warnObsidianStomp:Show()
+			warnObsidianStomp:Play("watchstep")
 		end
 	elseif spellId == 451939 then
 		if self:AntiSpam(3, 5) then
-			specWarnUmbralWind:Show()
-			specWarnUmbralWind:Play("carefly")
+			warnUmbralWind:Show()
+			warnUmbralWind:Play("carefly")
 		end
 	elseif spellId == 451378 then
 		if self:AntiSpam(3, 5) then
 			warnRive:Show()
 		end
 	elseif spellId == 76711 then
-		if self.Options.SpecWarn76711interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSearMind:Show(args.sourceName)
-			specWarnSearMind:Play("kickcast")
+		if (warnSearMindInterrupt.option and self.Options[warnSearMindInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSearMindInterrupt:Show(args.sourceName)
+			warnSearMindInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnSearMind:Show()
 		end
 	elseif spellId == 456711 then
 		if self:AntiSpam(3, 2) then
-			specWarnShadowlavaBlast:Show()
-			specWarnShadowlavaBlast:Play("frontal")
+			warnShadowlavaBlast:Show()
+			warnShadowlavaBlast:Play("frontal")
 		end
 	elseif spellId == 456713 then
 		if self:AntiSpam(3, 2) then
-			specWarnDarkEruption:Show()
-			specWarnDarkEruption:Play("range5")
+			warnDarkEruption:Show()
+			warnDarkEruption:Play("range5")
 		end
 	elseif spellId == 451387 then
 		--timerAscensionCD:Start()
 		if self:AntiSpam(3, 4) then
-			specWarnAscension:Show()
-			specWarnAscension:Play("aesoon")
+			warnAscension:Show()
+			warnAscension:Play("aesoon")
 		end
 	elseif spellId == 451067 then
 		if self:AntiSpam(3, 2) then
-			specWarnDecapitate:Show()
-			specWarnDecapitate:Play("watchstep")
+			warnDecapitate:Show()
+			warnDecapitate:Play("watchstep")
 		end
 	elseif spellId == 451391 then
 		if self:AntiSpam(3, 2) then
-			specWarnMindPiercer:Show()
-			specWarnMindPiercer:Play("watchstep")
+			warnMindPiercerDodge:Show()
+			warnMindPiercerDodge:Play("watchstep")
 		end
 	elseif spellId == 451965 then
 		if self:AntiSpam(3, 4) then
@@ -152,18 +154,18 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 451971 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnLavaFist:Show()
-			specWarnLavaFist:Play("defensive")
+			warnLavaFist:Show()
+			warnLavaFist:Play("defensive")
 		end
 	elseif spellId == 462216 then
 		if self:AntiSpam(3, 2) then
-			specWarnBlazingShadowflame:Show()
-			specWarnBlazingShadowflame:Play("frontal")
+			warnBlazingShadowflame:Show()
+			warnBlazingShadowflame:Play("frontal")
 		end
 	elseif spellId == 451241 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnShadowFlameSlash:Show()
-			specWarnShadowFlameSlash:Play("defensive")
+			warnShadowFlameSlash:Show()
+			warnShadowFlameSlash:Play("defensive")
 		end
 	end
 end
@@ -222,27 +224,27 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 451613 then
 		if args:IsPlayer() then
-			specWarnTwilightFlames:Show()
-			specWarnTwilightFlames:Play("runout")
+			warnTwilightFlames:Show()
+			warnTwilightFlames:Play("runout")
 			yellTwilightFlames:Yell()
 			yellTwilightFlamesFades:Countdown(spellId)
 		end
 	elseif spellId == 451614 and args:IsPlayer() and self:AntiSpam(3, 8) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 451379 and self:AntiSpam(3, 3) then
-		specWarnRecklessTacticDispel:Show(args.destName)
-		specWarnRecklessTacticDispel:Play("enrage")
+		warnRecklessTacticDispel:Show(args.destName)
+		warnRecklessTacticDispel:Play("enrage")
 	elseif spellId == 451224 and args:IsDestTypePlayer() then
 		if self:CheckDispelFilter("curse") then
-			specWarnEnvelopingShadowflame:Show(args.destName)
-			specWarnEnvelopingShadowflame:Play("helpdispel")
+			warnEnvelopingShadowflame:Show(args.destName)
+			warnEnvelopingShadowflame:Play("helpdispel")
 		end
 	elseif spellId == 451394 then
 		warnMindPiercer:CombinedShow(0.3, args.destName)
 	elseif spellId == 451395 and args:IsPlayer() then
-		specWarnCorrupt:Show()
-		specWarnCorrupt:Play("defensive")
+		warnCorrupt:Show()
+		warnCorrupt:Play("defensive")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

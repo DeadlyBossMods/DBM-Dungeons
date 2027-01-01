@@ -20,13 +20,15 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 59304"
 )
 
-local warnOverdrive			= mod:NewSpellAnnounce(88481, 3)
-local warnHarvest			= mod:NewTargetAnnounce(88495, 4)
-local warnEnrage			= mod:NewSpellAnnounce(88522, 4)
-local warnSpiritStrike		= mod:NewSpellAnnounce(59304, 3)
+--Regular Warnings
+local warnOverdrive			= mod:Warning({type = "spell", spellId = 88481, color = 2, legacyOption = "announce88481spell"})
+local warnHarvest			= mod:Warning({type = "target", spellId = 88495, color = 3, legacyOption = "announce88495target"})
+local warnEnrage			= mod:Warning({type = "spell", spellId = 88522, color = 3, legacyOption = "announce88522spell"})
+local warnSpiritStrike		= mod:Warning({type = "spell", spellId = 59304, color = 2, legacyOption = "announce59304spell"})
 
-local specWarnHarvest		= mod:NewSpecialWarningRun(88495, nil, nil, 2, 4, 2, nil, nil, "justrun")
-local specWarnHarvestNear	= mod:NewSpecialWarningClose(88495, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnHarvestRun		= mod:Warning({type = "run", spellId = 88495, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn88495run2"})
+local warnHarvestNear	= mod:Warning({type = "close", spellId = 88495, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn88495close"})
 
 local timerHarvest			= mod:NewCastTimer(5, 88495, nil, nil, nil, 3)
 local timerOverdrive		= mod:NewBuffActiveTimer(10, 88481, nil, nil, nil, 2)
@@ -40,11 +42,11 @@ function mod:HarvestTarget()
 		self:SetIcon(targetname, 8, 5)
 	end
 	if targetname == UnitName("player") then
-		specWarnHarvest:Show()
-		specWarnHarvest:Play("justrun")
+		warnHarvestRun:Show()
+		warnHarvestRun:Play("justrun")
 	elseif self:IsClassic() and self:CheckNearby(10, targetname) then
-		specWarnHarvestNear:Show(targetname)
-		specWarnHarvestNear:Play("runaway")
+		warnHarvestNear:Show(targetname)
+		warnHarvestNear:Play("runaway")
 	else
 		warnHarvest:Show(targetname)
 	end

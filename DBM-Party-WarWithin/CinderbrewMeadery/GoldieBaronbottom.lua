@@ -37,16 +37,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or ability.id = 439517 and type = "summon" or ability.id = 435797 and type = "cast"
 --]]
-local warnSpreadtheLove						= mod:NewCountAnnounce(435560, 3)
-local warnBurningRicochet					= mod:NewTargetNoFilterAnnounce(436644, 4)
-local cinderboom							= mod:NewSpellAnnounce(435797, 4)
+--Regular Warnings
+local warnSpreadtheLove						= mod:Warning({type = "count", spellId = 435560, color = 2, legacyOption = "announce435560count"})
+local warnBurningRicochet					= mod:Warning({type = "target", spellId = 436644, color = 3, noFilter = true, legacyOption = "announce436644target"})
+local cinderboom							= mod:Warning({type = "spell", spellId = 435797, color = 3, legacyOption = "announce435797spell"})
 
-local specWarnLetItHail						= mod:NewSpecialWarningCount(435622, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnBurningRicochet				= mod:NewSpecialWarningYouPos(436644, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnLetItHail						= mod:Warning({type = "count", spellId = 435622, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn435622count"})
+local warnBurningRicochetYouPos				= mod:Warning({type = "youpos", spellId = 436644, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn436644youpos"})
 local yellBurningRicochet					= mod:NewShortPosYell(436644)
 local yellBurningRicochetFades				= mod:NewIconFadesYell(436644)
-local specWarnCashCannon					= mod:NewSpecialWarningCount(436592, nil, nil, nil, 2, 2, nil, nil, "carefly")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+local warnCashCannon					= mod:Warning({type = "count", spellId = 436592, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn436592count"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerLetItHailCD						= mod:NewNextCountTimer(55.5, 435622, nil, nil, nil, 2)
 local timerCinderWounds						= mod:NewBuffFadesTimer(33.9, 435789, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -87,10 +89,10 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 435622 then
 		self.vb.hailCount = self.vb.hailCount + 1
-		specWarnLetItHail:Show(self.vb.hailCount)
-		specWarnLetItHail:Play("specialsoon")
+		warnLetItHail:Show(self.vb.hailCount)
+		warnLetItHail:Play("specialsoon")
 		if self.vb.bombsRemaining > 3 then--At least 4 bombs still up, should also emphasize many waves
-			specWarnLetItHail:ScheduleVoice(2, "watchwave")
+			warnLetItHail:ScheduleVoice(2, "watchwave")
 		end
 		timerLetItHailCD:Start(nil, self.vb.hailCount+1)
 	elseif spellId == 435560 then
@@ -100,8 +102,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 436592 then
 		self.vb.cannonCount = self.vb.cannonCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnCashCannon:Show(self.vb.cannonCount)
-			specWarnCashCannon:Play("carefly")
+			warnCashCannon:Show(self.vb.cannonCount)
+			warnCashCannon:Play("carefly")
 		end
 		--"Cash Cannon-436592-npc:214661-000034ED7F = pull:8.1, 14.5, 14.6, 26.7, 14.6, 14.6, 26.7, 14.6, 14.5, 26.7, 14.6",
 		--"Cash Cannon-436592-npc:214661-00004A5C73 = pull:8.6, 14.1, 15.0, 26.3, 14.5, 14.6",
@@ -151,8 +153,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, icon)
 		end
 		if args:IsPlayer() then
-			specWarnBurningRicochet:Show(self:IconNumToTexture(icon))
-			specWarnBurningRicochet:Play("targetyou")--"mm"..icon
+			warnBurningRicochetYouPos:Show(self:IconNumToTexture(icon))
+			warnBurningRicochetYouPos:Play("targetyou")--"mm"..icon
 			yellBurningRicochet:Yell(icon, icon)
 			yellBurningRicochetFades:Countdown(spellId, nil, icon)
 		else
@@ -183,8 +185,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 3) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

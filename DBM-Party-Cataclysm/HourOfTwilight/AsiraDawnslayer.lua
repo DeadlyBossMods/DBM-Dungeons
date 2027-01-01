@@ -17,9 +17,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 108374"
 )
 
-local warnSmokeBomb		= mod:NewSpellAnnounce(103558, 2)
-local warnBladeBarrier	= mod:NewSpellAnnounce(103419, 3)
-local warnFireTotem		= mod:NewSpellAnnounce(108374, 1)
+local warnSmokeBomb		= mod:Warning({type = "spell", spellId = 103558, color = 1, legacyOption = "announce103558spell"})
+local warnBladeBarrier	= mod:Warning({type = "spell", spellId = 103419, color = 2, legacyOption = "announce103419spell"})
+local warnFireTotem		= mod:Warning({type = "spell", spellId = 108374, color = 0, legacyOption = "announce108374spell"})
 
 local timerSmokeBomb	= mod:NewNextTimer(24, 103558, nil, nil, nil, 3)
 local timerFireTotem	= mod:NewNextTimer(23, 108374, nil, nil, nil, 5)

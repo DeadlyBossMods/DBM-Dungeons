@@ -26,10 +26,12 @@ else
 		"UNIT_DIED"
 	)
 
-	local warningFeveredPlague			= mod:NewTargetNoFilterAnnounce(8600, 2, nil, "RemoveDisease")
+	--Regular Warnings
+	local warningFeveredPlague			= mod:Warning({type = "target", spellId = 8600, color = 1, optionDefault = "RemoveDisease", noFilter = true, legacyOption = "announce8600target"})
 
-	local specWarnRenew					= mod:NewSpecialWarningInterrupt(8362, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnHeal					= mod:NewSpecialWarningInterrupt(12039, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnRenew					= mod:Warning({type = "interrupt", spellId = 8362, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn8362interrupt"})
+	local warnHeal					= mod:Warning({type = "interrupt", spellId = 12039, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12039interrupt"})
 
 	local timerRenewCD					= mod:NewAITimer(180, 8362, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.MAGIC_ICON)
 	local timerHealCD					= mod:NewAITimer(180, 12039, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -45,14 +47,14 @@ else
 		if args:IsSpell(8362) and args:IsSrcTypeHostile() then
 			timerRenewCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnRenew:Show(args.sourceName)
-				specWarnRenew:Play("kickcast")
+				warnRenew:Show(args.sourceName)
+				warnRenew:Play("kickcast")
 			end
 		elseif args:IsSpell(12039) and args:IsSrcTypeHostile() then
 			timerHealCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHeal:Show(args.sourceName)
-				specWarnHeal:Play("kickcast")
+				warnHeal:Show(args.sourceName)
+				warnHeal:Play("kickcast")
 			end
 		end
 	end

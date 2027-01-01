@@ -12,18 +12,18 @@ mod:RegisterCombat("combat")
 mod:SetReCombatTime(20, 5)--Basically killing of recombat restriction. mage tower lets you spam retry, we want the mod to let you
 
 if DBM:IsRestricted() then
-	--local specWarnImpServants			= mod:NewSpecialWarningSwitch(235140, nil, nil, nil, 1, 2, nil, nil, "bigmob")
-	--local specWarnDarkFury			= mod:NewSpecialWarningSwitch(243111, nil, nil, nil, 1, 7, nil, nil, "attackshield")
-	--local specWarnDarkFuryKick		= mod:NewSpecialWarningInterrupt(243111, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	--local warnImpServants			= mod:Warning({type = "switch", spellId = 235140, color = 1, special = true, voiceVersion = 2, voice = "bigmob"})
+	--local warnDarkFury			= mod:Warning({type = "switch", spellId = 243111, color = 1, special = true, voiceVersion = 7, voice = "attackshield"})
+	--local warnDarkFuryKick		= mod:Warning({type = "interrupt", spellId = 243111, color = 1, special = true, voiceVersion = 2, voice = "kickcast"})
 
 	--local timerImpServantsCD			= mod:NewCDCountTimer(0, 235140, nil, nil, nil, 1)
 	--local timerDarkFuryCD				= mod:NewCDCountTimer(0, 243111, nil, nil, nil, 5)
 	local badStateDetected = false
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnImpServants:SetAlert(0, "bigmob", 2)
-			--specWarnDarkFury:SetAlert(0, "attackshield", 2)
-			--specWarnDarkFuryKick:SetAlert(0, "kickcast", 2)
+			--warnImpServants:SetAlert(0, "bigmob", 2)
+			--warnDarkFury:SetAlert(0, "attackshield", 2)
+			--warnDarkFuryKick:SetAlert(0, "kickcast", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--timerImpServantsCD:SetTimeline(0, onlyColor)
@@ -65,9 +65,9 @@ else
 	--Notes:
 	--NEW VOICE: attackshield
 	--TODO, fix shield absorb, auto calculation doesn't work do to scaling tech. UnitAura detects invalid absorb amount
-	local specWarnImpServants		= mod:NewSpecialWarningSwitch(235140, nil, nil, nil, 1, 2, nil, nil, "bigmob")--Agatha's Vengeance spellId used for now
-	local specWarnDarkFury			= mod:NewSpecialWarningSwitch(243111, nil, nil, nil, 1, 7, nil, nil, "attackshield")
-	local specWarnDarkFuryKick		= mod:NewSpecialWarningInterrupt(243111, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnImpServants		= mod:Warning({type = "switch", spellId = 235140, color = 1, special = true, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn235140switch"})--Agatha's Vengeance spellId used for now
+	local warnDarkFury			= mod:Warning({type = "switch", spellId = 243111, color = 1, special = true, voiceVersion = 7, voice = "attackshield", legacyOption = "SpecWarn243111switch"})
+	local warnDarkFuryKick		= mod:Warning({type = "interrupt", spellId = 243111, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn243111interrupt"})
 
 	local timerImpServantsCD		= mod:NewCDTimer(45, 235140, nil, nil, nil, 1)
 	local timerDarkFuryCD			= mod:NewCDTimer(51.1, 243111, nil, nil, nil, 5, nil, nil, nil, 1, 4)
@@ -91,8 +91,8 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 243113 then
-			specWarnDarkFury:Show()
-			specWarnDarkFury:Play("attackshield")
+			warnDarkFury:Show()
+			warnDarkFury:Play("attackshield")
 			if self.vb.phase == 2 then
 				timerDarkFuryCD:Start(68)
 			else
@@ -108,8 +108,8 @@ else
 	function mod:SPELL_AURA_REMOVED(args)
 		local spellId = args.spellId
 		if spellId == 243113 then
-			specWarnDarkFuryKick:Show(args.sourceName)
-			specWarnDarkFuryKick:Play("kickcast")
+			warnDarkFuryKick:Show(args.sourceName)
+			warnDarkFuryKick:Play("kickcast")
 			if self.Options.InfoFrame then
 				DBM.InfoFrame:Hide()
 			end
@@ -133,8 +133,8 @@ else
 	--"<53.75 21:03:46> [CHAT_MSG_MONSTER_EMOTE] |TInterface\\Icons\\spell_shaman_earthquake:20|t%s readies itself to charge!#Jormog the Behemoth###Kylistà##0#0##0#12#nil#0#false#false#false#false", -- [133]
 	function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 		if msg:find(L.impServants) or msg == L.impServants then
-			specWarnImpServants:Show()
-			specWarnImpServants:Play("bigmob")
+			warnImpServants:Show()
+			warnImpServants:Play("bigmob")
 			timerImpServantsCD:Start()
 		end
 	end

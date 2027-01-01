@@ -30,11 +30,13 @@ else
 	end
 
 	--TODO, verify classic knock away spellID
-	local warningLandSlide				= mod:NewSpellAnnounce(21808, 2)
-	local warningKnockAway				= mod:NewSpellAnnounce(11130, 2)
-	local warningTrample				= mod:NewSpellAnnounce(5568, 2)
+	--Regular Warnings
+	local warningLandSlide				= mod:Warning({type = "spell", spellId = 21808, color = 1, legacyOption = "announce21808spell"})
+	local warningKnockAway				= mod:Warning({type = "spell", spellId = 11130, color = 1, legacyOption = "announce11130spell"})
+	local warningTrample				= mod:Warning({type = "spell", spellId = 5568, color = 1, legacyOption = "announce5568spell"})
 
-	--local specWarnWrath					= mod:NewSpecialWarningInterrupt(21807, "HasInterrupt", nil, nil, 1, 2)--Not Used?
+	--Special Warnings
+	--local warnWrath					= mod:Warning({type = "interrupt", spellId = 21807, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn21807interrupt"})--Not Used?
 
 	local timerLandslideCD				= mod:NewAITimer(180, 21808, nil, nil, 2, 1)
 	local timerKnockAwayCD				= mod:NewCDTimer(15.9, 11130, nil, nil, nil, 2)

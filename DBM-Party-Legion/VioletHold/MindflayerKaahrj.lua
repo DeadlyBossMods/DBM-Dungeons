@@ -17,11 +17,13 @@ mod:RegisterEventsInCombat(
 
 --TODO: review timers for hysteria and Doom later, right now they are all over place and unreliable
 --NOTE: Even more data, i'm confident everything he does is based on health, no timers.
-local warnShadowCrash				= mod:NewSpellAnnounce(201920, 3)
+--Regular Warnings
+local warnShadowCrash				= mod:Warning({type = "spell", spellId = 201920, color = 2, legacyOption = "announce201920spell"})
 
-local specWarnDoom					= mod:NewSpecialWarningDefensive(201148, nil, nil, nil, 1, 2, nil, nil, "defensive")
---local specWarnHysteria				= mod:NewSpecialWarningDispel(201146, "Healer", nil, nil, 1, 2)
-local specWarnEternalDarkness		= mod:NewSpecialWarningSwitch(201153, "-Healer", nil, nil, 3, 2, nil, nil, "mobkill")
+--Special Warnings
+local warnDoom					= mod:Warning({type = "defensive", spellId = 201148, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn201148defensive"})
+--local warnHysteria				= mod:Warning({type = "dispel", spellId = 201146, color = 1, special = true, optionDefault = "Healer", voiceVersion = 2, legacyOption = "SpecWarn201146dispel"})
+local warnEternalDarkness		= mod:Warning({type = "switch", spellId = 201153, color = 3, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobkill", legacyOption = "SpecWarn201153switch"})
 
 --local timerShadowCrashCD			= mod:NewCDTimer(8.7, 201920, nil, nil, nil, 3)--8-23 second variation, no thank you.
 --local timerEternalDarknessCD		= mod:NewCDTimer(37.5, 201153, nil, nil, nil, 1)
@@ -34,8 +36,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 201146 then
-		specWarnHysteria:Show(args.destName)
-		specWarnHysteria:Play("dispelnow")
+		warnHysteria:Show(args.destName)
+		warnHysteria:Play("dispelnow")
 	end
 end
 --]]
@@ -46,13 +48,13 @@ function mod:SPELL_CAST_START(args)
 		warnShadowCrash:Show()
 --		timerShadowCrashCD:Start()
 	elseif spellId == 201153 then
-		specWarnEternalDarkness:Show()
-		specWarnEternalDarkness:Play("mobkill")
+		warnEternalDarkness:Show()
+		warnEternalDarkness:Play("mobkill")
 --		timerEternalDarknessCD:Start()
 	elseif spellId == 201148 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDoom:Show()
-			specWarnDoom:Play("defensive")
+			warnDoom:Show()
+			warnDoom:Play("defensive")
 		end
 	end
 end

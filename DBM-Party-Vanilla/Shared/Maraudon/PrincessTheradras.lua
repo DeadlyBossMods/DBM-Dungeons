@@ -26,12 +26,14 @@ else
 	--TODO, fear spread diff ID from initial target? if so, announce initial target
 	--TODO, target scan Boulder?
 	--TODO, more data that maybe gaze and dust field ona shared special timer?
-	--local warningRepulsiveGaze		= mod:NewTargetNoFilterAnnounce(21869, 2)
-	local warningRepulsiveGaze			= mod:NewSpellAnnounce(21869, 2)
-	local warningBoulder				= mod:NewSpellAnnounce(21832, 2)
-	local warningDustField				= mod:NewSpellAnnounce(21909, 2)
+	--local warningRepulsiveGazeTarget	= mod:Warning({type = "target", spellId = 21869, color = 1, noFilter = true, legacyOption = "announce21869target"})
+	--Regular Warnings
+	local warningRepulsiveGaze			= mod:Warning({type = "spell", spellId = 21869, color = 1, legacyOption = "announce21869spell"})
+	local warningBoulder				= mod:Warning({type = "spell", spellId = 21832, color = 1, legacyOption = "announce21832spell"})
+	local warningDustField				= mod:Warning({type = "spell", spellId = 21909, color = 1, legacyOption = "announce21909spell"})
 
-	local specWarnDustField				= mod:NewSpecialWarningRun(21909, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	local warnDustField				= mod:Warning({type = "run", spellId = 21909, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn21909run"})
 
 	local timerRespulsiveGazeCD			= mod:NewVarTimer("v26.8-51", 21869, nil, nil, nil, 3)--26.8-51
 	local timerDustFieldCD				= mod:NewVarTimer("v21.9-44", 21909, nil, nil, nil, 2)--21.9-44
@@ -52,9 +54,9 @@ else
 			warningRepulsiveGaze:Show()
 			timerRespulsiveGazeCD:Start()
 		elseif args:IsSpell(21909) then
-			if self.Options.SpecWarn21909run and not self:IsTrivial(self:IsRetail() and 70 or 60) then--Mob will scale up to level 60 on retail, so it needs to trivial it at 70, not 60 like classic
-				specWarnDustField:Show()
-				specWarnDustField:Play("justrun")
+			if (warnDustField.option and self.Options[warnDustField.option]) and not self:IsTrivial(self:IsRetail() and 70 or 60) then--Mob will scale up to level 60 on retail, so it needs to trivial it at 70, not 60 like classic
+				warnDustField:Show()
+				warnDustField:Play("justrun")
 			else
 				warningDustField:Show()
 			end
@@ -65,7 +67,7 @@ else
 	--[[
 	function mod:SPELL_AURA_APPLIED(args)
 		if args.spellId == 21869 then
-			warningRepulsiveGaze:Show(args.destName)
+			warningRepulsiveGazeTarget:Show(args.destName)
 		end
 	end
 	--]]

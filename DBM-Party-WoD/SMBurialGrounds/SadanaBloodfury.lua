@@ -20,11 +20,13 @@ mod:RegisterEventsInCombat(
  or ability.id = 153153 and type = "removebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnDaggerFall			= mod:NewSpellAnnounce(153240, 3)
+--Regular Warnings
+local warnDaggerFall			= mod:Warning({type = "spell", spellId = 153240, color = 2, legacyOption = "announce153240spell"})
 
-local specWarnDarkCommunion		= mod:NewSpecialWarningSwitch(153153, nil, nil, 2, 1, 2, nil, nil, "killmob")--On Test, even tank and healer needed to dps to kill it. I'm going to assume it's an overtuning and at least excempt healer.
-local specWarnWhispers			= mod:NewSpecialWarningSpell(153094, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnDarkEclipse		= mod:NewSpecialWarningSpell(164974, nil, nil, nil, 3, 12, nil, nil, "touchwhiteshrooms")
+--Special Warnings
+local warnDarkCommunion		= mod:Warning({type = "switch", spellId = 153153, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn153153switch2"})--On Test, even tank and healer needed to dps to kill it. I'm going to assume it's an overtuning and at least excempt healer.
+local warnWhispers			= mod:Warning({type = "spell", spellId = 153094, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn153094spell"})
+local warnDarkEclipse		= mod:Warning({type = "spell", spellId = 164974, color = 3, special = true, voiceVersion = 12, voice = "touchwhiteshrooms", legacyOption = "SpecWarn164974spell"})
 
 local timerDaggerfallCD			= mod:NewCDTimer(15.7, 153240, nil, nil, nil, 3)--15-20, or 57
 local timerDarkCommunionCD		= mod:NewCDTimer(45.7, 153153, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--Can get delayed by a lot
@@ -44,18 +46,18 @@ function mod:SPELL_CAST_SUCCESS(args)
 		warnDaggerFall:Show()
 		timerDaggerfallCD:Stop()
 	elseif spellId == 153153 then
-		specWarnDarkCommunion:Show()
-		specWarnDarkCommunion:Play("killmob")
+		warnDarkCommunion:Show()
+		warnDarkCommunion:Play("killmob")
 		timerDarkCommunionCD:Start()
 
 		timerDaggerfallCD:Stop()
 	elseif spellId == 164974 then
-		specWarnDarkEclipse:Show()
-		specWarnDarkEclipse:Play("touchwhiteshrooms")
+		warnDarkEclipse:Show()
+		warnDarkEclipse:Play("touchwhiteshrooms")
 		timerDarkEclipseCD:Start()
 	elseif spellId == 153094 then
-		specWarnWhispers:Show()
-		specWarnWhispers:Play("aesoon")
+		warnWhispers:Show()
+		warnWhispers:Play("aesoon")
 		timerWhispersCD:Start()
 		timerDaggerfallCD:Stop()
 		timerDaggerfallCD:Start(8.4)
@@ -66,8 +68,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 153094 then
-		specWarnWhispers:Show()
-		specWarnWhispers:Play("aesoon")
+		warnWhispers:Show()
+		warnWhispers:Play("aesoon")
 	end
 end
 --]]

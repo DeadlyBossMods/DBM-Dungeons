@@ -21,8 +21,8 @@ else
 		"SPELL_CAST_START 16006 15801"
 	)
 
-	local specWarnChainLightning			= mod:NewSpecialWarningInterrupt(16006, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnLightningBolt				= mod:NewSpecialWarningInterrupt(15801, false, nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnChainLightning			= mod:Warning({type = "interrupt", spellId = 16006, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn16006interrupt"})
+	local warnLightningBolt				= mod:Warning({type = "interrupt", spellId = 15801, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn15801interrupt"})
 
 	local timerChainLightningCD				= mod:NewAITimer(180, 16006, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerLightningBoltCD				= mod:NewAITimer(180, 15801, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -36,14 +36,14 @@ else
 		if args:IsSpell(16006) and args:IsSrcTypeHostile() then
 			timerChainLightningCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainLightning:Show(args.sourceName)
-				specWarnChainLightning:Play("kickcast")
+				warnChainLightning:Show(args.sourceName)
+				warnChainLightning:Play("kickcast")
 			end
 		elseif args:IsSpell(15801) and args:IsSrcTypeHostile() then
 			timerLightningBoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnLightningBolt:Show(args.sourceName)
-				specWarnLightningBolt:Play("kickcast")
+				warnLightningBolt:Show(args.sourceName)
+				warnLightningBolt:Play("kickcast")
 			end
 		end
 	end

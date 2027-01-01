@@ -18,34 +18,34 @@ mod:RegisterEvents(
 --TODO, Colossal Slam-268348? START
 --TODO, Tempest-274437-npc:139800 target scan (START)?
 --Find slicing hurricane
-local warnCarvedFlesh				= mod:NewTargetAnnounce(268214, 2)
+local warnCarvedFlesh				= mod:Warning({type = "target", spellId = 268214, color = 1, legacyOption = "announce268214target"})
 
 --local yellArrowBarrage				= mod:NewYell(200343)
-local specWarnRisingTides			= mod:NewSpecialWarningSpell(268027, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnShipbreakerStorm		= mod:NewSpecialWarningSpell(268239, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Can be interrupted by stuns, but not interrupts
-local specWarnWashAway				= mod:NewSpecialWarningDodge(267973, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDeepSmash				= mod:NewSpecialWarningDodge(268273, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnWhirlingSlam			= mod:NewSpecialWarningDodge(276292, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnMentalAssault			= mod:NewSpecialWarningDodge(268391, "Tank", nil, 2, 1, 2, nil, nil, "shockwave")
-local specWarnHeavingBlow			= mod:NewSpecialWarningDodge(276268, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnBlessingofIrontides	= mod:NewSpecialWarningRun(274631, "Tank", nil, nil, 1, 2, nil, nil, "justrun")
-local specWarnMinorSwiftness		= mod:NewSpecialWarningMove(268184, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnMinorReinforcement	= mod:NewSpecialWarningMove(268211, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnAnchorofBinding		= mod:NewSpecialWarningInterrupt(268050, false, nil, nil, 1, 2, nil, nil, "kickcast")--Off by default, should only be interrupted if group has enough for this and mending and purging swiftness
-local specWarnMendingRapids			= mod:NewSpecialWarningInterrupt(268030, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnUnendingDarkness		= mod:NewSpecialWarningInterrupt(268309, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTidalSurge			= mod:NewSpecialWarningInterrupt(267977, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTempest				= mod:NewSpecialWarningInterrupt(274437, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRipMind				= mod:NewSpecialWarningInterrupt(268317, "Tank", nil, nil, 1, 2, nil, nil, "kickcast")--Let tank handle this interrupt
-local specWarnTouchofDrownedKick	= mod:NewSpecialWarningInterrupt(268322, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Let everyone else get this one (or healers can dispel it, "kickcast")
-local specWarnDetectThoughtsKick	= mod:NewSpecialWarningInterrupt(268375, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnConsumingVoidKick		= mod:NewSpecialWarningInterrupt(276767, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDetectThoughts		= mod:NewSpecialWarningDispel(268375, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnConsumingVoid			= mod:NewSpecialWarningDispel(276767, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnTouchofDrowned		= mod:NewSpecialWarningDispel(268322, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnConsumingVoidStop		= mod:NewSpecialWarningReflect(276767, "CasterDps", nil, nil, 1, 2, nil, nil, "stopattack")
-local specWarnCarveFlesh			= mod:NewSpecialWarningMoveTo(268214, nil, nil, nil, 3, 2, nil, nil, "targetyou")
-local specWarnVoidSeed				= mod:NewSpecialWarningMoveAway(276297, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnRisingTides			= mod:Warning({type = "spell", spellId = 268027, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn268027spell"})
+local warnShipbreakerStorm		= mod:Warning({type = "spell", spellId = 268239, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn268239spell"})--Can be interrupted by stuns, but not interrupts
+local warnWashAway				= mod:Warning({type = "dodge", spellId = 267973, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn267973dodge"})
+local warnDeepSmash				= mod:Warning({type = "dodge", spellId = 268273, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn268273dodge"})
+local warnWhirlingSlam			= mod:Warning({type = "dodge", spellId = 276292, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn276292dodge"})
+local warnMentalAssault			= mod:Warning({type = "dodge", spellId = 268391, color = 1, special = true, optionDefault = "Tank", optionVersion = 2, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn268391dodge2"})
+local warnHeavingBlow			= mod:Warning({type = "dodge", spellId = 276268, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn276268dodge"})
+local warnBlessingofIrontides	= mod:Warning({type = "run", spellId = 274631, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn274631run"})
+local warnMinorSwiftness		= mod:Warning({type = "move", spellId = 268184, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn268184move"})
+local warnMinorReinforcement	= mod:Warning({type = "move", spellId = 268211, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn268211move"})
+local warnAnchorofBinding		= mod:Warning({type = "interrupt", spellId = 268050, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268050interrupt"})--Off by default, should only be interrupted if group has enough for this and mending and purging swiftness
+local warnMendingRapids			= mod:Warning({type = "interrupt", spellId = 268030, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268030interrupt"})
+local warnUnendingDarkness		= mod:Warning({type = "interrupt", spellId = 268309, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268309interrupt"})
+local warnTidalSurge			= mod:Warning({type = "interrupt", spellId = 267977, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn267977interrupt"})
+local warnTempest				= mod:Warning({type = "interrupt", spellId = 274437, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn274437interrupt"})
+local warnRipMind				= mod:Warning({type = "interrupt", spellId = 268317, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268317interrupt"})--Let tank handle this interrupt
+local warnTouchofDrownedKick	= mod:Warning({type = "interrupt", spellId = 268322, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268322interrupt"})--Let everyone else get this one (or healers can dispel it, "kickcast")
+local warnDetectThoughtsKick	= mod:Warning({type = "interrupt", spellId = 268375, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn268375interrupt"})
+local warnConsumingVoidKick		= mod:Warning({type = "interrupt", spellId = 276767, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn276767interrupt"})
+local warnDetectThoughts		= mod:Warning({type = "dispel", spellId = 268375, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn268375dispel"})
+local warnConsumingVoid			= mod:Warning({type = "dispel", spellId = 276767, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn276767dispel"})
+local warnTouchofDrowned		= mod:Warning({type = "dispel", spellId = 268322, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn268322dispel2"})
+local warnConsumingVoidStop		= mod:Warning({type = "reflect", spellId = 276767, color = 1, special = true, optionDefault = "CasterDps", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn276767reflect"})
+local warnCarveFlesh			= mod:Warning({type = "moveto", spellId = 268214, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn268214moveto"})
+local warnVoidSeed				= mod:Warning({type = "moveaway", spellId = 276297, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn276297moveaway"})
 local yellVoidSeed					= mod:NewShortFadesYell(276297)
 
 local MinorReinforcement = DBM:GetSpellName(268211)
@@ -56,59 +56,59 @@ function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 268030 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnMendingRapids:Show(args.sourceName)
-		specWarnMendingRapids:Play("kickcast")
+		warnMendingRapids:Show(args.sourceName)
+		warnMendingRapids:Play("kickcast")
 	elseif spellId == 268309 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnUnendingDarkness:Show(args.sourceName)
-		specWarnUnendingDarkness:Play("kickcast")
+		warnUnendingDarkness:Show(args.sourceName)
+		warnUnendingDarkness:Play("kickcast")
 	elseif spellId == 267973 and self:AntiSpam(5, 1) then
-		specWarnWashAway:Show()
-		specWarnWashAway:Play("watchstep")
+		warnWashAway:Show()
+		warnWashAway:Play("watchstep")
 	elseif spellId == 268391 and self:AntiSpam(3, 2) then
-		specWarnMentalAssault:Show()
-		specWarnMentalAssault:Play("shockwave")
+		warnMentalAssault:Show()
+		warnMentalAssault:Play("shockwave")
 	elseif spellId == 268239 and self:AntiSpam(5, 4) then
-		specWarnShipbreakerStorm:Show()
-		specWarnShipbreakerStorm:Play("aesoon")
+		warnShipbreakerStorm:Show()
+		warnShipbreakerStorm:Play("aesoon")
 	elseif spellId == 276268 and self:AntiSpam(3, 2) then
-		specWarnHeavingBlow:Show()
-		specWarnHeavingBlow:Play("shockwave")
+		warnHeavingBlow:Show()
+		warnHeavingBlow:Play("shockwave")
 	elseif spellId == 267977 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnTidalSurge:Show(args.sourceName)
-		specWarnTidalSurge:Play("kickcast")
+		warnTidalSurge:Show(args.sourceName)
+		warnTidalSurge:Play("kickcast")
 	elseif spellId == 268050 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnAnchorofBinding:Show(args.sourceName)
-		specWarnAnchorofBinding:Play("kickcast")
+		warnAnchorofBinding:Show(args.sourceName)
+		warnAnchorofBinding:Play("kickcast")
 	elseif spellId == 268027 and self:AntiSpam(4, 4) then
-		specWarnRisingTides:Show()
-		specWarnRisingTides:Play("aesoon")
+		warnRisingTides:Show()
+		warnRisingTides:Play("aesoon")
 	elseif spellId == 274437 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnTempest:Show(args.sourceName)
-		specWarnTempest:Play("kickcast")
+		warnTempest:Show(args.sourceName)
+		warnTempest:Play("kickcast")
 	elseif spellId == 268184 and self:AntiSpam(4, 6) then
-		specWarnMinorSwiftness:Show()
-		specWarnMinorSwiftness:Play("moveboss")
+		warnMinorSwiftness:Show()
+		warnMinorSwiftness:Play("moveboss")
 	elseif spellId == 276292 and self:AntiSpam(5, 5) then
-		specWarnWhirlingSlam:Show()
-		specWarnWhirlingSlam:Play("justrun")
+		warnWhirlingSlam:Show()
+		warnWhirlingSlam:Play("justrun")
 	elseif spellId == 268211 and self:AntiSpam(4, 6) then
-		specWarnMinorReinforcement:Show()
-		specWarnMinorReinforcement:Play("moveboss")
+		warnMinorReinforcement:Show()
+		warnMinorReinforcement:Play("moveboss")
 	elseif spellId == 268273 and self:AntiSpam(4, 1) then
-		specWarnDeepSmash:Show()
-		specWarnDeepSmash:Play("watchstep")
+		warnDeepSmash:Show()
+		warnDeepSmash:Play("watchstep")
 	elseif spellId == 268322 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnTouchofDrownedKick:Show(args.sourceName)
-		specWarnTouchofDrownedKick:Play("kickcast")
+		warnTouchofDrownedKick:Show(args.sourceName)
+		warnTouchofDrownedKick:Play("kickcast")
 	elseif spellId == 268317 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRipMind:Show(args.sourceName)
-		specWarnRipMind:Play("kickcast")
+		warnRipMind:Show(args.sourceName)
+		warnRipMind:Play("kickcast")
 	elseif spellId == 268375 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDetectThoughtsKick:Show(args.sourceName)
-		specWarnDetectThoughtsKick:Play("kickcast")
+		warnDetectThoughtsKick:Show(args.sourceName)
+		warnDetectThoughtsKick:Play("kickcast")
 	elseif spellId == 276767 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnConsumingVoidKick:Show(args.sourceName)
-		specWarnConsumingVoidKick:Play("kickcast")
+		warnConsumingVoidKick:Show(args.sourceName)
+		warnConsumingVoidKick:Play("kickcast")
 	end
 end
 
@@ -116,35 +116,35 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 268375 and self:AntiSpam(2, 6) then
-		specWarnDetectThoughts:Show(args.destName)
-		specWarnDetectThoughts:Play("helpdispel")
+		warnDetectThoughts:Show(args.destName)
+		warnDetectThoughts:Play("helpdispel")
 	elseif spellId == 276767 and self:AntiSpam(2, 6) then
-		if self.Options.SpecWarn276767dispel then
-			specWarnConsumingVoid:Show(args.destName)
-			specWarnConsumingVoid:Play("helpdispel")
+		if (warnConsumingVoid.option and self.Options[warnConsumingVoid.option]) then
+			warnConsumingVoid:Show(args.destName)
+			warnConsumingVoid:Play("helpdispel")
 		else
-			specWarnConsumingVoidStop:Show(args.destName)
-			specWarnConsumingVoidStop:Play("stopattack")
+			warnConsumingVoidStop:Show(args.destName)
+			warnConsumingVoidStop:Play("stopattack")
 		end
 	elseif spellId == 268322 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(2, 3) then
-		specWarnTouchofDrowned:Show(args.destName)
-		specWarnTouchofDrowned:Play("helpdispel")
+		warnTouchofDrowned:Show(args.destName)
+		warnTouchofDrowned:Play("helpdispel")
 	elseif spellId == 268214 then
 		if args:IsPlayer() then
-			specWarnCarveFlesh:Show(MinorReinforcement)
-			specWarnCarveFlesh:Play("targetyou")
+			warnCarveFlesh:Show(MinorReinforcement)
+			warnCarveFlesh:Play("targetyou")
 		else
 			warnCarvedFlesh:Show(args.destName)
 		end
 	elseif spellId == 276297 then
 		if args:IsPlayer() then
-			specWarnVoidSeed:Schedule(8)
-			specWarnVoidSeed:ScheduleVoice(8, "runout")
+			warnVoidSeed:Schedule(8)
+			warnVoidSeed:ScheduleVoice(8, "runout")
 			yellVoidSeed:Countdown(12)
 		end
 	elseif spellId == 274631 and self:AntiSpam(4, 5) then
-		specWarnBlessingofIrontides:Show()
-		specWarnBlessingofIrontides:Play("justrun")
+		warnBlessingofIrontides:Show()
+		warnBlessingofIrontides:Play("justrun")
 	end
 end
 
@@ -153,8 +153,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 276297 then
 		if args:IsPlayer() then
-			specWarnVoidSeed:Cancel()
-			specWarnVoidSeed:CancelVoice()
+			warnVoidSeed:Cancel()
+			warnVoidSeed:CancelVoice()
 			yellVoidSeed:Cancel()
 		end
 	end

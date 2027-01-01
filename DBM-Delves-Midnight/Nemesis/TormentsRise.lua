@@ -21,10 +21,12 @@ DBM:RegisterAltSpellName(1256358, DBM_COMMON_L.DEBUFF)--Devouring Essence -> Deb
 DBM:RegisterAltSpellName(1256351, DBM_COMMON_L.INTERRUPT)--Emptiness of the Void -> Interrupt
 DBM:RegisterAltSpellName(1256355, DBM_COMMON_L.TANKBUSTER)--Imploding Strike -> Tank Buster
 
-local warnDevouringEssence					= mod:NewCountAnnounce(1256358, 2)
+--Regular Warnings
+local warnDevouringEssence					= mod:Warning({type = "count", spellId = 1256358, color = 1, legacyOption = "announce1256358count"})
 
-local specWarnImplodingStrike				= mod:NewSpecialWarningDefensive(1256355, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnEmptinessOfTheVoid			= mod:NewSpecialWarningInterruptCount(1256351, nil, nil, nil, 3, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnImplodingStrike				= mod:Warning({type = "defensive", spellId = 1256355, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1256355defensive"})
+local warnEmptinessOfTheVoid			= mod:Warning({type = "interruptcount", spellId = 1256351, color = 3, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1256351interruptcount"})
 
 local timerDevouringEssenceCD				= mod:NewCDCountTimer(20.5, 1256358, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerImplodingStrikeCD				= mod:NewCDCountTimer(20.5, 1256355, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -45,8 +47,8 @@ local function setFallback(self, dontSetAlerts)
 	--Blizz API fallbacks
 	if not dontSetAlerts then
 		warnDevouringEssence:SetAlert({390, 395}, "incomingdebuff", 15, 2)
-		specWarnImplodingStrike:SetAlert({391, 394}, "defensive", 19, 2)
-		specWarnEmptinessOfTheVoid:SetAlert({392, 393}, "kickcast", 19, 2)
+		warnImplodingStrike:SetAlert({391, 394}, "defensive", 19, 2)
+		warnEmptinessOfTheVoid:SetAlert({392, 393}, "kickcast", 19, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerDevouringEssenceCD:SetTimeline({390, 395}, onlyColor)
@@ -91,8 +93,8 @@ do
 		--Void has unique rounded durations (7 opener, 21 recurring)
 		if timer == 7 or self:IsRoundedTimer(timer, 21.5, 0.5) or self:IsRoundedTimer(timer, 36) or self:IsRoundedTimer(timer, 51) then
 			if workaroundblizzardincompitence["void"] then
-				specWarnEmptinessOfTheVoid:Show(L.name, self.vb.voidCount)
-				specWarnEmptinessOfTheVoid:Play("kickcast")
+				warnEmptinessOfTheVoid:Show(L.name, self.vb.voidCount)
+				warnEmptinessOfTheVoid:Play("kickcast")
 				self.vb.voidCount = self.vb.voidCount + 1
 				DBM:Debug("Showing extra emptyness of the void warning", nil, nil, nil, true)
 				workaroundblizzardincompitence["void"] = false
@@ -112,8 +114,8 @@ do
 		--Imploding is opener 12, recurring 15.4-16.2 (but we let devouring essence claim 16.0 since we haven't seen it here
 		elseif timer == 12 or self:IsRoundedTimer(timer, 15.8, 0.4) then
 			if workaroundblizzardincompitence["imploding"] then
-				specWarnImplodingStrike:Show()
-				specWarnImplodingStrike:Play("defensive")
+				warnImplodingStrike:Show()
+				warnImplodingStrike:Play("defensive")
 				self.vb.implodingStrikeCount = self.vb.implodingStrikeCount + 1
 				DBM:Debug("Showing extra imploding strike warning", nil, nil, nil, true)
 				workaroundblizzardincompitence["imploding"] = false
@@ -153,12 +155,12 @@ do
 				timerPhase:Start()
 			elseif eventState == 2 then--Finished
 				if eventType == "void" then
-					specWarnEmptinessOfTheVoid:Show(L.name, eventCount)
-					specWarnEmptinessOfTheVoid:Play("kickcast")
+					warnEmptinessOfTheVoid:Show(L.name, eventCount)
+					warnEmptinessOfTheVoid:Play("kickcast")
 					workaroundblizzardincompitence["void"] = false
 				elseif eventType == "imploding" then
-					specWarnImplodingStrike:Show()
-					specWarnImplodingStrike:Play("defensive")
+					warnImplodingStrike:Show()
+					warnImplodingStrike:Play("defensive")
 					workaroundblizzardincompitence["imploding"] = false
 				elseif eventType == "devouring" then
 					warnDevouringEssence:Show(eventCount)

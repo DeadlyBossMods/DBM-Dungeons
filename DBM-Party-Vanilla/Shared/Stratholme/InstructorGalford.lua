@@ -23,8 +23,8 @@ else
 		"SPELL_AURA_APPLIED 17293"
 	)
 
-	local warningBurningWinds			= mod:NewTargetNoFilterAnnounce(17293, 2)
-	local warningFireNova				= mod:NewSpellAnnounce(17366, 2)
+	local warningBurningWinds			= mod:Warning({type = "target", spellId = 17293, color = 1, noFilter = true, legacyOption = "announce17293target"})
+	local warningFireNova				= mod:Warning({type = "spell", spellId = 17366, color = 1, legacyOption = "announce17366spell"})
 
 	local timerBurningWindsCD			= mod:NewAITimer(180, 17293, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 	local timerFireNovaCD				= mod:NewAITimer(180, 17366, nil, nil, nil, 2)

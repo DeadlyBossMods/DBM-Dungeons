@@ -12,7 +12,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 54479 59471"
 )
 
-local warningES	= mod:NewSpellAnnounce(54479, 3)
+local warningES	= mod:Warning({type = "spell", spellId = 54479, color = 2, legacyOption = "announce54479spell"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(54479, 59471)

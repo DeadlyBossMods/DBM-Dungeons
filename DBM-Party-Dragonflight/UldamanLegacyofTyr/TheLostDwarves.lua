@@ -13,7 +13,7 @@ mod:SetMinSyncRevision(20230508000000)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFixateParasite		= mod:NewSpecialWarningYou(1254112, nil, nil, nil, 1, 2)
+	--local warnFixateParasite		= mod:Warning({type = "you", spellId = 1254112, color = 1, special = true, voiceVersion = 2})
 	--local timerVoidBreathCD			= mod:NewCDCountTimer(20.5, 1243853, nil, nil, nil, 3)
 
 	--mod:AddAuraSoundOption(375286, true, 375286, 1, 1, "placeholder", 2)--Searing Cannonfire
@@ -99,25 +99,29 @@ else
 	--]]
 	--Baelog
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(24740))
-	local warnWildCleave							= mod:NewSpellAnnounce(369563, 3, nil, "Tank")
+	--Regular Warnings
+	local warnWildCleave							= mod:Warning({type = "spell", spellId = 369563, color = 2, optionDefault = "Tank", legacyOption = "announce369563spell"})
 
-	local specWarnHeavyArrow						= mod:NewSpecialWarningDodge(369573, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+	--Special Warnings
+	local warnHeavyArrow						= mod:Warning({type = "dodge", spellId = 369573, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn369573dodge"})
 
 	local timerHeavyArrowCD							= mod:NewCDTimer(20.6, 369573, nil, nil, nil, 3)
 	local timerWildCleaveCD							= mod:NewCDTimer(17, 369563, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Council fights can be messy, on for everyone for now
 
 	--Eric "The Swift"
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(24781))
-	local specWarnSkullcracker						= mod:NewSpecialWarningDodge(369791, nil, nil, nil, 2, 2, nil, nil, "chargemove")
+	local warnSkullcracker						= mod:Warning({type = "dodge", spellId = 369791, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn369791dodge"})
 
 	local timerSkullcrackerCD						= mod:NewCDTimer(25.5, 369791, nil, nil, nil, 3)
 	--Olaf
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(24782))
-	local warnRicochetingShield						= mod:NewTargetNoFilterAnnounce(369677, 3)
+	--Regular Warnings
+	local warnRicochetingShield						= mod:Warning({type = "target", spellId = 369677, color = 2, noFilter = true, legacyOption = "announce369677target"})
 
-	local specWarnRicochetingShield					= mod:NewSpecialWarningYou(369677, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnRicochetingShieldYou					= mod:Warning({type = "you", spellId = 369677, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn369677you"})
 	local yellRicochetingShield						= mod:NewYell(369677)
-	local specWarnDefensiveBulwark					= mod:NewSpecialWarningInterrupt(369602, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnDefensiveBulwark					= mod:Warning({type = "interrupt", spellId = 369602, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369602interrupt"})
 
 	local timerRicochetingShieldCD					= mod:NewCDTimer(16.9, 369677, nil, nil, nil, 3)
 	local timerDefensiveBulwarkCD					= mod:NewCDTimer(32.4, 369602, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -125,14 +129,14 @@ else
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(24783))
 	local timerLongboatRaidCD						= mod:NewCDTimer(27.4, 375924, nil, nil, nil, 6)
 
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(377825, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 377825, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn377825gtfo"})
 
 
 	function mod:ShieldTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnRicochetingShield:Show()
-			specWarnRicochetingShield:Play("targetyou")
+			warnRicochetingShieldYou:Show()
+			warnRicochetingShieldYou:Play("targetyou")
 			yellRicochetingShield:Yell()
 		else
 			warnRicochetingShield:Show(targetname)
@@ -166,15 +170,15 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 369573 then
-			specWarnHeavyArrow:Show()
-			specWarnHeavyArrow:Play("shockwave")
+			warnHeavyArrow:Show()
+			warnHeavyArrow:Play("shockwave")
 			timerHeavyArrowCD:Start(nil, args.sourceGUID)
 		elseif spellId == 369563 then
 			warnWildCleave:Show()
 			timerWildCleaveCD:Start(nil, args.sourceGUID)
 		elseif spellId == 369791 then
-			specWarnSkullcracker:Show()
-			specWarnSkullcracker:Play("chargemove")
+			warnSkullcracker:Show()
+			warnSkullcracker:Play("chargemove")
 			timerSkullcrackerCD:Start(nil, args.sourceGUID)
 		elseif spellId == 369677 then
 			self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "ShieldTarget", 0.1, 8, true)
@@ -221,19 +225,19 @@ else
 		if spellId == 369602 then
 			timerDefensiveBulwarkCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDefensiveBulwark:Show(args.sourceName)
-				specWarnDefensiveBulwark:Play("kickcast")
+				warnDefensiveBulwark:Show(args.sourceName)
+				warnDefensiveBulwark:Play("kickcast")
 			end
 		elseif spellId == 377825 and args:IsPlayer() and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 377825 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

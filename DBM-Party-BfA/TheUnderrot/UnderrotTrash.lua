@@ -26,44 +26,46 @@ else
 	(ability.id = 413044 or ability.id = 272609 or ability.id = 266106 or ability.id = 265019 or ability.id = 265089 or ability.id = 265091 or ability.id = 265433 or ability.id = 265540 or ability.id = 272183 or ability.id = 278961 or ability.id = 265523 or ability.id = 278755 or ability.id = 265568 or ability.id = 265487 or ability.id = 272592 or ability.id = 265081 or ability.id = 272180 or ability.id = 266209 or ability.id = 265016) and type = "begincast"
 	 or (ability.id = 265668 or ability.id = 266107 or ability.id = 266201 or ability.id = 266265) and type = "cast"
 	--]]
-	local warnBloodHarvest				= mod:NewTargetNoFilterAnnounce(265016, 3)
-	local warnGiftOfGhuun				= mod:NewCastAnnounce(265091, 3)
-	local warnDarkReconstitution		= mod:NewCastAnnounce(265089, 3)
-	local warnSonicSreech				= mod:NewCastAnnounce(266106, 3)
-	local warnRaiseDead					= mod:NewCastAnnounce(272183, 3)--No longer exists in M+ but maybe still exists in timewalking/leveling version?
-	local warnShadowBoltVolley			= mod:NewCastAnnounce(265487, 3)
-	local warnWitheringCurse			= mod:NewCastAnnounce(265433, 3)
-	local warnWarcry					= mod:NewCastAnnounce(265081, 4)
-	local warnHarrowingDespair			= mod:NewCastAnnounce(278755, 3)
-	local warnWickedFrenzy				= mod:NewCastAnnounce(266209, 3)
-	local warnVoidSpit					= mod:NewCastAnnounce(272180, 2, nil, nil, false)--AKA Dark Bolt prior to 10.1
-	local warnDarkEchoes				= mod:NewCastAnnounce(413044, 4)
+	--Regular Warnings
+	local warnBloodHarvest				= mod:Warning({type = "target", spellId = 265016, color = 2, noFilter = true, legacyOption = "announce265016target"})
+	local warnGiftOfGhuun				= mod:Warning({type = "cast", spellId = 265091, color = 2, legacyOption = "announce265091cast"})
+	local warnDarkReconstitution		= mod:Warning({type = "cast", spellId = 265089, color = 2, legacyOption = "announce265089cast"})
+	local warnSonicSreech				= mod:Warning({type = "cast", spellId = 266106, color = 2, legacyOption = "announce266106cast"})
+	local warnRaiseDead					= mod:Warning({type = "cast", spellId = 272183, color = 2, legacyOption = "announce272183cast"})--No longer exists in M+ but maybe still exists in timewalking/leveling version?
+	local warnShadowBoltVolley			= mod:Warning({type = "cast", spellId = 265487, color = 2, legacyOption = "announce265487cast"})
+	local warnWitheringCurse			= mod:Warning({type = "cast", spellId = 265433, color = 2, legacyOption = "announce265433cast"})
+	local warnWarcry					= mod:Warning({type = "cast", spellId = 265081, color = 3, legacyOption = "announce265081cast"})
+	local warnHarrowingDespair			= mod:Warning({type = "cast", spellId = 278755, color = 2, legacyOption = "announce278755cast"})
+	local warnWickedFrenzy				= mod:Warning({type = "cast", spellId = 266209, color = 2, legacyOption = "announce266209cast"})
+	local warnVoidSpit					= mod:Warning({type = "cast", spellId = 272180, color = 1, optionDefault = false, legacyOption = "announce272180cast"})--AKA Dark Bolt prior to 10.1
+	local warnDarkEchoes				= mod:Warning({type = "cast", spellId = 413044, color = 3, legacyOption = "announce413044cast"})
 
-	local specWarnMaddeningGaze			= mod:NewSpecialWarningDodge(272609, nil, nil, 2, 3, 2, nil, nil, "shockwave")
+	--Special Warnings
+	local warnMaddeningGaze			= mod:Warning({type = "dodge", spellId = 272609, color = 3, special = true, optionVersion = 2, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn272609dodge2"})
 	local yellBloodHarvest				= mod:NewShortYell(265016)--Pre Savage Cleave target awareness
-	local specWarnSavageCleave			= mod:NewSpecialWarningDodge(265019, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-	local specWarnRottenBile			= mod:NewSpecialWarningDodge(265540, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-	local specWarnAbyssalReach			= mod:NewSpecialWarningDodge(272592, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnDarkOmen				= mod:NewSpecialWarningMoveAway(265568, nil, nil, nil, 1, 2, nil, nil, "range5")
+	local warnSavageCleave			= mod:Warning({type = "dodge", spellId = 265019, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn265019dodge"})
+	local warnRottenBile			= mod:Warning({type = "dodge", spellId = 265540, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn265540dodge"})
+	local warnAbyssalReach			= mod:Warning({type = "dodge", spellId = 272592, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn272592dodge"})
+	local warnDarkOmen				= mod:Warning({type = "moveaway", spellId = 265568, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn265568moveaway"})
 	local yellDarkOmen					= mod:NewShortYell(265568)
-	local specWarnThirstforBlood		= mod:NewSpecialWarningRun(266107, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnSonicScreech			= mod:NewSpecialWarningInterrupt(266106, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnDarkReconstituion		= mod:NewSpecialWarningInterrupt(265089, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnGiftofGhuun			= mod:NewSpecialWarningInterrupt(265091, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnShadowBoltVolley		= mod:NewSpecialWarningInterrupt(265487, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnWitheringCurse		= mod:NewSpecialWarningInterrupt(265433, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnRaiseDead				= mod:NewSpecialWarningInterrupt(272183, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnDecayingMind			= mod:NewSpecialWarningInterrupt(278961, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnHarrowingDespair		= mod:NewSpecialWarningInterrupt(278755, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnVoidSpit				= mod:NewSpecialWarningInterrupt(272180, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnDarkEchoes			= mod:NewSpecialWarningInterrupt(413044, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnWickedFrenzy			= mod:NewSpecialWarningInterrupt(266209, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnWickedFrenzyDispel	= mod:NewSpecialWarningDispel(266209, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-	local specWarnDecayingMindDispel	= mod:NewSpecialWarningDispel(278961, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnGiftofGhuunDispel		= mod:NewSpecialWarningDispel(265091, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnBoneShieldDispel		= mod:NewSpecialWarningDispel(266201, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")--Unlike BFA version, 10.1 version now instant cast, no interrupt just dispel
-	local specWarnSpiritDrainTotemOut	= mod:NewSpecialWarningDodge(265523, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(278789, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnThirstforBlood		= mod:Warning({type = "run", spellId = 266107, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn266107run"})
+	local warnSonicScreech			= mod:Warning({type = "interrupt", spellId = 266106, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn266106interrupt"})
+	local warnDarkReconstituion		= mod:Warning({type = "interrupt", spellId = 265089, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn265089interrupt"})
+	local warnGiftofGhuun			= mod:Warning({type = "interrupt", spellId = 265091, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn265091interrupt"})
+	local warnShadowBoltVolleyInterrupt		= mod:Warning({type = "interrupt", spellId = 265487, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn265487interrupt"})
+	local warnWitheringCurseInterrupt		= mod:Warning({type = "interrupt", spellId = 265433, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn265433interrupt"})
+	local warnRaiseDeadInterrupt				= mod:Warning({type = "interrupt", spellId = 272183, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn272183interrupt"})
+	local warnDecayingMind			= mod:Warning({type = "interrupt", spellId = 278961, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn278961interrupt"})
+	local warnHarrowingDespairInterrupt		= mod:Warning({type = "interrupt", spellId = 278755, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn278755interrupt"})
+	local warnVoidSpitInterrupt				= mod:Warning({type = "interrupt", spellId = 272180, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn272180interrupt"})
+	local warnDarkEchoesInterrupt			= mod:Warning({type = "interrupt", spellId = 413044, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn413044interrupt"})
+	local warnWickedFrenzyInterrupt			= mod:Warning({type = "interrupt", spellId = 266209, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn266209interrupt"})
+	local warnWickedFrenzyDispel	= mod:Warning({type = "dispel", spellId = 266209, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn266209dispel"})
+	local warnDecayingMindDispel	= mod:Warning({type = "dispel", spellId = 278961, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn278961dispel"})
+	local warnGiftofGhuunDispel		= mod:Warning({type = "dispel", spellId = 265091, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn265091dispel"})
+	local warnBoneShieldDispel		= mod:Warning({type = "dispel", spellId = 266201, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn266201dispel"})--Unlike BFA version, 10.1 version now instant cast, no interrupt just dispel
+	local warnSpiritDrainTotemOut	= mod:Warning({type = "dodge", spellId = 265523, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn265523dodge"})
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 278789, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn278789gtfo"})
 
 	local timerBloodHarvestCD			= mod:NewCDNPTimer(12.1, 265016, nil, nil, nil, 3)
 	local timerRottenBileCD				= mod:NewCDNPTimer(10.7, 265540, nil, nil, nil, 3)
@@ -95,89 +97,89 @@ else
 		if spellId == 272609 then
 			timerMaddeningGazeCD:Start(nil, args.sourceGUID)
 			if self:AntiSpam(3, 2) then
-				specWarnMaddeningGaze:Show()
-				specWarnMaddeningGaze:Play("shockwave")
+				warnMaddeningGaze:Show()
+				warnMaddeningGaze:Play("shockwave")
 			end
 		elseif spellId == 265019 and self:AntiSpam(3, 2) then
-			specWarnSavageCleave:Show()
-			specWarnSavageCleave:Play("shockwave")
+			warnSavageCleave:Show()
+			warnSavageCleave:Play("shockwave")
 		elseif spellId == 265540 then
 			timerRottenBileCD:Start(nil, args.sourceGUID)
 			if self:AntiSpam(3, 2) then
-				specWarnRottenBile:Show()
-				specWarnRottenBile:Play("shockwave")
+				warnRottenBile:Show()
+				warnRottenBile:Play("shockwave")
 			end
 		elseif spellId == 266106 then
 			timerSonicScreechCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn266106interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnSonicScreech:Show(args.sourceName)
-				specWarnSonicScreech:Play("kickcast")
+			if (warnSonicScreech.option and self.Options[warnSonicScreech.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnSonicScreech:Show(args.sourceName)
+				warnSonicScreech:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnSonicSreech:Show()
 			end
 		elseif spellId == 265089 then
-			if self.Options.SpecWarn265089interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDarkReconstituion:Show(args.sourceName)
-				specWarnDarkReconstituion:Play("kickcast")
+			if (warnDarkReconstituion.option and self.Options[warnDarkReconstituion.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnDarkReconstituion:Show(args.sourceName)
+				warnDarkReconstituion:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnDarkReconstitution:Show()
 			end
 		elseif spellId == 265091 then
-			if self.Options.SpecWarn265091interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnGiftofGhuun:Show(args.sourceName)
-				specWarnGiftofGhuun:Play("kickcast")
+			if (warnGiftofGhuun.option and self.Options[warnGiftofGhuun.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnGiftofGhuun:Show(args.sourceName)
+				warnGiftofGhuun:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnGiftOfGhuun:Show()
 			end
 		elseif spellId == 265433 then
 			timerWitheringCurseCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn265433interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnWitheringCurse:Show(args.sourceName)
-				specWarnWitheringCurse:Play("kickcast")
+			if (warnWitheringCurseInterrupt.option and self.Options[warnWitheringCurseInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnWitheringCurseInterrupt:Show(args.sourceName)
+				warnWitheringCurseInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnWitheringCurse:Show()
 			end
 		elseif spellId == 272183 then
-			if self.Options.SpecWarn272183interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnRaiseDead:Show(args.sourceName)
-				specWarnRaiseDead:Play("kickcast")
+			if (warnRaiseDeadInterrupt.option and self.Options[warnRaiseDeadInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnRaiseDeadInterrupt:Show(args.sourceName)
+				warnRaiseDeadInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 5) then
 				warnRaiseDead:Show()
 			end
 		elseif spellId == 278961 then
 			timerDecayingMindCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDecayingMind:Show(args.sourceName)
-				specWarnDecayingMind:Play("kickcast")
+				warnDecayingMind:Show(args.sourceName)
+				warnDecayingMind:Play("kickcast")
 			end
 		elseif spellId == 278755 then
-			if self.Options.SpecWarn278755interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHarrowingDespair:Show(args.sourceName)
-				specWarnHarrowingDespair:Play("kickcast")
+			if (warnHarrowingDespairInterrupt.option and self.Options[warnHarrowingDespairInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnHarrowingDespairInterrupt:Show(args.sourceName)
+				warnHarrowingDespairInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnHarrowingDespair:Show()
 			end
 		elseif spellId == 272180 then
 	--		timerVoidSpitCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn272180interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnVoidSpit:Show(args.sourceName)
-				specWarnVoidSpit:Play("kickcast")
+			if (warnVoidSpitInterrupt.option and self.Options[warnVoidSpitInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnVoidSpitInterrupt:Show(args.sourceName)
+				warnVoidSpitInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnVoidSpit:Show()
 			end
 		elseif spellId == 265487 then
 			timerShadowBoltVolleyCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn265487interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnShadowBoltVolley:Show(args.sourceName)
-				specWarnShadowBoltVolley:Play("kickcast")
+			if (warnShadowBoltVolleyInterrupt.option and self.Options[warnShadowBoltVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnShadowBoltVolleyInterrupt:Show(args.sourceName)
+				warnShadowBoltVolleyInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnShadowBoltVolley:Show()
 			end
 		elseif spellId == 272592 then
 			timerAbyssalReachCD:Start(nil, args.sourceGUID)
 			if self:AntiSpam(3, 2) then
-				specWarnAbyssalReach:Show()
-				specWarnAbyssalReach:Play("watchstep")
+				warnAbyssalReach:Show()
+				warnAbyssalReach:Play("watchstep")
 			end
 		elseif spellId == 265081 then
 			timerWarcryCD:Start(nil, args.sourceGUID)
@@ -186,17 +188,17 @@ else
 			end
 		elseif spellId == 266209 then
 			timerWickedFrenzyCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn266209interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnWickedFrenzy:Show(args.sourceName)
-				specWarnWickedFrenzy:Play("kickcast")
+			if (warnWickedFrenzyInterrupt.option and self.Options[warnWickedFrenzyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnWickedFrenzyInterrupt:Show(args.sourceName)
+				warnWickedFrenzyInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnWickedFrenzy:Show()
 			end
 		elseif spellId == 413044 then
 			timerDarkEchoesCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn413044interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDarkEchoes:Show(args.sourceName)
-				specWarnDarkEchoes:Play("kickcast")
+			if (warnDarkEchoesInterrupt.option and self.Options[warnDarkEchoesInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnDarkEchoesInterrupt:Show(args.sourceName)
+				warnDarkEchoesInterrupt:Play("kickcast")
 			elseif self:AntiSpam(2, 7) then
 				warnDarkEchoes:Show()
 			end
@@ -207,8 +209,8 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 265523 and self:AntiSpam(3, 2) then
-			specWarnSpiritDrainTotemOut:Show()
-			specWarnSpiritDrainTotemOut:Play("watchstep")
+			warnSpiritDrainTotemOut:Show()
+			warnSpiritDrainTotemOut:Play("watchstep")
 		elseif spellId == 265016 then
 			timerBloodHarvestCD:Start(nil, args.sourceGUID)
 			if args:IsPlayer() then
@@ -229,27 +231,27 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 265568 and args:IsPlayer() and not DBM:UnitDebuff("player", spellId) then
-			specWarnDarkOmen:Show()
-			specWarnDarkOmen:Play("range5")
+			warnDarkOmen:Show()
+			warnDarkOmen:Play("range5")
 			yellDarkOmen:Yell()
 		elseif spellId == 266107 and args:IsPlayer() and self:AntiSpam(3, 1) then
-			specWarnThirstforBlood:Show()
-			specWarnThirstforBlood:Play("justrun")
+			warnThirstforBlood:Show()
+			warnThirstforBlood:Play("justrun")
 		elseif spellId == 266209 and self:AntiSpam(3, 5) then
-			specWarnWickedFrenzyDispel:Show(args.destName)
-			specWarnWickedFrenzyDispel:Play("enrage")
+			warnWickedFrenzyDispel:Show(args.destName)
+			warnWickedFrenzyDispel:Play("enrage")
 		elseif spellId == 265091 and not args:IsDestTypePlayer() and self:AntiSpam(4, 3) then
-			specWarnGiftofGhuunDispel:Show(args.destName)
-			specWarnGiftofGhuunDispel:Play("helpdispel")
+			warnGiftofGhuunDispel:Show(args.destName)
+			warnGiftofGhuunDispel:Play("helpdispel")
 		elseif spellId == 266201 and not args:IsDestTypePlayer() and self:AntiSpam(4, 3) then
-			specWarnBoneShieldDispel:Show(args.destName)
-			specWarnBoneShieldDispel:Play("helpdispel")
+			warnBoneShieldDispel:Show(args.destName)
+			warnBoneShieldDispel:Play("helpdispel")
 		elseif spellId == 278789 and args:IsPlayer() and self:AntiSpam(3, 8) then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		elseif spellId == 278961 and args:IsDestTypePlayer() and self:CheckDispelFilter("disease") and self:AntiSpam(3, 3) then
-			specWarnDecayingMindDispel:Show(args.destName)
-			specWarnDecayingMindDispel:Play("helpdispel")
+			warnDecayingMindDispel:Show(args.destName)
+			warnDecayingMindDispel:Play("helpdispel")
 		end
 	end
 

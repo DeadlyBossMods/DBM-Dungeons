@@ -23,12 +23,12 @@ mod:RegisterEventsInCombat(
 --TODO: phase detection
 --TODO: Timers
 --Stage One: Defias Brotherhood
-local specWarnLegSweep				= mod:NewSpecialWarningRun(227568, "Melee", nil, nil, 4, 2, nil, nil, "runout")
+local warnLegSweep				= mod:Warning({type = "run", spellId = 227568, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn227568run"})
 --Stage Two: The Fins
-local specWarnThunderRitual			= mod:NewSpecialWarningMoveAway(227777, nil, nil, nil, 1, 2, nil, nil, "range5")
+local warnThunderRitual			= mod:Warning({type = "moveaway", spellId = 227777, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn227777moveaway"})
 local yellThunderRitual				= mod:NewYell(227777)
-local specWarnBubbleBlast			= mod:NewSpecialWarningInterrupt(227420, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWashAway				= mod:NewSpecialWarningDodge(227783, nil, nil, 2, 2, 2, nil, nil, "watchwave")
+local warnBubbleBlast			= mod:Warning({type = "interrupt", spellId = 227420, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227420interrupt"})
+local warnWashAway				= mod:Warning({type = "dodge", spellId = 227783, color = 2, special = true, optionVersion = 2, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn227783dodge2"})
 
 --Stage One: Defias Brotherhood
 local timerLegSweepCD				= mod:NewAITimer(40, 227568, nil, "Melee", nil, 2)
@@ -47,14 +47,14 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227568 then
-		specWarnLegSweep:Show()
-		specWarnLegSweep:Play("runout")
+		warnLegSweep:Show()
+		warnLegSweep:Play("runout")
 	elseif spellId == 227420 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBubbleBlast:Show(args.sourceName)
-		specWarnBubbleBlast:Play("kickcast")
+		warnBubbleBlast:Show(args.sourceName)
+		warnBubbleBlast:Play("kickcast")
 	elseif spellId == 227783 then
-		specWarnWashAway:Show()
-		specWarnWashAway:Play("watchwave")
+		warnWashAway:Show()
+		warnWashAway:Play("watchwave")
 		timerWashAwayCD:Start()
 	end
 end
@@ -70,8 +70,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 227777 then
 		if args:IsPlayer() then
-			specWarnThunderRitual:Show()
-			specWarnThunderRitual:Play("range5")
+			warnThunderRitual:Show()
+			warnThunderRitual:Play("range5")
 			yellThunderRitual:Yell()
 		end
 	end

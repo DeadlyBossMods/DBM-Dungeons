@@ -41,13 +41,15 @@ mod:RegisterEventsInCombat(
 --TODO, initial bonebreaking strike nameplate CD?
 --Stage One: Vengeance
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(12277))
-local warnBrutalGlaive				= mod:NewTargetAnnounce(197546, 2)
-local warnDarkRush					= mod:NewTargetAnnounce(197478, 3)
+--Regular Warnings
+local warnBrutalGlaive				= mod:Warning({type = "target", spellId = 197546, color = 1, legacyOption = "announce197546target"})
+local warnDarkRush					= mod:Warning({type = "target", spellId = 197478, color = 2, legacyOption = "announce197478target"})
 
-local specWarnBrutalGlaive			= mod:NewSpecialWarningMoveAway(197546, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnBrutalGlaiveMoveAway			= mod:Warning({type = "moveaway", spellId = 197546, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn197546moveaway"})
 local yellBrutalGlaive				= mod:NewYell(197546)
-local specWarnVengefulShear			= mod:NewSpecialWarningDefensive(197418, nil, nil, nil, 3, 2, nil, nil, "defensive")
-local specWarnDarkRush				= mod:NewSpecialWarningYou(197478, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnVengefulShear			= mod:Warning({type = "defensive", spellId = 197418, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn197418defensive"})
+local warnDarkRushYou				= mod:Warning({type = "you", spellId = 197478, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn197478you"})
 
 local timerBrutalGlaiveCD			= mod:NewCDCountTimer(15.7, 197546, nil, nil, nil, 3)--15 before
 local timerVengefulShearCD			= mod:NewCDCountTimer(11, 197418, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--11-16, delayed by dark rush
@@ -57,12 +59,14 @@ local timerLeapCD					= mod:NewStageContextTimer(100, -12281, nil, nil, nil, 6, 
 mod:AddSetIconOption("SetIconOnDarkRush", 197478, true, 6, {1, 2, 3})
 --Stage Two: Fury
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(12281))
-local warnEyeBeam					= mod:NewTargetNoFilterAnnounce(197696, 2)
+--Regular Warnings
+local warnEyeBeam					= mod:Warning({type = "target", spellId = 197696, color = 1, noFilter = true, legacyOption = "announce197696target"})
 
-local specWarnEyeBeam				= mod:NewSpecialWarningRunCount(197696, nil, nil, nil, 4, 2, nil, nil, "laserrun")
+--Special Warnings
+local warnEyeBeamRunCount				= mod:Warning({type = "runcount", spellId = 197696, color = 4, special = true, voiceVersion = 2, voice = "laserrun", legacyOption = "SpecWarn197696runcount"})
 local yellEyeBeam					= mod:NewYell(197696)
-local specWarnBonebreakingStrike	= mod:NewSpecialWarningDodge(197974, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnArcaneBlitz			= mod:NewSpecialWarningInterrupt(197797, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnBonebreakingStrike	= mod:Warning({type = "dodge", spellId = 197974, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn197974dodge"})
+local warnArcaneBlitz			= mod:Warning({type = "interrupt", spellId = 197797, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn197797interrupt"})
 
 local timerEyeBeamCD				= mod:NewCDCountTimer(13.5, 197696, nil, nil, nil, 3)
 local timerBonebreakingStrikeCD		= mod:NewCDNPTimer(21.8, 197974, nil, nil, nil, 3)
@@ -79,8 +83,8 @@ function mod:BrutalGlaiveTarget(targetname, uId)
 		return
 	end
 	if targetname == UnitName("player") then
-		specWarnBrutalGlaive:Show()
-		specWarnBrutalGlaive:Play("runout")
+		warnBrutalGlaiveMoveAway:Show()
+		warnBrutalGlaiveMoveAway:Play("runout")
 		yellBrutalGlaive:Yell()
 	else
 		warnBrutalGlaive:Show(targetname)
@@ -107,19 +111,19 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 197418 then
 		self.vb.shearCount = self.vb.shearCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnVengefulShear:Show()
-			specWarnVengefulShear:Play("defensive")
+			warnVengefulShear:Show()
+			warnVengefulShear:Play("defensive")
 		end
 		timerVengefulShearCD:Start(nil, self.vb.shearCount+1)
 	elseif spellId == 197546 then
 		self:BossTargetScanner(args.sourceGUID, "BrutalGlaiveTarget", 0.1, 10, true)
 	elseif spellId == 197974 then
-		specWarnBonebreakingStrike:Show()
-		specWarnBonebreakingStrike:Play("shockwave")
+		warnBonebreakingStrike:Show()
+		warnBonebreakingStrike:Play("shockwave")
 		timerBonebreakingStrikeCD:Start(nil, args.sourceGUID)
 	elseif spellId == 197797 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnArcaneBlitz:Show(args.sourceName)
-		specWarnArcaneBlitz:Play("kickcast")
+		warnArcaneBlitz:Show(args.sourceName)
+		warnArcaneBlitz:Play("kickcast")
 	end
 end
 
@@ -132,9 +136,9 @@ function mod:SPELL_CAST_SUCCESS(args)
 		self.vb.eyeCount = self.vb.eyeCount + 1
 		timerEyeBeamCD:Start(nil, self.vb.eyeCount+1)
 		if args:IsPlayer() then
-			specWarnEyeBeam:Show(self.vb.eyeCount)
+			warnEyeBeamRunCount:Show(self.vb.eyeCount)
 			yellEyeBeam:Yell()
-			specWarnEyeBeam:Play("laserrun")
+			warnEyeBeamRunCount:Play("laserrun")
 		else
 			warnEyeBeam:Show(args.destName)
 		end
@@ -168,8 +172,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 197478 then
 		warnDarkRush:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnDarkRush:Show()
-			specWarnDarkRush:Play("targetyou")
+			warnDarkRushYou:Show()
+			warnDarkRushYou:Play("targetyou")
 		end
 		if self.Options.SetIconOnDarkRush then
 			self:SetAlphaIcon(0.5, args.destName, 3)

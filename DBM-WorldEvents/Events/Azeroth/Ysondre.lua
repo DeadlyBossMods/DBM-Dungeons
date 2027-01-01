@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe taunt special warnings for classic version when it matters more.
-local warnNoxiousBreath			= mod:NewStackAnnounce(243401, 2, nil, "Tank")
-local warningLightningWave		= mod:NewSpellAnnounce(243610, 3)
+--Regular Warnings
+local warnNoxiousBreath			= mod:Warning({type = "stack", spellId = 243401, color = 1, optionDefault = "Tank", legacyOption = "announce243401stack"})
+local warningLightningWave		= mod:Warning({type = "spell", spellId = 243610, color = 2, legacyOption = "announce243610spell"})
 
-local specWarnSleepingFog		= mod:NewSpecialWarningDodge(243399, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnSleepingFog		= mod:Warning({type = "dodge", spellId = 243399, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn243399dodge"})
 
 local timerNoxiousBreathCD		= mod:NewCDTimer(19.4, 243401, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Iffy
 local timerSleepingFogCD		= mod:NewCDTimer(14.7, 243399, nil, nil, nil, 3)
@@ -44,8 +46,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 243399 then
-		specWarnSleepingFog:Show()
-		specWarnSleepingFog:Play("watchstep")
+		warnSleepingFog:Show()
+		warnSleepingFog:Play("watchstep")
 		timerSleepingFogCD:Start()
 	end
 end

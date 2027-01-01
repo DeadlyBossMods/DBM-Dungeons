@@ -11,12 +11,14 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnRefluxCharge				= mod:NewCountAnnounce(1251785, 2)
+--Regular Warnings
+local warnRefluxCharge				= mod:Warning({type = "count", spellId = 1251785, color = 1, legacyOption = "announce1251785count"})
 
-local specWarnCoresparkDetonation	= mod:NewSpecialWarningCount(1257509, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnLeylineArray			= mod:NewSpecialWarningCount(1251183, nil, nil, nil, 2, 3, nil, nil, "farfromline")
-local specWarnFluxCollapse			= mod:NewSpecialWarningCount(1264048, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRefluxCharge			= mod:NewSpecialWarningBlizzYou(1251785, nil, nil, nil, 1, 2, nil, nil, "movetobeam")
+--Special Warnings
+local warnCoresparkDetonation	= mod:Warning({type = "count", spellId = 1257509, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1257509count"})
+local warnLeylineArray			= mod:Warning({type = "count", spellId = 1251183, color = 2, special = true, voiceVersion = 3, voice = "farfromline", legacyOption = "SpecWarn1251183count"})
+local warnFluxCollapse			= mod:Warning({type = "count", spellId = 1264048, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1264048count"})
+local warnRefluxChargeBlizzYou			= mod:Warning({type = "blizzyou", spellId = 1251785, color = 1, special = true, voiceVersion = 2, voice = "movetobeam", legacyOption = "SpecWarn1251785blizzyou"})
 
 local timerCoresparkDetonationCD	= mod:NewCDCountTimer(38, 1257509, nil, nil, nil, 3)
 local timerRefluxChargeCD			= mod:NewCDCountTimer(12, 1251785, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -43,9 +45,9 @@ local pendingRebaseUntil = 0
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnCoresparkDetonation:SetAlert(106, "watchstep", 2)
-		specWarnLeylineArray:SetAlert(108, "farfromline", 2)
-		specWarnFluxCollapse:SetAlert(172, "watchstep", 2)
+		warnCoresparkDetonation:SetAlert(106, "watchstep", 2)
+		warnLeylineArray:SetAlert(108, "farfromline", 2)
+		warnFluxCollapse:SetAlert(172, "watchstep", 2)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -193,17 +195,17 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "coresparkDetonation" then
-					specWarnCoresparkDetonation:Show(eventCount)
-					specWarnCoresparkDetonation:Play("watchstep")
+					warnCoresparkDetonation:Show(eventCount)
+					warnCoresparkDetonation:Play("watchstep")
 				elseif eventType == "leylineArray" then
-					specWarnLeylineArray:Show(eventCount)
-					specWarnLeylineArray:Play("farfromline")
+					warnLeylineArray:Show(eventCount)
+					warnLeylineArray:Play("farfromline")
 				elseif eventType == "refluxCharge" then
 					warnRefluxCharge:Show(eventCount)
-					specWarnRefluxCharge:Show(eventCount, "movetobeam")
+					warnRefluxChargeBlizzYou:Show(eventCount, "movetobeam")
 				elseif eventType == "fluxCollapse" then
-					specWarnFluxCollapse:Show(eventCount)
-					specWarnFluxCollapse:Play("watchstep")
+					warnFluxCollapse:Show(eventCount)
+					warnFluxCollapse:Play("watchstep")
 				end
 			end
 		elseif eventState == 3 then
@@ -214,8 +216,8 @@ do
 				activeOddCorespark[eventID] = nil
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType == "coresparkDetonation" and eventCount then
-					specWarnCoresparkDetonation:Show(eventCount)
-					specWarnCoresparkDetonation:Play("watchstep")
+					warnCoresparkDetonation:Show(eventCount)
+					warnCoresparkDetonation:Play("watchstep")
 				end
 			else
 				activeOtherEvents[eventID] = nil

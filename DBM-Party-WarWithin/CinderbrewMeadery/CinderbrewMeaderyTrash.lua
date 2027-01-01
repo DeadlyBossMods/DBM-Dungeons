@@ -31,36 +31,36 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 220141) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 220141)
  --]]
---local warnCinderBrewToss					= mod:NewTargetAnnounce(434706, 3)
---local warnThrowChair						= mod:NewTargetNoFilterAnnounce(434756, 2)
---local warnRejuvenatingHoney					= mod:NewCastAnnounce(441627, 3)--High Prio Interrupt
---local warnFinalString						= mod:NewCastAnnounce(443487, 4, nil, nil, "Tank|Healer")--Cast at 20% health, so no timers
---local warnSwarmingSurprise					= mod:NewCastAnnounce(442995, 3)
---local warnShreddingStink					= mod:NewTargetNoFilterAnnounce(441410, 2, nil, false)--Might be spammy, off by default
+--local warnCinderBrewToss					= mod:Warning({type = "target", spellId = 434706, color = 2, legacyOption = "announce434706target"})
+--local warnThrowChair						= mod:Warning({type = "target", spellId = 434756, color = 1, noFilter = true, legacyOption = "announce434756target"})
+--local warnRejuvenatingHoney					= mod:Warning({type = "cast", spellId = 441627, color = 2, legacyOption = "announce441627cast"})--High Prio Interrupt
+--local warnFinalString						= mod:Warning({type = "cast", spellId = 443487, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce443487cast"})--Cast at 20% health, so no timers
+--local warnSwarmingSurprise					= mod:Warning({type = "cast", spellId = 442995, color = 2, legacyOption = "announce442995cast"})
+--local warnShreddingStink					= mod:Warning({type = "target", spellId = 441410, color = 1, optionDefault = false, noFilter = true, legacyOption = "announce441410target"})--Might be spammy, off by default
 --
---local specWarnVolatileKeg					= mod:NewSpecialWarningSpell(463218, nil, nil, nil, 2, 2)
---local specWarnTenderize						= mod:NewSpecialWarningSpell(463206, nil, nil, nil, 2, 2)
---local specWarnEruptingInferno				= mod:NewSpecialWarningMoveAway(437956, nil, nil, nil, 1, 2)
+--local warnVolatileKeg					= mod:Warning({type = "spell", spellId = 463218, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn463218spell"})
+--local warnTenderize						= mod:Warning({type = "spell", spellId = 463206, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn463206spell"})
+--local warnEruptingInferno				= mod:Warning({type = "moveaway", spellId = 437956, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn437956moveaway"})
 --local yellEruptingInferno					= mod:NewShortYell(437956)
---local specWarnEruptingInfernoDispel			= mod:NewSpecialWarningDispel(437956, "RemoveMagic", nil, nil, 1, 2)
---local specWarnCinderbrewToss				= mod:NewSpecialWarningMoveAway(434706, nil, nil, nil, 1, 2)
+--local warnEruptingInfernoDispel			= mod:Warning({type = "dispel", spellId = 437956, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn437956dispel"})
+--local warnCinderbrewToss				= mod:Warning({type = "moveaway", spellId = 434706, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn434706moveaway"})
 --local yellCinderbrewToss					= mod:NewShortYell(434706)
---local specWarnFailedBatch					= mod:NewSpecialWarningSwitch(441434, "-Healer", nil, nil, 1, 2)
---local specWarnBoilingFlames					= mod:NewSpecialWarningInterrupt(437721, "HasInterrupt", nil, nil, 1, 2)
---local specWarnHighSteaks					= mod:NewSpecialWarningDodge(434998, nil, nil, nil, 2, 2)
---local specWarnRecklessDelivery				= mod:NewSpecialWarningDodge(448619, nil, nil, nil, 2, 2)
+--local warnFailedBatch					= mod:Warning({type = "switch", spellId = 441434, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, legacyOption = "SpecWarn441434switch"})
+--local warnBoilingFlames					= mod:Warning({type = "interrupt", spellId = 437721, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn437721interrupt"})
+--local warnHighSteaks					= mod:Warning({type = "dodge", spellId = 434998, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn434998dodge"})
+--local warnRecklessDelivery				= mod:Warning({type = "dodge", spellId = 448619, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn448619dodge"})
 --local yellRecklessDelivery					= mod:NewShortYell(448619)
---local specWarnBeesWax						= mod:NewSpecialWarningDodge(442589, nil, nil, nil, 2, 2)
---local specWarnDownwardtrend					= mod:NewSpecialWarningDodge(439467, nil, nil, nil, 2, 2)
---local specWarnRainOfHoney					= mod:NewSpecialWarningDodge(440876, nil, nil, nil, 2, 2)
---local specWarnBeezooka						= mod:NewSpecialWarningYou(441119, nil, nil, nil, 1, 2)
+--local warnBeesWax						= mod:Warning({type = "dodge", spellId = 442589, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn442589dodge"})
+--local warnDownwardtrend					= mod:Warning({type = "dodge", spellId = 439467, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn439467dodge"})
+--local warnRainOfHoney					= mod:Warning({type = "dodge", spellId = 440876, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn440876dodge"})
+--local warnBeezooka						= mod:Warning({type = "you", spellId = 441119, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn441119you"})
 --local yellBeezooka							= mod:NewShortYell(441119)
---local specWarnRejuvenatingHoney				= mod:NewSpecialWarningInterrupt(441627, "HasInterrupt", nil, nil, 1, 2)--High Prio Interrupt
---local specWarnFreeSamples					= mod:NewSpecialWarningInterrupt(441242, "HasInterrupt", nil, nil, 1, 2)
---local specWarnBeastialWrath					= mod:NewSpecialWarningInterrupt(441351, "HasInterrupt", nil, nil, 1, 2)
---local specWarnHoneyVolley					= mod:NewSpecialWarningInterrupt(440687, "HasInterrupt", nil, nil, 1, 2)
---local specWarnRejuvenatingHoneyDispel		= mod:NewSpecialWarningDispel(441627, "MagicDispeller", nil, nil, 1, 2)
---local specWarnSpillDrink					= mod:NewSpecialWarningDispel(441214, "RemoveEnrage", nil, nil, 1, 2)
+--local warnRejuvenatingHoneyInterrupt				= mod:Warning({type = "interrupt", spellId = 441627, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn441627interrupt"})--High Prio Interrupt
+--local warnFreeSamples					= mod:Warning({type = "interrupt", spellId = 441242, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn441242interrupt"})
+--local warnBeastialWrath					= mod:Warning({type = "interrupt", spellId = 441351, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn441351interrupt"})
+--local warnHoneyVolley					= mod:Warning({type = "interrupt", spellId = 440687, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn440687interrupt"})
+--local warnRejuvenatingHoneyDispel		= mod:Warning({type = "dispel", spellId = 441627, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn441627dispel"})
+--local warnSpillDrink					= mod:Warning({type = "dispel", spellId = 441214, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, legacyOption = "SpecWarn441214dispel"})
 --
 ----All timers need rechecking, but can't use public WCL to fix this since all logs short
 --local timerEruptingInfernoCD				= mod:NewCDNPTimer(17.1, 437956, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)--S2 updated
@@ -96,8 +96,8 @@ function mod:CinderbrewTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnCinderbrewToss:Show()
-			specWarnCinderbrewToss:Play("range5")
+			warnCinderbrewToss:Show()
+			warnCinderbrewToss:Play("range5")
 			yellCinderbrewToss:Yell()
 		end
 	else
@@ -109,8 +109,8 @@ function mod:ThrowChair(targetname)
 	if not targetname then return end
 	--if targetname == UnitName("player") then
 	--	if self:AntiSpam(4, 5) then
-	--		specWarnCinderbrewToss:Show()
-	--		specWarnCinderbrewToss:Play("range5")
+	--		warnCinderbrewToss:Show()
+	--		warnCinderbrewToss:Play("range5")
 	--		yellCinderbrewToss:Yell()
 	--	end
 	--else
@@ -135,8 +135,8 @@ end
 function mod:BeezookaTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnBeezooka:Show()
-		specWarnBeezooka:Play("lineyou")
+		warnBeezooka:Show()
+		warnBeezooka:Play("lineyou")
 		yellBeezooka:Yell()
 	end
 end
@@ -152,62 +152,62 @@ function mod:SPELL_CAST_START(args)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "ThrowChair", 0.1, 6)
 	elseif spellId == 437721 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBoilingFlames:Show(args.sourceName)
-			specWarnBoilingFlames:Play("kickcast")
+			warnBoilingFlames:Show(args.sourceName)
+			warnBoilingFlames:Play("kickcast")
 		end
 	elseif spellId == 441242 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnFreeSamples:Show(args.sourceName)
-		specWarnFreeSamples:Play("kickcast")
+		warnFreeSamples:Show(args.sourceName)
+		warnFreeSamples:Play("kickcast")
 	elseif spellId == 441627 then
-		if self.Options.SpecWarn441627interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRejuvenatingHoney:Show(args.sourceName)
-			specWarnRejuvenatingHoney:Play("kickcast")
+		if (warnRejuvenatingHoneyInterrupt.option and self.Options[warnRejuvenatingHoneyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRejuvenatingHoneyInterrupt:Show(args.sourceName)
+			warnRejuvenatingHoneyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnRejuvenatingHoney:Show()
 		end
 	elseif spellId == 434998 then
 		if self:AntiSpam(3, 2) then
-			specWarnHighSteaks:Show()
-			specWarnHighSteaks:Play("watchstep")
+			warnHighSteaks:Show()
+			warnHighSteaks:Play("watchstep")
 		end
 	elseif spellId == 448619 then
 		timerRecklessDeliveryCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRecklessDelivery:Show()
-			specWarnRecklessDelivery:Play("chargemove")
+			warnRecklessDelivery:Show()
+			warnRecklessDelivery:Play("chargemove")
 		end
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "DeliveryTarget", 0.1, 6)
 	elseif spellId == 442589 then
 		timerBeesWaxCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBeesWax:Show()
-			specWarnBeesWax:Play("watchstep")
+			warnBeesWax:Show()
+			warnBeesWax:Play("watchstep")
 		end
 	elseif spellId == 439467 then
 		timerDownwardTrendCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnDownwardtrend:Show()
-			specWarnDownwardtrend:Play("watchstep")
+			warnDownwardtrend:Show()
+			warnDownwardtrend:Play("watchstep")
 		end
 	elseif spellId == 463218 then
 		timerVolatileKegCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnVolatileKeg:Show()
-			specWarnVolatileKeg:Play("aesoon")
+			warnVolatileKeg:Show()
+			warnVolatileKeg:Play("aesoon")
 		end
 	elseif spellId == 463206 then
 		timerTenderizeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnTenderize:Show()
-			specWarnTenderize:Play("carefly")
+			warnTenderize:Show()
+			warnTenderize:Play("carefly")
 		end
 	elseif spellId == 441410 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "ShreddingTarget", 0.1, 6)
 	elseif spellId == 443487 and self:AntiSpam(3, 5) then
 		warnFinalString:Show()
 	elseif spellId == 441351 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBeastialWrath:Show(args.sourceName)
-		specWarnBeastialWrath:Play("kickcast")
+		warnBeastialWrath:Show(args.sourceName)
+		warnBeastialWrath:Play("kickcast")
 	elseif spellId == 441119 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "BeezookaTarget", 0.1, 6)
 	elseif spellId == 442995 then
@@ -216,8 +216,8 @@ function mod:SPELL_CAST_START(args)
 			warnSwarmingSurprise:Show()
 		end
 	elseif spellId == 440687 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHoneyVolley:Show(args.sourceName)
-		specWarnHoneyVolley:Play("kickcast")
+		warnHoneyVolley:Show(args.sourceName)
+		warnHoneyVolley:Play("kickcast")
 	end
 end
 
@@ -234,8 +234,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 441434 then
 		timerFailedBatchCD:Start(22, args.sourceGUID)
 		if self:AntiSpam(3, 6) then
-			specWarnFailedBatch:Show()
-			specWarnFailedBatch:Play("targetchange")
+			warnFailedBatch:Show()
+			warnFailedBatch:Play("targetchange")
 		end
 	elseif spellId == 434998 then
 		timerHighSteaksCD:Start(20.3, args.sourceGUID)
@@ -256,8 +256,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 440876 then
 		timerRainofHoneyCD:Start(17, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRainOfHoney:Show()
-			specWarnRainOfHoney:Play("watchstep")
+			warnRainOfHoney:Show()
+			warnRainOfHoney:Play("watchstep")
 		end
 	elseif spellId == 434756 then
 		timerThrowChairCD:Start(nil, args.sourceGUID)
@@ -285,24 +285,24 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 437956 then
 		--Always prio dispel over runout, even if on self cause can just dispel self
-		if self.Options.SpecWarn437956dispel and self:CheckDispelFilter("magic") then
-			specWarnEruptingInfernoDispel:Show(args.destName)
-			specWarnEruptingInfernoDispel:Play("helpdispel")
+		if (warnEruptingInfernoDispel.option and self.Options[warnEruptingInfernoDispel.option]) and self:CheckDispelFilter("magic") then
+			warnEruptingInfernoDispel:Show(args.destName)
+			warnEruptingInfernoDispel:Play("helpdispel")
 			--Still do yell
 			if args:IsPlayer() then
 				yellEruptingInferno:Yell()
 			end
 		elseif args:IsPlayer() then
-			specWarnEruptingInferno:Show()
-			specWarnEruptingInferno:Play("runout")
+			warnEruptingInferno:Show()
+			warnEruptingInferno:Play("runout")
 			yellEruptingInferno:Yell()
 		end
 	elseif spellId == 441627 and args:IsDestTypeHostile() then
-		specWarnRejuvenatingHoneyDispel:Show(args.destName)
-		specWarnRejuvenatingHoneyDispel:Play("helpdispel")
+		warnRejuvenatingHoneyDispel:Show(args.destName)
+		warnRejuvenatingHoneyDispel:Play("helpdispel")
 	elseif spellId == 441214 and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnSpillDrink:Show(args.destName)
-		specWarnSpillDrink:Play("enrage")
+		warnSpillDrink:Show(args.destName)
+		warnSpillDrink:Play("enrage")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

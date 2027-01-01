@@ -12,17 +12,17 @@ mod:RegisterEvents(
 	"SPELL_CAST_START 198405 195031"
 )
 
-local specWarnScream			= mod:NewSpecialWarningInterrupt(198405, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDefiantStrike		= mod:NewSpecialWarningDodge(195031, nil, nil, nil, 1, 2, nil, nil, "chargemove")
+local warnScream			= mod:Warning({type = "interrupt", spellId = 198405, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn198405interrupt"})
+local warnDefiantStrike		= mod:Warning({type = "dodge", spellId = 195031, color = 1, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn195031dodge"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 198405 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnScream:Show(args.sourceName)
-		specWarnScream:Play("kickcast")
+		warnScream:Show(args.sourceName)
+		warnScream:Play("kickcast")
 	elseif spellId == 195031 and self:AntiSpam(3, 1) then
-		specWarnDefiantStrike:Show()
-		specWarnDefiantStrike:Play("chargemove")
+		warnDefiantStrike:Show()
+		warnDefiantStrike:Play("chargemove")
 	end
 end

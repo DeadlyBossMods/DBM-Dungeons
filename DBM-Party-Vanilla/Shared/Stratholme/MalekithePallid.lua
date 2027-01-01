@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 16869"
 	)
 
-	local warningIceTomb				= mod:NewTargetNoFilterAnnounce(16869, 3)
+	local warningIceTomb				= mod:Warning({type = "target", spellId = 16869, color = 2, noFilter = true, legacyOption = "announce16869target"})
 
 	local timerIceTombCD				= mod:NewAITimer(180, 16869, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 

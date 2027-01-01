@@ -16,7 +16,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START"
 )
 
-local warningNova	= mod:NewSpellAnnounce(55081, 3)
+local warningNova	= mod:Warning({type = "spell", spellId = 55081, color = 2, legacyOption = "announce55081spell"})
 
 local timerNovaCD	= mod:NewCDTimer(24, 55081, nil, nil, nil, 2)
 

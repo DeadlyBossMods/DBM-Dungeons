@@ -58,18 +58,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --[[
-local warnBarrierofLight					= mod:NewCountAnnounce(423588, 3)
-local warnPurifyingLight					= mod:NewCountAnnounce(444546, 2)--Precast
-local warnPurifyingLightTargets				= mod:NewTargetNoFilterAnnounce(444546, 2)--target like 6 seconds later
+local warnBarrierofLight					= mod:Warning({type = "count", spellId = 423588, color = 2, legacyOption = "announce423588count"})
+local warnPurifyingLight					= mod:Warning({type = "count", spellId = 444546, color = 1, legacyOption = "announce444546count"})--Precast
+local warnPurifyingLightTargets				= mod:Warning({type = "target", spellId = 444546, color = 1, noFilter = true, legacyOption = "announce444546target"})--target like 6 seconds later
 
-local specWarnEmbracetheLight				= mod:NewSpecialWarningInterruptCount(423664, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnPurifyingLight				= mod:NewSpecialWarningYou(444546, nil, nil, nil, 1, 2, nil, nil, "laserrun")
+local warnEmbracetheLight				= mod:Warning({type = "interruptcount", spellId = 423664, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn423664interruptcount"})
+local warnPurifyingLightYou				= mod:Warning({type = "you", spellId = 444546, color = 1, special = true, voiceVersion = 2, voice = "laserrun", legacyOption = "SpecWarn444546you"})
 local yellPurifyingLight					= mod:NewYell(444546)
-local specWarnInnerFire						= mod:NewSpecialWarningCount(423539, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnHolyFlame						= mod:NewSpecialWarningDodgeCount(451606, nil, nil, nil, 2, 2, nil, nil, "watchstep")--451605 has no tooltip, debuff ID used for option key
-local specWarnHolySmite						= mod:NewSpecialWarningInterruptCount(423536, false, nil, nil, 1, 2, nil, nil, "kickcast")--Very short cooldown
-local specWarnBlindingLight					= mod:NewSpecialWarningLookAway(428169, nil, nil, nil, 2, 2, 4, nil, "turnaway")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(425556, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnInnerFire						= mod:Warning({type = "count", spellId = 423539, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn423539count"})
+local warnHolyFlame						= mod:Warning({type = "dodgecount", spellId = 451606, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn451606dodgecount"})--451605 has no tooltip, debuff ID used for option key
+local warnHolySmite						= mod:Warning({type = "interruptcount", spellId = 423536, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn423536interruptcount"})--Very short cooldown
+local warnBlindingLight					= mod:Warning({type = "lookaway", spellId = 428169, color = 2, special = true, voiceVersion = 2, difficulty = 4, voice = "turnaway", legacyOption = "SpecWarn428169lookaway"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 425556, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn425556gtfo"})
 
 local timerPurifyingLightCD					= mod:NewVarCountTimer("v28.2-35.2", 444546, nil, nil, nil, 3)
 local timerInnerFireCD						= mod:NewVarCountTimer("v21.8-25.5", 423539, nil, nil, nil, 2)
@@ -116,14 +116,14 @@ function mod:SPELL_CAST_START(args)
 		timerPurifyingLightCD:Start(nil, self.vb.purifyingCount+1)
 	elseif spellId == 423539 or spellId == 444608 then
 		self.vb.innerCount = self.vb.innerCount + 1
-		specWarnInnerFire:Show(self.vb.innerCount)
-		specWarnInnerFire:Play("aesoon")
+		warnInnerFire:Show(self.vb.innerCount)
+		warnInnerFire:Play("aesoon")
 		timerInnerFireCD:Start(nil, self.vb.innerCount+1)
 	elseif spellId == 451605 then
 		--8.1, 13.3, 9.7, 13.4, 9.7, 53.4, 9.7, 13.3, 9.7",
 		self.vb.holyFlameCount = self.vb.holyFlameCount + 1
-		specWarnHolyFlame:Show(self.vb.holyFlameCount)
-		specWarnHolyFlame:Play("watchstep")
+		warnHolyFlame:Show(self.vb.holyFlameCount)
+		warnHolyFlame:Play("watchstep")
 		--More data needed to make sure pattern doesn't break due to spell lockouts on kicking Holy smite, or different timings on Inner Light interrupt
 --		if self.vb.holyFlameCount % 2 == 0 then
 			timerHolyFlameCD:Start(9.7, self.vb.holyFlameCount+1)
@@ -133,8 +133,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 423536 then
 		self.vb.holySmiteCount = self.vb.holySmiteCount + 1
 		if self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-			specWarnHolySmite:Show(args.sourceName, self.vb.holySmiteCount)
-			specWarnHolySmite:Play("kickcast")
+			warnHolySmite:Show(args.sourceName, self.vb.holySmiteCount)
+			warnHolySmite:Play("kickcast")
 		end
 	elseif spellId == 444609 then--Stoke the flame (cast after interrupting Inner Light
 --		self.vb.holyFlameCount = 0
@@ -149,8 +149,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 428169 then
 		self.vb.blindingCount = self.vb.blindingCount + 1
-		specWarnBlindingLight:Show(args.sourceName)
-		specWarnBlindingLight:Play("turnaway")
+		warnBlindingLight:Show(args.sourceName)
+		warnBlindingLight:Play("turnaway")
 		timerBlindingLightCD:Start(nil, self.vb.blindingCount+1)
 		timerBlindingLight:Start()
 	end
@@ -182,8 +182,8 @@ end
 function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 423588 then
-		specWarnEmbracetheLight:Show(args.destName, self.vb.barrierCount)
-		specWarnEmbracetheLight:Play("kickcast")
+		warnEmbracetheLight:Show(args.destName, self.vb.barrierCount)
+		warnEmbracetheLight:Play("kickcast")
 		if self.Options.InfoFrame then
 			DBM.InfoFrame:Hide()
 		end
@@ -192,16 +192,16 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 425556 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("425556") then
-		specWarnPurifyingLight:Show()
-		specWarnPurifyingLight:Play("laserrun")
+		warnPurifyingLightYou:Show()
+		warnPurifyingLightYou:Play("laserrun")
 		yellPurifyingLight:Yell()
 	end
 end

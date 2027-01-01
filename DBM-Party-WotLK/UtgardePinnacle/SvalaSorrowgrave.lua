@@ -24,7 +24,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 48276"
 )
 
-local warningSacrifice	= mod:NewTargetNoFilterAnnounce(48267, 4)
+local warningSacrifice	= mod:Warning({type = "target", spellId = 48267, color = 3, noFilter = true, legacyOption = "announce48267target"})
 
 local timerSacrifice	= mod:NewBuffActiveTimer(25, 48276, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerRoleplay		= mod:NewTimer(67, "timerRoleplay", "237538")--roleplay for boss is active

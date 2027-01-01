@@ -20,9 +20,9 @@ mod:RegisterEventsInCombat(
 
 -- Just adding all I can find, no idea how usefull they will be on Live :)
 
-local warnTotem			= mod:NewSpellAnnounce(101614, 3)
-local warnMoltenBlast	= mod:NewTargetAnnounce(101840, 3)
-local warnPulverize		= mod:NewSpellAnnounce(101625, 3)
+local warnTotem			= mod:Warning({type = "spell", spellId = 101614, color = 2, legacyOption = "announce101614spell"})
+local warnMoltenBlast	= mod:Warning({type = "target", spellId = 101840, color = 2, legacyOption = "announce101840target"})
+local warnPulverize		= mod:Warning({type = "spell", spellId = 101625, color = 2, legacyOption = "announce101625spell"})
 
 local timerTotem		= mod:NewNextTimer(25, 101614, nil, nil, nil, 5)
 local timerPulverize	= mod:NewNextTimer(40, 101625, nil, nil, nil, 3)

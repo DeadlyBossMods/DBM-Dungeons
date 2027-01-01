@@ -23,9 +23,11 @@ else
 		"UNIT_DIED"
 	)
 
-	local warnDeepSleep				= mod:NewSpellAnnounce(9256, 2)
+	--Regular Warnings
+	local warnDeepSleep				= mod:Warning({type = "spell", spellId = 9256, color = 1, legacyOption = "announce9256spell"})
 
-	local specWarnHeal				= mod:NewSpecialWarningInterrupt(12039, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnHeal				= mod:Warning({type = "interrupt", spellId = 12039, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12039interrupt"})
 
 	local timerDeepSleep			= mod:NewBuffFadesTimer(10, 9256, nil, nil, nil, 6)
 
@@ -35,8 +37,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(12039) and args:IsSrcTypeHostile() and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHeal:Show(args.sourceName)
-			specWarnHeal:Play("kickcast")
+			warnHeal:Show(args.sourceName)
+			warnHeal:Play("kickcast")
 		end
 	end
 

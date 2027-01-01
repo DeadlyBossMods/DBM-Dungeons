@@ -31,19 +31,21 @@ mod:RegisterEventsInCombat(
  or ability.id = 427157 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnRisingGloom						= mod:NewSpellAnnounce(426943, 4)
-local warnCandlelight						= mod:NewTargetNoFilterAnnounce(420307, 1)
-local warnShadowblast						= mod:NewTargetNoFilterAnnounce(427011, 3)
+--Regular Warnings
+local warnRisingGloom						= mod:Warning({type = "spell", spellId = 426943, color = 3, legacyOption = "announce426943spell"})
+local warnCandlelight						= mod:Warning({type = "target", spellId = 420307, color = 0, noFilter = true, legacyOption = "announce420307target"})
+local warnShadowblast						= mod:Warning({type = "target", spellId = 427011, color = 2, noFilter = true, legacyOption = "announce427011target"})
 
-local specWarnEternalDarkness				= mod:NewSpecialWarningCount(428266, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnEternalDarkness				= mod:Warning({type = "count", spellId = 428266, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn428266count"})
 local yellCandlelight						= mod:NewShortYell(420307, nil, nil, nil, "YELL")
-local specWarnCallDarkspawn					= mod:NewSpecialWarningInterruptCount(427157, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnUmbralSlash					= mod:NewSpecialWarningDodgeCount(427025, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnShadowblast					= mod:NewSpecialWarningMoveAway(427011, nil, nil, nil, 2, 2, nil, nil, "runout")
+local warnCallDarkspawn					= mod:Warning({type = "interruptcount", spellId = 427157, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427157interruptcount"})
+local warnUmbralSlash					= mod:Warning({type = "dodgecount", spellId = 427025, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn427025dodgecount"})
+local warnShadowblastMoveAway					= mod:Warning({type = "moveaway", spellId = 427011, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn427011moveaway"})
 local yellShadowblast						= mod:NewShortYell(427011)
 local yellShadowblastFades					= mod:NewShortFadesYell(427011)
-local specWarnDrainLight					= mod:NewSpecialWarningInterrupt(427176, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+local warnDrainLight					= mod:Warning({type = "interrupt", spellId = 427176, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427176interrupt"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerEternalDarknessCD				= mod:NewCDCountTimer(63.1, 428266, nil, nil, nil, 2, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerCallDarkspawnCD					= mod:NewVarCountTimer("v46.2-52.1", 427157, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -86,14 +88,14 @@ function mod:SPELL_CAST_START(args)
 		warnRisingGloom:Show()
 	elseif spellId == 428266 then
 		self.vb.eternalCount = self.vb.eternalCount + 1
-		specWarnEternalDarkness:Show(self.vb.eternalCount)
-		specWarnEternalDarkness:Play("aesoon")
+		warnEternalDarkness:Show(self.vb.eternalCount)
+		warnEternalDarkness:Play("aesoon")
 		--30.5, 63.1, 63.9
 		timerEternalDarknessCD:Start(nil, self.vb.eternalCount+1)
 	elseif spellId == 427025 then
 		self.vb.umbralCount = self.vb.umbralCount + 1
-		specWarnUmbralSlash:Show(self.vb.umbralCount)
-		specWarnUmbralSlash:Play("frontal")
+		warnUmbralSlash:Show(self.vb.umbralCount)
+		warnUmbralSlash:Play("frontal")
 		--20.3, 30.8, 30.3, 31.1, 30.3, 31.5
 		timerUmbralSlashCD:Start(nil, self.vb.umbralCount+1)
 	elseif spellId == 427011 then
@@ -101,8 +103,8 @@ function mod:SPELL_CAST_START(args)
 		--10.6, 30.8, 30.3, 32.3, 30.3, 31.5
 		timerShadowblastCD:Start(nil, self.vb.blastCount+1)
 	elseif spellId == 427176 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDrainLight:Show(args.sourceName)
-		specWarnDrainLight:Play("kickcast")
+		warnDrainLight:Show(args.sourceName)
+		warnDrainLight:Play("kickcast")
 	end
 end
 
@@ -110,8 +112,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 427157 then
 		self.vb.callCount = self.vb.callCount + 1
-		specWarnCallDarkspawn:Show(args.sourceName, self.vb.callCount)
-		specWarnCallDarkspawn:Play("kickcast")
+		warnCallDarkspawn:Show(args.sourceName, self.vb.callCount)
+		warnCallDarkspawn:Play("kickcast")
 		--26.4, 51.4, 46.9, 47.3
 		timerCallDarkspawnCD:Start(nil, self.vb.callCount+1)
 	end
@@ -126,8 +128,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 427015 then
 		if args:IsPlayer() then
-			specWarnShadowblast:Show()
-			specWarnShadowblast:Play("runout")
+			warnShadowblastMoveAway:Show()
+			warnShadowblastMoveAway:Play("runout")
 			yellShadowblast:Yell()
 			yellShadowblastFades:Countdown(spellId)
 		else
@@ -149,8 +151,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

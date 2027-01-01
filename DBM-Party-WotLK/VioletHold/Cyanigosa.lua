@@ -18,10 +18,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 59374"
 )
 
-local warningVacuum		= mod:NewSpellAnnounce(58694, 1)
-local warningBlizzard	= mod:NewSpellAnnounce(58693, 3)
+--Regular Warnings
+local warningVacuum		= mod:Warning({type = "spell", spellId = 58694, color = 0, legacyOption = "announce58694spell"})
+local warningBlizzard	= mod:Warning({type = "spell", spellId = 58693, color = 2, legacyOption = "announce58693spell"})
 
-local specwarnMana		= mod:NewSpecialWarningDispel(59374, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnMana		= mod:Warning({type = "dispel", spellId = 59374, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn59374dispel2"})
 
 local timerVacuumCD		= mod:NewCDTimer(35, 58694, nil, nil, nil, 2)
 local timerMana			= mod:NewTargetTimer(8, 59374, nil, "Healer", nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -44,8 +46,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 59374 then
 		if self:CheckDispelFilter("magic") then
-			specwarnMana:Show(args.destName)
-			specwarnMana:Play("helpdispel")
+			warnMana:Show(args.destName)
+			warnMana:Play("helpdispel")
 		end
 		timerMana:Start(args.destName)
 	end

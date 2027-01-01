@@ -22,31 +22,33 @@ mod:RegisterEvents(
 (ability.id = 164965 or ability.id = 165213 or ability.id = 169657 or ability.id = 169445 or ability.id = 164887 or ability.id = 169494 or ability.id = 169839 or ability.id = 426845 or ability.id = 169840 or ability.id = 426974) and type = "begincast"
  or (ability.id = 165213 or ability.id = 172578 or ability.id = 165123 or ability.id = 426500 or ability.id = 427223) and type = "cast"
 --]]
-local warnPoisonousClaws						= mod:NewSpellAnnounce(169657, 3, nil, "Tank")
-local warnSpatialDisruption						= mod:NewSpellAnnounce(426974, 2)
-local warnEnragedGrowth							= mod:NewCastAnnounce(165213, 4)
-local warnChokingVines							= mod:NewCastAnnounce(164965, 3)
-local warnNoxiousEruption						= mod:NewCastAnnounce(169445, 3)
-local warnHealingWaters							= mod:NewCastAnnounce(164887, 3)
-local warnVenomBurst							= mod:NewTargetNoFilterAnnounce(165123, 4)
-local warnGnarledroots							= mod:NewTargetNoFilterAnnounce(426500, 3)
+local warnPoisonousClaws						= mod:Warning({type = "spell", spellId = 169657, color = 2, optionDefault = "Tank", legacyOption = "announce169657spell"})
+local warnSpatialDisruption						= mod:Warning({type = "spell", spellId = 426974, color = 1, legacyOption = "announce426974spell"})
+--Regular Warnings
+local warnEnragedGrowth							= mod:Warning({type = "cast", spellId = 165213, color = 3, legacyOption = "announce165213cast"})
+local warnChokingVines							= mod:Warning({type = "cast", spellId = 164965, color = 2, legacyOption = "announce164965cast"})
+local warnNoxiousEruption						= mod:Warning({type = "cast", spellId = 169445, color = 2, legacyOption = "announce169445cast"})
+local warnHealingWaters							= mod:Warning({type = "cast", spellId = 164887, color = 2, legacyOption = "announce164887cast"})
+local warnVenomBurst							= mod:Warning({type = "target", spellId = 165123, color = 3, noFilter = true, legacyOption = "announce165123target"})
+local warnGnarledroots							= mod:Warning({type = "target", spellId = 426500, color = 2, noFilter = true, legacyOption = "announce426500target"})
 
-local specWarnBoundingWhirl						= mod:NewSpecialWarningSpell(172578, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnCinderboltSalvo					= mod:NewSpecialWarningSpell(427223, nil, nil, nil, 2, 2, nil, nil, "aesoon")
---local specWarnSpatialDisruption					= mod:NewSpecialWarningSpell(426974, nil, nil, nil, 2, 13)
-local specWarnColdFusion						= mod:NewSpecialWarningDodge(426845, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnVenomBurst						= mod:NewSpecialWarningMoveAway(165123, nil, nil, nil, 1, 2, nil, nil, "range5")
+--Special Warnings
+local warnBoundingWhirl						= mod:Warning({type = "spell", spellId = 172578, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn172578spell"})
+local warnCinderboltSalvo					= mod:Warning({type = "spell", spellId = 427223, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn427223spell"})
+--local warnSpatialDisruptionSpecial				= mod:Warning({type = "spell", spellId = 426974, color = 2, special = true, voiceVersion = 13, legacyOption = "SpecWarn426974spell"})--Option collision requires review
+local warnColdFusion						= mod:Warning({type = "dodge", spellId = 426845, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn426845dodge"})
+local warnVenomBurstMoveAway						= mod:Warning({type = "moveaway", spellId = 165123, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn165123moveaway"})
 local yellnVenomBurst							= mod:NewYell(165123)
-local specWarnEnragedGrowth						= mod:NewSpecialWarningInterrupt(165213, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnChokingVines						= mod:NewSpecialWarningInterrupt(164965, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHealingWaters						= mod:NewSpecialWarningInterrupt(164887, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnPyroblast							= mod:NewSpecialWarningInterrupt(169839, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnFrostbolt							= mod:NewSpecialWarningInterrupt(169840, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnChokingVinesDispel				= mod:NewSpecialWarningDispel(164965, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnVenomBurstDispel					= mod:NewSpecialWarningDispel(165123, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
---local specWarnDreadpetalToxinDispel				= mod:NewSpecialWarningDispel(164886, "RemovePoison", nil, nil, 1, 2)
-local specWarnPoisonClawsDispel					= mod:NewSpecialWarningDispel(169658, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(169495, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnEnragedGrowthInterrupt						= mod:Warning({type = "interrupt", spellId = 165213, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn165213interrupt"})
+local warnChokingVinesInterrupt						= mod:Warning({type = "interrupt", spellId = 164965, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn164965interrupt"})
+local warnHealingWatersInterrupt						= mod:Warning({type = "interrupt", spellId = 164887, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn164887interrupt"})
+local warnPyroblast							= mod:Warning({type = "interrupt", spellId = 169839, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn169839interrupt"})
+local warnFrostbolt							= mod:Warning({type = "interrupt", spellId = 169840, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn169840interrupt"})
+local warnChokingVinesDispel				= mod:Warning({type = "dispel", spellId = 164965, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn164965dispel"})
+local warnVenomBurstDispel					= mod:Warning({type = "dispel", spellId = 165123, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn165123dispel"})
+--local warnDreadpetalToxinDispel				= mod:Warning({type = "dispel", spellId = 164886, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, legacyOption = "SpecWarn164886dispel"})
+local warnPoisonClawsDispel					= mod:Warning({type = "dispel", spellId = 169658, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn169658dispel"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 169495, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn169495gtfo"})
 
 local timerRP									= mod:NewRPTimer(68)
 local timerEnragedGrowthCD						= mod:NewCDNPTimer(12.8, 165213, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--CD from success or interrupt
@@ -81,25 +83,25 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 164965 then
 		timerChokingVinesCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn164965interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnChokingVines:Show(args.sourceName)
-			specWarnChokingVines:Play("kickcast")
+		if (warnChokingVinesInterrupt.option and self.Options[warnChokingVinesInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnChokingVinesInterrupt:Show(args.sourceName)
+			warnChokingVinesInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnChokingVines:Show()
 		end
 	elseif spellId == 165213 then
 		--Timer not started here, we only start CD if successfully kicked or successfully cast because otherwise it doesn't go on cooldown
-		if self.Options.SpecWarn165213interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnEnragedGrowth:Show(args.sourceName)
-			specWarnEnragedGrowth:Play("kickcast")
+		if (warnEnragedGrowthInterrupt.option and self.Options[warnEnragedGrowthInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnEnragedGrowthInterrupt:Show(args.sourceName)
+			warnEnragedGrowthInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnEnragedGrowth:Show()
 		end
 	elseif spellId == 164887 then
 		timerHealingWatersCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn164887interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHealingWaters:Show(args.sourceName)
-			specWarnHealingWaters:Play("kickcast")
+		if (warnHealingWatersInterrupt.option and self.Options[warnHealingWatersInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHealingWatersInterrupt:Show(args.sourceName)
+			warnHealingWatersInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHealingWaters:Show()
 		end
@@ -117,24 +119,24 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 169839 then
 		timerPyroblastCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPyroblast:Show(args.sourceName)
-			specWarnPyroblast:Play("kickcast")
+			warnPyroblast:Show(args.sourceName)
+			warnPyroblast:Play("kickcast")
 		end
 	elseif spellId == 426845 then
 		timerColdfusionCD:Start(nil, args.sourceGUID)
-		specWarnColdFusion:Show()
-		specWarnColdFusion:Play("watchorb")
+		warnColdFusion:Show()
+		warnColdFusion:Play("watchorb")
 	elseif spellId == 169840 then
 		timerFrostboltCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFrostbolt:Show(args.sourceName)
-			specWarnFrostbolt:Play("kickcast")
+			warnFrostbolt:Show(args.sourceName)
+			warnFrostbolt:Play("kickcast")
 		end
 	elseif spellId == 426974 then
 		timerSpatialDisruptionCD:Start(nil, args.sourceGUID)
 		--Not antispammed on purpose, it's too unique of a mechanic to bundle with any other mechanic
 		warnSpatialDisruption:Show()
-		--specWarnSpatialDisruption:Play("pullin")
+		--warnSpatialDisruptionSpecial:Play("pullin")
 	end
 end
 
@@ -145,8 +147,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 172578 then
 		timerBoundingWhirlCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBoundingWhirl:Show()
-			specWarnBoundingWhirl:Play("justrun")
+			warnBoundingWhirl:Show()
+			warnBoundingWhirl:Play("justrun")
 		end
 	elseif spellId == 165123 then
 		timerVenomBurstCD:Start(nil, args.sourceGUID)
@@ -155,8 +157,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 427223 then
 		timerCinderboltSalvoCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnCinderboltSalvo:Show()
-			specWarnCinderboltSalvo:Play("aesoon")
+			warnCinderboltSalvo:Show()
+			warnCinderboltSalvo:Play("aesoon")
 		end
 	end
 end
@@ -171,33 +173,33 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 164965 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-		specWarnChokingVinesDispel:Show(args.destName)
-		specWarnChokingVinesDispel:Play("helpdispel")
+		warnChokingVinesDispel:Show(args.destName)
+		warnChokingVinesDispel:Play("helpdispel")
 --	elseif spellId == 164886 and args:IsDestTypePlayer() then
 --		local amount = args.amount or 1
 --		if amount >= 6 and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
---			specWarnDreadpetalToxinDispel:Show(args.destName)
---			specWarnDreadpetalToxinDispel:Play("helpdispel")
+--			warnDreadpetalToxinDispel:Show(args.destName)
+--			warnDreadpetalToxinDispel:Play("helpdispel")
 --		end
 	elseif spellId == 169658 and args:IsDestTypePlayer() and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
-		specWarnPoisonClawsDispel:Show(args.destName)
-		specWarnPoisonClawsDispel:Play("helpdispel")
+		warnPoisonClawsDispel:Show(args.destName)
+		warnPoisonClawsDispel:Play("helpdispel")
 	elseif spellId == 165123 and args:IsDestTypePlayer() and self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
-		specWarnVenomBurstDispel:Show(args.destName)
-		specWarnVenomBurstDispel:Play("helpdispel")
+		warnVenomBurstDispel:Show(args.destName)
+		warnVenomBurstDispel:Play("helpdispel")
 	elseif spellId == 165123 then
 		if args:IsPlayer() then
 			if self:AntiSpam(4, 5) then
-				specWarnVenomBurst:Show()
-				specWarnVenomBurst:Play("range5")
+				warnVenomBurstMoveAway:Show()
+				warnVenomBurstMoveAway:Play("range5")
 				yellnVenomBurst:Yell()
 			end
 		else
 			warnVenomBurst:Show(args.destName)
 		end
 	elseif spellId == 169495 and args:IsPlayer() and self:AntiSpam(3, 8) then--Living Leaves
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 426500 then
 		warnGnarledroots:CombinedShow(0.5, args.destName)
 	end
@@ -234,8 +236,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 340324 and destGUID == UnitGUID("player") and self:AntiSpam(2, 8) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

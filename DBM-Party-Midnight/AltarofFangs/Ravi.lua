@@ -18,15 +18,17 @@ mod:RegisterSafeEventsInCombat(
 DBM:RegisterAltSpellName(1296220, DBM_COMMON_L.SPREADDEBUFFS)--Triple Shot -- > Spread Debuffs
 DBM:RegisterAltSpellName(1307894, DBM_COMMON_L.CIRCLES)--Ravenous Stomp --> Circles
 --https://www.wowhead.com/ptr/spell=1296219/fetid-roar isn't in journal but has encounter event
-local warnTripleShot				= mod:NewCountAnnounce(1296220, 2)
+--Regular Warnings
+local warnTripleShot				= mod:Warning({type = "count", spellId = 1296220, color = 1, legacyOption = "announce1296220count"})
 
-local specWarnSsscavenging			= mod:NewSpecialWarningCount(1309522, nil, nil, nil, 1, 2, nil, nil, "attackshield")
-local specWarnFeedingFrenzy			= mod:NewSpecialWarningCount(1307765, nil, nil, nil, 3, 2, nil, nil, "attackshield")--Empowered version of Ssscavenging (from fresh meat)
---local specWarnFetidRoar				= mod:NewSpecialWarningCount(1296219, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Possibly not needed
-local specWarnRegurgitate			= mod:NewSpecialWarningCount(1296050, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-local specWarnRavenousStomp			= mod:NewSpecialWarningCount(1307894, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTripleShot			= mod:NewSpecialWarningYou(1296220, nil, nil, nil, 1, 17, nil, nil, "debuffyou")
-local specWarnFreshMeat				= mod:NewSpecialWarningMove(1307921, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
+--Special Warnings
+local warnSsscavenging			= mod:Warning({type = "count", spellId = 1309522, color = 1, special = true, voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn1309522count"})
+local warnFeedingFrenzy			= mod:Warning({type = "count", spellId = 1307765, color = 3, special = true, voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn1307765count"})--Empowered version of Ssscavenging (from fresh meat)
+--local warnFetidRoar				= mod:Warning({type = "count", spellId = 1296219, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1296219count"})--Possibly not needed
+local warnRegurgitate			= mod:Warning({type = "count", spellId = 1296050, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn1296050count"})
+local warnRavenousStomp			= mod:Warning({type = "count", spellId = 1307894, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1307894count"})
+local warnTripleShotYou			= mod:Warning({type = "you", spellId = 1296220, color = 1, special = true, voiceVersion = 17, voice = "debuffyou", legacyOption = "SpecWarn1296220you"})
+local warnFreshMeat				= mod:Warning({type = "move", spellId = 1307921, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn1307921move"})
 
 local timerSsscavengingCD			= mod:NewCDCountTimer(8, 1309522, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerTripleShotCD				= mod:NewCDCountTimer(8, 1296220, nil, nil, nil, 3)
@@ -45,16 +47,16 @@ mod.vb.RavenousStompCount = 0
 ---@param self DBMMod
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
-	--specWarnFetidRoar:SetAlert(796, "aesoon", 2, 2, 0)
+	--warnFetidRoar:SetAlert(796, "aesoon", 2, 2, 0)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnFreshMeat:SetAlert(901, "moveboss", 2, 2, 0)
+			warnFreshMeat:SetAlert(901, "moveboss", 2, 2, 0)
 		end
-		specWarnSsscavenging:SetAlert(795, "attackshield", 2, 3)
-		specWarnTripleShot:SetAlert(797, "incomingdebuff", 17, 2, 0)
-		specWarnRegurgitate:SetAlert(798, "watchwave", 2, 2, 0)
-		specWarnRavenousStomp:SetAlert(899, "watchstep", 2, 2, 0)
-		specWarnFeedingFrenzy:SetAlert(902, "attackshield", 2, 3, 0)
+		warnSsscavenging:SetAlert(795, "attackshield", 2, 3)
+		warnTripleShotYou:SetAlert(797, "incomingdebuff", 17, 2, 0)
+		warnRegurgitate:SetAlert(798, "watchwave", 2, 2, 0)
+		warnRavenousStomp:SetAlert(899, "watchstep", 2, 2, 0)
+		warnFeedingFrenzy:SetAlert(902, "attackshield", 2, 3, 0)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -147,14 +149,14 @@ do
 				if eventType == "tripleShot" then
 					warnTripleShot:Show(eventCount)
 				elseif eventType == "ssscavenging" then
-					specWarnSsscavenging:Show(eventCount)
-					specWarnSsscavenging:Play("attackshield")
+					warnSsscavenging:Show(eventCount)
+					warnSsscavenging:Play("attackshield")
 				elseif eventType == "regurgitate" then
-					specWarnRegurgitate:Show(eventCount)
-					specWarnRegurgitate:Play("watchwave")
+					warnRegurgitate:Show(eventCount)
+					warnRegurgitate:Play("watchwave")
 				elseif eventType == "ravenousStomp" then
-					specWarnRavenousStomp:Show(eventCount)
-					specWarnRavenousStomp:Play("watchstep")
+					warnRavenousStomp:Show(eventCount)
+					warnRavenousStomp:Play("watchstep")
 				end
 			end
 		end
@@ -165,10 +167,10 @@ end
 --This is because Fresh meat and triple shot can fire at same time. However we can disambiguate the two using non secret "severity" field
 function mod:ENCOUNTER_WARNING(eventInfo)
     if eventInfo.severity == 0 then -- Triple Shot (LOW) (Always personal)
-		specWarnTripleShot:Show()
-		specWarnTripleShot:Play("debuffyou")
+		warnTripleShotYou:Show()
+		warnTripleShotYou:Play("debuffyou")
     elseif eventInfo.severity == 1 then -- Fresh Meat (MEDIUM)
-		specWarnFreshMeat:Show()
-		specWarnFreshMeat:Play("moveboss")
+		warnFreshMeat:Show()
+		warnFreshMeat:Play("moveboss")
     end
 end

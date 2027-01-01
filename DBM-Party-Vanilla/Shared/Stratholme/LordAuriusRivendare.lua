@@ -22,7 +22,7 @@ else
 	)
 
 	--TODO, verify Raise Dead for adds or replace it with 17473 and SPELL_CAST event or some emote/yell
-	local warningRaiseDead					= mod:NewSpellAnnounce(17473, 2)
+	local warningRaiseDead					= mod:Warning({type = "spell", spellId = 17473, color = 1, legacyOption = "announce17473spell"})
 
 	local timerRaiseDeadCD					= mod:NewAITimer(180, 17473, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 	local timerDeathPactCD					= mod:NewNextTimer(12, 17471, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)

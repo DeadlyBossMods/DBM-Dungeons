@@ -11,8 +11,8 @@ mod:RegisterEvents(
 )
 mod.noStatistics = true
 
-local warnNewWaveSoon	= mod:NewAnnounce("WarnNewWaveSoon", 2)
-local warnNewWave		= mod:NewAnnounce("WarnNewWave", 3)
+local warnNewWaveSoon	= mod:Warning({type = "text", text = "WarnNewWaveSoon", color = 1})
+local warnNewWave		= mod:Warning({type = "text", text = "WarnNewWave", color = 2})
 
 local timerNextWave		= mod:NewTimer(150, "TimerNextWave", 57687, nil, nil, 1)
 

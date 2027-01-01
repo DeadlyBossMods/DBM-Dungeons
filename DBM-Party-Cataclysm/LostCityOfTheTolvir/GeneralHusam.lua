@@ -16,10 +16,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 83113"
 )
 
-local warnShockwave 	= mod:NewCastAnnounce(83445, 3)
-local warnIntentions	= mod:NewTargetAnnounce(83113, 3)
+--Regular Warnings
+local warnShockwave 	= mod:Warning({type = "cast", spellId = 83445, color = 2, legacyOption = "announce83445cast"})
+local warnIntentions	= mod:Warning({type = "target", spellId = 83113, color = 2, legacyOption = "announce83113target"})
 
-local specWarnDetonate	= mod:NewSpecialWarningDodge(91263, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnDetonate	= mod:Warning({type = "dodge", spellId = 91263, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn91263dodge"})
 
 local timerShockwaveCD	= mod:NewCDTimer(36, 83445, nil, nil, nil, 2)
 local timerShockwave	= mod:NewCastTimer(5, 83445)
@@ -36,8 +38,8 @@ function mod:SPELL_CAST_START(args)
 		timerShockwave:Start()
 		timerShockwaveCD:Start()
 	elseif spellId == 91263 and self:AntiSpam(5) then
-		specWarnDetonate:Show()
-		specWarnDetonate:Play("watchstep")
+		warnDetonate:Show()
+		warnDetonate:Play("watchstep")
 	end
 end
 

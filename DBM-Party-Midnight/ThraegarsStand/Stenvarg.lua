@@ -7,10 +7,10 @@ mod:SetZone(3062)
 
 mod:RegisterCombat("combat")
 
---local specWarnMassacre			= mod:NewSpecialWarningCount(1321503, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnImpale				= mod:NewSpecialWarningCount(1321321, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnTitanicBola			= mod:NewSpecialWarningCount(1321866, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnTitanCaltrops		= mod:NewSpecialWarningCount(1331567, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
+--local warnMassacre			= mod:Warning({type = "count", spellId = 1321503, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnImpale				= mod:Warning({type = "count", spellId = 1321321, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnTitanicBola			= mod:Warning({type = "count", spellId = 1321866, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnTitanCaltrops		= mod:Warning({type = "count", spellId = 1331567, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Mythic only
 
 --Likely primary timers
 --local timerMassacreCD				= mod:NewCDCountTimer(20.5, 1321503, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -32,10 +32,10 @@ mod:RegisterCombat("combat")
 ---@param dontSetAlerts boolean?
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		--specWarnMassacre:SetAlert(1123, "placeholder", 2, 2)
-		--specWarnImpale:SetAlert(1124, "placeholder", 2, 2)
-		--specWarnTitanicBola:SetAlert(1125, "placeholder", 2, 2)
-		--specWarnTitanCaltrops:SetAlert(1241, "placeholder", 2, 2)
+		--warnMassacre:SetAlert(1123, "placeholder", 2, 2)
+		--warnImpale:SetAlert(1124, "placeholder", 2, 2)
+		--warnTitanicBola:SetAlert(1125, "placeholder", 2, 2)
+		--warnTitanCaltrops:SetAlert(1241, "placeholder", 2, 2)
 	end
 	--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	--Likely primary timers

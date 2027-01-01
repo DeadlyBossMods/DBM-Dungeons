@@ -25,16 +25,18 @@ mod:RegisterEventsInCombat(
  or ability.id = 335514
  --327598 is trash version of spell
 --]]
-local warnPlaguestomp				= mod:NewCastAnnounce(324527, 2)
-local warnSlimeWave					= mod:NewCastAnnounce(324667, 2)
-local warnBeckonSlime				= mod:NewCastAnnounce(327608, 2, 9)
+--Regular Warnings
+local warnPlaguestomp				= mod:Warning({type = "cast", spellId = 324527, color = 1, legacyOption = "announce324527cast"})
+local warnSlimeWave					= mod:Warning({type = "cast", spellId = 324667, color = 1, legacyOption = "announce324667cast"})
+local warnBeckonSlime				= mod:Warning({type = "cast", spellId = 327608, color = 1, castTime = 9, legacyOption = "announce327608cast"})
 
---local specWarnPlaguestomp			= mod:NewSpecialWarningDodge(324527, nil, nil, nil, 2, 2)
-local specWarnDebilitatingPlague	= mod:NewSpecialWarningDispel(324652, "RemoveDisease", nil, nil, 1, 2)
-local specWarnBeckonSlime			= mod:NewSpecialWarningSwitch(327608, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+--Special Warnings
+--local warnPlaguestompDodge			= mod:Warning({type = "dodge", spellId = 324527, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn324527dodge"})
+local warnDebilitatingPlague	= mod:Warning({type = "dispel", spellId = 324652, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, legacyOption = "SpecWarn324652dispel"})
+local warnBeckonSlimeSwitch			= mod:Warning({type = "switch", spellId = 327608, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn327608switch"})
 --local yellBlackPowder				= mod:NewYell(257314)
---local specWarnHealingBalm			= mod:NewSpecialWarningInterrupt(257397, "HasInterrupt", nil, nil, 1, 2)
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnHealingBalm			= mod:Warning({type = "interrupt", spellId = 257397, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerPlaguestompCD			= mod:NewNextTimer(15.8, 324527, nil, nil, nil, 3)--38.8, 19.4
 local timerBeckonSlimeCD			= mod:NewCDTimer(49.8, 327608, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--50-55
@@ -55,8 +57,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 324527 then
 		self.vb.lastCast = self.vb.specialCast + 1
 		warnPlaguestomp:Show()
---		specWarnPlaguestomp:Show()
---		specWarnPlaguestomp:Play("shockwave")
+--		warnPlaguestompDodge:Show()
+--		warnPlaguestompDodge:Play("shockwave")
 		if self.vb.specialCast == 1 or self.vb.specialCast == 2 then--First means opposite in 7 seconds
 			timerSlimeWaveCD:Start(7)
 		end
@@ -85,11 +87,11 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerSlimeWaveCD:Stop()
 		timerPlaguestompCD:Stop()
 	elseif spellId == 324490 then--Summon finish event, which is still good 4 seconds before attackable
-		specWarnBeckonSlime:Show()
+		warnBeckonSlimeSwitch:Show()
 		if self:IsTank() then
-			specWarnBeckonSlime:Play("moveboss")
+			warnBeckonSlimeSwitch:Play("moveboss")
 		else
-			specWarnBeckonSlime:Play("killmob")
+			warnBeckonSlimeSwitch:Play("killmob")
 		end
 		--Resets the sequence for slime wave/plaguestomp
 		self.vb.specialCast = 0
@@ -100,8 +102,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 324652 and self:CheckDispelFilter("disease") then
-		specWarnDebilitatingPlague:CombinedShow(0.3, args.destName)
-		specWarnDebilitatingPlague:ScheduleVoice(0.3, args.destName)
+		warnDebilitatingPlague:CombinedShow(0.3, args.destName)
+		warnDebilitatingPlague:ScheduleVoice(0.3, args.destName)
 	end
 end
 
@@ -115,8 +117,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

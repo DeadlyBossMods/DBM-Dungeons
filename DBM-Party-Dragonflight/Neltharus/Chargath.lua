@@ -28,16 +28,18 @@ mod:RegisterEventsInCombat(
  or ability.id = 374655 or (ability.id = 388523 or ability.id = 375055) and (type = "applybuff" or type = "removebuff" or type = "applydebuff" or type = "removedebuff")
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnDragonStrike							= mod:NewTargetNoFilterAnnounce(373733, 3)
-local warnGroundingSpear						= mod:NewTargetNoFilterAnnounce(373424, 3)
-local warnFetterStack							= mod:NewStackAnnounce(374655, 1)
-local warnFetter								= mod:NewTargetNoFilterAnnounce(374655, 1)--Boss Only
+--Regular Warnings
+local warnDragonStrike							= mod:Warning({type = "target", spellId = 373733, color = 2, noFilter = true, legacyOption = "announce373733target"})
+local warnGroundingSpear						= mod:Warning({type = "target", spellId = 373424, color = 2, noFilter = true, legacyOption = "announce373424target"})
+local warnFetterStack							= mod:Warning({type = "stack", spellId = 374655, color = 0, legacyOption = "announce374655stack"})
+local warnFetter								= mod:Warning({type = "target", spellId = 374655, color = 0, noFilter = true, legacyOption = "announce374655target"})--Boss Only
 
-local specWarnMagmaWave							= mod:NewSpecialWarningDodge(373742, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-local specWarnGroundingSpear					= mod:NewSpecialWarningYou(373424, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnMagmaWave							= mod:Warning({type = "dodge", spellId = 373742, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn373742dodge"})
+local warnGroundingSpearYou					= mod:Warning({type = "you", spellId = 373424, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn373424you"})
 local yellGroundingSpear						= mod:NewYell(373424)
-local specWarnFieryFocus						= mod:NewSpecialWarningInterrupt(375056, nil, nil, nil, 1, 13, nil, nil, "chainboss")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(374854, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnFieryFocus						= mod:Warning({type = "interrupt", spellId = 375056, color = 1, special = true, voiceVersion = 13, voice = "chainboss", legacyOption = "SpecWarn375056interrupt"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 374854, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn374854gtfo"})
 
 local timerDragonStrikeCD						= mod:NewCDCountTimer(12.1, 373733, nil, nil, nil, 3, nil, DBM_COMMON_L.BLEED_ICON)--12 but lowest spell queue priority, it's often delayed by several more seconds
 local timerMagmaWaveCD							= mod:NewCDCountTimer(12.1, 373742, nil, nil, nil, 3)--Actual CD still not known, since you'd never fully see it unhindered by blade lock or reset by fetter
@@ -76,16 +78,16 @@ function mod:SPELL_CAST_START(args)
 --		timerDragonStrikeCD:Start()
 	elseif spellId == 373742 then
 		self.vb.magmawaveCount = self.vb.magmawaveCount + 1
-		specWarnMagmaWave:Show()
-		specWarnMagmaWave:Play("watchwave")
+		warnMagmaWave:Show()
+		warnMagmaWave:Play("watchwave")
 		timerMagmaWaveCD:Start(nil, self.vb.magmawaveCount+1)
 --	elseif spellId == 373424 then
 --		timerGroundingSpearCD:Start()
 	elseif spellId == 375056 then
 		self.vb.focusCount = self.vb.focusCount + 1
 		self.vb.focusInProgress = true
-		specWarnFieryFocus:Show(args.sourceName)
-		specWarnFieryFocus:Play("chainboss")
+		warnFieryFocus:Show(args.sourceName)
+		warnFieryFocus:Play("chainboss")
 		--Blade lock does NOT reset existing CD timers
 		--they'll queue up and cast one after another when blade lock ends
 		--^Old info. CDs now do reset?
@@ -118,8 +120,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 375057 then
 		if args:IsPlayer() then
-			specWarnGroundingSpear:Show()
-			specWarnGroundingSpear:Play("targetyou")
+			warnGroundingSpearYou:Show()
+			warnGroundingSpearYou:Play("targetyou")
 			yellGroundingSpear:Yell()
 		elseif not self:IsMythic() then--On non mythic only one target, else everyone gets it so no need to target announce
 			warnGroundingSpear:Show(args.destName)
@@ -159,8 +161,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 374854 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

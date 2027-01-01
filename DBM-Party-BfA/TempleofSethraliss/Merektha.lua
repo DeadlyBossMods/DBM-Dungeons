@@ -18,12 +18,12 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1290029, DBM_COMMON_L.ROOTS)--Knot of Snakes --> Roots
 	--TODO, better log that tracks UTC
 	--NOTE: https://www.wowhead.com/ptr/spell=1293154/tempest-breath has an ID of 730 but is not in journal and has no log evidence
-	local specWarnBurrow			= mod:NewSpecialWarningCount(264172, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-	local specWarnKnotofSnakes		= mod:NewSpecialWarningSwitch(1290029, "-Healer", nil, nil, 1, 2, nil, nil, "targetchange")
-	local specWarnThunderspit		= mod:NewSpecialWarningBlizzYou(1289109, nil, nil, nil, 1, 2, nil, nil, "runout")
-	local specWarnHatch				= mod:NewSpecialWarningCount(1289205, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-	local specWarnLightningBite		= mod:NewSpecialWarningDefensive(1290797, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnSerpentStorm		= mod:NewSpecialWarningCount(1293048, nil, nil, nil, 2, 2, nil, nil, "carefly")
+	local warnBurrowCount			= mod:Warning({type = "count", spellId = 264172, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn264172count"})
+	local warnKnotofSnakes		= mod:Warning({type = "switch", spellId = 1290029, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1290029switch"})
+	local warnThunderspit		= mod:Warning({type = "blizzyou", spellId = 1289109, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn1289109blizzyou"})
+	local warnHatchCount				= mod:Warning({type = "count", spellId = 1289205, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1289205count"})
+	local warnLightningBite		= mod:Warning({type = "defensive", spellId = 1290797, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1290797defensive"})
+	local warnSerpentStorm		= mod:Warning({type = "count", spellId = 1293048, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1293048count"})
 
 	local timerBurrowCD				= mod:NewCDCountTimer(30, 264172, nil, nil, nil, 3)
 	local timerKnotofSnakesCD		= mod:NewCDCountTimer(30, 1290029, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -46,14 +46,14 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnBurrow:SetAlert(701, "phasechange", 2, 2)
-			specWarnKnotofSnakes:SetAlert(702, "targetchange", 2, 2)
-			specWarnThunderspit:SetAlert(703, "runout", 2, 2, 0)
-			specWarnHatch:SetAlert(704, "mobsoon", 2, 2)
+			warnBurrowCount:SetAlert(701, "phasechange", 2, 2)
+			warnKnotofSnakes:SetAlert(702, "targetchange", 2, 2)
+			warnThunderspit:SetAlert(703, "runout", 2, 2, 0)
+			warnHatchCount:SetAlert(704, "mobsoon", 2, 2)
 			if self:IsTank() then
-				specWarnLightningBite:SetAlert(705, "defensive", 2, 2)
+				warnLightningBite:SetAlert(705, "defensive", 2, 2)
 			end
-			specWarnSerpentStorm:SetAlert(706, "carefly", 2, 2)
+			warnSerpentStorm:SetAlert(706, "carefly", 2, 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerBurrowCD:SetTimeline(701, onlyColor)
@@ -134,24 +134,24 @@ if DBM:IsRestricted() then
 			if eventState == 2 then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType == "burrow" and eventCount then
-					specWarnBurrow:Show(eventCount)
-					specWarnBurrow:Play("phasechange")
+					warnBurrowCount:Show(eventCount)
+					warnBurrowCount:Play("phasechange")
 				elseif eventType == "knotofSnakes" then
-					specWarnKnotofSnakes:Show()
-					specWarnKnotofSnakes:Play("targetchange")
+					warnKnotofSnakes:Show()
+					warnKnotofSnakes:Play("targetchange")
 				elseif eventType == "Thunderspit" and eventCount then
-					specWarnThunderspit:Show(eventCount, "runout")
+					warnThunderspit:Show(eventCount, "runout")
 				elseif eventType == "hatch" and eventCount then
-					specWarnHatch:Show(eventCount)
-					specWarnHatch:Play("mobsoon")
+					warnHatchCount:Show(eventCount)
+					warnHatchCount:Play("mobsoon")
 				elseif eventType == "lightningBite" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnLightningBite:Show()
-						specWarnLightningBite:Play("defensive")
+						warnLightningBite:Show()
+						warnLightningBite:Play("defensive")
 					end
 				elseif eventType == "serpentStorm" and eventCount then
-					specWarnSerpentStorm:Show(eventCount)
-					specWarnSerpentStorm:Play("carefly")
+					warnSerpentStorm:Show(eventCount)
+					warnSerpentStorm:Play("carefly")
 				end
 			elseif eventState == 3 then
 				self:TLCountCancel(eventID)
@@ -170,18 +170,20 @@ else
 
 	--TODO, can eggs be attacked during hatch to reduce add spawns? if so change to special switch warning
 	--TODO, remove hatch nameplate aura if they don't have nameplates
-	--TODO, add new class info for "HasStun" so can be used on specWarnKnotofSnakes
+	--TODO, add new class info for "HasStun" so can be used on warnKnotofSnakes
 	--TODO, timers for breath and blind are inconsistent with burrows.
-	local warnHatch						= mod:NewCastAnnounce(264239, 3)
-	local warnBurrow					= mod:NewSpellAnnounce(264206, 2, nil, nil, nil, nil, nil, nil, true)
+	--Regular Warnings
+	local warnHatch						= mod:Warning({type = "cast", spellId = 264239, color = 2, legacyOption = "announce264239cast"})
+	local warnBurrow					= mod:Warning({type = "spell", spellId = 264206, color = 1, noFilter = true, voiceVersion = 2, legacyOption = "announce264206spell"})
 
-	local specWarnHadotoxinOther		= mod:NewSpecialWarningDispel(263957, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnNoxiousBreath			= mod:NewSpecialWarningDodge(272657, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnBlindingSand			= mod:NewSpecialWarningLookAway(263914, nil, nil, nil, 2, 2, nil, nil, "turnaway")
-	local specWarnKnotofSnakes			= mod:NewSpecialWarningSwitch(263958, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnKnotofSnakesYou		= mod:NewSpecialWarningYou(263958, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnHadotoxinOther		= mod:Warning({type = "dispel", spellId = 263957, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn263957dispel"})
+	local warnNoxiousBreath			= mod:Warning({type = "dodge", spellId = 272657, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn272657dodge"})
+	local warnBlindingSand			= mod:Warning({type = "lookaway", spellId = 263914, color = 2, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn263914lookaway"})
+	local warnKnotofSnakes			= mod:Warning({type = "switch", spellId = 263958, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn263958switch"})
+	local warnKnotofSnakesYou		= mod:Warning({type = "you", spellId = 263958, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn263958you"})
 	local yellKnotofSnakes				= mod:NewYell(263958)
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(263927, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 263927, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn263927gtfo"})
 
 	local timerNoxiousBreathCD			= mod:NewCDTimer(89.3, 272657, nil, nil, nil, 3)
 	local timerHatch					= mod:NewCastTimer(35, 264239, nil, nil, nil, 1)--even need a CD bar or just cast bar?
@@ -208,20 +210,20 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 263957 and self:CheckDispelFilter("poison") then
-			specWarnHadotoxinOther:Show(args.destName)
-			specWarnHadotoxinOther:Play("helpdispel")
+			warnHadotoxinOther:Show(args.destName)
+			warnHadotoxinOther:Play("helpdispel")
 		elseif spellId == 267050 then--Obscured
 			if self.Options.NPAuraOnObscured then
 				DBM.Nameplate:Show(true, args.destGUID, spellId)
 			end
 		elseif spellId == 263958 then
 			if args:IsPlayer() then
-				specWarnKnotofSnakesYou:Show()
-				specWarnKnotofSnakesYou:Play("targetyou")
+				warnKnotofSnakesYou:Show()
+				warnKnotofSnakesYou:Play("targetyou")
 				yellKnotofSnakes:Yell()
 			else
-				specWarnKnotofSnakes:Show()
-				specWarnKnotofSnakes:Play("killmob")
+				warnKnotofSnakes:Show()
+				warnKnotofSnakes:Play("killmob")
 			end
 		end
 	end
@@ -238,12 +240,12 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 272657 then
-			specWarnNoxiousBreath:Show()
-			specWarnNoxiousBreath:Play("watchstep")
+			warnNoxiousBreath:Show()
+			warnNoxiousBreath:Play("watchstep")
 			--timerNoxiousBreathCD:Start()
 		elseif spellId == 263914 then
-			specWarnBlindingSand:Show(args.sourceName)
-			specWarnBlindingSand:Play("turnaway")
+			warnBlindingSand:Show(args.sourceName)
+			warnBlindingSand:Play("turnaway")
 		elseif (spellId == 264239 or spellId == 264233) then--Hatch
 			if self:AntiSpam(3, 1) then
 				warnHatch:Show()--Cast instantly when burrow ends
@@ -255,8 +257,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 263927 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

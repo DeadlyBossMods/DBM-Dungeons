@@ -16,9 +16,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 84799"
 )
 
-local warnSmokeBomb			= mod:NewSpellAnnounce(84768, 3)
-local warnParalyticDart		= mod:NewTargetNoFilterAnnounce(84799, 3, nil, false, 2)
-local warnWhirlWind			= mod:NewSpellAnnounce(91408, 3)
+local warnSmokeBomb			= mod:Warning({type = "spell", spellId = 84768, color = 2, legacyOption = "announce84768spell"})
+local warnParalyticDart		= mod:Warning({type = "target", spellId = 84799, color = 2, optionDefault = false, optionVersion = 2, noFilter = true, legacyOption = "announce84799target2"})
+local warnWhirlWind			= mod:Warning({type = "spell", spellId = 91408, color = 2, legacyOption = "announce91408spell"})
 
 local timerParalyticDart	= mod:NewTargetTimer(9, 84799, nil, "RemovePoison", 3, 5, nil, DBM_COMMON_L.POISON_ICON)
 

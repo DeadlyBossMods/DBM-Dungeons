@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 61564"
 )
 
-local warningFrenzy			= mod:NewSpellAnnounce(48017, 3, nil, "Tank|Healer", 2)
-local warningAdd			= mod:NewSpellAnnounce(61564, 2)
+--Regular Warnings
+local warningFrenzy			= mod:Warning({type = "spell", spellId = 48017, color = 2, optionDefault = "Tank|Healer", optionVersion = 2, legacyOption = "announce48017spell2"})
+local warningAdd			= mod:Warning({type = "spell", spellId = 61564, color = 1, legacyOption = "announce61564spell"})
 
-local specWarnReflection	= mod:NewSpecialWarningReflect(47981, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopattack")
-local specWarnSpikes		= mod:NewSpecialWarningDodge(47958, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnReflection	= mod:Warning({type = "reflect", spellId = 47981, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn47981reflect"})
+local warnSpikes		= mod:Warning({type = "dodge", spellId = 47958, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn47958dodge"})
 
 local timerReflection		= mod:NewBuffActiveTimer(15, 47981, nil, "SpellCaster", 2, 5, nil, DBM_COMMON_L.DEADLY_ICON)
 local timerReflectionCD		= mod:NewCDTimer(30, 47981, nil, "SpellCaster", 2, 5, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -36,8 +38,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args:IsSpellID(47958, 57082, 57083) then
-		specWarnSpikes:Show()
-		specWarnSpikes:Play("watchstep")
+		warnSpikes:Show()
+		warnSpikes:Play("watchstep")
 		timerSpikesCD:Start()
 	elseif args:IsSpellID(48017, 57086) then
 		warningFrenzy:Show()
@@ -46,8 +48,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 47981 then
-		specWarnReflection:Show(args.sourceName)
-		specWarnReflection:Play("stopattack")
+		warnReflection:Show(args.sourceName)
+		warnReflection:Play("stopattack")
 		timerReflection:Start()
 		timerReflectionCD:Start()
 	end

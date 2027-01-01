@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 744"
 	)
 
-	local warningDeadlyPoison			= mod:NewTargetNoFilterAnnounce(744, 2, nil, "RemovePoison")
+	local warningDeadlyPoison			= mod:Warning({type = "target", spellId = 744, color = 1, optionDefault = "RemovePoison", noFilter = true, legacyOption = "announce744target"})
 
 	local timerDeadlyPoisonCD			= mod:NewAITimer(180, 744, nil, "RemovePoison", nil, 5, nil, DBM_COMMON_L.POISON_ICON)
 

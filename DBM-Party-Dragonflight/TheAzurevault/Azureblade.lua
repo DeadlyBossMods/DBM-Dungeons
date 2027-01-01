@@ -25,13 +25,15 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --https://www.warcraftlogs.com/reports/1fvXGDK69nmq3MA7#fight=1&pins=2%24Off%24%23244F4B%24expression%24(ability.id%20%3D%20372222%20or%20ability.id%20%3D%20385578%20or%20ability.id%20%3D%20384223%20or%20ability.id%20%3D%20384132)%20and%20type%20%3D%20%22begincast%22%0A%20or%20ability.id%20%3D%20384132%20and%20type%20%3D%20%22removebuff%22%0A%20or%20type%20%3D%20%22dungeonencounterstart%22%20or%20type%20%3D%20%22dungeonencounterend%22&view=events
-local warnSummonDraconicImage					= mod:NewSpellAnnounce(384223, 3)
+--Regular Warnings
+local warnSummonDraconicImage					= mod:Warning({type = "spell", spellId = 384223, color = 2, legacyOption = "announce384223spell"})
 
-local specWarnArcaneCleave						= mod:NewSpecialWarningSpell(372222, nil, nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnAncientOrb						= mod:NewSpecialWarningDodge(385578, nil, nil, nil, 2, 2, nil, nil, "watchorb")
+--Special Warnings
+local warnArcaneCleave						= mod:Warning({type = "spell", spellId = 372222, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn372222spell"})
+local warnAncientOrb						= mod:Warning({type = "dodge", spellId = 385578, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn385578dodge"})
 local yellAncientOrb							= mod:NewYell(385578)
-local specWarnIllusionaryBolt					= mod:NewSpecialWarningInterrupt(373932, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnOverwhelmingEnergy				= mod:NewSpecialWarningSpell(384132, nil, nil, nil, 2, 2, nil, nil, "phasechange")
+local warnIllusionaryBolt					= mod:Warning({type = "interrupt", spellId = 373932, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn373932interrupt"})
+local warnOverwhelmingEnergy				= mod:Warning({type = "spell", spellId = 384132, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn384132spell"})
 
 local timerArcaneCleaveCD						= mod:NewCDTimer(13.3, 372222, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--13.3-15
 local timerAncientOrbCD							= mod:NewCDTimer(15.7, 385578, nil, nil, nil, 3)
@@ -56,27 +58,27 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 372222 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnArcaneCleave:Show()
-			specWarnArcaneCleave:Play("shockwave")
+			warnArcaneCleave:Show()
+			warnArcaneCleave:Play("shockwave")
 		end
 		timerArcaneCleaveCD:Start()
 	elseif spellId == 385578 then
 		self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "OrbTarget", 0.1, 8, true)
-		specWarnAncientOrb:Show()
-		specWarnAncientOrb:Play("watchorb")
+		warnAncientOrb:Show()
+		warnAncientOrb:Play("watchorb")
 		timerAncientOrbCD:Start()
 	elseif spellId == 384223 then
 		warnSummonDraconicImage:Show()
 		timerSummonDraconicImageCD:Start()
 	elseif spellId == 373932 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnIllusionaryBolt:Show(args.sourceName)
-		specWarnIllusionaryBolt:Play("kickcast")
+		warnIllusionaryBolt:Show(args.sourceName)
+		warnIllusionaryBolt:Play("kickcast")
 	elseif spellId == 384132 then--Overwhelming Energy
 		timerArcaneCleaveCD:Stop()
 		timerAncientOrbCD:Stop()
 		timerSummonDraconicImageCD:Stop()
-		specWarnOverwhelmingEnergy:Show()
-		specWarnOverwhelmingEnergy:Play("phasechange")
+		warnOverwhelmingEnergy:Show()
+		warnOverwhelmingEnergy:Play("phasechange")
 	end
 end
 

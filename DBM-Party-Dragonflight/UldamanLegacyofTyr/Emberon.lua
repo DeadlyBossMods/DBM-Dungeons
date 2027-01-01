@@ -13,10 +13,10 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnScorchingEmbers	= mod:NewSpecialWarningCount(1330252, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnSearingClap		= mod:NewSpecialWarningCount(369061, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnPurgingFlames	= mod:NewSpecialWarningCount(368990, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
-	--local specWarnInfernoBarrier	= mod:NewSpecialWarningCount(369029, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
+	--local warnScorchingEmbers	= mod:Warning({type = "count", spellId = 1330252, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnSearingClap		= mod:Warning({type = "count", spellId = 369061, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnPurgingFlames	= mod:Warning({type = "count", spellId = 368990, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Heroic+Mythic only
+	--local warnInfernoBarrier	= mod:Warning({type = "count", spellId = 369029, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Heroic+Mythic only
 
 	--Likely primary timers
 	--local timerScorchingEmbersCD	= mod:NewCDCountTimer(20.5, 1330252, nil, nil, nil, 3)
@@ -38,10 +38,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnScorchingEmbers:SetAlert(1231, "placeholder", 2, 2)
-			--specWarnSearingClap:SetAlert(1232, "placeholder", 2, 2)
-			--specWarnPurgingFlames:SetAlert(1233, "placeholder", 2, 2)
-			--specWarnInfernoBarrier:SetAlert(1234, "placeholder", 2, 2)
+			--warnScorchingEmbers:SetAlert(1231, "placeholder", 2, 2)
+			--warnSearingClap:SetAlert(1232, "placeholder", 2, 2)
+			--warnPurgingFlames:SetAlert(1233, "placeholder", 2, 2)
+			--warnInfernoBarrier:SetAlert(1234, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -113,15 +113,17 @@ else
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	 or ability.id = 369043
 	--]]
-	local warnKeepersRemaining						= mod:NewAddsLeftAnnounce(369033, 3)
-	local warnUnstableEmbers						= mod:NewTargetNoFilterAnnounce(369110, 3)
-	local warnSeekingFlame							= mod:NewYouAnnounce(369049, 3, nil, false)--In case you want to know, but not totally practical to enable by default
+	--Regular Warnings
+	local warnKeepersRemaining						= mod:Warning({type = "addsleft", spellId = 369033, color = 2, legacyOption = "announce369033addsleft"})
+	local warnUnstableEmbers						= mod:Warning({type = "target", spellId = 369110, color = 2, noFilter = true, legacyOption = "announce369110target"})
+	local warnSeekingFlame							= mod:Warning({type = "you", spellId = 369049, color = 2, optionDefault = false, legacyOption = "announce369049you"})--In case you want to know, but not totally practical to enable by default
 
-	local specWarnPurgingFlames						= mod:NewSpecialWarningDodgeCount(368990, nil, nil, nil, 2, 2, nil, nil, "laserrun")
-	local specWarnUnstableEmbers					= mod:NewSpecialWarningMoveAway(369110, nil, nil, nil, 1, 2, nil, nil, "scatter")
+	--Special Warnings
+	local warnPurgingFlames						= mod:Warning({type = "dodgecount", spellId = 368990, color = 2, special = true, voiceVersion = 2, voice = "laserrun", legacyOption = "SpecWarn368990dodgecount"})
+	local warnUnstableEmbersMoveAway					= mod:Warning({type = "moveaway", spellId = 369110, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn369110moveaway"})
 	local yellUnstableEmbers						= mod:NewYell(369110)
 	local yellUnstableEmbersFades					= mod:NewShortFadesYell(369110)
-	local specWarnSearingClap						= mod:NewSpecialWarningDefensive(369061, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	local warnSearingClap						= mod:Warning({type = "defensive", spellId = 369061, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn369061defensive"})
 
 	local timerPurgingFlamesCD						= mod:NewCDCountTimer(35, 368990, nil, nil, nil, 6)--Maybe swap for activate keepers instead
 	local timerUnstableEmbersCD						= mod:NewCDCountTimer(12, 369110, nil, nil, nil, 3)
@@ -143,8 +145,8 @@ else
 		local spellId = args.spellId
 		if spellId == 368990 then
 			self.vb.purgingCount = self.vb.purgingCount + 1
-			specWarnPurgingFlames:Show(self.vb.purgingCount)
-			specWarnPurgingFlames:Play("laserrun")
+			warnPurgingFlames:Show(self.vb.purgingCount)
+			warnPurgingFlames:Play("laserrun")
 
 			--Stop timers here as we enter intermissions.
 			timerUnstableEmbersCD:Stop()
@@ -155,8 +157,8 @@ else
 		elseif spellId == 369061 then
 			self.vb.tankCount = self.vb.tankCount + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnSearingClap:Show()
-				specWarnSearingClap:Play("defensive")
+				warnSearingClap:Show()
+				warnSearingClap:Play("defensive")
 			end
 			timerSearingClapCD:Start(nil, self.vb.tankCount+1)
 		end
@@ -180,8 +182,8 @@ else
 		if spellId == 369110 or spellId == 369198 then--110 confirmed, 198 unknown
 			warnUnstableEmbers:CombinedShow(0.5, args.destName)
 			if args:IsPlayer() then
-				specWarnUnstableEmbers:Show()
-				specWarnUnstableEmbers:Play("scatter")
+				warnUnstableEmbersMoveAway:Show()
+				warnUnstableEmbersMoveAway:Play("scatter")
 				yellUnstableEmbers:Yell()
 				yellUnstableEmbersFades:Countdown(spellId)
 			end

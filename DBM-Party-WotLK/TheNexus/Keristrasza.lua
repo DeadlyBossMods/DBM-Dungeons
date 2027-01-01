@@ -17,9 +17,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 50997"
 )
 
-local warningChains		= mod:NewTargetNoFilterAnnounce(50997, 4)
-local warningNova		= mod:NewSpellAnnounce(48179, 3)
-local warningEnrage		= mod:NewSpellAnnounce(8599, 3, nil, "Tank|Healer", 2)
+local warningChains		= mod:Warning({type = "target", spellId = 50997, color = 3, noFilter = true, legacyOption = "announce50997target"})
+local warningNova		= mod:Warning({type = "spell", spellId = 48179, color = 2, legacyOption = "announce48179spell"})
+local warningEnrage		= mod:Warning({type = "spell", spellId = 8599, color = 2, optionDefault = "Tank|Healer", optionVersion = 2, legacyOption = "announce8599spell2"})
 
 local timerChains		= mod:NewTargetTimer(10, 50997, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerChainsCD		= mod:NewCDTimer(8.4, 50997, nil, nil, nil, 3)--8.4-15?

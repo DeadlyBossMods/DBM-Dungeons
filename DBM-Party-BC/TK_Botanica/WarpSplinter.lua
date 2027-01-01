@@ -22,8 +22,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 34727"
 )
 
-local warnTreants    = mod:NewSpellAnnounce(34727, 3)
-local warnStomp      = mod:NewSpellAnnounce(34716, 4)
+local warnTreants    = mod:Warning({type = "spell", spellId = 34727, color = 2, legacyOption = "announce34727spell"})
+local warnStomp      = mod:Warning({type = "spell", spellId = 34716, color = 3, legacyOption = "announce34716spell"})
 
 local timerTreants   = mod:NewNextTimer(45, 34727, nil, nil, nil, 1)
 local timerStomp     = mod:NewBuffActiveTimer(5, 34716, nil, nil, nil, 3)

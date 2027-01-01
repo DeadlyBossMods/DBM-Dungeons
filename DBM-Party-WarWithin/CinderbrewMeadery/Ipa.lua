@@ -31,15 +31,17 @@ or ability.id = 440082 and type = "cast"
 or ability.id = 440147 and (type = "applybuff" or type = "removebuff")
 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnFillerUp							= mod:NewTargetNoFilterAnnounce(440147, 4)
-local warnFillerUpFaded						= mod:NewFadesAnnounce(440147, 1)
-local warnBurningFermentation				= mod:NewCountAnnounce(439202, 2)
+--Regular Warnings
+local warnFillerUp							= mod:Warning({type = "target", spellId = 440147, color = 3, noFilter = true, legacyOption = "announce440147target"})
+local warnFillerUpFaded						= mod:Warning({type = "fades", spellId = 440147, color = 0, legacyOption = "announce440147fades"})
+local warnBurningFermentation				= mod:Warning({type = "count", spellId = 439202, color = 1, legacyOption = "announce439202count"})
 
-local specWarnSpoutingStout					= mod:NewSpecialWarningCount(439365, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnSpoutingStout					= mod:Warning({type = "count", spellId = 439365, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn439365count"})
 --local yellSomeAbility						= mod:NewYell(372107)
-local specWarnBurningFermentation			= mod:NewSpecialWarningYou(439202, false, nil, nil, 1, 17, nil, nil, "debuffyou")
-local specWarnBottomsUppercut				= mod:NewSpecialWarningDefensive(439031, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(441179, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnBurningFermentationYou			= mod:Warning({type = "you", spellId = 439202, color = 1, special = true, optionDefault = false, voiceVersion = 17, voice = "debuffyou", legacyOption = "SpecWarn439202you"})
+local warnBottomsUppercut				= mod:Warning({type = "defensive", spellId = 439031, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn439031defensive"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 441179, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn441179gtfo"})
 
 local timerSpoutingStoutCD					= mod:NewNextCountTimer(47.3, 439365, nil, nil, nil, 1)
 local timerRelocationForm					= mod:NewCastTimer(20, 448718, nil, nil, nil, 1)
@@ -74,9 +76,9 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 439365 then
 		self.vb.stoutCount = self.vb.stoutCount + 1
-		specWarnSpoutingStout:Show(self.vb.stoutCount)
-		specWarnSpoutingStout:Play("watchstep")
-		specWarnSpoutingStout:ScheduleVoice(2, "killmob")
+		warnSpoutingStout:Show(self.vb.stoutCount)
+		warnSpoutingStout:Play("watchstep")
+		warnSpoutingStout:ScheduleVoice(2, "killmob")
 		timerSpoutingStoutCD:Start(nil, self.vb.stoutCount+1)
 	elseif spellId == 439202 then
 		self.vb.fermCount = self.vb.fermCount + 1
@@ -86,8 +88,8 @@ function mod:SPELL_CAST_START(args)
 		self.vb.uppercutCount = self.vb.uppercutCount + 1
 		timerBottomsUppercutCD:Start(nil, self.vb.uppercutCount+1)
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnBottomsUppercut:Show()
-			specWarnBottomsUppercut:Play("carefly")
+			warnBottomsUppercut:Show()
+			warnBottomsUppercut:Play("carefly")
 		end
 	end
 end
@@ -108,8 +110,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			DBM.Nameplate:Show(true, args.destGUID, spellId)
 		end
 	elseif spellId == 439325 and args:IsPlayer() then
-		specWarnBurningFermentation:Show()
-		specWarnBurningFermentation:Play("debuffyou")
+		warnBurningFermentationYou:Show()
+		warnBurningFermentationYou:Play("debuffyou")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -127,8 +129,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if (spellId == 441179 or spellId == 440087) and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

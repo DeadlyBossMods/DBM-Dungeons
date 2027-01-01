@@ -13,11 +13,11 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnEternityOrbs		= mod:NewSpecialWarningCount(376292, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnTemporalImplosion	= mod:NewSpecialWarningCount(377405, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnWingBuffet			= mod:NewSpecialWarningCount(376049, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnRewindTimeflow		= mod:NewSpecialWarningCount(376208, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnSandBreath			= mod:NewSpecialWarningCount(1330606, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnEternityOrbs		= mod:Warning({type = "count", spellId = 376292, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnTemporalImplosion	= mod:Warning({type = "count", spellId = 377405, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnWingBuffet			= mod:Warning({type = "count", spellId = 376049, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnRewindTimeflow		= mod:Warning({type = "count", spellId = 376208, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnSandBreath			= mod:Warning({type = "count", spellId = 1330606, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerTemporalImplosionCD	= mod:NewCDCountTimer(20.5, 377405, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -39,11 +39,11 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnEternityOrbs:SetAlert(1235, "placeholder", 2, 2)
-			--specWarnTemporalImplosion:SetAlert(1236, "placeholder", 2, 2)
-			--specWarnWingBuffet:SetAlert(1237, "placeholder", 2, 2)
-			--specWarnRewindTimeflow:SetAlert(1238, "placeholder", 2, 2)
-			--specWarnSandBreath:SetAlert(1264, "placeholder", 2, 2)
+			--warnEternityOrbs:SetAlert(1235, "placeholder", 2, 2)
+			--warnTemporalImplosion:SetAlert(1236, "placeholder", 2, 2)
+			--warnWingBuffet:SetAlert(1237, "placeholder", 2, 2)
+			--warnRewindTimeflow:SetAlert(1238, "placeholder", 2, 2)
+			--warnSandBreath:SetAlert(1264, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -112,15 +112,17 @@ else
 	 or ability.id = 377405 and type = "applydebuff"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnEternalOrb							= mod:NewCountAnnounce(376292, 3, nil, false)
-	local warnRewindTimeflow						= mod:NewCountAnnounce(376208, 1)
-	local warnTimeSink								= mod:NewTargetAnnounce(377405, 1)
+	--Regular Warnings
+	local warnEternalOrb							= mod:Warning({type = "count", spellId = 376292, color = 2, optionDefault = false, legacyOption = "announce376292count"})
+	local warnRewindTimeflow						= mod:Warning({type = "count", spellId = 376208, color = 0, legacyOption = "announce376208count"})
+	local warnTimeSink								= mod:Warning({type = "target", spellId = 377405, color = 0, legacyOption = "announce377405target"})
 
-	local specWarnWingBuffet						= mod:NewSpecialWarningCount(376049, nil, nil, nil, 2, 2, nil, nil, "carefly")
-	local specWarnTimeSink							= mod:NewSpecialWarningMoveAway(377405, nil, nil, nil, 1, 2, nil, nil, "range5")
+	--Special Warnings
+	local warnWingBuffet						= mod:Warning({type = "count", spellId = 376049, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn376049count"})
+	local warnTimeSinkMoveAway							= mod:Warning({type = "moveaway", spellId = 377405, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn377405moveaway"})
 	local yellTimeSink								= mod:NewYell(377405)
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(376325, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnSandBreath						= mod:NewSpecialWarningDefensive(375727, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 376325, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn376325gtfo"})
+	local warnSandBreath						= mod:Warning({type = "defensive", spellId = 375727, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn375727defensive"})
 
 	local timerEternalOrbCD							= mod:NewCDCountTimer(6.8, 376292, nil, false, 2, 3)--3-9
 	local timerRewindTimeflowCD						= mod:NewCDCountTimer(42.3, 376208, nil, nil, nil, 6)
@@ -180,16 +182,16 @@ else
 			timerRewindTimeflowCD:Start(56.7, self.vb.rewindCount+1)
 		elseif spellId == 376049 then
 			self.vb.buffetCount = self.vb.buffetCount + 1
-			specWarnWingBuffet:Show(self.vb.buffetCount)
-			specWarnWingBuffet:Play("carefly")
+			warnWingBuffet:Show(self.vb.buffetCount)
+			warnWingBuffet:Play("carefly")
 			if self.vb.buffetCount == 1 and self.vb.rewindCount >= 1 then
 				timerWingBuffetCD:Start(nil, 2)
 			end
 		elseif spellId == 375727 then
 			self.vb.breathCount = self.vb.breathCount + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnSandBreath:Show()
-				specWarnSandBreath:Play("defensive")
+				warnSandBreath:Show()
+				warnSandBreath:Play("defensive")
 			end
 			local maxBreath = (self.vb.rewindCount == 0) and 2 or 3
 			if self.vb.breathCount < maxBreath then
@@ -201,13 +203,13 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 376325 and args:IsPlayer() and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		elseif spellId == 377405 then
 			warnTimeSink:CombinedShow(0.5, args.destName)
 			if args:IsPlayer() then
-				specWarnTimeSink:Show()
-				specWarnTimeSink:Play("range5")
+				warnTimeSinkMoveAway:Show()
+				warnTimeSinkMoveAway:Play("range5")
 				yellTimeSink:Yell()
 			end
 		end
@@ -215,8 +217,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 376325 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

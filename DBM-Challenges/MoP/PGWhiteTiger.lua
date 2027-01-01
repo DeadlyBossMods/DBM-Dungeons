@@ -15,37 +15,35 @@ mod:RegisterEvents(
 
 --Tank
 ----Adds spawning
-local warnRipperTank		= mod:NewSpellAnnounce(144084, 2, nil, false)--145408 is healer version of mob
-local warnFlamecallerTank	= mod:NewSpellAnnounce(144091, 2)--145401 is healer version of mob
-local warnWindGuard			= mod:NewSpellAnnounce(144087, 3)
-local warnConquerorTank		= mod:NewSpellAnnounce(144088, 3)--145409 is healer version of mob
+local warnRipperTank		= mod:Warning({type = "spell", spellId = 144084, color = 1, optionDefault = false, legacyOption = "announce144084spell"})--145408 is healer version of mob
+local warnFlamecallerTank	= mod:Warning({type = "spell", spellId = 144091, color = 1, legacyOption = "announce144091spell"})--145401 is healer version of mob
+local warnWindGuard			= mod:Warning({type = "spell", spellId = 144087, color = 2, legacyOption = "announce144087spell"})
+local warnConquerorTank		= mod:Warning({type = "spell", spellId = 144088, color = 2, legacyOption = "announce144088spell"})--145409 is healer version of mob
 ----Other Stuff
-local warnPyroBlast			= mod:NewCastAnnounce(147601, 3, 3)--Tooltip says 2 but it actually has 3 sec cast
-local warnEnrage			= mod:NewTargetAnnounce(144404, 3)
+local warnPyroBlast			= mod:Warning({type = "cast", spellId = 147601, color = 2, castTime = 3, legacyOption = "announce147601cast"})--Tooltip says 2 but it actually has 3 sec cast
+local warnEnrage			= mod:Warning({type = "target", spellId = 144404, color = 2, legacyOption = "announce144404target"})
 --Damager
-local warnAmberGlobule		= mod:NewSpellAnnounce(142189, 4)
-local warnHealIllusion		= mod:NewCastAnnounce(142238, 4)
+local warnAmberGlobule		= mod:Warning({type = "spell", spellId = 142189, color = 3, voiceVersion = 2, voice = "watchorb"})
+local warnHealIllusion		= mod:Warning({type = "cast", spellId = 142238, color = 3, legacyOption = "announce142238cast"})
 --Healer
-local warnStinger			= mod:NewSpellAnnounce(145198, 3)
-local warnSonicBlast		= mod:NewSpellAnnounce(145200, 3)
-local warnAquaBomb			= mod:NewTargetAnnounce(145206, 3)
-local warnBurrow			= mod:NewTargetAnnounce(145260, 2)
+local warnStinger			= mod:Warning({type = "spell", spellId = 145198, color = 2, legacyOption = "announce145198spell"})
+local warnSonicBlast		= mod:Warning({type = "spell", spellId = 145200, color = 2, legacyOption = "announce145200spell"})
+local warnAquaBomb			= mod:Warning({type = "target", spellId = 145206, color = 2, voiceVersion = 2, voice = "targetchange"})
+local warnBurrow			= mod:Warning({type = "target", spellId = 145260, color = 1, legacyOption = "announce145260target"})
 
 --Tank
-local specWarnPyroBlast		= mod:NewSpecialWarningInterrupt(147601, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnInvokeLava	= mod:NewSpecialWarningSpell(144374, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnInvokeLavaSIS	= mod:NewSpecialWarningMove(144383, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnWindBlast		= mod:NewSpecialWarningSpell(144106, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnAmbusher		= mod:NewSpecialWarningSwitch(144086, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnPowerfulSlam	= mod:NewSpecialWarningMove(144401, nil, nil, nil, 1, 2, nil, nil, "shockwave")
+local warnPyroBlastInterrupt		= mod:Warning({type = "interrupt", spellId = 147601, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn147601interrupt"})
+local warnInvokeLava	= mod:Warning({type = "spell", spellId = 144374, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn144374spell"})
+local warnInvokeLavaSIS	= mod:Warning({type = "move", spellId = 144383, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn144383move"})
+local warnWindBlast		= mod:Warning({type = "spell", spellId = 144106, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn144106spell"})
+local warnAmbusher		= mod:Warning({type = "switch", spellId = 144086, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn144086switch"})
+local warnPowerfulSlam	= mod:Warning({type = "move", spellId = 144401, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn144401move"})
 --Damager
-local specWarnAmberGlob		= mod:NewSpecialWarningSpell(142189, nil, nil, nil, 1, 2, nil, nil, "watchorb")
-local specWarnHealIllusion	= mod:NewSpecialWarningInterrupt(142238, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBanshee		= mod:NewSpecialWarningSwitch(142838, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+local warnHealIllusionInterrupt	= mod:Warning({type = "interrupt", spellId = 142238, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn142238interrupt"})
+local warnBanshee		= mod:Warning({type = "switch", spellId = 142838, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn142838switch"})
 --Healer
-local specWarnStinger		= mod:NewSpecialWarningSwitch(145198, false, nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnSonicBlast	= mod:NewSpecialWarningInterrupt(145200, false, nil, nil, 1, 2, nil, nil, "kickcast")--have to be pretty damn fast to interrupt this, off by default and for the very skilled mainly
-local specWarnAquaBomb		= mod:NewSpecialWarningTarget(145206, nil, nil, nil, 1, 2, nil, nil, "targetchange")--It's cast too often to dispel them off, so it's better as a target warning.
+local warnStingerSwitch		= mod:Warning({type = "switch", spellId = 145198, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn145198switch"})
+local warnSonicBlastInterrupt	= mod:Warning({type = "interrupt", spellId = 145200, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn145200interrupt"})--have to be pretty damn fast to interrupt this, off by default and for the very skilled mainly
 
 --Tank
 local timerWindBlastCD		= mod:NewCDNPTimer(17.7, 144106, nil, nil, nil, 5)
@@ -62,47 +60,45 @@ local started = false
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 147601 then
-		if self.Options.SpecWarn147601interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPyroBlast:Show(args.sourceName)
-			specWarnPyroBlast:Play("kickcast")
+		if (warnPyroBlastInterrupt.option and self.Options[warnPyroBlastInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnPyroBlastInterrupt:Show(args.sourceName)
+			warnPyroBlastInterrupt:Play("kickcast")
 		elseif self:AntiSpam(1.5, 1) then
 			warnPyroBlast:Show()
 		end
 	elseif spellId == 144374 and self:AntiSpam(1.5, 2) then
-		specWarnInvokeLava:Show()
-		specWarnInvokeLava:Play("watchstep")
+		warnInvokeLava:Show()
+		warnInvokeLava:Play("watchstep")
 	elseif spellId == 144106 then
 		if self:AntiSpam(1.5, 3) then
-			specWarnWindBlast:Show()
-			specWarnWindBlast:Play("carefly")
+			warnWindBlast:Show()
+			warnWindBlast:Play("carefly")
 		end
 		timerWindBlastCD:Start(nil, args.sourceGUID)
 	elseif spellId == 144401 then
 		if self:AntiSpam(1.5, 4) then
-			specWarnPowerfulSlam:Show()
-			specWarnPowerfulSlam:Play("shockwave")
+			warnPowerfulSlam:Show()
+			warnPowerfulSlam:Play("shockwave")
 		end
 		timerPowerfulSlamCD:Start(nil, args.sourceGUID)
 	elseif spellId == 142189 then
-		if self.Options.SpecWarn142189spell then
-			specWarnAmberGlob:Show()
-			specWarnAmberGlob:Play("watchorb")
-		elseif self:AntiSpam(1.5, 5) then
+		if warnAmberGlobule:IsSpecial() or self:AntiSpam(1.5, 5) then
 			warnAmberGlobule:Show()
+			warnAmberGlobule:Play("watchorb")
 		end
 		timerAmberGlobCD:Start(args.sourceGUID)
 	elseif spellId == 142238 then
 		timerHealIllusionCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn142238interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHealIllusion:Show(args.sourceName)
-			specWarnHealIllusion:Play("kickcast")
+		if (warnHealIllusionInterrupt.option and self.Options[warnHealIllusionInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHealIllusionInterrupt:Show(args.sourceName)
+			warnHealIllusionInterrupt:Play("kickcast")
 		elseif self:AntiSpam(1.5, 6) then
 			warnHealIllusion:Show()
 		end
 	elseif spellId == 145200 then
-		if self.Options.SpecWarn145200interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSonicBlast:Show(args.sourceName)
-			specWarnSonicBlast:Play("kickcast")
+		if (warnSonicBlastInterrupt.option and self.Options[warnSonicBlastInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSonicBlastInterrupt:Show(args.sourceName)
+			warnSonicBlastInterrupt:Play("kickcast")
 		elseif self:AntiSpam(1.5, 7) then
 			warnSonicBlast:Show()
 		end
@@ -113,17 +109,13 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 144383 and args:IsPlayer() and self:AntiSpam(1.5, 1) then
-		specWarnInvokeLavaSIS:Show()
-		specWarnInvokeLavaSIS:Play("runaway")
+		warnInvokeLavaSIS:Show()
+		warnInvokeLavaSIS:Play("runaway")
 	elseif spellId == 144404 then
 		warnEnrage:Show(args.destName)
 	elseif spellId == 145206 then
-		if self.Options.SpecWarn145206target then
-			specWarnAquaBomb:CombinedShow(0.5, args.destName)
-			specWarnAquaBomb:ScheduleVoice(0.5, "targetchange")--Iffy, but meh
-		else
-			warnAquaBomb:CombinedShow(0.5, args.destName)
-		end
+		warnAquaBomb:CombinedShow(0.5, args.destName)
+		warnAquaBomb:ScheduleVoice(0.5, "targetchange")
 		timerAquaBombCD:Start(nil, args.sourceGUID)
 	end
 end
@@ -149,21 +141,21 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 144088 and self:AntiSpam(2, 8) then
 		warnConquerorTank:Show()
 	elseif spellId == 144086 and self:AntiSpam(2, 9) then
-		specWarnAmbusher:Show()
-		specWarnAmbusher:Play("targetchange")
+		warnAmbusher:Show()
+		warnAmbusher:Play("targetchange")
 	elseif spellId == 144087 and self:AntiSpam(2, 10) then
 		warnWindGuard:Show()
 	elseif spellId == 145260 and self:AntiSpam(2, 11) then
 		warnBurrow:Show(args.destName)
 	elseif spellId == 142838 and self:AntiSpam(2, 12) then
-		specWarnBanshee:Show()
-		specWarnBanshee:Play("targetchange")
+		warnBanshee:Show()
+		warnBanshee:Play("targetchange")
 	elseif spellId == 144091 and self:AntiSpam(2, 13) then
 		warnFlamecallerTank:Show()
 	elseif spellId == 145198 and self:AntiSpam(2, 14) then
-		if self.Options.SpecWarn145198switch then
-			specWarnStinger:Show()
-			specWarnStinger:Play("targetchange")
+		if (warnStingerSwitch.option and self.Options[warnStingerSwitch.option]) then
+			warnStingerSwitch:Show()
+			warnStingerSwitch:Play("targetchange")
 		else
 			warnStinger:Show()
 		end

@@ -38,15 +38,17 @@ ability.id = 164357 and type = "begincast"
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
 --NOTE: Mod is just using 10.2 values, since fight wasn't reworked i'm not making a hybrid mod for timers that have slight differences
-local warnBrittleBark				= mod:NewSpellAnnounce(164275, 1)
-local warnBrittleBarkOver			= mod:NewEndAnnounce(164275, 2)
-local warnUncheckedGrowth			= mod:NewTargetAnnounce(164294, 2)
-local warnUncheckedGrowthSpawn		= mod:NewSpellAnnounce(164556, 3)--Add Spawn
+--Regular Warnings
+local warnBrittleBark				= mod:Warning({type = "spell", spellId = 164275, color = 0, legacyOption = "announce164275spell"})
+local warnBrittleBarkOver			= mod:Warning({type = "ends", spellId = 164275, color = 1, legacyOption = "announce164275ends"})
+local warnUncheckedGrowth			= mod:Warning({type = "target", spellId = 164294, color = 1, legacyOption = "announce164294target"})
+local warnUncheckedGrowthSpawn		= mod:Warning({type = "spell", spellId = 164556, color = 2, legacyOption = "announce164556spell"})--Add Spawn
 
-local specWarnUncheckedGrowthYou	= mod:NewSpecialWarningYou(164294, nil, nil, nil, 1, 2, nil, nil, "targetyou")--The add fixate is on you
-local specWarnUncheckedGrowth		= mod:NewSpecialWarningGTFO(164294, nil, nil, nil, 1, 8, nil, nil, "watchfeet")--GTFO
-local specWarnUncheckedGrowthAdd	= mod:NewSpecialWarningSwitch(164556, false, nil, nil, 1, 2, nil, nil, "killmob")--Spawn
-local specWarnParchedGrasp			= mod:NewSpecialWarningSpell(164357, "Tank", nil, nil, 1, 2, nil, nil, "breathsoon")
+--Special Warnings
+local warnUncheckedGrowthYou	= mod:Warning({type = "you", spellId = 164294, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn164294you"})--The add fixate is on you
+local warnUncheckedGrowthGTFO		= mod:Warning({type = "gtfo", spellId = 164294, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn164294gtfo"})--GTFO
+local warnUncheckedGrowthAdd	= mod:Warning({type = "switch", spellId = 164556, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn164556switch"})--Spawn
+local warnParchedGrasp			= mod:Warning({type = "spell", spellId = 164357, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn164357spell"})
 
 local timerParchedGrasp				= mod:NewCDTimer(16, 164357, nil, "Tank", 2, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerBrittleBarkCD			= mod:NewCDTimer(40, 164275, nil, nil, nil, 6)--30 seconds pre 10.2 https://www.warcraftlogs.com/reports/y2cYmZVWKqGkAHbn#fight=last&pins=2%24Off%24%23244F4B%24expression%24ability.id%20%3D%20164275%20or%20ability.id%20%3D%20164556&view=events&translate=true
@@ -73,8 +75,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 164357 then
-		specWarnParchedGrasp:Show()
-		specWarnParchedGrasp:Play("breathsoon")
+		warnParchedGrasp:Show()
+		warnParchedGrasp:Play("breathsoon")
 		timerParchedGrasp:Start()
 	end
 end
@@ -91,9 +93,9 @@ end
 function mod:SPELL_SUMMON(args)
 	local spellId = args.spellId
 	if spellId == 164556 and self:AntiSpam(4, 1) then
-		if self.Options.SpecWarn164556switch then
-			specWarnUncheckedGrowthAdd:Show()
-			specWarnUncheckedGrowthAdd:Play("killmob")
+		if (warnUncheckedGrowthAdd.option and self.Options[warnUncheckedGrowthAdd.option]) then
+			warnUncheckedGrowthAdd:Show()
+			warnUncheckedGrowthAdd:Play("killmob")
 		else
 			warnUncheckedGrowthSpawn:Show()
 		end
@@ -110,8 +112,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 164302 then
 		if args:IsPlayer() then
-			specWarnUncheckedGrowthYou:Show()
-			specWarnUncheckedGrowthYou:Play("targetyou")
+			warnUncheckedGrowthYou:Show()
+			warnUncheckedGrowthYou:Play("targetyou")
 		else
 			warnUncheckedGrowth:Show(args.destName)
 		end
@@ -131,8 +133,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, destName, _, _, spellId, spellName)
 	if (spellId == 169495 or spellId == 164294) and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then--Deprecated?
-		specWarnUncheckedGrowth:Show(spellName)
-		specWarnUncheckedGrowth:Play("watchfeet")
+		warnUncheckedGrowthGTFO:Show(spellName)
+		warnUncheckedGrowthGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -145,16 +147,16 @@ end
 
 --[[
 function mod:CHAT_MSG_MONSTER_EMOTE(msg)--Message doesn't matter, it occurs only for one thing during this fight (assumption may be invalid in rework)
-	if self.Options["SpecWarn-10098switch"] then
-		specWarnUncheckedGrowthAdd:Show()
-		specWarnUncheckedGrowthAdd:Play("killmob")
+	if warnUncheckedGrowthAdd.option and self.Options[warnUncheckedGrowthAdd.option] then
+		warnUncheckedGrowthAdd:Show()
+		warnUncheckedGrowthAdd:Play("killmob")
 	else
 		warnUncheckedGrowth:Show()
 	end
 end
 
 function mod:RAID_BOSS_WHISPER()
-	specWarnUncheckedGrowthYou:Show()
-	specWarnUncheckedGrowthYou:Play("targetyou")
+	warnUncheckedGrowthYou:Show()
+	warnUncheckedGrowthYou:Play("targetyou")
 end
 --]]

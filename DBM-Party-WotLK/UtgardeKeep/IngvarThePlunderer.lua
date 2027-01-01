@@ -34,10 +34,12 @@ else
 	)
 end
 
-local warningWoeStrike	= mod:NewTargetNoFilterAnnounce(42730, 2, nil, "RemoveCurse", 2)
+--Regular Warnings
+local warningWoeStrike	= mod:Warning({type = "target", spellId = 42730, color = 1, optionDefault = "RemoveCurse", optionVersion = 2, noFilter = true, legacyOption = "announce42730target2"})
 
-local specWarnSpelllock	= mod:NewSpecialWarningCast(42729, "SpellCaster", nil, 2, 1, 2, nil, nil, "stopcast")
-local specWarnSmash		= mod:NewSpecialWarningDodge(42723, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
+--Special Warnings
+local warnSpelllock	= mod:Warning({type = "stopcast", spellId = 42729, color = 1, special = true, optionDefault = "SpellCaster", optionVersion = 2, voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn42729cast2"})
+local warnSmash		= mod:Warning({type = "dodge", spellId = 42723, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn42723dodge"})
 
 local timerSmash		= mod:NewCastTimer(3, 42723, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerWoeStrike	= mod:NewTargetTimer(10, 42723, nil, "RemoveCurse", nil, 5, nil, DBM_COMMON_L.CURSE_ICON)
@@ -48,12 +50,12 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(42723, 42669, 59706, 59709) then
-		specWarnSmash:Show()
-		specWarnSmash:Play("shockwave")
+		warnSmash:Show()
+		warnSmash:Play("shockwave")
 		timerSmash:Start()
 	elseif args:IsSpellID(42708, 42729, 59708, 59734) then
-		specWarnSpelllock:Show()
-		specWarnSpelllock:Play("stopcast")
+		warnSpelllock:Show()
+		warnSpelllock:Play("stopcast")
 	end
 end
 

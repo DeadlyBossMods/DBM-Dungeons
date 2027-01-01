@@ -10,7 +10,7 @@ mod:RegisterEvents(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"--Might fail in classic, hard to say.
 )
 
-local WarnWave		= mod:NewAnnounce("WarnWave", 2)
+local WarnWave		= mod:Warning({type = "text", text = "WarnWave", color = 1})
 
 local timerEscape	= mod:NewAchievementTimer(360, 4526, "achievementEscape")
 

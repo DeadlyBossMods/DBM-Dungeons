@@ -12,7 +12,7 @@ mod:RegisterEvents(
 )
 mod.noStatistics = true
 
-local warningWaveNow	= mod:NewAnnounce("WarningWaveNow", 3)
+local warningWaveNow	= mod:Warning({type = "text", text = "WarningWaveNow", color = 2})
 
 local timerWaveIn		= mod:NewTimer(20, "TimerWaveIn", 57687, nil, nil, 1)
 local timerRoleplay		= mod:NewTimer(162, "TimerRoleplay")

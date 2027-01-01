@@ -19,14 +19,16 @@ mod:RegisterEventsInCombat(
 
 --TODO, if fixate poses a probelm on difficulties higher than heroic add a special warning.
 --TODO, swarmCD
-local warnImpale					= mod:NewTargetAnnounce(202341, 4)
-local warnSwarm						= mod:NewSpellAnnounce(201863, 2)
-local warnFixate					= mod:NewTargetAnnounce(202480, 3)
+--Regular Warnings
+local warnImpale					= mod:Warning({type = "target", spellId = 202341, color = 3, legacyOption = "announce202341target"})
+local warnSwarm						= mod:Warning({type = "spell", spellId = 201863, color = 1, legacyOption = "announce201863spell"})
+local warnFixate					= mod:Warning({type = "target", spellId = 202480, color = 2, legacyOption = "announce202480target"})
 
-local specWarnMandibleStrike		= mod:NewSpecialWarningDefensive(202217, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnImpale				= mod:NewSpecialWarningMoveAway(202341, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnMandibleStrike		= mod:Warning({type = "defensive", spellId = 202217, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn202217defensive"})
+local warnImpaleMoveAway				= mod:Warning({type = "moveaway", spellId = 202341, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn202341moveaway"})
 local yellImpale					= mod:NewYell(202341)
-local specWarnOozeGTFO				= mod:NewSpecialWarningMove(202485, nil, nil, nil, 1, 2)
+local warnOozeGTFO				= mod:Warning({type = "move", spellId = 202485, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn202485move"})
 
 local timerMandibleStrikeCD			= mod:NewCDTimer(22.8, 202217, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--22-30
 local timerImpaleCD					= mod:NewCDTimer(22.8, 202341, nil, nil, nil, 3)
@@ -38,8 +40,8 @@ local bugsSeen = {}
 function mod:ImpaleTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnImpale:Show()
-		specWarnImpale:Play("runout")
+		warnImpaleMoveAway:Show()
+		warnImpaleMoveAway:Play("runout")
 		yellImpale:Yell()
 	else
 		warnImpale:Show(targetname)
@@ -60,8 +62,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 202217 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnMandibleStrike:Show()
-			specWarnMandibleStrike:Play("defensive")
+			warnMandibleStrike:Show()
+			warnMandibleStrike:Play("defensive")
 		end
 		timerMandibleStrikeCD:Start()
 	elseif spellId == 202341 then
@@ -86,8 +88,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 202485 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnOozeGTFO:Show()
-		specWarnMandibleStrike:Play("runaway")
+		warnOozeGTFO:Show()
+		warnMandibleStrike:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

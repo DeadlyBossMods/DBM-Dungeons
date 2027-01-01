@@ -15,11 +15,13 @@ DBM:RegisterAltSpellName(153757, DBM_COMMON_L.AOEDAMAGE)--Fan of Blades -> AOE D
 DBM:RegisterAltSpellName(1258148, DBM_COMMON_L.FRONTAL)--Wind Chakram -> Frontal
 
 if DBM:IsRestricted() then
-	local warnGaleSurge				= mod:NewCountAnnounce(1252733, 2)
+	--Regular Warnings
+	local warnGaleSurge				= mod:Warning({type = "count", spellId = 1252733, color = 1, legacyOption = "announce1252733count"})
 
-	local specWarnFanofBlades		= mod:NewSpecialWarningCount(153757, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnWindChakram		= mod:NewSpecialWarningCount(1258148, nil, nil, nil, 2, 15, nil, nil, "frontal")
-	local specWarnChakramVortex		= mod:NewSpecialWarningCount(156793, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnFanofBlades		= mod:Warning({type = "count", spellId = 153757, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn153757count"})
+	local warnWindChakram		= mod:Warning({type = "count", spellId = 1258148, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1258148count"})
+	local warnChakramVortex		= mod:Warning({type = "count", spellId = 156793, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn156793count"})
 
 	local timerGaleSurgeCD			= mod:NewCDCountTimer(20.5, 1252733, nil, nil, nil, 3)
 	local timerFanofBladesCD		= mod:NewCDCountTimer(20.5, 153757, nil, nil, nil, 2, nil, DBM_COMMON_L.BLEED_ICON..DBM_COMMON_L.HEALER_ICON)
@@ -42,9 +44,9 @@ if DBM:IsRestricted() then
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		if not dontSetAlerts then
-			specWarnFanofBlades:SetAlert(299, "aesoon", 2, 2)
-			specWarnWindChakram:SetAlert(300, "frontal", 15, 2)
-			specWarnChakramVortex:SetAlert(301, "watchstep", 2, 2)
+			warnFanofBlades:SetAlert(299, "aesoon", 2, 2)
+			warnWindChakram:SetAlert(300, "frontal", 15, 2)
+			warnChakramVortex:SetAlert(301, "watchstep", 2, 2)
 		end
 		timerGaleSurgeCD:SetTimeline(298, onlyColor)
 		timerFanofBladesCD:SetTimeline(299, onlyColor)
@@ -117,14 +119,14 @@ if DBM:IsRestricted() then
 					if eventType == "galeSurge" then
 						warnGaleSurge:Show(eventCount)
 					elseif eventType == "fanofBlades" then
-						specWarnFanofBlades:Show(eventCount)
-						specWarnFanofBlades:Play("aesoon")
+						warnFanofBlades:Show(eventCount)
+						warnFanofBlades:Play("aesoon")
 					elseif eventType == "windChakram" then
-						specWarnWindChakram:Show(eventCount)
-						specWarnWindChakram:Play("frontal")
+						warnWindChakram:Show(eventCount)
+						warnWindChakram:Play("frontal")
 					elseif eventType == "chakramVortex" then
-						specWarnChakramVortex:Show(eventCount)
-						specWarnChakramVortex:Play("watchstep")
+						warnChakramVortex:Show(eventCount)
+						warnChakramVortex:Play("watchstep")
 					end
 				end
 			elseif eventState == 3 then
@@ -141,15 +143,16 @@ else
 		"RAID_BOSS_EMOTE"
 	)
 
-	local warnSpinningBlade		= mod:NewSpellAnnounce(153544, 3)
-	local warnWindFall			= mod:NewSpellAnnounce(153315, 2)
-	local warnPiercingRush		= mod:NewTargetNoFilterAnnounce(165731, 2)--EJ shows tank warning but in my encounter it could target anyone. If this changes I'll tweak the default to tank/healer
-	local warnLensFlare			= mod:NewSpellAnnounce(154043, 3)
+	--Regular Warnings
+	local warnSpinningBlade		= mod:Warning({type = "spell", spellId = 153544, color = 2, legacyOption = "announce153544spell"})
+	local warnWindFall			= mod:Warning({type = "spell", spellId = 153315, color = 1, legacyOption = "announce153315spell"})
+	local warnPiercingRush		= mod:Warning({type = "target", spellId = 165731, color = 1, noFilter = true, legacyOption = "announce165731target"})--EJ shows tank warning but in my encounter it could target anyone. If this changes I'll tweak the default to tank/healer
+	local warnLensFlare			= mod:Warning({type = "spell", spellId = 154043, color = 2})
 
-	local specWarnFourWinds		= mod:NewSpecialWarningSpell(156793, nil, nil, nil, 2, 2, nil, nil, "wwsoon")
-	local specWarnWindFallMove	= mod:NewSpecialWarningMove(153315, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnLensFlare		= mod:NewSpecialWarningSpell(154043, nil, nil, nil, 2)
-	local specWarnLensFlareMove	= mod:NewSpecialWarningMove(154043, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnFourWinds		= mod:Warning({type = "spell", spellId = 156793, color = 2, special = true, voiceVersion = 2, voice = "wwsoon", legacyOption = "SpecWarn156793spell"})
+	local warnWindFallMove	= mod:Warning({type = "move", spellId = 153315, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn153315move"})
+	local warnLensFlareMove	= mod:Warning({type = "move", spellId = 154043, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn154043move"})
 
 	local timerFourWinds		= mod:NewBuffActiveTimer(18, 156793)
 	local timerFourWindsCD		= mod:NewCDTimer(30, 156793)
@@ -168,10 +171,10 @@ else
 		if spellId == 153544 then
 			warnSpinningBlade:Show()
 		elseif spellId == 156793 then
-			specWarnFourWinds:Show()
+			warnFourWinds:Show()
 			timerFourWinds:Start()
 			timerFourWindsCD:Start()
-			specWarnFourWinds:Play("wwsoon")
+			warnFourWinds:Play("wwsoon")
 		elseif spellId == 153315 then
 			warnWindFall:Show()
 		end
@@ -185,16 +188,15 @@ else
 
 	function mod:RAID_BOSS_EMOTE(msg)
 		warnLensFlare:Show()
-		specWarnLensFlare:Show()
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, _, _, _, overkill)
 		if spellId == 154043 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-			specWarnLensFlareMove:Show()
-			specWarnLensFlareMove:Play("watchfeet")
+			warnLensFlareMove:Show()
+			warnLensFlareMove:Play("watchfeet")
 		elseif spellId == 153759 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnWindFallMove:Show()
-			specWarnWindFallMove:Play("watchfeet")
+			warnWindFallMove:Show()
+			warnWindFallMove:Play("watchfeet")
 		end
 	end
 	mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

@@ -22,9 +22,9 @@ else
 		"SPELL_AURA_APPLIED 12890"
 	)
 
-	local warningDeepSlumber			= mod:NewTargetNoFilterAnnounce(12890, 2)
-	local warningAcidBreath				= mod:NewSpellAnnounce(12533, 2)
-	local warningWarStomp				= mod:NewSpellAnnounce(24375, 2)
+	local warningDeepSlumber			= mod:Warning({type = "target", spellId = 12890, color = 1, noFilter = true, legacyOption = "announce12890target"})
+	local warningAcidBreath				= mod:Warning({type = "spell", spellId = 12533, color = 1, legacyOption = "announce12533spell"})
+	local warningWarStomp				= mod:Warning({type = "spell", spellId = 24375, color = 1, legacyOption = "announce24375spell"})
 
 	local timerDeepSlumberCD			= mod:NewAITimer(180, 12890, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 	local timerAcidBreathCD				= mod:NewAITimer(180, 12533, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)

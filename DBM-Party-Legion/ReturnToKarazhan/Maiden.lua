@@ -22,14 +22,16 @@ mod:RegisterEventsInCombat(
 )
 
 --Fix timers for repent and abilites after repent
-local warnSacredGround				= mod:NewTargetAnnounce(227789, 4)
-local warnHolyWrath					= mod:NewCastAnnounce(227823, 4)
+--Regular Warnings
+local warnSacredGround				= mod:Warning({type = "target", spellId = 227789, color = 3, legacyOption = "announce227789target"})
+local warnHolyWrath					= mod:Warning({type = "cast", spellId = 227823, color = 3, legacyOption = "announce227823cast"})
 
-local specWarnSacredGround			= mod:NewSpecialWarningYou(227789, nil, nil, nil, 1, 2)
+--Special Warnings
+local warnSacredGroundYou			= mod:Warning({type = "you", spellId = 227789, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn227789you"})
 local yellSacredGround				= mod:NewYell(227789)
-local specWarnHolyShock				= mod:NewSpecialWarningInterrupt(227800, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRepentance			= mod:NewSpecialWarningMoveTo(227508, nil, nil, nil, 1, 2)
-local specWarnHolyWrath				= mod:NewSpecialWarningInterrupt(227823, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnHolyShock				= mod:Warning({type = "interrupt", spellId = 227800, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227800interrupt"})
+local warnRepentance			= mod:Warning({type = "moveto", spellId = 227508, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn227508moveto"})
+local warnHolyWrathInterrupt				= mod:Warning({type = "interrupt", spellId = 227823, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227823interrupt"})
 
 local timerSacredGroundCD			= mod:NewCDTimer(19, 227789, nil, nil, nil, 3)--19-35 (delayed by bulwarks and what nots)
 local timerHolyShockCD				= mod:NewCDTimer(13.3, 227800, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -58,10 +60,10 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227800 then
 		timerHolyShockCD:Start()
-		specWarnHolyShock:Show(args.sourceName)
-		specWarnHolyShock:Play("kickcast")
+		warnHolyShock:Show(args.sourceName)
+		warnHolyShock:Play("kickcast")
 	elseif spellId == 227508 then
-		specWarnRepentance:Show(sacredGround)
+		warnRepentance:Show(sacredGround)
 		timerRepentanceCD:Start()
 	elseif spellId == 227823 then
 		warnHolyWrath:Show()
@@ -85,8 +87,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 227817 then
 		if UnitCastingInfo("boss1") then
-			specWarnHolyWrath:Show(L.name)
-			specWarnHolyWrath:Play("kickcast")
+			warnHolyWrathInterrupt:Show(L.name)
+			warnHolyWrathInterrupt:Play("kickcast")
 		end
 		if self.Options.InfoFrame then
 			DBM.InfoFrame:Hide()
@@ -102,7 +104,7 @@ end
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:227789") then
-		specWarnSacredGround:Show()
+		warnSacredGroundYou:Show()
 		yellSacredGround:Yell()
 	end
 end

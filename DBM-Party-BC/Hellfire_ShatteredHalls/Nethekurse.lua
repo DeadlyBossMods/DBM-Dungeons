@@ -25,7 +25,7 @@ mod:RegisterEventsInCombat(
 --TODO, maybe add a GTFO for 35951 (Void zone damage)
 --TODO, check target scanning when in a group. Solo testing cannot verify this
 --If target scanning works on fissure, special warning and yell
-local warnShadowFissure		= mod:NewSpellAnnounce(30496, 3)
+local warnShadowFissure		= mod:Warning({type = "spell", spellId = 30496, color = 2, legacyOption = "announce30496spell"})
 
 local timerShadowFissureCD	= mod:NewNextTimer(8.5, 30496, nil, nil, nil, 3)--8.5-8.8
 

@@ -13,15 +13,15 @@ mod:RegisterEvents(
 	"SPELL_AURA_APPLIED 160303 160288"
 )
 
-local specWarnSolarDetonation		= mod:NewSpecialWarningMoveAway(160288, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnSolarDetonation		= mod:Warning({type = "moveaway", spellId = 160288, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn160288moveaway"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled or self:IsDifficulty("normal5") or self:IsTrivial() then return end
 	local spellId = args.spellId
 	if spellId == 160303 or spellId == 160288 then
 		if args:IsPlayer() then
-			specWarnSolarDetonation:Show()
-			specWarnSolarDetonation:Play("runout")
+			warnSolarDetonation:Show()
+			warnSolarDetonation:Play("runout")
 		end
 	end
 end

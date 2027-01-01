@@ -7,12 +7,12 @@ mod:SetZone(3062)
 
 mod:RegisterCombat("combat")
 
---local specWarnStoneStorm				= mod:NewSpecialWarningCount(1319664, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnFracturingWreckingBall	= mod:NewSpecialWarningCount(1310995, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnHeadSmash				= mod:NewSpecialWarningCount(1319952, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnExcavatingTremor		= mod:NewSpecialWarningCount(1319991, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnDiggingForTreasure		= mod:NewSpecialWarningCount(1324932, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnShinyShakedown			= mod:NewSpecialWarningCount(1320215, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+--local warnStoneStorm				= mod:Warning({type = "count", spellId = 1319664, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnFracturingWreckingBall	= mod:Warning({type = "count", spellId = 1310995, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnHeadSmash				= mod:Warning({type = "count", spellId = 1319952, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnExcavatingTremor		= mod:Warning({type = "count", spellId = 1319991, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnDiggingForTreasure		= mod:Warning({type = "count", spellId = 1324932, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnShinyShakedown			= mod:Warning({type = "count", spellId = 1320215, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 --Likely primary timers
 --local timerStoneStormCD				= mod:NewCDCountTimer(20.5, 1319664, nil, nil, nil, 3)
@@ -38,12 +38,12 @@ mod:RegisterCombat("combat")
 ---@param dontSetAlerts boolean?
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		--specWarnStoneStorm:SetAlert(1052, "placeholder", 2, 2)
-		--specWarnFracturingWreckingBall:SetAlert(1053, "placeholder", 2, 2)
-		--specWarnHeadSmash:SetAlert(1054, "placeholder", 2, 2)
-		--specWarnExcavatingTremor:SetAlert(1055, "placeholder", 2, 2)
-		--specWarnDiggingForTreasure:SetAlert(1148, "placeholder", 2, 2)
-		--specWarnShinyShakedown:SetAlert(1149, "placeholder", 2, 2)
+		--warnStoneStorm:SetAlert(1052, "placeholder", 2, 2)
+		--warnFracturingWreckingBall:SetAlert(1053, "placeholder", 2, 2)
+		--warnHeadSmash:SetAlert(1054, "placeholder", 2, 2)
+		--warnExcavatingTremor:SetAlert(1055, "placeholder", 2, 2)
+		--warnDiggingForTreasure:SetAlert(1148, "placeholder", 2, 2)
+		--warnShinyShakedown:SetAlert(1149, "placeholder", 2, 2)
 	end
 	--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	--Likely primary timers

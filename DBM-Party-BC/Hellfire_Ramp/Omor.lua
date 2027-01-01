@@ -20,9 +20,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 37566"
 )
 
-local warnBane      = mod:NewTargetAnnounce(37566)
+--Regular Warnings
+local warnBane      = mod:Warning({type = "target", spellId = 37566, color = 2, legacyOption = "announce37566target"})
 
-local specwarnBane  = mod:NewSpecialWarningMoveAway(37566, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnBaneMoveAway  = mod:Warning({type = "moveaway", spellId = 37566, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn37566moveaway"})
 local yellBane		= mod:NewYell(37566)
 
 local timerBane     = mod:NewTargetTimer(15, 37566, nil, nil, nil, 3)
@@ -37,8 +39,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, 8, 15)
 		end
 		if args:IsPlayer() then
-            specwarnBane:Show()
-            specwarnBane:Play("runout")
+            warnBaneMoveAway:Show()
+            warnBaneMoveAway:Play("runout")
             yellBane:Yell()
 		else
 			warnBane:Show(args.destName)

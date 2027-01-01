@@ -23,7 +23,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 36405"
 )
 
-local warnStomp	= mod:NewSpellAnnounce(36405, 2)
+local warnStomp	= mod:Warning({type = "spell", spellId = 36405, color = 1, legacyOption = "announce36405spell"})
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 36405 then

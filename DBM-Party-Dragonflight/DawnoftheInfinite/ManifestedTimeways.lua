@@ -34,13 +34,15 @@ mod:RegisterEvents(
 --TODO, more data, but I need to figure out what causes the fluke non 30.3 timers (one higher by 7 seconds, and one lower by 7 seconds)
 --TODO, Add RP timer, still missing for this boss
 --NOTE: 10.2 seems to have utterly deleted "Unwind" from encounter. For now its commented but kept in case this is an error or still around but not noted
-local warnChronoFaded								= mod:NewTargetCountAnnounce(405696, 3)
+--Regular Warnings
+local warnChronoFaded								= mod:Warning({type = "targetcount", spellId = 405696, color = 2, legacyOption = "announce405696targetcount"})
 
-local specWarnChronofaded							= mod:NewSpecialWarningMoveTo(405696, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnChronofaded							= mod:Warning({type = "moveto", spellId = 405696, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn405696moveto"})
 local yellChronofaded								= mod:NewShortPosYell(405696)
 local yellChronofadedFades							= mod:NewIconFadesYell(405696)
-local specWarnFragmentsofTime						= mod:NewSpecialWarningDodgeCount(405431, nil, nil, nil, 2, 2, nil, nil, "watchorb")
---local specWarnGTFO								= mod:NewSpecialWarningGTFO(386201, nil, nil, nil, 1, 8)
+local warnFragmentsofTime						= mod:Warning({type = "dodgecount", spellId = 405431, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn405431dodgecount"})
+--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 386201, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn386201gtfo"})
 
 local timerRP										= mod:NewRPTimer(13.3)
 local timerChronofadedCD							= mod:NewCDCountTimer(30.3, 405696, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -71,8 +73,8 @@ function mod:SPELL_CAST_START(args)
 		timerChronofadedCD:Start(nil, self.vb.fadedCount+1)
 	elseif spellId == 405431 then
 		self.vb.fragmentsCount = self.vb.fragmentsCount + 1
-		specWarnFragmentsofTime:Show(self.vb.fragmentsCount)
-		specWarnFragmentsofTime:Play("watchorb")
+		warnFragmentsofTime:Show(self.vb.fragmentsCount)
+		warnFragmentsofTime:Play("watchorb")
 		timerFragmentsofTimeCD:Start(nil, self.vb.fragmentsCount+1)
 --	elseif spellId == 414303 then
 --		self.vb.unwindCount = self.vb.unwindCount + 1
@@ -92,8 +94,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, icon)
 		end
 		if args:IsPlayer() then
-			specWarnChronofaded:Show(fastTime)
-			specWarnChronofaded:Play("targetyou")
+			warnChronofaded:Show(fastTime)
+			warnChronofaded:Play("targetyou")
 			yellChronofaded:Yell(icon, icon)
 			yellChronofadedFades:Countdown(spellId, nil, icon)
 		end
@@ -117,8 +119,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

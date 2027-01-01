@@ -22,11 +22,13 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local warnShieldingCharging			= mod:NewSpellAnnounce(335697, 2)
+--Regular Warnings
+local warnShieldingCharging			= mod:Warning({type = "spell", spellId = 335697, color = 1, legacyOption = "announce335697spell"})
 
-local specWarnPowerSwing			= mod:NewSpecialWarningSpell(335497, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnMassiveCharge			= mod:NewSpecialWarningDodge(335748, nil, nil, nil, 1, 2, nil, nil, "chargemove")
-local specWarnQuakingShockwave		= mod:NewSpecialWarningDodge(335599, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnPowerSwing			= mod:Warning({type = "spell", spellId = 335497, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn335497spell"})
+local warnMassiveCharge			= mod:Warning({type = "dodge", spellId = 335748, color = 1, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn335748dodge"})
+local warnQuakingShockwave		= mod:Warning({type = "dodge", spellId = 335599, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn335599dodge"})
 
 local timerPowerSwingCD				= mod:NewCDTimer(12.1, 335497, nil, nil, nil, 3)--12.1-15.7
 --local timerMassiveChargeCD		= mod:NewCDTimer(30, 335748, nil, nil, nil, 3)
@@ -40,18 +42,18 @@ local timerPowerSwingCD				= mod:NewCDTimer(12.1, 335497, nil, nil, nil, 3)--12.
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 335497 then
-		specWarnPowerSwing:Show()
-		specWarnPowerSwing:Play("carefly")
+		warnPowerSwing:Show()
+		warnPowerSwing:Play("carefly")
 		timerPowerSwingCD:Start()
 	elseif spellId == 335748 then
-		specWarnMassiveCharge:Show()
-		specWarnMassiveCharge:Play("chargemove")
+		warnMassiveCharge:Show()
+		warnMassiveCharge:Play("chargemove")
 --		timerMassiveChargeCD:Start()
 	elseif spellId == 335697 then
 		warnShieldingCharging:Show()
 	elseif spellId == 335599 then
-		specWarnQuakingShockwave:Show()
-		specWarnQuakingShockwave:Play("watchstep")
+		warnQuakingShockwave:Show()
+		warnQuakingShockwave:Play("watchstep")
 	end
 end
 

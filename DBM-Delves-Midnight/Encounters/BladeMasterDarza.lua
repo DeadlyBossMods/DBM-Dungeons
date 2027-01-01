@@ -18,8 +18,8 @@ mod:RegisterSafeEventsInCombat(
 --NOTE: This boss doesn't have boss1 unit ID so it will break if either condition is true:
 --1. You have a target that isn't the boss
 --2. You do not target the boss during any cast
-local specWarnShadeCleave		= mod:NewSpecialWarningDodgeCount(1267227, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnBaskInTwilight	= mod:NewSpecialWarningDodgeCount(1268950, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnShadeCleave		= mod:Warning({type = "dodgecount", spellId = 1267227, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1267227dodgecount"})
+local warnBaskInTwilight	= mod:Warning({type = "dodgecount", spellId = 1268950, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1268950dodgecount"})
 
 local timerShadeCleaveCD		= mod:NewCDCountTimer(17, 1267227, nil, nil, nil, 3)
 local timerBaskInTwilightCD		= mod:NewCDCountTimer(42.4, 1268950, nil, nil, nil, 1)
@@ -42,13 +42,13 @@ function mod:UNIT_SPELLCAST_START()
 	self.vb.channelCount = self.vb.channelCount + 1
 	if self.vb.channelCount % 4 == 0 then--Bask in Twilight
 		self.vb.baskCount = self.vb.baskCount + 1
-		specWarnBaskInTwilight:Show(self.vb.baskCount)
-		specWarnBaskInTwilight:Play("watchstep")
+		warnBaskInTwilight:Show(self.vb.baskCount)
+		warnBaskInTwilight:Play("watchstep")
 		timerBaskInTwilightCD:Start(33.8, self.vb.baskCount+1)
 	else--Shade Cleave
 		self.vb.shadeCount = self.vb.shadeCount + 1
-		specWarnShadeCleave:Show(self.vb.shadeCount)
-		specWarnShadeCleave:Play("frontal")
+		warnShadeCleave:Show(self.vb.shadeCount)
+		warnShadeCleave:Play("frontal")
 		timerShadeCleaveCD:Start(10.9, self.vb.shadeCount+1)
 	end
 end

@@ -22,27 +22,27 @@ else
 	--TODO, verify echoing thrust actually targets only tank, and that it can be side stepped
 	--TODO, more trash warnings? this is all that was in guide
 	--General
-	local warnZralisEssence						= mod:NewTargetNoFilterAnnounce(324089, 1)
-	local warnShiningRadiance					= mod:NewTargetNoFilterAnnounce(324086, 1)
-	local warnDreadBindings						= mod:NewFadesAnnounce(326827, 1)
+	local warnZralisEssence						= mod:Warning({type = "target", spellId = 324089, color = 0, noFilter = true, legacyOption = "announce324089target"})
+	local warnShiningRadiance					= mod:Warning({type = "target", spellId = 324086, color = 0, noFilter = true, legacyOption = "announce324086target"})
+	local warnDreadBindings						= mod:Warning({type = "fades", spellId = 326827, color = 0, legacyOption = "announce326827fades"})
 
 	--General
-	--local specWarnGTFO						= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+	--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 	--Notable Kryxis Trash
-	local specWarnSanctifiedMists				= mod:NewSpecialWarningMove(334673, "Tank", nil, nil, 1, 10, nil, nil, "mobout")
-	local specWarnEchoingThrust					= mod:NewSpecialWarningDodge(320991, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
+	local warnSanctifiedMists				= mod:Warning({type = "move", spellId = 334673, color = 1, special = true, optionDefault = "Tank", voiceVersion = 10, voice = "mobout", legacyOption = "SpecWarn334673move"})
+	local warnEchoingThrust					= mod:Warning({type = "dodge", spellId = 320991, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn320991dodge"})
 	--Notable Grand Proctor Berylli
-	local specWarnCurseofSuppression			= mod:NewSpecialWarningInterrupt(326836, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnCurseofSuppressionDispel		= mod:NewSpecialWarningDispel(326836, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnWrackSoul						= mod:NewSpecialWarningInterrupt(321038, false, nil, 2, 1, 2, nil, nil, "kickcast")
-	local specWarnWrackSoulDispel				= mod:NewSpecialWarningDispel(321038, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+	local warnCurseofSuppression			= mod:Warning({type = "interrupt", spellId = 326836, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn326836interrupt"})
+	local warnCurseofSuppressionDispel		= mod:Warning({type = "dispel", spellId = 326836, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn326836dispel"})
+	local warnWrackSoul						= mod:Warning({type = "interrupt", spellId = 321038, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn321038interrupt2"})
+	local warnWrackSoulDispel				= mod:Warning({type = "dispel", spellId = 321038, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn321038dispel"})
 	--Notable General Kaal Trash
-	local specWarnGloomSquall					= mod:NewSpecialWarningMoveTo(324103, nil, nil, nil, 3, 2, nil, nil, "findshelter")--Boss version, trash version is 322903
+	local warnGloomSquall					= mod:Warning({type = "moveto", spellId = 324103, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn324103moveto"})--Boss version, trash version is 322903
 	local yellShiningRadiance					= mod:NewYell(324086, nil, nil, nil, "YELL")
 	--Unknown, user request
-	local specWarnDreadBindings					= mod:NewSpecialWarningRun(326827, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnCraggyFracture				= mod:NewSpecialWarningDodge(328170, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnVolatileTrap					= mod:NewSpecialWarningDodge(334558, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	local warnDreadBindingsRun					= mod:Warning({type = "run", spellId = 326827, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn326827run"})
+	local warnCraggyFracture				= mod:Warning({type = "dodge", spellId = 328170, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn328170dodge"})
+	local warnVolatileTrap					= mod:Warning({type = "dodge", spellId = 334558, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn334558dodge"})
 
 	--local timerShiningRadiance					= mod:NewCDTimer(35, 324086, nil, nil, nil, 5)
 
@@ -54,23 +54,23 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 320991 and self:AntiSpam(3, 2) then
-			specWarnEchoingThrust:Show()
-			specWarnEchoingThrust:Play("shockwave")
+			warnEchoingThrust:Show()
+			warnEchoingThrust:Play("shockwave")
 		elseif spellId == 326836 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCurseofSuppression:Show(args.sourceName)
-			specWarnCurseofSuppression:Play("kickcast")
+			warnCurseofSuppression:Show(args.sourceName)
+			warnCurseofSuppression:Play("kickcast")
 		elseif spellId == 321038 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWrackSoul:Show(args.sourceName)
-			specWarnWrackSoul:Play("kickcast")
+			warnWrackSoul:Show(args.sourceName)
+			warnWrackSoul:Play("kickcast")
 		elseif spellId == 324103 then
-			specWarnGloomSquall:Show(shelter)
-			specWarnGloomSquall:Play("findshelter")
+			warnGloomSquall:Show(shelter)
+			warnGloomSquall:Play("findshelter")
 		elseif spellId == 326827 then
-			specWarnDreadBindings:Show()
-			specWarnDreadBindings:Play("justrun")
+			warnDreadBindingsRun:Show()
+			warnDreadBindingsRun:Play("justrun")
 		elseif spellId == 328170 and self:AntiSpam(3, 2) then
-			specWarnCraggyFracture:Show()
-			specWarnCraggyFracture:Play("watchstep")
+			warnCraggyFracture:Show()
+			warnCraggyFracture:Play("watchstep")
 		end
 	end
 
@@ -85,8 +85,8 @@ else
 			end
 		elseif spellId == 334558 and self:AntiSpam(3, 2) then
 			--Using success because it can be interrupted, so we don't want to warn to dodge it unless it's NOT interupted
-			specWarnVolatileTrap:Show()
-			specWarnVolatileTrap:Play("watchstep")
+			warnVolatileTrap:Show()
+			warnVolatileTrap:Play("watchstep")
 		end
 	end
 
@@ -94,14 +94,14 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 334673 and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-			specWarnSanctifiedMists:Show()
-			specWarnSanctifiedMists:Play("mobout")
+			warnSanctifiedMists:Show()
+			warnSanctifiedMists:Play("mobout")
 		elseif spellId == 326836 and args:IsDestTypePlayer() and self:CheckDispelFilter("curse") and self:AntiSpam(3, 5) then
-			specWarnCurseofSuppressionDispel:Show(args.destName)
-			specWarnCurseofSuppressionDispel:Play("helpdispel")
+			warnCurseofSuppressionDispel:Show(args.destName)
+			warnCurseofSuppressionDispel:Play("helpdispel")
 		elseif spellId == 321038 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-			specWarnWrackSoulDispel:Show(args.destName)
-			specWarnWrackSoulDispel:Play("helpdispel")
+			warnWrackSoulDispel:Show(args.destName)
+			warnWrackSoulDispel:Play("helpdispel")
 		elseif spellId == 324089 then
 			warnZralisEssence:Show(args.destName)
 		end

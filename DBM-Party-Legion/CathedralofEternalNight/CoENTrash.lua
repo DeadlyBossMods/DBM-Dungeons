@@ -15,20 +15,22 @@ mod:RegisterEvents(
 )
 
 --TODO, Interrupt warning for Shadow Wall 241937?
-local warnFelStrike				= mod:NewTargetAnnounce(236737, 3)
+--Regular Warnings
+local warnFelStrike				= mod:Warning({type = "target", spellId = 236737, color = 2, legacyOption = "announce236737target"})
 
-local specWarnFelStrike			= mod:NewSpecialWarningDodge(236737, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnFelStrikeDodge			= mod:Warning({type = "dodge", spellId = 236737, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn236737dodge"})
 local yellFelStrike				= mod:NewYell(236737)
-local specWarnAlluringAroma		= mod:NewSpecialWarningInterrupt(237391, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDemonicMending	= mod:NewSpecialWarningInterrupt(238543, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDreadScream		= mod:NewSpecialWarningInterrupt(242724, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBlindingGlare		= mod:NewSpecialWarningSpell(239232, nil, nil, nil, 1, 2, nil, nil, "turnaway")
-local specWarnLumberingCrash	= mod:NewSpecialWarningRun(242760, "Melee", nil, nil, 4, 2, nil, nil, "runout")
-local specWarnShadowWave		= mod:NewSpecialWarningDodge(238653, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnChokingVines		= mod:NewSpecialWarningRun(238688, nil, nil, nil, 4, 2, nil, nil, "runout")
-local specWarnTomeSilence		= mod:NewSpecialWarningSwitch(239161, "-Healer", nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnFelblazeOrb		= mod:NewSpecialWarningDodge(239320, nil, nil, nil, 1, 2, nil, nil, "watchorb")
-local specWarnVenomStorm		= mod:NewSpecialWarningDodge(239266, nil, nil, nil, 1, 2, nil, nil, "shockwave")
+local warnAlluringAroma		= mod:Warning({type = "interrupt", spellId = 237391, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn237391interrupt"})
+local warnDemonicMending	= mod:Warning({type = "interrupt", spellId = 238543, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn238543interrupt"})
+local warnDreadScream		= mod:Warning({type = "interrupt", spellId = 242724, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn242724interrupt"})
+local warnBlindingGlare		= mod:Warning({type = "spell", spellId = 239232, color = 1, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn239232spell"})
+local warnLumberingCrash	= mod:Warning({type = "run", spellId = 242760, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn242760run"})
+local warnShadowWave		= mod:Warning({type = "dodge", spellId = 238653, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn238653dodge"})
+local warnChokingVines		= mod:Warning({type = "run", spellId = 238688, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn238688run"})
+local warnTomeSilence		= mod:Warning({type = "switch", spellId = 239161, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn239161switch"})
+local warnFelblazeOrb		= mod:Warning({type = "dodge", spellId = 239320, color = 1, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn239320dodge"})
+local warnVenomStorm		= mod:Warning({type = "dodge", spellId = 239266, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn239266dodge"})
 
 function mod:FelStrikeTarget(targetname, uId)
 	if not targetname then
@@ -37,8 +39,8 @@ function mod:FelStrikeTarget(targetname, uId)
 	end
 	if self:AntiSpam(2, targetname) then--In case two enemies target same target
 		if targetname == UnitName("player") then
-			specWarnFelStrike:Show()
-			specWarnFelStrike:Play("watchstep")
+			warnFelStrikeDodge:Show()
+			warnFelStrikeDodge:Play("watchstep")
 			yellFelStrike:Yell()
 		else
 			warnFelStrike:CombinedShow(0.5, targetname)
@@ -52,26 +54,26 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 236737 then
 		self:BossTargetScanner(args.sourceGUID, "FelStrikeTarget", 0.1, 9)
 	elseif spellId == 239232 then
-		specWarnBlindingGlare:Show()
-		specWarnBlindingGlare:Play("turnaway")
+		warnBlindingGlare:Show()
+		warnBlindingGlare:Play("turnaway")
 	elseif spellId == 237391 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnAlluringAroma:Show(args.sourceName)
-		specWarnAlluringAroma:Play("kickcast")
+		warnAlluringAroma:Show(args.sourceName)
+		warnAlluringAroma:Play("kickcast")
 	elseif spellId == 238543 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDemonicMending:Show(args.sourceName)
-		specWarnDemonicMending:Play("kickcast")
+		warnDemonicMending:Show(args.sourceName)
+		warnDemonicMending:Play("kickcast")
 	elseif spellId == 242724 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDreadScream:Show(args.sourceName)
-		specWarnDreadScream:Play("kickcast")
+		warnDreadScream:Show(args.sourceName)
+		warnDreadScream:Play("kickcast")
 	elseif spellId == 242760 then
-		specWarnLumberingCrash:Show()
-		specWarnLumberingCrash:Play("runout")
+		warnLumberingCrash:Show()
+		warnLumberingCrash:Play("runout")
 	elseif spellId == 239320 then
-		specWarnFelblazeOrb:Show()
-		specWarnFelblazeOrb:Play("watchorb")
+		warnFelblazeOrb:Show()
+		warnFelblazeOrb:Play("watchorb")
 	elseif spellId == 239266 then
-		specWarnVenomStorm:Show()
-		specWarnVenomStorm:Play("shockwave")
+		warnVenomStorm:Show()
+		warnVenomStorm:Play("shockwave")
 	end
 end
 
@@ -79,11 +81,11 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 238688 and args:IsPlayer() then
-		specWarnChokingVines:Show()
-		specWarnChokingVines:Play("runout")
+		warnChokingVines:Show()
+		warnChokingVines:Play("runout")
 	elseif spellId == 239161 and self:AntiSpam(4, 1) then
-		specWarnTomeSilence:Show()
-		specWarnTomeSilence:Play("targetchange")
+		warnTomeSilence:Show()
+		warnTomeSilence:Play("targetchange")
 	end
 end
 
@@ -95,7 +97,7 @@ end
 
 function mod:OnSync(msg)
 	if msg == "ShadowWave" then
-		specWarnShadowWave:Show()
-		specWarnShadowWave:Play("shockwave")
+		warnShadowWave:Show()
+		warnShadowWave:Play("shockwave")
 	end
 end

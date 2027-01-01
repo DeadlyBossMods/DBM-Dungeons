@@ -31,18 +31,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
 --Phases
-local warnSoulShackle					= mod:NewTargetNoFilterAnnounce(321005, 3)
-local warnDromansWrath					= mod:NewTargetNoFilterAnnounce(323059, 1)
+local warnSoulShackle					= mod:Warning({type = "target", spellId = 321005, color = 2, noFilter = true, legacyOption = "announce321005target"})
+local warnDromansWrath					= mod:Warning({type = "target", spellId = 323059, color = 0, noFilter = true, legacyOption = "announce323059target"})
 
 --Boss
-local specWarnSpiritBolt				= mod:NewSpecialWarningInterrupt(323057, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnEmbraceDarkness			= mod:NewSpecialWarningSpell(323149, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnRepulsiveVisage			= mod:NewSpecialWarningSpell(328756, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
+local warnSpiritBolt				= mod:Warning({type = "interrupt", spellId = 323057, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn323057interrupt"})
+local warnEmbraceDarkness			= mod:Warning({type = "spell", spellId = 323149, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn323149spell"})
+local warnRepulsiveVisage			= mod:Warning({type = "spell", spellId = 328756, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn328756spell"})
 --Droman Oulfarran
-local specWarnBewilderingPollen			= mod:NewSpecialWarningDodgeCount(323137, "Tank", nil, nil, 1, 15, nil, nil, "frontal")
-local specWarnBewilderingPollenDispel	= mod:NewSpecialWarningDispel(323137, false, nil, 2, 1, 2, nil, nil, "helpdispel")--Off by default
-local specWarnTearsoftheForrest			= mod:NewSpecialWarningDodge(323177, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(323250, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnBewilderingPollen			= mod:Warning({type = "dodgecount", spellId = 323137, color = 1, special = true, optionDefault = "Tank", voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn323137dodgecount"})
+local warnBewilderingPollenDispel	= mod:Warning({type = "dispel", spellId = 323137, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn323137dispel2"})--Off by default
+local warnTearsoftheForrest			= mod:Warning({type = "dodge", spellId = 323177, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn323177dodge"})
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 323250, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn323250gtfo"})
 
 --Phases
 --local timerEmbraceDarknessCD			= mod:NewCDTimer(66.7, 323149, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
@@ -72,25 +72,25 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 323057 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSpiritBolt:Show(args.sourceName)
-			specWarnSpiritBolt:Play("kickcast")
+			warnSpiritBolt:Show(args.sourceName)
+			warnSpiritBolt:Play("kickcast")
 		end
 	elseif spellId == 323149 then
-		specWarnEmbraceDarkness:Show()
-		specWarnEmbraceDarkness:Play("aesoon")
+		warnEmbraceDarkness:Show()
+		warnEmbraceDarkness:Play("aesoon")
 	elseif spellId == 323137 then
 		self.vb.pollenCount = self.vb.pollenCount + 1
-		specWarnBewilderingPollen:Show(self.vb.pollenCount)
-		specWarnBewilderingPollen:Play("frontal")
+		warnBewilderingPollen:Show(self.vb.pollenCount)
+		warnBewilderingPollen:Play("frontal")
 		timerBewilderingPollenCD:Start(nil, self.vb.pollenCount+1)
 	elseif spellId == 328756 then
-		specWarnRepulsiveVisage:Show()
-		specWarnRepulsiveVisage:Play("fearsoon")
+		warnRepulsiveVisage:Show()
+		warnRepulsiveVisage:Play("fearsoon")
 		--timerRepulsiveVisageCD:Start()
 	elseif spellId == 323138 then--Forced Compliance
 		self.vb.tearsCount = self.vb.tearsCount + 1
-		specWarnTearsoftheForrest:Schedule(1, self.vb.tearsCount)
-		specWarnTearsoftheForrest:ScheduleVoice(1, "watchstep")
+		warnTearsoftheForrest:Schedule(1, self.vb.tearsCount)
+		warnTearsoftheForrest:ScheduleVoice(1, "watchstep")
 		timerTearsoftheForestCD:Start(nil, self.vb.tearsCount+1)
 	end
 end
@@ -127,8 +127,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerBewilderingPollenCD:Stop()
 		timerTearsoftheForestCD:Stop()
 	elseif spellId == 323137 and self:CheckDispelFilter("magic") then
-		specWarnBewilderingPollenDispel:CombinedShow(0.3, args.destName)
-		specWarnBewilderingPollenDispel:ScheduleVoice(0.3, "helpdispel")
+		warnBewilderingPollenDispel:CombinedShow(0.3, args.destName)
+		warnBewilderingPollenDispel:ScheduleVoice(0.3, "helpdispel")
 	end
 end
 
@@ -148,8 +148,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 323250 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

@@ -18,8 +18,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 76242 76188"
 )
 
-local warnTransformation	= mod:NewSpellAnnounce(76200, 3)
-local warnCorrupion			= mod:NewTargetNoFilterAnnounce(76188, 2, nil, "Healer", 2)
+local warnTransformation	= mod:Warning({type = "spell", spellId = 76200, color = 2, legacyOption = "announce76200spell"})
+local warnCorrupion			= mod:Warning({type = "target", spellId = 76188, color = 1, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce76188target2"})
 
 local timerCorruption		= mod:NewTargetTimer(12, 76188, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerVeil				= mod:NewTargetTimer(4, 76189, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON)

@@ -28,15 +28,17 @@ mod:RegisterEventsInCombat(
 --]]
 --Stage One: A Chance at Redemption
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25745))
-local warnPowerLoverload						= mod:NewTargetAnnounce(389179, 3)
+--Regular Warnings
+local warnPowerLoverload						= mod:Warning({type = "target", spellId = 389179, color = 2, legacyOption = "announce389179target"})
 
-local specWarnPowerOverload						= mod:NewSpecialWarningMoveAway(389179, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnPowerOverload						= mod:Warning({type = "moveaway", spellId = 389179, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn389179moveaway"})
 local yellPowerOverload							= mod:NewYell(389179)
 local yellPowerOverloadFades					= mod:NewShortFadesYell(389179)
-local specWarnSparkVolley						= mod:NewSpecialWarningDodge(384351, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnStaticSurge						= mod:NewSpecialWarningCount(384014, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(389181, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnTitanticFist						= mod:NewSpecialWarningDodge(384524, nil, nil, nil, 1, 2, nil, nil, "shockwave")
+local warnSparkVolley						= mod:Warning({type = "dodge", spellId = 384351, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn384351dodge"})
+local warnStaticSurge						= mod:Warning({type = "count", spellId = 384014, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn384014count"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 389181, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn389181gtfo"})
+local warnTitanticFist						= mod:Warning({type = "dodge", spellId = 384524, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn384524dodge"})
 
 local timerPowerOverloadCD						= mod:NewCDTimer(27.5, 389179, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerSparkVolleyCD						= mod:NewCDTimer(31.6, 384351, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -44,10 +46,10 @@ local timerStaticSurgeCD						= mod:NewCDCountTimer(27.5, 384014, nil, nil, nil,
 local timerTitanicFistCD						= mod:NewCDTimer(16.9, 384524, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 --Stage Two: Watcher's Last Stand
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25744))
-local warnAblativeBarrier						= mod:NewSpellAnnounce(383840, 2)
-local warnAblativeBarrierOver					= mod:NewEndAnnounce(383840, 1)
-local warnNullifyingPulse						= mod:NewCastAnnounce(389446, 4)
-local warnPurifyingBlast						= mod:NewTargetNoFilterAnnounce(389443, 3, nil, false)
+local warnAblativeBarrier						= mod:Warning({type = "spell", spellId = 383840, color = 1, legacyOption = "announce383840spell"})
+local warnAblativeBarrierOver					= mod:Warning({type = "ends", spellId = 383840, color = 0, legacyOption = "announce383840ends"})
+local warnNullifyingPulse						= mod:Warning({type = "cast", spellId = 389446, color = 3, legacyOption = "announce389446cast"})
+local warnPurifyingBlast						= mod:Warning({type = "target", spellId = 389443, color = 2, optionDefault = false, noFilter = true, legacyOption = "announce389443target"})
 
 mod.vb.surgeCount = 0
 
@@ -65,19 +67,19 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 389179 then
 		timerPowerOverloadCD:Start()
 	elseif spellId == 384351 then
-		specWarnSparkVolley:Show()
-		specWarnSparkVolley:Play("watchstep")
+		warnSparkVolley:Show()
+		warnSparkVolley:Play("watchstep")
 		timerSparkVolleyCD:Start()
 	elseif spellId == 384014 then
 		self.vb.surgeCount = self.vb.surgeCount + 1
-		specWarnStaticSurge:Show(self.vb.surgeCount)
-		specWarnStaticSurge:Play("aesoon")
+		warnStaticSurge:Show(self.vb.surgeCount)
+		warnStaticSurge:Play("aesoon")
 		timerStaticSurgeCD:Start(nil, self.vb.surgeCount+1)
 	elseif spellId == 384524 then
 		timerTitanicFistCD:Start()
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTitanticFist:Show()
-			specWarnTitanticFist:Play("shockwave")
+			warnTitanticFist:Show()
+			warnTitanticFist:Play("shockwave")
 		end
 	elseif spellId == 389446 and self:AntiSpam(3, 1) then
 		warnNullifyingPulse:Show()
@@ -89,8 +91,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 389179 then
 		warnPowerLoverload:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnPowerOverload:Show()
-			specWarnPowerOverload:Play("runout")
+			warnPowerOverload:Show()
+			warnPowerOverload:Play("runout")
 			yellPowerOverload:Yell()
 			yellPowerOverloadFades:Countdown(spellId)
 		end
@@ -126,8 +128,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 389181 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

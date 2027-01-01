@@ -21,15 +21,17 @@ mod:RegisterEventsInCombat(
 
 --TODO, it might be time to build an interrupt table ("hasInterrupt") for better option defaults for spammy interrupt warnings.
 --Force bomb might be more consistent now, need more logs, last log was 35
-local warnTimeLock					= mod:NewTargetAnnounce(203957, 4)
-local warnUnstableMana				= mod:NewTargetAnnounce(203176, 2)
+--Regular Warnings
+local warnTimeLock					= mod:Warning({type = "target", spellId = 203957, color = 3, legacyOption = "announce203957target"})
+local warnUnstableMana				= mod:Warning({type = "target", spellId = 203176, color = 1, legacyOption = "announce203176target"})
 
-local specWarnTimeSplit				= mod:NewSpecialWarningMove(203833, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnForceBomb				= mod:NewSpecialWarningSpell(202974, nil, nil, nil, 2, 12, nil, nil, "forcenovacoming")
-local specWarnBlast					= mod:NewSpecialWarningInterruptCount(203176, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kick2r")
-local specWarnBlastStacks			= mod:NewSpecialWarningDispel(203176, "MagicDispeller", nil, nil, nil, nil, nil, nil, "dispelboss")
-local specWarnTimeLock				= mod:NewSpecialWarningInterrupt(203957, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnUnstableMana			= mod:NewSpecialWarningMove(203176, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnTimeSplit				= mod:Warning({type = "move", spellId = 203833, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn203833move"})
+local warnForceBomb				= mod:Warning({type = "spell", spellId = 202974, color = 2, special = true, voiceVersion = 12, voice = "forcenovacoming", legacyOption = "SpecWarn202974spell"})
+local warnBlast					= mod:Warning({type = "interruptcount", spellId = 203176, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn203176interruptcount2"})
+local warnBlastStacks			= mod:Warning({type = "dispel", spellId = 203176, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn203176dispel"})
+local warnTimeLockInterrupt				= mod:Warning({type = "interrupt", spellId = 203957, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn203957interrupt2"})
+local warnUnstableManaMove			= mod:Warning({type = "move", spellId = 203176, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn203176move"})
 
 local timerForceBombD				= mod:NewCDTimer(31.8, 202974, nil, nil, nil, 2)
 local timerEvent					= mod:NewBuffFadesTimer(124, 203914, nil, nil, nil, 6, nil, nil, nil, 1, 10)
@@ -44,8 +46,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 202974 then
-		specWarnForceBomb:Show()
-		specWarnForceBomb:Play("forcenovacoming")
+		warnForceBomb:Show()
+		warnForceBomb:Play("forcenovacoming")
 		timerForceBombD:Start()
 	elseif spellId == 203882 then
 		timerForceBombD:Cancel()
@@ -54,16 +56,16 @@ function mod:SPELL_CAST_START(args)
 		if self.vb.interruptCount == 3 then self.vb.interruptCount = 0 end
 		self.vb.interruptCount = self.vb.interruptCount + 1
 		local kickCount = self.vb.interruptCount
-		specWarnBlast:Show(args.sourceName, kickCount)
+		warnBlast:Show(args.sourceName, kickCount)
 		--Takes 3 to block all casts, it only takes 2 in a row to break his stacks though.
 		--3 count still makes sense for 2 though because you know which cast to skip to maintain order. Kick 1-2, skip 3, easy
 		--A group with only one interruptor won't be able to prevent his stacks and need to use dispels on boss instead
 		if kickCount == 1 then
-			specWarnBlast:Play("kick1r")
+			warnBlast:Play("kick1r")
 		elseif kickCount == 2 then
-			specWarnBlast:Play("kick2r")
+			warnBlast:Play("kick2r")
 		elseif kickCount == 3 then
-			specWarnBlast:Play("kick3r")
+			warnBlast:Play("kick3r")
 		end
 	end
 end
@@ -75,14 +77,14 @@ function mod:SPELL_AURA_APPLIED(args)
 		--So combined show and anti spam measures used.
 		warnTimeLock:CombinedShow(0.5, args.destName)
 		if self:AntiSpam(3, 2) then
-			specWarnTimeLock:Show(args.sourceName)
-			specWarnTimeLock:Play("kickcast")
+			warnTimeLockInterrupt:Show(args.sourceName)
+			warnTimeLockInterrupt:Play("kickcast")
 		end
 	elseif spellId == 220871 then
 		if args:IsPlayer() then
-			specWarnUnstableMana:Show()
-			specWarnUnstableMana:Play("runout")
-			specWarnUnstableMana:ScheduleVoice(1, "keepmove")
+			warnUnstableManaMove:Show()
+			warnUnstableManaMove:Play("runout")
+			warnUnstableManaMove:ScheduleVoice(1, "keepmove")
 		else
 			warnUnstableMana:Show(args.destName)
 		end
@@ -93,16 +95,16 @@ function mod:SPELL_AURA_APPLIED_DOSE(args)
 	local spellId = args.spellId
 	if spellId == 203176 then
 		if args.amount >= 5 then
-			specWarnBlastStacks:Show(args.destName)
-			specWarnBlastStacks:Play("dispelboss")
+			warnBlastStacks:Show(args.destName)
+			warnBlastStacks:Play("dispelboss")
 		end
 	end
 end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 203833 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnTimeSplit:Show()
-		specWarnTimeSplit:Play("runaway")
+		warnTimeSplit:Show()
+		warnTimeSplit:Play("runaway")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

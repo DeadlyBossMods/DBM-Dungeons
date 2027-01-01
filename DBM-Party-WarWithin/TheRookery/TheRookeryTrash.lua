@@ -28,28 +28,30 @@ mod:RegisterEvents(
 --]]
 --TODO, add Oblivion Wave frontal on tank
 --TODO, void shell gone?
-local warnInstability						= mod:NewSpellAnnounce(443854, 2)
-local warnEntropyShield						= mod:NewCastAnnounce(450628, 3)
-local warnEnergizedBarrage 					= mod:NewCastAnnounce(427616, 3, nil, nil, "Tank")--Only warn tank by default since tank should aim it away from anyone else
---local warnVoidShell						= mod:NewCastAnnounce(430754, 3, nil, nil, nil, nil, nil, 3)
-local warnAttractingShadows					= mod:NewCastAnnounce(430812, 3, nil, nil, nil, nil, nil, 12)
-local warnVoidExtraction					= mod:NewCastAnnounce(472764, 3)
+local warnInstability						= mod:Warning({type = "spell", spellId = 443854, color = 1, legacyOption = "announce443854spell"})
+local warnEntropyShield						= mod:Warning({type = "cast", spellId = 450628, color = 2, legacyOption = "announce450628cast"})
+local warnEnergizedBarrage 					= mod:Warning({type = "cast", spellId = 427616, color = 2, optionDefault = "Tank", legacyOption = "announce427616cast"})--Only warn tank by default since tank should aim it away from anyone else
+--local warnVoidShell						= mod:Warning({type = "cast", spellId = 430754, color = 2, voiceVersion = 3, legacyOption = "announce430754cast"})
+--Regular Warnings
+local warnAttractingShadows					= mod:Warning({type = "cast", spellId = 430812, color = 2, voiceVersion = 12, legacyOption = "announce430812cast"})
+local warnVoidExtraction					= mod:Warning({type = "cast", spellId = 472764, color = 2, legacyOption = "announce472764cast"})
 
-local specWarnLocalizedStorm				= mod:NewSpecialWarningSpell(427404, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Maybe change to Break LOS alert, needs more testing
-local specWarnBoundingVoid					= mod:NewSpecialWarningDodge(426893, nil, nil, nil, 2, 2, nil, nil, "watchorb")
---local specWarnThunderstrike					= mod:NewSpecialWarningDodge(430013, nil, nil, nil, 2, 2)
-local specWarnWildLightning					= mod:NewSpecialWarningDodge(474018, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnUmbralWave					= mod:NewSpecialWarningDodge(1214546, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnUnleashedDarkness				= mod:NewSpecialWarningDodge(1214628, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnSeepingCorruption				= mod:NewSpecialWarningMoveAway(430179, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnLocalizedStorm				= mod:Warning({type = "spell", spellId = 427404, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn427404spell"})--Maybe change to Break LOS alert, needs more testing
+local warnBoundingVoid					= mod:Warning({type = "dodge", spellId = 426893, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn426893dodge"})
+--local warnThunderstrike					= mod:Warning({type = "dodge", spellId = 430013, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn430013dodge"})
+local warnWildLightning					= mod:Warning({type = "dodge", spellId = 474018, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn474018dodge"})
+local warnUmbralWave					= mod:Warning({type = "dodge", spellId = 1214546, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn1214546dodge"})
+local warnUnleashedDarkness				= mod:Warning({type = "dodge", spellId = 1214628, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1214628dodge"})
+local warnSeepingCorruption				= mod:Warning({type = "moveaway", spellId = 430179, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn430179moveaway"})
 local yellSeepingCorruption					= mod:NewShortYell(430179)
-local specWarnVoidCrush						= mod:NewSpecialWarningMoveAway(474031, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnVoidCrush						= mod:Warning({type = "moveaway", spellId = 474031, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn474031moveaway"})
 local yellVoidCrush							= mod:NewShortYell(474031)
-local specWarnSeepingCorruptionDispel		= mod:NewSpecialWarningDispel(430179, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnLightingSurgeDispel			= mod:NewSpecialWarningDispel(427260, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnFeastingVoid					= mod:NewSpecialWarningDispel(1214523, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnLightingSurge					= mod:NewSpecialWarningInterrupt(427260, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnArcingVoid					= mod:NewSpecialWarningInterrupt(430805, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnSeepingCorruptionDispel		= mod:Warning({type = "dispel", spellId = 430179, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn430179dispel"})
+local warnLightingSurgeDispel			= mod:Warning({type = "dispel", spellId = 427260, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn427260dispel"})
+local warnFeastingVoid					= mod:Warning({type = "dispel", spellId = 1214523, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn1214523dispel2"})
+local warnLightingSurge					= mod:Warning({type = "interrupt", spellId = 427260, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427260interrupt"})
+local warnArcingVoid					= mod:Warning({type = "interrupt", spellId = 430805, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn430805interrupt"})
 
 --Almost all timers probably wrong now, but can't use public WCL to fix this since all logs short
 --Also, all of them were moved to success preemtively but if stops actually DO put any of these on CD, then the preemtive move actually broke timer
@@ -78,8 +80,8 @@ function mod:VoidCrushtarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnVoidCrush:Show()
-			specWarnVoidCrush:Play("scatter")
+			warnVoidCrush:Show()
+			warnVoidCrush:Play("scatter")
 		end
 		yellVoidCrush:Yell()
 	end
@@ -92,21 +94,21 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 426893 then
 		timerBoundingVoidCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBoundingVoid:Show()
-			specWarnBoundingVoid:Play("watchorb")
+			warnBoundingVoid:Show()
+			warnBoundingVoid:Play("watchorb")
 		end
 	elseif spellId == 450628 then
 		warnEntropyShield:Show()
 	elseif spellId == 427404 then
 		timerLocalizedStormCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnLocalizedStorm:Show()
-			specWarnLocalizedStorm:Play("aesoon")
+			warnLocalizedStorm:Show()
+			warnLocalizedStorm:Play("aesoon")
 		end
 	--elseif spellId == 430013 then
 	--	if self:AntiSpam(3, 2) then
-	--		specWarnThunderstrike:Show()
-	--		specWarnThunderstrike:Play("chargemove")
+	--		warnThunderstrike:Show()
+	--		warnThunderstrike:Play("chargemove")
 	--	end
 	elseif spellId == 427616 then
 		if self:AntiSpam(3, 5) then
@@ -119,13 +121,13 @@ function mod:SPELL_CAST_START(args)
 	--	end
 	elseif spellId == 430805 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnArcingVoid:Show(args.sourceName)
-			specWarnArcingVoid:Play("kickcast")
+			warnArcingVoid:Show(args.sourceName)
+			warnArcingVoid:Play("kickcast")
 		end
 	elseif spellId == 427260 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnLightingSurge:Show(args.sourceName)
-			specWarnLightingSurge:Play("kickcast")
+			warnLightingSurge:Show(args.sourceName)
+			warnLightingSurge:Play("kickcast")
 		end
 	elseif spellId == 430812 then
 		timerAttractingShadowsCD:Start(nil, args.sourceGUID)
@@ -134,16 +136,16 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 474018 and args:GetSrcCreatureID() == 212786 then--Trash version
 		timerWildLightningCD:Start(20.6, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnWildLightning:Show()
-			specWarnWildLightning:Play("frontal")
+			warnWildLightning:Show()
+			warnWildLightning:Play("frontal")
 		end
 	elseif spellId == 474031 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "VoidCrushtarget", 0.1, 8)
 	elseif spellId == 1214546 then
 		timerUmbralWaveCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnUmbralWave:Show()
-			specWarnUmbralWave:Play("watchorb")
+			warnUmbralWave:Show()
+			warnUmbralWave:Play("watchorb")
 		end
 	elseif spellId == 472764 then
 		timerVoidExtractionCD:Start(nil, args.sourceGUID)
@@ -179,9 +181,9 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerFeastingVoidCD:Start(21, args.sourceGUID)
 	elseif spellId == 1214628 then
 		if self:AntiSpam(4, 2) then
-			specWarnUnleashedDarkness:Show()
-			specWarnUnleashedDarkness:Play("aesoon")
-			specWarnUnleashedDarkness:ScheduleVoice(1.5, "watchstep")
+			warnUnleashedDarkness:Show()
+			warnUnleashedDarkness:Play("aesoon")
+			warnUnleashedDarkness:ScheduleVoice(1.5, "watchstep")
 		end
 		timerUnleashedDarknessCD:Start(18.2, args.sourceGUID)
 		timerUnleashedDarknessCD:Stop(args.sourceGUID)--It's not actually recast, above line is just to trigger debug
@@ -203,24 +205,24 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 430179 then
 		--Always prio dispel over runout, even if on self cause can just dispel self
-		if self.Options.SpecWarn430179dispel and self:CheckDispelFilter("curse") then
-			specWarnSeepingCorruptionDispel:Show(args.destName)
-			specWarnSeepingCorruptionDispel:Play("helpdispel")
+		if (warnSeepingCorruptionDispel.option and self.Options[warnSeepingCorruptionDispel.option]) and self:CheckDispelFilter("curse") then
+			warnSeepingCorruptionDispel:Show(args.destName)
+			warnSeepingCorruptionDispel:Play("helpdispel")
 			--Still do yell
 			if args:IsPlayer() then
 				yellSeepingCorruption:Yell()
 			end
 		elseif args:IsPlayer() then
-			specWarnSeepingCorruption:Show()
-			specWarnSeepingCorruption:Play("runout")
+			warnSeepingCorruption:Show()
+			warnSeepingCorruption:Play("runout")
 			yellSeepingCorruption:Yell()
 		end
 	elseif spellId == 427260 and self:AntiSpam(3, 3) then
-		specWarnLightingSurgeDispel:Show(args.destName)
-		specWarnLightingSurgeDispel:Play("enrage")
+		warnLightingSurgeDispel:Show(args.destName)
+		warnLightingSurgeDispel:Play("enrage")
 	elseif spellId == 1214523 and self:CheckDispelFilter("magic") and args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnFeastingVoid:Show(args.destName)
-		specWarnFeastingVoid:Play("dispelnow")
+		warnFeastingVoid:Show(args.destName)
+		warnFeastingVoid:Play("dispelnow")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

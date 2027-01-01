@@ -16,10 +16,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED_DOSE 75846"
 )
 
-local warnObsidianArmor		= mod:NewSpellAnnounce(75842, 2)
-local warnSuperheated		= mod:NewCountAnnounce(75846, 3)
+--Regular Warnings
+local warnObsidianArmor		= mod:Warning({type = "spell", spellId = 75842, color = 1, legacyOption = "announce75842spell"})
+local warnSuperheated		= mod:Warning({type = "count", spellId = 75846, color = 2, legacyOption = "announce75846count"})
 
-local specWarnSuperheated	= mod:NewSpecialWarningStack(75846, "Tank", 5, nil, nil, 1, 6, nil, nil, "stackhigh")
+--Special Warnings
+local warnSuperheatedStack	= mod:Warning({type = "stackyou", spellId = 75846, color = 1, special = true, optionDefault = "Tank", stacks = 5, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn75846stack"})
 
 local timerSuperheated		= mod:NewTimer(17, "TimerSuperheated", 75846, nil, nil, 5)
 
@@ -35,8 +37,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		if self:AntiSpam(3) then
 			warnSuperheated:Show(args.amount or 1)
 			if args.amount and args.amount >= 5 then
-				specWarnSuperheated:Show(args.amount)
-				specWarnSuperheated:Play("stackhigh")
+				warnSuperheatedStack:Show(args.amount)
+				warnSuperheatedStack:Play("stackhigh")
 			end
 		end
 	end

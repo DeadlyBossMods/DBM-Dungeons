@@ -22,10 +22,12 @@ else
 		"SPELL_AURA_APPLIED 8040"
 	)
 
-	local warningDruidSlumber			= mod:NewTargetNoFilterAnnounce(8040, 2)
-	local warningHealingTouch			= mod:NewCastAnnounce(23381, 2)
+	--Regular Warnings
+	local warningDruidSlumber			= mod:Warning({type = "target", spellId = 8040, color = 1, noFilter = true, legacyOption = "announce8040target"})
+	local warningHealingTouch			= mod:Warning({type = "cast", spellId = 23381, color = 1, legacyOption = "announce23381cast"})
 
-	local specWarnDruidsSlumber			= mod:NewSpecialWarningInterrupt(8040, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnDruidsSlumber			= mod:Warning({type = "interrupt", spellId = 8040, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn8040interrupt"})
 
 	local timerDruidsSlumberCD			= mod:NewAITimer(180, 8040, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.MAGIC_ICON)
 	local timerHealingTouchCD			= mod:NewAITimer(180, 23381, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -39,8 +41,8 @@ else
 		if args:IsSpell(8040) and args:IsSrcTypeHostile() then
 			timerDruidsSlumberCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDruidsSlumber:Show(args.sourceName)
-				specWarnDruidsSlumber:Play("kickcast")
+				warnDruidsSlumber:Show(args.sourceName)
+				warnDruidsSlumber:Play("kickcast")
 			end
 		elseif args:IsSpell(23381) and args:IsSrcTypeHostile() then
 			warningHealingTouch:Show()

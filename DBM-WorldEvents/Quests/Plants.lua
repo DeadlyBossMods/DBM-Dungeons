@@ -13,13 +13,15 @@ mod.noStatistics = true
 
 --Note, mod writen and tested in ENdless mode only. The actual quests are unverified
 --Endless mode is only unlockable via unofficial means.
-local warnZombie				= mod:NewSpellAnnounce(91739, 2, nil, false)--Likely Spammy
-local warnGhoul					= mod:NewSpellAnnounce(91834, 2, nil, false)--Possibly Spammy
-local warnAberration			= mod:NewSpellAnnounce(92228, 3)
-local warnAbomination			= mod:NewSpellAnnounce(92606, 4)
-local warnTotalAdds				= mod:NewAnnounce("warnTotalAdds", 2)
+--Regular Warnings
+local warnZombie				= mod:Warning({type = "spell", spellId = 91739, color = 1, optionDefault = false, legacyOption = "announce91739spell"})--Likely Spammy
+local warnGhoul					= mod:Warning({type = "spell", spellId = 91834, color = 1, optionDefault = false, legacyOption = "announce91834spell"})--Possibly Spammy
+local warnAberration			= mod:Warning({type = "spell", spellId = 92228, color = 2, legacyOption = "announce92228spell"})
+local warnAbomination			= mod:Warning({type = "spell", spellId = 92606, color = 3, legacyOption = "announce92606spell"})
+local warnTotalAdds				= mod:Warning({type = "text", text = "warnTotalAdds", color = 1})
 
-local specWarnWave				= mod:NewSpecialWarning("specWarnWave", nil, nil, nil, 2, 2, nil, nil, nil, nil, "mobsoon")
+--Special Warnings
+local warnWave					= mod:Warning({type = "text", text = "specWarnWave", color = 2, special = true, voiceVersion = 2, voice = "mobsoon"})
 
 local wave = 0
 local addCount = 0
@@ -48,7 +50,7 @@ function mod:RAID_BOSS_WHISPER(msg)
 		wave = wave + 1
 		warnTotalAdds:Show(addCount)
 		addCount = 0
-		specWarnWave:Show()
-		specWarnWave:Play("mobsoon")
+		warnWave:Show()
+		warnWave:Play("mobsoon")
 	end
 end

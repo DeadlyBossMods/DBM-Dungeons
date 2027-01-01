@@ -15,12 +15,14 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1253998, DBM_COMMON_L.ADD)--Cast Down -> Add
 
-	local warnScorchingRay			= mod:NewCountAnnounce(1253538, 2)
-	local warnLensFlare				= mod:NewCountAnnounce(1253531, 2)
-	local warnCastDown				= mod:NewBlizzTargetAnnounce(1253998, 4)
+	--Regular Warnings
+	local warnScorchingRay			= mod:Warning({type = "count", spellId = 1253538, color = 1, legacyOption = "announce1253538count"})
+	local warnLensFlare				= mod:Warning({type = "count", spellId = 1253531, color = 1, legacyOption = "announce1253531count"})
+	local warnCastDown				= mod:Warning({type = "blizztarget", spellId = 1253998, color = 3, noFilter = true, legacyOption = "announce1253998blizztarget"})
 
-	local specWarnCastDown			= mod:NewSpecialWarningCount(1253998, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-	local specWarnSolarBlast		= mod:NewSpecialWarningInterruptCount(154396, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnCastDownCount			= mod:Warning({type = "count", spellId = 1253998, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1253998count"})
+	local warnSolarBlast		= mod:Warning({type = "interruptcount", spellId = 154396, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn154396interruptcount"})
 
 	local timerScorchingRayCD		= mod:NewCDCountTimer(20.5, 1253538, nil, nil, nil, 3)
 	local timerCastDownCD			= mod:NewCDCountTimer(20.5, 1253998, nil, nil, nil, 1, nil, DBM_COMMON_L.IMPORTANT_ICON..DBM_COMMON_L.DAMAGE_ICON)
@@ -46,8 +48,8 @@ if DBM:IsRestricted() then
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		if not dontSetAlerts then
-			specWarnCastDown:SetAlert(310, "targetchange", 2, 2)
-			specWarnSolarBlast:SetAlert(311, "kickcast", 2, 2)
+			warnCastDownCount:SetAlert(310, "targetchange", 2, 2)
+			warnSolarBlast:SetAlert(311, "kickcast", 2, 2)
 		end
 		timerScorchingRayCD:SetTimeline(309, onlyColor)
 		timerCastDownCD:SetTimeline(310, onlyColor)
@@ -127,11 +129,11 @@ if DBM:IsRestricted() then
 						warnScorchingRay:Show(eventCount)
 					elseif eventType == "castDown" then
 						warnCastDown:Show(eventCount)
-						specWarnCastDown:Show(eventCount)
-						specWarnCastDown:Play("targetchange")
+						warnCastDownCount:Show(eventCount)
+						warnCastDownCount:Play("targetchange")
 					elseif eventType == "solarBlast" then
-						specWarnSolarBlast:Show(L.name, eventCount)
-						specWarnSolarBlast:Play("kickcast")
+						warnSolarBlast:Show(L.name, eventCount)
+						warnSolarBlast:Play("kickcast")
 					elseif eventType == "lensFlare" then
 						warnLensFlare:Show(eventCount)
 					end
@@ -152,15 +154,17 @@ else
 	)
 
 	--TODO, had bugged transcriptor so no IEEU events. See if IEEU is better for adds joining fight.
-	local warnCastDown			= mod:NewTargetNoFilterAnnounce(153954, 4)
-	local warnShielding			= mod:NewTargetNoFilterAnnounce(154055, 2)
+	--Regular Warnings
+	local warnCastDown			= mod:Warning({type = "target", spellId = 153954, color = 3, noFilter = true, legacyOption = "announce153954target"})
+	local warnShielding			= mod:Warning({type = "target", spellId = 154055, color = 1, noFilter = true, legacyOption = "announce154055target"})
 
-	local specWarnCastDownSoon	= mod:NewSpecialWarningSoon(153954, nil, nil, nil, 1, 2, nil, nil, "mobsoon")--Everyone, becaus it can grab healer too, which affects healer/tank
-	local specWarnCastDown		= mod:NewSpecialWarningSwitch(153954, "Dps", nil, nil, 3, 2, nil, nil, "helpme")--Only dps, because it's their job to stop it.
-	local specWarnLensFlareCast	= mod:NewSpecialWarningSpell(154043, nil, nil, nil, 2, 2, nil, nil, "watchstep")--If there is any way to find actual target, like maybe target scanning, this will be changed.
-	local specWarnLensFlare		= mod:NewSpecialWarningGTFO(154043, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnAdd			= mod:NewSpecialWarning("specWarnAdd", "Dps", nil, nil, 1, 2, nil, nil, nil, nil, "killmob")
-	local specWarnShielding		= mod:NewSpecialWarningInterrupt(154055, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnCastDownSoon	= mod:Warning({type = "soon", spellId = 153954, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn153954soon"})--Everyone, becaus it can grab healer too, which affects healer/tank
+	local warnCastDownSwitch		= mod:Warning({type = "switch", spellId = 153954, color = 3, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "helpme", legacyOption = "SpecWarn153954switch"})--Only dps, because it's their job to stop it.
+	local warnLensFlareCast	= mod:Warning({type = "spell", spellId = 154043, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn154043spell"})--If there is any way to find actual target, like maybe target scanning, this will be changed.
+	local warnLensFlareGTFO		= mod:Warning({type = "gtfo", spellId = 154043, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn154043gtfo"})
+	local warnAdd				= mod:Warning({type = "text", text = "specWarnAdd", color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob"})
+	local warnShieldingInterrupt		= mod:Warning({type = "interrupt", spellId = 154055, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn154055interrupt2"})
 
 	local timerLenseFlareCD		= mod:NewCDTimer(38, 154043, nil, nil, nil, 3)
 	local timerCastDownCD		= mod:NewCDTimer(28, 153954, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -196,15 +200,15 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 154055 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnShielding:Show(args.sourceName)
-			specWarnShielding:Play("kickcast")
+			warnShieldingInterrupt:Show(args.sourceName)
+			warnShieldingInterrupt:Play("kickcast")
 		end
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 154043 and destGUID == UnitGUID("player") and self:AntiSpam(2) then
-			specWarnLensFlare:Show(spellName)
-			specWarnLensFlare:Play("watchfeet")
+			warnLensFlareGTFO:Show(spellName)
+			warnLensFlareGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE
@@ -221,23 +225,23 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 153954 then--Cast Down (4-5 sec before pre warning)
-			specWarnCastDownSoon:Show()
+			warnCastDownSoon:Show()
 			self:BossTargetScanner(76266, "CastDownTarget", 0.05, 15)
-			specWarnCastDownSoon:Play("mobsoon")
+			warnCastDownSoon:Play("mobsoon")
 		elseif spellId == 165834 then--Force Demon Creator to Ride Me
 			--TODO, see if victom detectable here instead
 			timerCastDownCD:Start()
 			if self.vb.lastGrab and self.vb.lastGrab ~= UnitName("player") then
-				specWarnCastDown:Show()
-				specWarnCastDown:Play("helpme")
-				specWarnCastDown:ScheduleVoice(2, "helpme2")
+				warnCastDownSwitch:Show()
+				warnCastDownSwitch:Play("helpme")
+				warnCastDownSwitch:ScheduleVoice(2, "helpme2")
 			end
 		elseif spellId == 154049 then-- Call Adds
-			specWarnAdd:Show()
-			specWarnAdd:Play("killmob")
+			warnAdd:Show()
+			warnAdd:Play("killmob")
 		elseif spellId == 154032 then--Actual Lens Flare cast. 154043 is not cast, despite SUCCESS event. It only fires if beam makes contact with a player. Then SPELL_CAST_SUCCESS and SPELL_AURA_APPLIED fire
-			specWarnLensFlareCast:Show()
-			specWarnLensFlareCast:Play("watchstep")
+			warnLensFlareCast:Show()
+			warnLensFlareCast:Play("watchstep")
 			timerLenseFlareCD:Start()
 		end
 	end

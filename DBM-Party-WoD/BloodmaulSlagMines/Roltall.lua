@@ -17,12 +17,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_ABSORBED 153227"
 )
 
-local warnHeatWave				= mod:NewSpellAnnounce(152940, 3, nil, nil, nil, nil, nil, 2)
-local warnBurningSlag			= mod:NewSpellAnnounce(152939, 3)
-local warnFieryBoulder			= mod:NewCountAnnounce(153247, 4)
+--Regular Warnings
+local warnHeatWave				= mod:Warning({type = "spell", spellId = 152940, color = 2, voiceVersion = 2, legacyOption = "announce152940spell"})
+local warnBurningSlag			= mod:Warning({type = "spell", spellId = 152939, color = 2, legacyOption = "announce152939spell"})
+local warnFieryBoulder			= mod:Warning({type = "count", spellId = 153247, color = 3, legacyOption = "announce153247count"})
 
-local specWarnFieryBoulder		= mod:NewSpecialWarningCount(153247, nil, nil, 2, 2, 12, nil, nil, "meteorrun")--Important to everyone
-local specWarnBurningSlagFire	= mod:NewSpecialWarningMove(152939, nil, nil, 2, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnFieryBoulderSpecial		= mod:Warning({type = "count", spellId = 153247, color = 2, special = true, optionVersion = 2, voiceVersion = 12, voice = "meteorrun", legacyOption = "SpecWarn153247count2"})--Important to everyone
+local warnBurningSlagFire	= mod:Warning({type = "move", spellId = 152939, color = 1, special = true, optionVersion = 2, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn152939move2"})
 
 local timerFieryBoulderCD		= mod:NewNextTimer(13.3, 153247, nil, nil, nil, 3)--13.3-13.4 Observed
 local timerHeatWave				= mod:NewBuffActiveTimer(9.5, 152940, nil, nil, nil, 2)
@@ -44,8 +46,8 @@ function mod:SPELL_CAST_START(args)
 		if self.vb.burningSlagCast then self.vb.burningSlagCast = false end
 		self.vb.boulderCount = self.vb.boulderCount + 1
 		if self.vb.boulderCount == 1 then
-			specWarnFieryBoulder:Show(self.vb.boulderCount)
-			specWarnFieryBoulder:Play("meteorrun")
+			warnFieryBoulderSpecial:Show(self.vb.boulderCount)
+			warnFieryBoulderSpecial:Play("meteorrun")
 		else
 			warnFieryBoulder:Show(self.vb.boulderCount)
 		end
@@ -70,15 +72,15 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 153227 and args:IsPlayer() and self:AntiSpam(2, 1) then
-		specWarnBurningSlagFire:Show()
-		specWarnBurningSlagFire:Play("watchfeet")
+		warnBurningSlagFire:Show()
+		warnBurningSlagFire:Play("watchfeet")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 153227 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnBurningSlagFire:Show()
-		specWarnBurningSlagFire:Play("watchfeet")
+		warnBurningSlagFire:Show()
+		warnBurningSlagFire:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

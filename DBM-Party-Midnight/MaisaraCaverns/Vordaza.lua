@@ -19,11 +19,11 @@ mod:RegisterCombat("combat")
 
 DBM:RegisterAltSpellName(1252054, DBM_COMMON_L.FRONTAL)--Unmake -> Frontal
 
-local specWarnDrainSoul				= mod:NewSpecialWarningCount(1251554, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnUnmake				= mod:NewSpecialWarningDodgeCount(1252054, nil, nil, nil, 2, 2, nil, nil, "frontal")
---local specWarnDeathsEmbrace		= mod:NewSpecialWarningCount(1251996, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-local specWarnWrestPhantoms			= mod:NewSpecialWarningCount(1251204, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
-local specWarnNecroticConvergence	= mod:NewSpecialWarningCount(1250708, nil, nil, nil, 1, 2, nil, nil, "attackshield")
+local warnDrainSoul				= mod:Warning({type = "count", spellId = 1251554, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1251554count"})
+local warnUnmake				= mod:Warning({type = "dodgecount", spellId = 1252054, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1252054dodgecount"})
+--local warnDeathsEmbrace		= mod:Warning({type = "count", spellId = 1251996, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+local warnWrestPhantoms			= mod:Warning({type = "count", spellId = 1251204, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1251204count"})
+local warnNecroticConvergence	= mod:Warning({type = "count", spellId = 1250708, color = 1, special = true, voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn1250708count"})
 
 local timerDrainSoulCD				= mod:NewCDCountTimer(20.5, 1251554, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerUnmakeCD					= mod:NewCDCountTimer(20.5, 1252054, nil, nil, nil, 3)
@@ -51,12 +51,12 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnDrainSoul:SetAlert(16, "defensive", 2)
+			warnDrainSoul:SetAlert(16, "defensive", 2)
 		end
-		specWarnUnmake:SetAlert(17, "frontal", 15)
-		--specWarnDeathsEmbrace:SetAlert(18, "placeholder", 2, 2)
-		specWarnWrestPhantoms:SetAlert(19, "mobsoon", 2)
-		specWarnNecroticConvergence:SetAlert(20, "attackshield", 2)
+		warnUnmake:SetAlert(17, "frontal", 15)
+		--warnDeathsEmbrace:SetAlert(18, "placeholder", 2, 2)
+		warnWrestPhantoms:SetAlert(19, "mobsoon", 2)
+		warnNecroticConvergence:SetAlert(20, "attackshield", 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerDrainSoulCD:SetTimeline(16, onlyColor)
@@ -169,18 +169,18 @@ else
 				if eventType and eventCount then
 					if eventType == "drainSoul" then
 						if self:IsTank() then
-							specWarnDrainSoul:Show(eventCount)
-							specWarnDrainSoul:Play("defensive")
+							warnDrainSoul:Show(eventCount)
+							warnDrainSoul:Play("defensive")
 						end
 					elseif eventType == "unmake" then
-						specWarnUnmake:Show(eventCount)
-						specWarnUnmake:Play("frontal")
+						warnUnmake:Show(eventCount)
+						warnUnmake:Play("frontal")
 					elseif eventType == "wrestPhantoms" then
-						specWarnWrestPhantoms:Show(eventCount)
-						specWarnWrestPhantoms:Play("mobsoon")
+						warnWrestPhantoms:Show(eventCount)
+						warnWrestPhantoms:Play("mobsoon")
 					elseif eventType == "necroticConvergence" then
-						specWarnNecroticConvergence:Show(eventCount)
-						specWarnNecroticConvergence:Play("attackshield")
+						warnNecroticConvergence:Show(eventCount)
+						warnNecroticConvergence:Play("attackshield")
 					end
 				end
 			elseif eventState == 3 then
@@ -190,8 +190,8 @@ else
 					--On-time cancel: Blizzard fires state 3 instead of state 2 for Necrotic Convergence; treat as success
 					local eventType, eventCount = self:TLCountFinish(eventID)
 					if eventType and eventCount then
-						specWarnNecroticConvergence:Show(eventCount)
-						specWarnNecroticConvergence:Play("attackshield")
+						warnNecroticConvergence:Show(eventCount)
+						warnNecroticConvergence:Play("attackshield")
 					end
 				else
 					self:TLCountCancel(eventID)

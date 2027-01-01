@@ -16,12 +16,14 @@ mod:RegisterEventsInCombat(
 
 --TODO, see if book local is ok in non english
 --TODO, add http://ptr.wowhead.com/spell=238678/stifling-satire?
-local warnScornfulGaze				= mod:NewTargetAnnounce(237726, 4, nil, nil, 2)
-local warnHeaveCrud					= mod:NewSpellAnnounce(243124, 2)
+--Regular Warnings
+local warnScornfulGaze				= mod:Warning({type = "target", spellId = 237726, color = 3, optionVersion = 2, legacyOption = "announce237726target2"})
+local warnHeaveCrud					= mod:Warning({type = "spell", spellId = 243124, color = 1, legacyOption = "announce243124spell"})
 
-local specWarnPulvCrudgel			= mod:NewSpecialWarningRun(237276, "Melee", nil, nil, 4, 2, nil, nil, "runout")
-local specWarnMindControl			= mod:NewSpecialWarningSwitch(238484, nil, DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.switch:format(238484), nil, 1, 2, nil, nil, "findmc")
-local specWarnScornfulGaze			= mod:NewSpecialWarningMoveTo(237726, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnPulvCrudgel			= mod:Warning({type = "run", spellId = 237276, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn237276run"})
+local warnMindControl				= mod:Warning({type = "switch", spellId = 238484, color = 1, special = true, optionName = DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.switch:format(238484), voiceVersion = 2, voice = "findmc"})
+local warnScornfulGazeMoveTo			= mod:Warning({type = "moveto", spellId = 237726, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn237726moveto"})
 local yellScornfulGaze				= mod:NewYell(237726)
 
 local timerPulvCrudgelCD			= mod:NewCDTimer(34.2, 237276, nil, nil, nil, 2, nil, DBM_COMMON_L.TANK_ICON)--Might be shorter if not stunned by gaze/books
@@ -41,19 +43,19 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 238484 then
-		specWarnMindControl:Show()
+		warnMindControl:Show()
 		if args:IsPlayer() then
 			--Add a yell?
-			specWarnMindControl:Play("targetyou")
+			warnMindControl:Play("targetyou")
 		else
-			specWarnMindControl:Play("findmc")
+			warnMindControl:Play("findmc")
 		end
 	elseif spellId == 237726 then
 		timerScornfulGazeCD:Start()
 		if args:IsPlayer() then
-			specWarnScornfulGaze:Show(L.bookCase)
+			warnScornfulGazeMoveTo:Show(L.bookCase)
 			yellScornfulGaze:Yell()
-			specWarnScornfulGaze:Play("findshelter")
+			warnScornfulGazeMoveTo:Play("findshelter")
 		else
 			warnScornfulGaze:Show(args.destName)
 		end
@@ -63,8 +65,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 237276 then
-		specWarnPulvCrudgel:Show()
-		specWarnPulvCrudgel:Play("runout")
+		warnPulvCrudgel:Show()
+		warnPulvCrudgel:Play("runout")
 		timerPulvCrudgelCD:Start()
 	end
 end

@@ -21,14 +21,16 @@ mod:RegisterEventsInCombat(
 (ability.id = 200732 or ability.id = 200551 or ability.id = 200637 or ability.id = 200700 or ability.id = 200404) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnCrystalSpikes				= mod:NewSpellAnnounce(200551, 2)
-local warnBurningHatred				= mod:NewTargetAnnounce(200154, 2)
+--Regular Warnings
+local warnCrystalSpikes				= mod:Warning({type = "spell", spellId = 200551, color = 1, legacyOption = "announce200551spell"})
+local warnBurningHatred				= mod:Warning({type = "target", spellId = 200154, color = 1, legacyOption = "announce200154target"})
 
-local specWarnMoltenCrash			= mod:NewSpecialWarningDefensive(200732, nil, nil, nil, 3, 2, nil, nil, "defensive")
-local specWarnLandSlide				= mod:NewSpecialWarningSpell(200700, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnMagmaSculptor			= mod:NewSpecialWarningSwitchCount(200637, "Dps", nil, nil, 1, 2, nil, nil, "killbigmob")
-local specWarnMagmaWave				= mod:NewSpecialWarningMoveTo(200404, nil, nil, nil, 2, 2, nil, nil, "findshelter")
-local specWarnBurningHatred			= mod:NewSpecialWarningYou(200154, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnMoltenCrash			= mod:Warning({type = "defensive", spellId = 200732, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn200732defensive"})
+local warnLandSlide				= mod:Warning({type = "spell", spellId = 200700, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn200700spell"})
+local warnMagmaSculptor			= mod:Warning({type = "switchcount", spellId = 200637, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killbigmob", legacyOption = "SpecWarn200637switchcount"})
+local warnMagmaWave				= mod:Warning({type = "moveto", spellId = 200404, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn200404moveto"})
+local warnBurningHatredYou			= mod:Warning({type = "you", spellId = 200154, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn200154you"})
 
 local timerMoltenCrashCD			= mod:NewCDCountTimer(16.5, 200732, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, 2, 3)--16.5-23
 local timerLandSlideCD				= mod:NewCDTimer(16.5, 200700, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--16.5-27
@@ -58,8 +60,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 200732 then
 		self.vb.crashCount = self.vb.crashCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnMoltenCrash:Show()
-			specWarnMoltenCrash:Play("defensive")
+			warnMoltenCrash:Show()
+			warnMoltenCrash:Play("defensive")
 		end
 		timerMoltenCrashCD:Start(nil, self.vb.crashCount+1)
 	elseif spellId == 200551 then
@@ -67,17 +69,17 @@ function mod:SPELL_CAST_START(args)
 		timerCrystalSpikesCD:Start()
 	elseif spellId == 200637 then
 		self.vb.addCount = self.vb.addCount + 1
-		specWarnMagmaSculptor:Show(self.vb.addCount)
-		specWarnMagmaSculptor:Play("killbigmob")
+		warnMagmaSculptor:Show(self.vb.addCount)
+		warnMagmaSculptor:Play("killbigmob")
 		timerMagmaSculptorCD:Start(nil, self.vb.addCount+1)
 	elseif spellId == 200700 then
-		specWarnLandSlide:Show()
-		specWarnLandSlide:Play("shockwave")
+		warnLandSlide:Show()
+		warnLandSlide:Play("shockwave")
 		timerLandSlideCD:Start()
 	elseif spellId == 200404 and self:AntiSpam(8, 1) then
 		self.vb.waveCount = self.vb.waveCount + 1
-		specWarnMagmaWave:Show(shelterName)
-		specWarnMagmaWave:Play("findshelter")
+		warnMagmaWave:Show(shelterName)
+		warnMagmaWave:Play("findshelter")
 		timerMagmaWaveCD:Start(nil, self.vb.waveCount+1)
 	end
 end
@@ -86,8 +88,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 200154 then
 		if args:IsPlayer() then
-			specWarnBurningHatred:Show()
-			specWarnBurningHatred:Play("targetyou")
+			warnBurningHatredYou:Show()
+			warnBurningHatredYou:Play("targetyou")
 		else
 			warnBurningHatred:Show(args.destName)
 		end
@@ -98,8 +100,8 @@ end
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 	if msg:find("spell:200404") and self:AntiSpam(8, 1) then
 		self.vb.waveCount = self.vb.waveCount + 1
-		specWarnMagmaWave:Show(shelterName)
-		specWarnMagmaWave:Play("findshelter")
+		warnMagmaWave:Show(shelterName)
+		warnMagmaWave:Play("findshelter")
 		timerMagmaWaveCD:Start(nil, self.vb.waveCount+1)
 	end
 end

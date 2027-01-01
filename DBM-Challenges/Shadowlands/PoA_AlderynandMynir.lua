@@ -22,8 +22,8 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local specWarnAnimaSeed				= mod:NewSpecialWarningSoak(337175, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
-local specWarnAnimaDervish			= mod:NewSpecialWarningDodge(337013, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnAnimaSeed				= mod:Warning({type = "soak", spellId = 337175, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn337175soak"})
+local warnAnimaDervish			= mod:Warning({type = "dodge", spellId = 337013, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn337013dodge"})
 
 local timerAnimaSeedCD				= mod:NewCDTimer(25.1, 337175, nil, nil, nil, 5)
 local timerAnimaDervishCD			= mod:NewCDTimer(11.7, 337013, nil, nil, nil, 3)
@@ -40,12 +40,12 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 337175 then
-		specWarnAnimaSeed:Show()
-		specWarnAnimaSeed:Play("helpsoak")
+		warnAnimaSeed:Show()
+		warnAnimaSeed:Play("helpsoak")
 		timerAnimaSeedCD:Start()
 	elseif spellId == 337013 then
-		specWarnAnimaDervish:Show()
-		specWarnAnimaDervish:Play("watchstep")
+		warnAnimaDervish:Show()
+		warnAnimaDervish:Play("watchstep")
 		timerAnimaDervishCD:Start()
 	end
 end

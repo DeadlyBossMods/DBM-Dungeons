@@ -33,30 +33,32 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 220193) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 220193)
 --]]
-local warnSilkBinding						= mod:NewCastAnnounce(443430, 3)--High Prio Interrupt
-local warnPerfumeToss						= mod:NewCastAnnounce(450784, 2)
-local warnMendingWeb						= mod:NewCastAnnounce(452162, 3)--High Prio Interrupt
-local warnShadowsofDoubt					= mod:NewTargetAnnounce(443437, 2)
-local warnVenomousSpray						= mod:NewSpellAnnounce(434137, 3)
-local warnAwakeningCalling					= mod:NewSpellAnnounce(453840, 3)
-local warnUmbralWeave						= mod:NewCastAnnounce(446717, 3)--Reason to special warn? can't really do much about it
-local warnRavenousSwarm						= mod:NewSpellAnnounce(443507, 3)
+--Regular Warnings
+local warnSilkBinding						= mod:Warning({type = "cast", spellId = 443430, color = 2, legacyOption = "announce443430cast"})--High Prio Interrupt
+local warnPerfumeToss						= mod:Warning({type = "cast", spellId = 450784, color = 1, legacyOption = "announce450784cast"})
+local warnMendingWeb						= mod:Warning({type = "cast", spellId = 452162, color = 2, legacyOption = "announce452162cast"})--High Prio Interrupt
+local warnShadowsofDoubt					= mod:Warning({type = "target", spellId = 443437, color = 1, legacyOption = "announce443437target"})
+local warnVenomousSpray						= mod:Warning({type = "spell", spellId = 434137, color = 2, legacyOption = "announce434137spell"})
+local warnAwakeningCalling					= mod:Warning({type = "spell", spellId = 453840, color = 2, legacyOption = "announce453840spell"})
+local warnUmbralWeave						= mod:Warning({type = "cast", spellId = 446717, color = 2, legacyOption = "announce446717cast"})--Reason to special warn? can't really do much about it
+local warnRavenousSwarm						= mod:Warning({type = "spell", spellId = 443507, color = 2, legacyOption = "announce443507spell"})
 
-local specWarnVenomStrike					= mod:NewSpecialWarningDefensive(443397, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnShadowsofDoubt				= mod:NewSpecialWarningMoveAway(443436, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnVenomStrike					= mod:Warning({type = "defensive", spellId = 443397, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn443397defensive"})
+local warnShadowsofDoubtMoveAway				= mod:Warning({type = "moveaway", spellId = 443436, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn443436moveaway"})
 local yellShadowsofDoubt					= mod:NewShortYell(443436)
 local yellShadowsofDoubtFades				= mod:NewShortFadesYell(443436)
-local specWarnEarthShatter					= mod:NewSpecialWarningDodge(443500, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnNullSlam						= mod:NewSpecialWarningDodge(451543, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnGossamerBarrage				= mod:NewSpecialWarningDodge(451423, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDarkBarrage					= mod:NewSpecialWarningDodge(445813, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTremorSlam					= mod:NewSpecialWarningRun(447271, nil, nil, nil, 4, 2, nil, nil, "justrun")--Don't confuse with 437700 which is boss version
---local specWarnStormshield					= mod:NewSpecialWarningDispel(386223, "MagicDispeller", nil, nil, 1, 2)
-local specWarnSilkBinding					= mod:NewSpecialWarningInterrupt(443430, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specWarnTwistThoughts					= mod:NewSpecialWarningInterrupt(443433, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt (no CD, so no timer, "kickcast")
-local specWarnGrimweaveBlast				= mod:NewSpecialWarningInterrupt(442536, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt (no CD, so no timer, "kickcast")
-local specWarnMendingWeb					= mod:NewSpecialWarningInterrupt(452162, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specWarnVoidWave						= mod:NewSpecialWarningInterrupt(446086, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnEarthShatter					= mod:Warning({type = "dodge", spellId = 443500, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn443500dodge"})
+local warnNullSlam						= mod:Warning({type = "dodge", spellId = 451543, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn451543dodge"})
+local warnGossamerBarrage				= mod:Warning({type = "dodge", spellId = 451423, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn451423dodge"})
+local warnDarkBarrage					= mod:Warning({type = "dodge", spellId = 445813, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn445813dodge"})
+local warnTremorSlam					= mod:Warning({type = "run", spellId = 447271, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn447271run"})--Don't confuse with 437700 which is boss version
+--local warnStormshield					= mod:Warning({type = "dispel", spellId = 386223, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2})
+local warnSilkBindingInterrupt					= mod:Warning({type = "interrupt", spellId = 443430, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn443430interrupt"})--High Prio Interrupt
+local warnTwistThoughts					= mod:Warning({type = "interrupt", spellId = 443433, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn443433interrupt"})--High Prio Interrupt (no CD, so no timer, "kickcast")
+local warnGrimweaveBlast				= mod:Warning({type = "interrupt", spellId = 442536, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn442536interrupt"})--High Prio Interrupt (no CD, so no timer, "kickcast")
+local warnMendingWebInterrupt					= mod:Warning({type = "interrupt", spellId = 452162, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn452162interrupt"})--High Prio Interrupt
+local warnVoidWave						= mod:Warning({type = "interrupt", spellId = 446086, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn446086interrupt"})
 
 local timerVenomStrikeCD					= mod:NewCDNPTimer(11, 443397, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerShadowsofDoubtCD					= mod:NewCDNPTimer(11.1, 443436, nil, nil, nil, 3)--11.1-14.6
@@ -97,43 +99,43 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	local spellId = args.spellId
 	if spellId == 443430 then
-		if self.Options.SpecWarn443430interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSilkBinding:Show(args.sourceName)
-			specWarnSilkBinding:Play("kickcast")
+		if (warnSilkBindingInterrupt.option and self.Options[warnSilkBindingInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSilkBindingInterrupt:Show(args.sourceName)
+			warnSilkBindingInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnSilkBinding:Show()
 		end
 	elseif spellId == 452162 then
-		if self.Options.SpecWarn452162interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMendingWeb:Show(args.sourceName)
-			specWarnMendingWeb:Play("kickcast")
+		if (warnMendingWebInterrupt.option and self.Options[warnMendingWebInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMendingWebInterrupt:Show(args.sourceName)
+			warnMendingWebInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMendingWeb:Show()
 		end
 	elseif spellId == 443433 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTwistThoughts:Show(args.sourceName)
-			specWarnTwistThoughts:Play("kickcast")
+			warnTwistThoughts:Show(args.sourceName)
+			warnTwistThoughts:Play("kickcast")
 		end
 	elseif spellId == 446086 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnVoidWave:Show(args.sourceName)
-			specWarnVoidWave:Play("kickcast")
+			warnVoidWave:Show(args.sourceName)
+			warnVoidWave:Play("kickcast")
 		end
 	elseif spellId == 442536 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnGrimweaveBlast:Show(args.sourceName)
-			specWarnGrimweaveBlast:Play("kickcast")
+			warnGrimweaveBlast:Show(args.sourceName)
+			warnGrimweaveBlast:Play("kickcast")
 		end
 	elseif spellId == 443500 then
 		if self:AntiSpam(3, 2) then
-			specWarnEarthShatter:Show()
-			specWarnEarthShatter:Play("frontal")
+			warnEarthShatter:Show()
+			warnEarthShatter:Play("frontal")
 		end
 	elseif spellId == 451543 then
 		if self:AntiSpam(3, 2) then
-			specWarnNullSlam:Show()
-			specWarnNullSlam:Play("frontal")
+			warnNullSlam:Show()
+			warnNullSlam:Play("frontal")
 		end
 	elseif spellId == 451423 then
 		if not xephEngaged then
@@ -141,8 +143,8 @@ function mod:SPELL_CAST_START(args)
 		end
 		timerGossamerBarrageCD:Start(23, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnGossamerBarrage:Show()
-			specWarnGossamerBarrage:Play("watchstep")
+			warnGossamerBarrage:Show()
+			warnGossamerBarrage:Play("watchstep")
 		end
 	elseif spellId == 450784 then
 		if not xephEngaged then
@@ -159,8 +161,8 @@ function mod:SPELL_CAST_START(args)
 		timerVenomousSprayCD:Start(24.2, args.sourceGUID)
 	elseif spellId == 445813 then
 		if self:AntiSpam(3, 2) then
-			specWarnDarkBarrage:Show()
-			specWarnDarkBarrage:Play("watchstep")
+			warnDarkBarrage:Show()
+			warnDarkBarrage:Play("watchstep")
 		end
 		timerDarkBarrageCD:Start(27.6, args.sourceGUID)
 	elseif spellId == 453840 then
@@ -175,8 +177,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 447271 then
 		timerTremorSlamCD:Start(20, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnTremorSlam:Show()
-			specWarnTremorSlam:Play("justrun")
+			warnTremorSlam:Show()
+			warnTremorSlam:Play("justrun")
 		end
 	elseif spellId == 443507 then
 		if self:AntiSpam(3, 2) then
@@ -185,8 +187,8 @@ function mod:SPELL_CAST_START(args)
 		timerRavenousSwarmCD:Start(nil, args.sourceGUID)
 	elseif spellId == 443397 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnVenomStrike:Show()
-			specWarnVenomStrike:Play("defensive")
+			warnVenomStrike:Show()
+			warnVenomStrike:Play("defensive")
 		end
 	end
 end
@@ -231,8 +233,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 443437 then
 		if args:IsPlayer() then
-			specWarnShadowsofDoubt:Show()
-			specWarnShadowsofDoubt:Play("runout")
+			warnShadowsofDoubtMoveAway:Show()
+			warnShadowsofDoubtMoveAway:Play("runout")
 			yellShadowsofDoubt:Yell()
 			yellShadowsofDoubtFades:Countdown(spellId)
 		else

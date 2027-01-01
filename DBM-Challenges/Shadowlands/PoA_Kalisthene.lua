@@ -21,9 +21,11 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED_UNFILTERED",
 	"CRITERIA_COMPLETE"
 )
-local warnTetheringSpear					= mod:NewSpellAnnounce(332985, 4)
+--Regular Warnings
+local warnTetheringSpear					= mod:Warning({type = "spell", spellId = 332985, color = 3, legacyOption = "announce332985spell"})
 
-local specWarnAscendantBarrage				= mod:NewSpecialWarningDodge(333244, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnAscendantBarrage				= mod:Warning({type = "dodge", spellId = 333244, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn333244dodge"})
 
 local timerAscendantBarrageCD				= mod:NewAITimer(23.1, 333244, nil, nil, nil, 3)
 --local berserkTimer								= mod:NewBerserkTimer(480)
@@ -38,8 +40,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 332985 then
 		warnTetheringSpear:Show()
 	elseif spellId == 333244 then
-		specWarnAscendantBarrage:Show()
-		specWarnAscendantBarrage:Play("watchstep")
+		warnAscendantBarrage:Show()
+		warnAscendantBarrage:Play("watchstep")
 		timerAscendantBarrageCD:Start()
 	end
 end

@@ -23,8 +23,8 @@ else
 	)
 
 	--TODO, still can't use CD timer yet because only have initial timers from a single log, Fire nova timer too variable (8.5, 21 wtf?) to be useful
-	local warningFlameSpike				= mod:NewSpellAnnounce(8814, 2)
-	local warningFireNova				= mod:NewSpellAnnounce(12470, 2)
+	local warningFlameSpike				= mod:Warning({type = "spell", spellId = 8814, color = 1, legacyOption = "announce8814spell"})
+	local warningFireNova				= mod:Warning({type = "spell", spellId = 12470, color = 1, legacyOption = "announce12470spell"})
 
 	local timerFlameSpikeCD				= mod:NewAITimer(180, 8814, nil, nil, nil, 3)
 

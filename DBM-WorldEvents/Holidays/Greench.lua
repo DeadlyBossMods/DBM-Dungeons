@@ -32,25 +32,27 @@ else
 	)
 end
 
---local warn39TonSmash, warnGiftofGiving, timerGiftOfGivingCD, specWarnPresentPandemonium--Retail
+--local warn39TonSmash, warnGiftofGiving, timerGiftOfGivingCD, warnPresentPandemonium--Retail
 local warnSnowCrash, warnSnowman, warnTree, timerSnowmanCD, timerTreeCD, timerCrushCD, timerSnowCrash--Legacy
-local specWarnShrinkHeart, timerShrinkHeartCD--Shared
+local warnShrinkHeart, timerShrinkHeartCD--Shared
 if isRetail then
-	--warn39TonSmash				= mod:NewSpellAnnounce(451185, 3)
-	--warnGiftofGiving			= mod:NewSpellAnnounce(451046, 2)
+	--warn39TonSmash				= mod:Warning({type = "spell", spellId = 451185, color = 2, legacyOption = "announce451185spell"})
+	--warnGiftofGiving			= mod:Warning({type = "spell", spellId = 451046, color = 1, legacyOption = "announce451046spell"})
 --
-	--specWarnShrinkHeart			= mod:NewSpecialWarningDispel(426643, "RemoveMagic", nil, nil, 1, 2)
-	--specWarnPresentPandemonium	= mod:NewSpecialWarningSwitch(451254, nil, nil, nil, 1, 2)
+	--warnShrinkHeart			= mod:Warning({type = "dispel", spellId = 426643, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn426643dispel"})
+	--warnPresentPandemonium		= mod:Warning({type = "switch", spellId = 451254, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn451254switch"})
 --
 	--timerShrinkHeartCD			= mod:NewCDTimer(32.5, 426643, nil, nil, nil, 2)--Unknown recast time
 --	--timer39TonSmashCD			= mod:NewCDTimer(10, 451185, nil, nil, nil, 3)--Unknown recast time
 	--timerGiftOfGivingCD			= mod:NewCDTimer(13.6, 451046, nil, nil, nil, 3)--Iffy recast time
 else
-	warnSnowman					= mod:NewSpellAnnounce(101910, 2)
-	warnSnowCrash				= mod:NewCastAnnounce(101907, 3)
-	warnTree					= mod:NewSpellAnnounce(101938, 2)--Needs a custom icon, i'll find one soon.
+	--Regular Warnings
+	warnSnowman					= mod:Warning({type = "spell", spellId = 101910, color = 1, legacyOption = "announce101910spell"})
+	warnSnowCrash				= mod:Warning({type = "cast", spellId = 101907, color = 2, legacyOption = "announce101907cast"})
+	warnTree					= mod:Warning({type = "spell", spellId = 101938, color = 1, legacyOption = "announce101938spell"})--Needs a custom icon, i'll find one soon.
 
-	specWarnShrinkHeart			= mod:NewSpecialWarningMove(101873, nil, nil, nil, 1, 2, nil, nil, "keepmove")
+	--Special Warnings
+	warnShrinkHeart				= mod:Warning({type = "move", spellId = 101873, color = 1, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn101873move"})
 
 	timerShrinkHeartCD			= mod:NewCDTimer(32.5, 101873, nil, nil, nil, 2)
 	timerSnowmanCD				= mod:NewCDTimer(10, 101910, nil, nil, nil, 3)--He alternates these
@@ -82,8 +84,8 @@ function mod:SPELL_CAST_START(args)
 		--warnGiftofGiving:Show()
 		--timerGiftOfGivingCD:Start()
 	--elseif args.spellId == 451251 then
-		--specWarnPresentPandemonium:Show()
-		--specWarnPresentPandemonium:Play("targetchange")
+		--warnPresentPandemonium:Show()
+		--warnPresentPandemonium:Play("targetchange")
 	end
 end
 
@@ -95,13 +97,11 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 101860 and args:IsPlayer() and self:AntiSpam(2) then
-		--LuaLS can't use right diagnostic for an object that has two different definitions in same file
-		---@diagnostic disable-next-line: param-type-mismatch
-		specWarnShrinkHeart:Show()
-		specWarnShrinkHeart:Play("keepmove")
+		warnShrinkHeart:Show()
+		warnShrinkHeart:Play("keepmove")
 	--elseif args.spellId == 426643 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-	--	specWarnShrinkHeart:CombinedShow(1, args.destName)
-	--	specWarnShrinkHeart:ScheduleVoice(1, "helpdispel")
+	--	warnShrinkHeart:CombinedShow(1, args.destName)
+	--	warnShrinkHeart:ScheduleVoice(1, "helpdispel")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

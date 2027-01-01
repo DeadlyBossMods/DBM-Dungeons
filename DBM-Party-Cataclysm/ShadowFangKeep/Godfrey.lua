@@ -15,12 +15,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 93520"
 )
 
-local warnMortalWound			= mod:NewStackAnnounce(93675, 2, nil, "Tank|Healer")
-local warnGhouls				= mod:NewSpellAnnounce(93707, 4)
-local warnPistolBarrage			= mod:NewSpellAnnounce(93520, 4)
+--Regular Warnings
+local warnMortalWound			= mod:Warning({type = "stack", spellId = 93675, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce93675stack"})
+local warnGhouls				= mod:Warning({type = "spell", spellId = 93707, color = 3, legacyOption = "announce93707spell"})
+local warnPistolBarrage			= mod:Warning({type = "spell", spellId = 93520, color = 3, legacyOption = "announce93520spell"})
 
-local specWarnMortalWound		= mod:NewSpecialWarningStack(93675, nil, 5, nil, nil, 1, 6, nil, nil, "stackhigh")
-local specWarnCursedBullets		= mod:NewSpecialWarningDispel(93629, "RemoveCurse", nil, 2, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnMortalWoundStack		= mod:Warning({type = "stackyou", spellId = 93675, color = 1, special = true, stacks = 5, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn93675stack"})
+local warnCursedBullets		= mod:Warning({type = "dispel", spellId = 93629, color = 1, special = true, optionDefault = "RemoveCurse", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn93629dispel2"})
 
 local timerGhouls				= mod:NewNextTimer(30, 93707, nil, nil, nil, 1)
 local timerPistolBarrage		= mod:NewBuffActiveTimer(6, 93520, nil, nil, nil, 3)
@@ -30,15 +32,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 93675 then
 		warnMortalWound:Show(args.destName, args.amount or 1)
 		if args:IsPlayer() and (args.amount or 1) >= 5 then
-			specWarnMortalWound:Show(args.amount)
-			specWarnMortalWound:Play("stackhigh")
+			warnMortalWoundStack:Show(args.amount)
+			warnMortalWoundStack:Play("stackhigh")
 		end
 	elseif args.spellId == 93707 then
 		warnGhouls:Show()
 		timerGhouls:Start()
 	elseif args.spellId == 93629 and self:CheckDispelFilter("curse") then
-		specWarnCursedBullets:Show(args.destName)
-		specWarnCursedBullets:Play("helpdispel")
+		warnCursedBullets:Show(args.destName)
+		warnCursedBullets:Play("helpdispel")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

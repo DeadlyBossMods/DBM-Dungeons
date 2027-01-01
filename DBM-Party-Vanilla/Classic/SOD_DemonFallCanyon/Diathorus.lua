@@ -20,8 +20,8 @@ else
 		"SPELL_AURA_APPLIED 460759"
 	)
 
-	local specWarnGTFO 			= mod:NewSpecialWarningGTFO(460759, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnVeilOfShadow	= mod:NewSpecialWarningInterrupt(460755, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnGTFO 			= mod:Warning({type = "gtfo", spellId = 460759, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn460759gtfo"})
+	local warnVeilOfShadow	= mod:Warning({type = "interrupt", spellId = 460755, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn460755interrupt"})
 
 	-- Shadow Bolts can be kicked, but they are cast a lot, warnings would be very spammy
 	-- "Shadow Bolt-460749-npc:227019-000012D5C6 = pull:42.6, 1.7, 2.0, 3.2, 11.3, 7.0, 2.7, 1.6, 1.6, 9.7, 1.6, 4.8, 1.6, 1.6, 1.7",
@@ -31,15 +31,15 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(460755) and self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-			specWarnVeilOfShadow:Play("kickcast")
-			specWarnVeilOfShadow:Show(args.sourceName)
+			warnVeilOfShadow:Play("kickcast")
+			warnVeilOfShadow:Show(args.sourceName)
 		end
 	end
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(460759) and args:IsPlayer() and self:AntiSpam(2.5, 1) then
-			specWarnGTFO:Play("watchfeet")
-			specWarnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
 		end
 	end
 end

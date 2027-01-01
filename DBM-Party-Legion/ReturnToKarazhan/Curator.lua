@@ -26,11 +26,13 @@ mod:RegisterEventsInCombat(
 (ability.id = 227267 or ability.id = 234416) and type = "cast" or ability.id = 227254 and (type = "applybuff" or type = "removebuff")
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnAdds						= mod:NewSpellAnnounce(227267, 2)--if not cast too often make special warning?
-local warnEvo						= mod:NewSpellAnnounce(227254, 1)
-local warnEvoOver					= mod:NewEndAnnounce(227254, 2)
+--Regular Warnings
+local warnAdds						= mod:Warning({type = "spell", spellId = 227267, color = 1, legacyOption = "announce227267spell"})--if not cast too often make special warning?
+local warnEvo						= mod:Warning({type = "spell", spellId = 227254, color = 0, legacyOption = "announce227254spell"})
+local warnEvoOver					= mod:Warning({type = "ends", spellId = 227254, color = 1, legacyOption = "announce227254ends"})
 
-local specWarnPowerDischarge		= mod:NewSpecialWarningGTFO(227465, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnPowerDischarge		= mod:Warning({type = "gtfo", spellId = 227465, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn227465gtfo"})
 
 local timerSummonAddCD				= mod:NewNextTimer(9.7, 227267, nil, nil, nil, 1)
 local timerPowerDischargeCD			= mod:NewCDTimer(12.2, 227465, nil, nil, nil, 3)
@@ -77,8 +79,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 227465 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnPowerDischarge:Show()
-		specWarnPowerDischarge:Play("watchfeet")
+		warnPowerDischarge:Show()
+		warnPowerDischarge:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

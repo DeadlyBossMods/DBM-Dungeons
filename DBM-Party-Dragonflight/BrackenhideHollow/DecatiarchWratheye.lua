@@ -29,11 +29,13 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --TODO, longer pulls for decaying strength timer (needs more data, single pull with 3 casts but still all over the place)
-local warnDecayigStrength						= mod:NewSpellAnnounce(373960, 3)
+--Regular Warnings
+local warnDecayigStrength						= mod:Warning({type = "spell", spellId = 373960, color = 2, legacyOption = "announce373960spell"})
 
-local specWarnRotburstTotem						= mod:NewSpecialWarningSwitch(373944, "-Healer", nil, 2, 1, 2, nil, nil, "attacktotem")
-local specWarnChokingRotcloud					= mod:NewSpecialWarningDodge(376170, nil, nil, nil, 2, 2, 4, nil, "watchstep")
-local specWarnDecaystrike						= mod:NewSpecialWarningDefensive(373917, nil, nil, nil, 1, 2, nil, nil, "defensive")
+--Special Warnings
+local warnRotburstTotem						= mod:Warning({type = "switch", spellId = 373944, color = 1, special = true, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn373944switch2"})
+local warnChokingRotcloud					= mod:Warning({type = "dodge", spellId = 376170, color = 2, special = true, voiceVersion = 2, difficulty = 4, voice = "watchstep", legacyOption = "SpecWarn376170dodge"})
+local warnDecaystrike						= mod:Warning({type = "defensive", spellId = 373917, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn373917defensive"})
 
 local timerDecayingStrengthCD					= mod:NewCDTimer(40.5, 373960, nil, nil, nil, 2)
 local timerRotburstTotemCD						= mod:NewCDTimer(17, 373944, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--18-21
@@ -80,15 +82,15 @@ function mod:SPELL_CAST_START(args)
 		timerRotburstTotemCD:Start(22.9)
 		timerDecayingStrengthCD:Start(44.9)
 	elseif spellId == 376170 then
-		specWarnChokingRotcloud:Show()
-		specWarnChokingRotcloud:Play("watchstep")
+		warnChokingRotcloud:Show()
+		warnChokingRotcloud:Play("watchstep")
 --		timerChokingRotcloutCD:Start()
 	elseif spellId == 373912 then
 		self.vb.decayStrike = self.vb.decayStrike + 1
 		timerDecayStrikeCD:Start(nil, self.vb.decayStrike+1)
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDecaystrike:Show()
-			specWarnDecaystrike:Play("defensive")
+			warnDecaystrike:Show()
+			warnDecaystrike:Play("defensive")
 		end
 	end
 end
@@ -96,8 +98,8 @@ end
 function mod:SPELL_SUMMON(args)
 	local spellId = args.spellId
 	if spellId == 373944 then
-		specWarnRotburstTotem:Show()
-		specWarnRotburstTotem:Play("attacktotem")
+		warnRotburstTotem:Show()
+		warnRotburstTotem:Play("attacktotem")
 		timerRotburstTotemCD:Start()
 		if self.Options.SetIconOnRotburstTotem then
 			self:ScanForMobs(args.destGUID, 2, 8, 1, nil, 12, "SetIconOnRotburstTotem")

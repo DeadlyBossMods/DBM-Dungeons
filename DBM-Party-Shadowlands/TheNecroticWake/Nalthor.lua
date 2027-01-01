@@ -28,16 +28,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (ability.id = 321368 or ability.id = 321754) and type = "removebuff"
 --]]
-local warnIceboundAegis				= mod:NewTargetNoFilterAnnounce(321754, 2)
-local warnFrozenBinds				= mod:NewTargetNoFilterAnnounce(323730, 3)
-local warnDarkExile					= mod:NewTargetNoFilterAnnounce(321894, 3)
+--Regular Warnings
+local warnIceboundAegis				= mod:Warning({type = "target", spellId = 321754, color = 1, noFilter = true, legacyOption = "announce321754target"})
+local warnFrozenBinds				= mod:Warning({type = "target", spellId = 323730, color = 2, noFilter = true, legacyOption = "announce323730target"})
+local warnDarkExile					= mod:Warning({type = "target", spellId = 321894, color = 2, noFilter = true, legacyOption = "announce321894target"})
 
-local specWarnCometStorm			= mod:NewSpecialWarningDodgeCount(320772, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFrozenBinds			= mod:NewSpecialWarningYou(323730, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnCometStorm			= mod:Warning({type = "dodgecount", spellId = 320772, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn320772dodgecount"})
+local warnFrozenBindsYou			= mod:Warning({type = "you", spellId = 323730, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn323730you"})
 local yellFrozenBinds				= mod:NewYell(323730)
 local yellFrozenBindsFades			= mod:NewShortYell(323730)
-local specWarnDarkExile				= mod:NewSpecialWarningYou(321894, nil, nil, nil, 1, 5, nil, nil, "teleyou")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnDarkExileYou				= mod:Warning({type = "you", spellId = 321894, color = 1, special = true, voiceVersion = 5, voice = "teleyou", legacyOption = "SpecWarn321894you"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerCometStormCD				= mod:NewVarCountTimer(24.2, 320772, nil, nil, nil, 3)
 local timerIceboundAegisCD			= mod:NewVarCountTimer(24.2, 321754, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -73,8 +75,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 320772 then
 		self.vb.cometCount = self.vb.cometCount + 1
-		specWarnCometStorm:Show(self.vb.cometCount)
-		specWarnCometStorm:Play("watchstep")
+		warnCometStorm:Show(self.vb.cometCount)
+		warnCometStorm:Play("watchstep")
 		timerCometStormCD:Start(nil, self.vb.cometCount+1)
 	elseif spellId == 320788 or spellId == 323730 then
 		self.vb.bindsCount = self.vb.bindsCount + 1
@@ -102,8 +104,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 320788 or spellId == 323730 then
 		if args:IsPlayer() then
-			specWarnFrozenBinds:Show()
-			specWarnFrozenBinds:Play("targetyou")
+			warnFrozenBindsYou:Show()
+			warnFrozenBindsYou:Play("targetyou")
 			yellFrozenBinds:Yell()
 			yellFrozenBindsFades:Countdown(spellId)
 		else
@@ -112,8 +114,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 323198 then
 		timerDarkExile:Start(50, args.destName)
 		if args:IsPlayer() then
-			specWarnDarkExile:Show()
-			specWarnDarkExile:Play("teleyou")
+			warnDarkExileYou:Show()
+			warnDarkExileYou:Play("teleyou")
 		else
 			warnDarkExile:Show(args.destName)
 		end
@@ -138,8 +140,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

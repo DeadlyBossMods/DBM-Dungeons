@@ -18,7 +18,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 103888"
 )
 
-local specWarnFelStorm		= mod:NewSpecialWarningRun(103888, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnFelStorm		= mod:Warning({type = "run", spellId = 103888, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn103888run"})
 
 local timerFelStorm			= mod:NewBuffActiveTimer(15, 103888, nil, nil, nil, 2)
 local timerFelStormCD		= mod:NewCDTimer(29, 103888, nil, nil, nil, 2)
@@ -42,8 +42,8 @@ function mod:SPELL_CAST_START(args)
 	if args.spellId == 103888 then
 		self.vb.felstorms = self.vb.felstorms + 1
 		timerFelStormCD:Cancel()
-		specWarnFelStorm:Show()
-		specWarnFelStorm:Play("justrun")
+		warnFelStorm:Show()
+		warnFelStorm:Play("justrun")
 		timerFelStorm:Start()
 		if self.vb.felstorms < 2 then
 			timerFelStormCD:Start()

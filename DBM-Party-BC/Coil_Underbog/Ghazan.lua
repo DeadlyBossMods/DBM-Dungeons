@@ -21,7 +21,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 15716"
 )
 
-local warnEnrage	= mod:NewSpellAnnounce(15716, 4)
+local warnEnrage	= mod:Warning({type = "spell", spellId = 15716, color = 3, legacyOption = "announce15716spell"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 15716 then

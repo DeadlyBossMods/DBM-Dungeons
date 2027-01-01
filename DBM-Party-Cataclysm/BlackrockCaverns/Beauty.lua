@@ -16,8 +16,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 76028"
 )
 
-local warnTerrifyingRoar	= mod:NewSpellAnnounce(76028, 2)
-local warnMagmaSpit			= mod:NewTargetNoFilterAnnounce(76031, 3)
+local warnTerrifyingRoar	= mod:Warning({type = "spell", spellId = 76028, color = 1, legacyOption = "announce76028spell"})
+local warnMagmaSpit			= mod:Warning({type = "target", spellId = 76031, color = 2, noFilter = true, legacyOption = "announce76031target"})
 
 local timerTerrifyingRoarCD	= mod:NewCDTimer(30, 76028)
 local timerMagmaSpit		= mod:NewTargetTimer(9, 76031)

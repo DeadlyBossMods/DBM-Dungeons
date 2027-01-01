@@ -52,14 +52,14 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --[[
-local warnInsatiable						= mod:NewStackAnnounce(446794, 4)
-local warnVileWebbing						= mod:NewCountAnnounce(434830, 3, nil, nil, DBM_CORE_L.AUTO_ANNOUNCE_OPTIONS.stack:format(434830))--Player
-local warnWebWrap							= mod:NewTargetNoFilterAnnounce(436614, 2, nil, "RemoveMagic")
+local warnInsatiable						= mod:Warning({type = "stack", spellId = 446794, color = 3, legacyOption = "announce446794stack"})
+local warnVileWebbing						= mod:Warning({type = "count", spellId = 434830, color = 2, optionName = DBM_CORE_L.AUTO_ANNOUNCE_OPTIONS.stack:format(434830)})--Player
+local warnWebWrap							= mod:Warning({type = "target", spellId = 436614, color = 1, optionDefault = "RemoveMagic", noFilter = true, legacyOption = "announce436614target"})
 
-local specWarnAlertingShrill				= mod:NewSpecialWarningCount(438476, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnGossamerOnslaught				= mod:NewSpecialWarningDodgeCount(438473, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnVoraciousBite					= mod:NewSpecialWarningDefensive(438471, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnHunger						= mod:NewSpecialWarningRun(439070, nil, nil, nil, 1, 2, nil, nil, "justrun")
+local warnAlertingShrill				= mod:Warning({type = "count", spellId = 438476, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn438476count"})
+local warnGossamerOnslaught				= mod:Warning({type = "dodgecount", spellId = 438473, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn438473dodgecount"})
+local warnVoraciousBite					= mod:Warning({type = "defensive", spellId = 438471, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn438471defensive"})
+local warnHunger						= mod:Warning({type = "run", spellId = 439070, color = 1, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn439070run"})
 
 local timerVoraciousBiteCD					= mod:NewCDCountTimer(14.1, 438471, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerAlertingShrillCD					= mod:NewVarCountTimer("v38.7-40.9", 438476, nil, nil, nil, 1)--38.7-40.9
@@ -88,16 +88,16 @@ function mod:SPELL_CAST_START(args)
 		self.vb.biteCount = self.vb.biteCount + 1
 		timerVoraciousBiteCD:Start(nil, self.vb.biteCount+1)
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnVoraciousBite:Show()
-			specWarnVoraciousBite:Play("defensive")
+			warnVoraciousBite:Show()
+			warnVoraciousBite:Play("defensive")
 		end
 	elseif spellId == 438476 then
 		self.vb.mobIcon = 1
 		self.vb.shrillCount = self.vb.shrillCount + 1
-		specWarnAlertingShrill:Show(self.vb.shrillCount)
-		specWarnAlertingShrill:Play("aesoon")
+		warnAlertingShrill:Show(self.vb.shrillCount)
+		warnAlertingShrill:Play("aesoon")
 		if not self:IsTank() then
-			specWarnAlertingShrill:ScheduleVoice(2, "killmob")
+			warnAlertingShrill:ScheduleVoice(2, "killmob")
 		end
 		timerAlertingShrillCD:Start(nil, self.vb.shrillCount+1)
 		--if time remaining on Voracious Bite is < 6.9, it's extended by this every time
@@ -109,8 +109,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 438473 then
 		self.vb.onslaughtCount = self.vb.onslaughtCount + 1
-		specWarnGossamerOnslaught:Show(self.vb.onslaughtCount)
-		specWarnGossamerOnslaught:Play("watchstep")
+		warnGossamerOnslaught:Show(self.vb.onslaughtCount)
+		warnGossamerOnslaught:Play("watchstep")
 		timerGossamerOnslaughtCD:Start(nil, self.vb.onslaughtCount+1)
 		--if time remaining on Voracious Bite is < 12.1, it's extended by this every time
 		if timerVoraciousBiteCD:GetRemaining(self.vb.biteCount+1) < 12.1 then
@@ -138,8 +138,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnInsatiable:Cancel()
 		warnInsatiable:Schedule(1, args.destName, args.amount or 1)
 	elseif spellId == 439070 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnHunger:Show()
-		specWarnHunger:Play("justrun")
+		warnHunger:Show()
+		warnHunger:Play("justrun")
 	elseif spellId == 434830 and args:IsPlayer() then
 		if (args.amount % 3 == 0) or args.amount >= 8 then
 			warnVileWebbing:Show(args.amount)

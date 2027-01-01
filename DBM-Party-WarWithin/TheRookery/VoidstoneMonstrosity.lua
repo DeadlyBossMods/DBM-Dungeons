@@ -37,22 +37,24 @@ mod:RegisterEventsInCombat(
  or ability.id = 423839
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnVoidShell						= mod:NewTargetNoFilterAnnounce(445262, 3)
-local warnVoidShellFaded				= mod:NewFadesAnnounce(445262, 1)
-local warnCorruptionPulse				= mod:NewTargetNoFilterAnnounce(429028, 4)
-local warnUnleashedCorruption			= mod:NewTargetAnnounce(429487, 3)
-local warnStormsVengeance				= mod:NewCountAnnounce(424371, 1)
-local warnStormridersCharge				= mod:NewTargetNoFilterAnnounce(458082, 3)
+--Regular Warnings
+local warnVoidShell						= mod:Warning({type = "target", spellId = 445262, color = 2, noFilter = true, legacyOption = "announce445262target"})
+local warnVoidShellFaded				= mod:Warning({type = "fades", spellId = 445262, color = 0, legacyOption = "announce445262fades"})
+local warnCorruptionPulse				= mod:Warning({type = "target", spellId = 429028, color = 3, noFilter = true, legacyOption = "announce429028target"})
+local warnUnleashedCorruption			= mod:Warning({type = "target", spellId = 429487, color = 2, legacyOption = "announce429487target"})
+local warnStormsVengeance				= mod:Warning({type = "count", spellId = 424371, color = 0, legacyOption = "announce424371count"})
+local warnStormridersCharge				= mod:Warning({type = "target", spellId = 458082, color = 2, noFilter = true, legacyOption = "announce458082target"})
 
-local specWarnNullUpheaval				= mod:NewSpecialWarningDodgeCount(423305, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnNullUpheaval				= mod:Warning({type = "dodgecount", spellId = 423305, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn423305dodgecount"})
 --local yellSomeAbility					= mod:NewYell(372107)
-local specWarnOblivionWave				= mod:NewSpecialWarningDefensive(423305, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnUnleashedCorruption		= mod:NewSpecialWarningMoveAway(429493, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnOblivionWave				= mod:Warning({type = "defensive", spellId = 423305, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn423305defensive"})
+local warnUnleashedCorruptionMoveAway		= mod:Warning({type = "moveaway", spellId = 429493, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn429493moveaway"})
 local yellUnleashedCorruption			= mod:NewShortYell(429493)
-local specWarnStormridersCharge			= mod:NewSpecialWarningYou(458082, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnStormridersChargeYou			= mod:Warning({type = "you", spellId = 458082, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn458082you"})
 local yellStormridersCharge				= mod:NewShortYell(458082)
 local yellStormridersChargeFades		= mod:NewShortFadesYell(458082)
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(433067, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 433067, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn433067gtfo"})
 
 local timerNullUpheavalCD				= mod:NewVarCountTimer("v29.8-40.8", 423305, nil, nil, nil, 3)
 local timerUnleashedCorruptionCD		= mod:NewVarCountTimer("v17.0-26.3", 429487, nil, nil, nil, 3)
@@ -96,16 +98,16 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 423305 then
-		specWarnNullUpheaval:Show(self.vb.NullUpheavalCount+1)
-		specWarnNullUpheaval:Play("watchstep")
+		warnNullUpheaval:Show(self.vb.NullUpheavalCount+1)
+		warnNullUpheaval:Play("watchstep")
 	elseif spellId == 429487 then
 		self.vb.unleashedCount = self.vb.unleashedCount + 1
 		timerUnleashedCorruptionCD:Start(nil, self.vb.unleashedCount+1)
 	elseif spellId == 445457 then
 		self.vb.oblivionCount = self.vb.oblivionCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnOblivionWave:Show()
-			specWarnOblivionWave:Play("defensive")
+			warnOblivionWave:Show()
+			warnOblivionWave:Play("defensive")
 		end
 		timerOblivionWaveCD:Start(nil, self.vb.oblivionCount+1)
 	elseif spellId == 424371 then
@@ -150,15 +152,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 429493 then
 		warnUnleashedCorruption:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnUnleashedCorruption:Show()
-			specWarnUnleashedCorruption:Play("runout")
+			warnUnleashedCorruptionMoveAway:Show()
+			warnUnleashedCorruptionMoveAway:Play("runout")
 			yellUnleashedCorruption:Yell()
 		end
 	elseif spellId == 458082 then
 		warnStormridersCharge:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnStormridersCharge:Show()
-			specWarnStormridersCharge:Play("targetyou")
+			warnStormridersChargeYou:Show()
+			warnStormridersChargeYou:Play("targetyou")
 			yellStormridersCharge:Yell()
 			yellStormridersChargeFades:Countdown(spellId)
 		end
@@ -197,8 +199,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 433067 and destGUID == UnitGUID("player") and self:AntiSpam(3, 3) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

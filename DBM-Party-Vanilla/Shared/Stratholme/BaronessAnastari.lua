@@ -22,10 +22,12 @@ else
 		"SPELL_AURA_APPLIED 17244 16867 18327"
 	)
 
-	local warningBansheeCurse		= mod:NewTargetNoFilterAnnounce(16867, 2, nil, "RemoveCurse")
-	local warningSilence			= mod:NewTargetNoFilterAnnounce(18327, 2, nil, "RemoveMagic")
+	--Regular Warnings
+	local warningBansheeCurse		= mod:Warning({type = "target", spellId = 16867, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce16867target"})
+	local warningSilence			= mod:Warning({type = "target", spellId = 18327, color = 1, optionDefault = "RemoveMagic", noFilter = true, legacyOption = "announce18327target"})
 
-	local specWarnPossess			= mod:NewSpecialWarningTargetChange(17244, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+	--Special Warnings
+	local warnPossess			= mod:Warning({type = "targetchange", spellId = 17244, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn17244targetchange"})
 
 	--local timerPossessCD			= mod:NewAITimer(180, 17244, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON)
 
@@ -43,8 +45,8 @@ else
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(17244) then
-			specWarnPossess:Show(args.destName)
-			specWarnPossess:Play("targetchange")
+			warnPossess:Show(args.destName)
+			warnPossess:Play("targetchange")
 		elseif args:IsSpell(16867) then
 			warningBansheeCurse:CombinedShow(0.5, args.destName)
 		elseif args:IsSpell(18327) then

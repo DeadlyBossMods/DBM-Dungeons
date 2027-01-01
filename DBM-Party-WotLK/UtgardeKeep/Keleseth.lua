@@ -17,7 +17,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 48400"
 )
 
-local warningTomb	= mod:NewTargetNoFilterAnnounce(48400, 4)
+local warningTomb	= mod:Warning({type = "target", spellId = 48400, color = 3, noFilter = true, legacyOption = "announce48400target"})
 local timerTomb		= mod:NewTargetTimer(10, 48400, nil, nil, nil, 3)
 
 function mod:SPELL_AURA_APPLIED(args)

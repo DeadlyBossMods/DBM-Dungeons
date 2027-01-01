@@ -23,12 +23,12 @@ if mod:IsRetail() then--10.1.7 fight rework
 	--)
 
 	--TODO, better detection of curse activation on player and additional warnings for effects
-	--local warnVineMarch									= mod:NewCountAnnounce(415047, 3)
+	--local warnVineMarch									= mod:Warning({type = "count", spellId = 415047, color = 2, legacyOption = "announce415047count"})
 --
-	--local specWarnHotHead								= mod:NewSpecialWarningYou(423626, nil, nil, nil, 1, 2)
-	--local specWarnInsidiousCackle						= mod:NewSpecialWarningMoveAwayCount(415262, nil, nil, nil, 1, 2)
-	--local specWarnPumpkinBreath							= mod:NewSpecialWarningDodgeCount(414844, nil, nil, nil, 2, 2)
-	--local specWarnGTFO									= mod:NewSpecialWarningGTFO(415329, nil, nil, nil, 1, 8)
+	--local warnHotHead								= mod:Warning({type = "you", spellId = 423626, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn423626you"})
+	--local warnInsidiousCackle						= mod:Warning({type = "moveawaycount", spellId = 415262, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn415262moveawaycount"})
+	--local warnPumpkinBreath							= mod:Warning({type = "dodgecount", spellId = 414844, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn414844dodgecount"})
+	--local warnGTFO									= mod:Warning({type = "gtfo", spellId = 415329, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn415329gtfo"})
 --
 	--local timerHotHeadCD								= mod:NewCDCountTimer(49, 423626, nil, nil, nil, 3)
 	--local timerInsidiousCackleCD						= mod:NewCDCountTimer(41.4, 415262, nil, nil, nil, 2)
@@ -71,16 +71,16 @@ if mod:IsRetail() then--10.1.7 fight rework
 	--	local spellId = args.spellId
 	--	if spellId == 415262 then
 	--		self.vb.cackleCount = self.vb.cackleCount + 1
-	--		specWarnInsidiousCackle:Show(self.vb.cackleCount)
-	--		specWarnInsidiousCackle:Play("scatter")
+	--		warnInsidiousCackle:Show(self.vb.cackleCount)
+	--		warnInsidiousCackle:Play("scatter")
 	--		local timer = self:GetFromTimersTable(allTimers, false, false, spellId, self.vb.cackleCount+1) or 46
 	--		if timer and timer > 0 then
 	--			timerInsidiousCackleCD:Start(timer, self.vb.cackleCount+1)
 	--		end
 	--	elseif spellId == 414844 then
 	--		self.vb.breathCount = self.vb.breathCount + 1
-	--		specWarnPumpkinBreath:Show(self.vb.breathCount)
-	--		specWarnPumpkinBreath:Play("breathsoon")
+	--		warnPumpkinBreath:Show(self.vb.breathCount)
+	--		warnPumpkinBreath:Play("breathsoon")
 	--		local timer = self:GetFromTimersTable(allTimers, false, false, spellId, self.vb.breathCount+1) or 41.3
 	--		if timer and timer > 0 then
 	--			timerPumpkinBreathCD:Start(timer, self.vb.breathCount+1)
@@ -105,16 +105,16 @@ if mod:IsRetail() then--10.1.7 fight rework
 	--	local spellId = args.spellId
 	--	if spellId == 423623 then
 	--		if args:IsPlayer() then
-	--			specWarnHotHead:Show()
-	--			specWarnHotHead:Play("keepmove")
+	--			warnHotHead:Show()
+	--			warnHotHead:Play("keepmove")
 	--		end
 	--	end
 	--end
 --
 	--function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	--	if spellId == 415329 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-	--		specWarnGTFO:Show(spellName)
-	--		specWarnGTFO:Play("watchfeet")
+	--		warnGTFO:Show(spellName)
+	--		warnGTFO:Play("watchfeet")
 	--	end
 	--end
 	--mod.SPELL_MISSED = mod.SPELL_DAMAGE
@@ -147,11 +147,11 @@ else--OG fight, for classic (when world events are reunified that is
 		"UNIT_DIED"
 	)
 
-	local warnConflag				= mod:NewTargetAnnounce(42380, 3)
-	local warnSquashSoul			= mod:NewTargetAnnounce(42514, 2, nil, false, 2)
-	local warnPhase					= mod:NewAnnounce("WarnPhase", 2, "136116")
-	local warnHorsemanSoldiers		= mod:NewAnnounce("warnHorsemanSoldiers", 2, 97133)
-	local warnHorsemanHead			= mod:NewAnnounce("warnHorsemanHead", 3)
+	local warnConflag				= mod:Warning({type = "target", spellId = 42380, color = 2, legacyOption = "announce42380target"})
+	local warnSquashSoul			= mod:Warning({type = "target", spellId = 42514, color = 1, optionDefault = false, optionVersion = 2, legacyOption = "announce42514target2"})
+	local warnPhase					= mod:Warning({type = "text", text = "WarnPhase", color = 1, icon = "136116"})
+	local warnHorsemanSoldiers		= mod:Warning({type = "text", text = "warnHorsemanSoldiers", color = 1, icon = 97133})
+	local warnHorsemanHead			= mod:Warning({type = "text", text = "warnHorsemanHead", color = 2})
 
 	--local timerCombatStart			= mod:NewCombatTimer(17)--rollplay for first pull
 	local timerConflag				= mod:NewTargetTimer(4, 42380, nil, "Healer", nil, 3)

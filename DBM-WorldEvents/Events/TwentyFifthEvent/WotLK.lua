@@ -27,33 +27,33 @@ mod:RegisterEventsInCombat(
 
 --TODO, switch defile to even faster UNIT_TARGET scanner if boss unitIDs check out from transcriptor
 --Heigan
-local warnTeleportSoon		= mod:NewAnnounce("WarningTeleportSoon", 2, "135736")
-local warnTeleportNow		= mod:NewAnnounce("WarningTeleportNow", 3, "135736")
+local warnTeleportSoon		= mod:Warning({type = "text", text = "WarningTeleportSoon", color = 1, icon = "135736"})
+local warnTeleportNow		= mod:Warning({type = "text", text = "WarningTeleportNow", color = 2, icon = "135736"})
 --Anub
-local warnEmerge			= mod:NewAnnounce("WarnEmerge", 3, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp")
-local warnEmergeSoon		= mod:NewAnnounce("WarnEmergeSoon", 1, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp")
-local warnSubmerge			= mod:NewAnnounce("WarnSubmerge", 3, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp")
-local warnSubmergeSoon		= mod:NewAnnounce("WarnSubmergeSoon", 2, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp")
-local warnPursue			= mod:NewTargetNoFilterAnnounce(67574, 4)
-local warnFreezingSlash		= mod:NewTargetNoFilterAnnounce(66012, 2, nil, "Tank|Healer")
+local warnEmerge			= mod:Warning({type = "text", text = "WarnEmerge", color = 2, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp"})
+local warnEmergeSoon		= mod:Warning({type = "text", text = "WarnEmergeSoon", color = 0, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp"})
+local warnSubmerge			= mod:Warning({type = "text", text = "WarnSubmerge", color = 2, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp"})
+local warnSubmergeSoon		= mod:Warning({type = "text", text = "WarnSubmergeSoon", color = 1, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp"})
+local warnPursue			= mod:Warning({type = "target", spellId = 67574, color = 3, noFilter = true, legacyOption = "announce67574target"})
+local warnFreezingSlash		= mod:Warning({type = "target", spellId = 66012, color = 1, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce66012target"})
 --Lich King
-local warnRemorselessWinter = mod:NewSpellAnnounce(68981, 3) --Phase Transition Start Ability
-local warnQuake				= mod:NewSpellAnnounce(72262, 4) --Phase Transition End Ability
-local warnRagingSpirit		= mod:NewTargetNoFilterAnnounce(69200, 3) --Transition Add
-local warnDefileSoon		= mod:NewSoonAnnounce(72762, 3)	--Phase 2+ Ability
-local warnDefileCast		= mod:NewTargetNoFilterAnnounce(72762, 4) --Phase 2+ Ability
-local warnSummonValkyr		= mod:NewSpellAnnounce(69037, 3, 71844) --Phase 2 Add
-local warnSummonVileSpirit	= mod:NewSpellAnnounce(70498, 2) --Phase 3 Add
+local warnRemorselessWinter = mod:Warning({type = "spell", spellId = 68981, color = 2, legacyOption = "announce68981spell"}) --Phase Transition Start Ability
+local warnQuake				= mod:Warning({type = "spell", spellId = 72262, color = 3, legacyOption = "announce72262spell"}) --Phase Transition End Ability
+local warnRagingSpirit		= mod:Warning({type = "target", spellId = 69200, color = 2, noFilter = true, legacyOption = "announce69200target"}) --Transition Add
+local warnDefileSoon		= mod:Warning({type = "soon", spellId = 72762, color = 2, legacyOption = "announce72762soon"})	--Phase 2+ Ability
+local warnDefileCast		= mod:Warning({type = "target", spellId = 72762, color = 3, noFilter = true, legacyOption = "announce72762target"}) --Phase 2+ Ability
+local warnSummonValkyr		= mod:Warning({type = "spell", spellId = 69037, color = 2, icon = 71844, legacyOption = "announce69037spell"}) --Phase 2 Add
+local warnSummonVileSpirit	= mod:Warning({type = "spell", spellId = 70498, color = 1, legacyOption = "announce70498spell"}) --Phase 3 Add
 
 --Anub
-local specWarnPursue		= mod:NewSpecialWarningRun(67574, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnPursueRun		= mod:Warning({type = "run", spellId = 67574, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn67574run"})
 local yellPursue			= mod:NewYell(67574)
 --Lich King
-local specWarnRagingSpirit	= mod:NewSpecialWarningYou(69200, nil, nil, nil, 1, 2, nil, nil, "targetyou") --Transition Add
-local specWarnDefileCast	= mod:NewSpecialWarningMoveAway(72762, nil, nil, nil, 3, 2, nil, nil, "runout") --Phase 2+ Ability
+local warnRagingSpiritYou	= mod:Warning({type = "you", spellId = 69200, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn69200you"}) --Transition Add
+local warnDefileCastMoveAway	= mod:Warning({type = "moveaway", spellId = 72762, color = 3, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn72762moveaway"}) --Phase 2+ Ability
 local yellDefile			= mod:NewYell(72762)
-local specWarnDefileNear	= mod:NewSpecialWarningClose(72762, nil, nil, nil, 1, 2, nil, nil, "runaway") --Phase 2+ Ability
-local specWarnGTFO			= mod:NewSpecialWarningGTFO(72762, nil, nil, nil, 1, 8, nil, nil, "watchfeet") --Phase 2+ Ability
+local warnDefileNear	= mod:Warning({type = "close", spellId = 72762, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn72762close"}) --Phase 2+ Ability
+local warnGTFO			= mod:Warning({type = "gtfo", spellId = 72762, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn72762gtfo"}) --Phase 2+ Ability
 
 --Heigan
 local timerTeleport			= mod:NewTimer(90, "TimerTeleport", "135736", nil, nil, 6)
@@ -81,12 +81,12 @@ end
 function mod:DefileTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnDefileCast:Show()
-		specWarnDefileCast:Play("runout")
+		warnDefileCastMoveAway:Show()
+		warnDefileCastMoveAway:Play("runout")
 		yellDefile:Yell()
 	elseif self:IsClassic() and self:CheckNearby(10, targetname) then
-		specWarnDefileNear:Show(targetname)
-		specWarnDefileNear:Play("runaway")
+		warnDefileNear:Show(targetname)
+		warnDefileNear:Play("runaway")
 	else
 		warnDefileCast:Show(targetname)
 	end
@@ -114,8 +114,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 69200 then -- Raging Spirit
 		if args:IsPlayer() then
-			specWarnRagingSpirit:Show()
-			specWarnRagingSpirit:Play("targetyou")
+			warnRagingSpiritYou:Show()
+			warnRagingSpiritYou:Play("targetyou")
 		else
 			warnRagingSpirit:Show(args.destName)
 		end
@@ -130,13 +130,13 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 72754 and args:IsPlayer() and self:AntiSpam(2, 2) then		-- Defile Damage
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif args.spellId == 67574 then
 		if args:IsPlayer() then
-			specWarnPursue:Show()
-			specWarnPursue:Play("justrun")
-			specWarnPursue:ScheduleVoice(1.5, "keepmove")
+			warnPursueRun:Show()
+			warnPursueRun:Play("justrun")
+			warnPursueRun:ScheduleVoice(1.5, "keepmove")
 			yellPursue:Yell()
 		else
 			warnPursue:Show(args.destName)
@@ -148,8 +148,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 68983 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then		-- Remorseless Winter
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

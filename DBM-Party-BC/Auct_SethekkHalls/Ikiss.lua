@@ -21,16 +21,18 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 38245 43309"
 )
 
-local warnSheep					= mod:NewTargetAnnounce(38245, 3)
+--Regular Warnings
+local warnSheep					= mod:Warning({type = "target", spellId = 38245, color = 2, legacyOption = "announce38245target"})
 
-local specWarnArcaneExplosion	= mod:NewSpecialWarningSpell(38197, nil, nil, 2, 3, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnArcaneExplosion	= mod:Warning({type = "spell", spellId = 38197, color = 3, special = true, optionVersion = 2, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn38197spell2"})
 
 local timerArcaneExplosion		= mod:NewCastTimer(5, 38197, nil, nil, nil, 2)
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(38197, 40425) then
-		specWarnArcaneExplosion:Show()
-		specWarnArcaneExplosion:Play("findshelter")
+		warnArcaneExplosion:Show()
+		warnArcaneExplosion:Play("findshelter")
 		timerArcaneExplosion:Start()
 	end
 end

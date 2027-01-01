@@ -18,14 +18,16 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, timer work needs longer pull, so heroic or mythic cause boss health drops too fast on normal
-local warnUndertow					= mod:NewTargetAnnounce(264144, 2)
-local warnChokingBrine				= mod:NewTargetNoFilterAnnounce(264560, 2, nil, "Healer")
-local warnEruptingWaters			= mod:NewSpellAnnounce(264903, 2, nil, nil, nil, nil, nil, 2)
+--Regular Warnings
+local warnUndertow					= mod:Warning({type = "target", spellId = 264144, color = 1, legacyOption = "announce264144target"})
+local warnChokingBrine				= mod:Warning({type = "target", spellId = 264560, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce264560target"})
+local warnEruptingWaters			= mod:Warning({type = "spell", spellId = 264903, color = 1, voiceVersion = 2, legacyOption = "announce264903spell"})
 
-local specWarnSurgingRush			= mod:NewSpecialWarningDodge(264101, nil, nil, nil, 1, 2, nil, nil, "chargemove")
-local specWarnChokingBrine			= mod:NewSpecialWarningDodge(264560, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnSurgingRush			= mod:Warning({type = "dodge", spellId = 264101, color = 1, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn264101dodge"})
+local warnChokingBrineDodge			= mod:Warning({type = "dodge", spellId = 264560, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn264560dodge"})
 local yellChokingBrine				= mod:NewFadesYell(264560, DBM_CORE_L.AUTO_YELL_CUSTOM_FADE)
-local specWarnUndertow				= mod:NewSpecialWarningYou(264144, nil, nil, nil, 3, 2, nil, nil, "targetyou")
+local warnUndertowYou				= mod:Warning({type = "you", spellId = 264144, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn264144you"})
 
 local timerSurgingRushCD			= mod:NewCDTimer(13, 264101, nil, nil, nil, 3)
 local timerChokingBrineCD			= mod:NewCDTimer(13, 264560, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
@@ -35,9 +37,9 @@ function mod:UndertowTarget(targetname)
 	if not targetname then return end
 	if self:AntiSpam(4, targetname) then--Antispam to lock out redundant later warning from firing if this one succeeds
 		if targetname == UnitName("player") then
-			specWarnUndertow:Show()
-			specWarnUndertow:Play("targetyou")
-			specWarnUndertow:ScheduleVoice(1.8, "keepmove")
+			warnUndertowYou:Show()
+			warnUndertowYou:Play("targetyou")
+			warnUndertowYou:ScheduleVoice(1.8, "keepmove")
 		else
 			warnUndertow:CombinedShow(0.5, targetname)
 		end
@@ -55,9 +57,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if (spellId == 264144 or spellId == 264166) and self:AntiSpam(4, args.destName) then--Backup warning if scan failed
 		warnUndertow:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnUndertow:Show()
-			specWarnUndertow:Play("targetyou")
-			specWarnUndertow:ScheduleVoice(1.8, "keepmove")
+			warnUndertowYou:Show()
+			warnUndertowYou:Play("targetyou")
+			warnUndertowYou:ScheduleVoice(1.8, "keepmove")
 		end
 	elseif spellId == 264560 or spellId == 264773 then--264773 spread one for not avoiding swirls from dispel/expire
 		warnChokingBrine:CombinedShow(0.5, args.destName)
@@ -68,8 +70,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if (spellId == 264560 or spellId == 264773) then
 		if self:AntiSpam(4, 2) then
-			specWarnChokingBrine:Show()
-			specWarnChokingBrine:Play("watchstep")
+			warnChokingBrineDodge:Show()
+			warnChokingBrineDodge:Play("watchstep")
 		end
 		if args:IsPlayer() then
 			yellChokingBrine:Yell(args.spellName)
@@ -82,8 +84,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 264101 and self:AntiSpam(3, 1) then
-		specWarnSurgingRush:Show()
-		specWarnSurgingRush:Play("chargemove")
+		warnSurgingRush:Show()
+		warnSurgingRush:Play("chargemove")
 	elseif spellId == 264903 then
 		warnEruptingWaters:Show()
 		warnEruptingWaters:Play("phasechange")

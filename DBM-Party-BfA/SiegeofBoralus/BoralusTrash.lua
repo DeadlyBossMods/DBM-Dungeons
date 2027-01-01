@@ -30,38 +30,40 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 211261) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 211261)
 --]]
-local warnBananaRampage				= mod:NewSpellAnnounce(272546, 2)
-local warnBolsteringShout			= mod:NewCastAnnounce(275826, 4)--High Prio Interrupt
-local warnWatertightShell			= mod:NewCastAnnounce(256957, 4)--High Prio Interrupt
-local warnChoakingWaters			= mod:NewCastAnnounce(272571, 4)--High Prio Interrupt
-local warnStinkyVomit				= mod:NewCastAnnounce(454440, 4)--High Prio Interrupt
-local warnFerocity					= mod:NewCastAnnounce(272888, 3)
-local warnAzeriteCharge				= mod:NewTargetAnnounce(454437, 2)
-local warnBurningTar				= mod:NewSpellAnnounce(256640, 2)
-local warnIronHook					= mod:NewSpellAnnounce(272662, 4, nil, nil, nil, nil, nil, 12)
+--Regular Warnings
+local warnBananaRampage				= mod:Warning({type = "spell", spellId = 272546, color = 1, legacyOption = "announce272546spell"})
+local warnBolsteringShout			= mod:Warning({type = "cast", spellId = 275826, color = 3, legacyOption = "announce275826cast"})--High Prio Interrupt
+local warnWatertightShell			= mod:Warning({type = "cast", spellId = 256957, color = 3, legacyOption = "announce256957cast"})--High Prio Interrupt
+local warnChoakingWaters			= mod:Warning({type = "cast", spellId = 272571, color = 3, legacyOption = "announce272571cast"})--High Prio Interrupt
+local warnStinkyVomit				= mod:Warning({type = "cast", spellId = 454440, color = 3, legacyOption = "announce454440cast"})--High Prio Interrupt
+local warnFerocity					= mod:Warning({type = "cast", spellId = 272888, color = 2, legacyOption = "announce272888cast"})
+local warnAzeriteCharge				= mod:Warning({type = "target", spellId = 454437, color = 1, legacyOption = "announce454437target"})
+local warnBurningTar				= mod:Warning({type = "spell", spellId = 256640, color = 1, legacyOption = "announce256640spell"})
+local warnIronHook					= mod:Warning({type = "spell", spellId = 272662, color = 3, voiceVersion = 12, legacyOption = "announce272662spell"})
 
-local specWarnSingingSteel			= mod:NewSpecialWarningDefensive(256709, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSlobberKnocker		= mod:NewSpecialWarningDodge(256627, nil, nil, 2, 1, 15, nil, nil, "frontal")
-local specWarnHeavySlash			= mod:NewSpecialWarningDodge(257288, "Tank", nil, nil, 1, 15, nil, nil, "frontal")
-local specWarnCrushingSlam			= mod:NewSpecialWarningSpell(272711, nil, nil, nil, 2, 2, nil, nil, "frontal")
---local specWarnTrample				= mod:NewSpecialWarningDodge(272874, nil, nil, nil, 2, 2)
-local specWarnBroadside				= mod:NewSpecialWarningDodge(268260, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnSavageTempest			= mod:NewSpecialWarningRun(257170, nil, nil, nil, 4, 2, nil, nil, "whirlwind")--can tank run out too? or does it follow tank
-local specWarnSightedArt			= mod:NewSpecialWarningYou(272421, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSingingSteel			= mod:Warning({type = "defensive", spellId = 256709, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn256709defensive"})
+local warnSlobberKnocker		= mod:Warning({type = "dodge", spellId = 256627, color = 1, special = true, optionVersion = 2, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn256627dodge2"})
+local warnHeavySlash			= mod:Warning({type = "dodge", spellId = 257288, color = 1, special = true, optionDefault = "Tank", voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn257288dodge"})
+local warnCrushingSlam			= mod:Warning({type = "spell", spellId = 272711, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn272711spell"})
+--local warnTrample				= mod:Warning({type = "dodge", spellId = 272874, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn272874dodge"})
+local warnBroadside				= mod:Warning({type = "dodge", spellId = 268260, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn268260dodge"})
+local warnSavageTempest			= mod:Warning({type = "run", spellId = 257170, color = 4, special = true, voiceVersion = 2, voice = "whirlwind", legacyOption = "SpecWarn257170run"})--can tank run out too? or does it follow tank
+local warnSightedArt			= mod:Warning({type = "you", spellId = 272421, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn272421you"})
 local yellSightedArt				= mod:NewYell(272421)
-local specWarnAzeriteCharge			= mod:NewSpecialWarningMoveAway(454437, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnAzeriteChargeMoveAway			= mod:Warning({type = "moveaway", spellId = 454437, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn454437moveaway"})
 local yellAzeriteCharge				= mod:NewYell(454437)
-local specWarnBolsteringShout		= mod:NewSpecialWarningInterrupt(275826, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnWatertightShell		= mod:NewSpecialWarningInterrupt(256957, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio (50 sec CD?, "kickcast")
-local specWarnRevitalizingMist		= mod:NewSpecialWarningInterrupt(274569, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Same mob as choking waters, but also important
-local specWarnChokingWaters			= mod:NewSpecialWarningInterrupt(272571, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnStinkyVomit			= mod:NewSpecialWarningInterrupt(454440, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnWatertightShellDispel	= mod:NewSpecialWarningDispel(256957, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCursedSlash			= mod:NewSpecialWarningDispel(257168, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnFerocity				= mod:NewSpecialWarningDispel(272888, "RemoveEnrage", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnChokingWatersDispel	= mod:NewSpecialWarningDispel(272571, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnFear					= mod:NewSpecialWarningSpell(257169, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
-local specWarnShatteringBellow		= mod:NewSpecialWarningCast(257732, "SpellCaster", nil, nil, 1, 1, nil, nil, "stopcast")
+local warnBolsteringShoutInterrupt		= mod:Warning({type = "interrupt", spellId = 275826, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn275826interrupt"})--High Prio
+local warnWatertightShellInterrupt		= mod:Warning({type = "interrupt", spellId = 256957, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn256957interrupt"})--High Prio (50 sec CD?, "kickcast")
+local warnRevitalizingMist		= mod:Warning({type = "interrupt", spellId = 274569, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn274569interrupt"})--Same mob as choking waters, but also important
+local warnChokingWaters			= mod:Warning({type = "interrupt", spellId = 272571, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn272571interrupt"})--High Prio
+local warnStinkyVomitInterrupt			= mod:Warning({type = "interrupt", spellId = 454440, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn454440interrupt"})--High Prio
+local warnWatertightShellDispel	= mod:Warning({type = "dispel", spellId = 256957, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn256957dispel"})
+local warnCursedSlash			= mod:Warning({type = "dispel", spellId = 257168, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn257168dispel"})
+local warnFerocityDispel				= mod:Warning({type = "dispel", spellId = 272888, color = 1, special = true, optionDefault = "RemoveEnrage", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn272888dispel2"})
+local warnChokingWatersDispel	= mod:Warning({type = "dispel", spellId = 272571, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn272571dispel2"})
+local warnFear					= mod:Warning({type = "spell", spellId = 257169, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn257169spell"})
+local warnShatteringBellow		= mod:Warning({type = "stopcast", spellId = 257732, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 1, voice = "stopcast", legacyOption = "SpecWarn257732cast"})
 
 local timerSlobberknockerCD			= mod:NewCDPNPTimer(18.8, 256627, nil, nil, nil, 5)--18.8-20.6
 local timerBurningTarCD				= mod:NewCDNPTimer(20.1, 256640, nil, nil, nil, 3)
@@ -91,25 +93,25 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	local spellId = args.spellId
 	if spellId == 275826 then
-		if self.Options.SpecWarn275826interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBolsteringShout:Show(args.sourceName)
-			specWarnBolsteringShout:Play("kickcast")
+		if (warnBolsteringShoutInterrupt.option and self.Options[warnBolsteringShoutInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBolsteringShoutInterrupt:Show(args.sourceName)
+			warnBolsteringShoutInterrupt:Play("kickcast")
 		elseif self:AntiSpam(4, 7) then
 			warnBolsteringShout:Show()
 		end
 	elseif spellId == 256627 and self:AntiSpam(3, 2) then
-		specWarnSlobberKnocker:Show()
-		specWarnSlobberKnocker:Play("frontal")
+		warnSlobberKnocker:Show()
+		warnSlobberKnocker:Play("frontal")
 	elseif spellId == 256709 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnSingingSteel:Show()
-			specWarnSingingSteel:Play("defensive")
+			warnSingingSteel:Show()
+			warnSingingSteel:Play("defensive")
 		end
 	elseif spellId == 257170 then
 		timerSavageTempest:Start(nil, args.sourceGUID)
 		if self:AntiSpam(4, 1) then
-			specWarnSavageTempest:Show()
-			specWarnSavageTempest:Play("whirlwind")
+			warnSavageTempest:Show()
+			warnSavageTempest:Play("whirlwind")
 		end
 	elseif spellId == 272546 then
 		timerBananaRampage:Start(nil, args.sourceGUID)
@@ -117,42 +119,42 @@ function mod:SPELL_CAST_START(args)
 			warnBananaRampage:Show()
 		end
 	elseif spellId == 257169 and self:AntiSpam(4, 5) then
-		specWarnFear:Show()
-		specWarnFear:Play("fearsoon")
+		warnFear:Show()
+		warnFear:Play("fearsoon")
 	elseif spellId == 256957 then
-		if self.Options.SpecWarn256957interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWatertightShell:Show(args.sourceName)
-			specWarnWatertightShell:Play("kickcast")
+		if (warnWatertightShellInterrupt.option and self.Options[warnWatertightShellInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnWatertightShellInterrupt:Show(args.sourceName)
+			warnWatertightShellInterrupt:Play("kickcast")
 		elseif self:AntiSpam(4, 7) then
 			warnWatertightShell:Show()
 		end
 	elseif spellId == 274569 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRevitalizingMist:Show(args.sourceName)
-		specWarnRevitalizingMist:Play("kickcast")
+		warnRevitalizingMist:Show(args.sourceName)
+		warnRevitalizingMist:Play("kickcast")
 	elseif spellId == 272571 then
-		if self.Options.SpecWarn272571interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnChokingWaters:Show(args.sourceName)
-			specWarnChokingWaters:Play("kickcast")
+		if (warnChokingWaters.option and self.Options[warnChokingWaters.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnChokingWaters:Show(args.sourceName)
+			warnChokingWaters:Play("kickcast")
 		elseif self:AntiSpam(4, 7) then
 			warnChoakingWaters:Show()
 		end
 	elseif spellId == 272888 and self:AntiSpam(4, 6) then
 		warnFerocity:Show()
 	elseif spellId == 272711 and self:AntiSpam(3, 4) then
-		specWarnCrushingSlam:Show()
-		specWarnCrushingSlam:Play("aesoon")
+		warnCrushingSlam:Show()
+		warnCrushingSlam:Play("aesoon")
 	elseif spellId == 268260 and args:GetSrcCreatureID() == 138465 then--Trash version
 		if self:AntiSpam(3, 2) then
-			specWarnBroadside:Show()
-			specWarnBroadside:Play("watchstep")
+			warnBroadside:Show()
+			warnBroadside:Play("watchstep")
 		end
 	elseif spellId == 257288 and args:GetSrcCreatureID() == 129879 and self:AntiSpam(3, 2) then--Trash version
-		specWarnHeavySlash:Show()
-		specWarnHeavySlash:Play("frontal")
+		warnHeavySlash:Show()
+		warnHeavySlash:Play("frontal")
 	elseif spellId == 454440 then
-		if self.Options.SpecWarn454440interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnStinkyVomit:Show(args.sourceName)
-			specWarnStinkyVomit:Play("kickcast")
+		if (warnStinkyVomitInterrupt.option and self.Options[warnStinkyVomitInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnStinkyVomitInterrupt:Show(args.sourceName)
+			warnStinkyVomitInterrupt:Play("kickcast")
 		elseif self:AntiSpam(4, 7) then
 			warnStinkyVomit:Show()
 		end
@@ -161,8 +163,8 @@ function mod:SPELL_CAST_START(args)
 		warnIronHook:Play("pullin")
 		timerIronHookCD:Start(nil, args.sourceGUID)
 	elseif spellId == 257732 then
-		specWarnShatteringBellow:Show()
-		specWarnShatteringBellow:Play("stopcast")
+		warnShatteringBellow:Show()
+		warnShatteringBellow:Play("stopcast")
 	end
 end
 
@@ -223,25 +225,25 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 256957 and self:IsValidWarning(args.sourceGUID) and not args:IsDestTypePlayer() then
-		specWarnWatertightShellDispel:CombinedShow(1, args.destName)
-		specWarnWatertightShellDispel:ScheduleVoice(1, "helpdispel")
+		warnWatertightShellDispel:CombinedShow(1, args.destName)
+		warnWatertightShellDispel:ScheduleVoice(1, "helpdispel")
 	elseif spellId == 257168 and self:IsValidWarning(args.sourceGUID) and self:CheckDispelFilter("curse") then
-		specWarnCursedSlash:Show(args.destName)
-		specWarnCursedSlash:Play("helpdispel")
+		warnCursedSlash:Show(args.destName)
+		warnCursedSlash:Play("helpdispel")
 	elseif spellId == 272421 and args:IsPlayer() and args:GetSrcCreatureID() ~= 129208 then--Want to filter it from firing on boss fight
-		specWarnSightedArt:Show()
-		specWarnSightedArt:Play("targetyou")
+		warnSightedArt:Show()
+		warnSightedArt:Play("targetyou")
 		yellSightedArt:Yell()
 	elseif spellId == 272571 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnChokingWatersDispel:Show(args.destName)
-		specWarnChokingWatersDispel:Play("helpdispel")
+		warnChokingWatersDispel:Show(args.destName)
+		warnChokingWatersDispel:Play("helpdispel")
 	elseif spellId == 272888 and self:IsValidWarning(args.sourceGUID) then
-		specWarnFerocity:Show(args.destName)
-		specWarnFerocity:Play("helpdispel")
+		warnFerocityDispel:Show(args.destName)
+		warnFerocityDispel:Play("helpdispel")
 	elseif spellId == 454437 and args:IsDestTypePlayer() then
 		if args:IsPlayer() then
-			specWarnAzeriteCharge:Show()
-			specWarnAzeriteCharge:Play("runout")
+			warnAzeriteChargeMoveAway:Show()
+			warnAzeriteChargeMoveAway:Play("runout")
 			yellAzeriteCharge:Yell()
 		else
 			warnAzeriteCharge:Show(args.destName)
@@ -312,14 +314,14 @@ end
 
 function mod:OnSync(msg)
 	if msg == "Trample" and self:AntiSpam(4, 10) then
-		specWarnTrample:Show()
-		specWarnTrample:Play("chargemove")
+		warnTrample:Show()
+		warnTrample:Play("chargemove")
 	elseif msg == "CrushingSlam" and self:AntiSpam(2.5, 2) then
-		specWarnCrushingSlam:Show()
-		specWarnCrushingSlam:Play("frontal")
+		warnCrushingSlam:Show()
+		warnCrushingSlam:Play("frontal")
 	elseif msg == "Broadside" then
-		specWarnBroadside:Show()
-		specWarnBroadside:Play("watchstep")
+		warnBroadside:Show()
+		warnBroadside:Play("watchstep")
 	end
 end
 --]]

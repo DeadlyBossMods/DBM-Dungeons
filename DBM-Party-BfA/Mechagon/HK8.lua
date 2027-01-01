@@ -29,12 +29,14 @@ mod:RegisterEventsInCombat(
  --]]
  --Stage 1
  mod:AddTimerLine(DBM:EJ_GetSectionInfo(20037))
-local warnReinforcementRelay		= mod:NewCountAnnounce(301351, 2)
-local warnFulminatingZap			= mod:NewTargetNoFilterAnnounce(302274, 2, nil, "Healer")
+--Regular Warnings
+local warnReinforcementRelay		= mod:Warning({type = "count", spellId = 301351, color = 1, legacyOption = "announce301351count"})
+local warnFulminatingZap			= mod:Warning({type = "target", spellId = 302274, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce302274target"})
 
-local specWarnCannonBlast			= mod:NewSpecialWarningDodge(295536, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-local specWarnWreck					= mod:NewSpecialWarningDefensive(302279, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnFulminatingBurst		= mod:NewSpecialWarningMoveTo(303885, nil, nil, nil, 1, 2, nil, nil, "gathershare")
+--Special Warnings
+local warnCannonBlast			= mod:Warning({type = "dodge", spellId = 295536, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn295536dodge"})
+local warnWreck					= mod:Warning({type = "defensive", spellId = 302279, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn302279defensive"})
+local warnFulminatingBurst		= mod:Warning({type = "moveto", spellId = 303885, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn303885moveto"})
 local yellFulminatingBurst			= mod:NewYell(303885, nil, nil, nil, "YELL")
 local yellFulminatingBurstFades		= mod:NewShortFadesYell(303885, nil, nil, nil, "YELL")
 
@@ -45,10 +47,12 @@ local timerWreckCD					= mod:NewCDCountTimer(24.3, 302279, nil, nil, nil, 5, nil
 local timerFulminatingBurstCD		= mod:NewCDCountTimer(17.0, 303885, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)--Hard Mode
 --Stage 2
  mod:AddTimerLine(DBM:EJ_GetSectionInfo(20039))
-local warnHaywire					= mod:NewTargetNoFilterAnnounce(296080, 1)
+--Regular Warnings
+local warnHaywire					= mod:Warning({type = "target", spellId = 296080, color = 0, noFilter = true, legacyOption = "announce296080target"})
 
-local specWarnAnnihilationRay		= mod:NewSpecialWarningSpell(295939, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnAntiTresField			= mod:NewSpecialWarningMoveTo(303252, nil, nil, nil, 1, 2, nil, nil, "gathershare")
+--Special Warnings
+local warnAnnihilationRay		= mod:Warning({type = "spell", spellId = 295939, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn295939spell"})
+local warnAntiTresField			= mod:Warning({type = "moveto", spellId = 303252, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn303252moveto"})
 local yellAntiTresField				= mod:NewYell(303252)
 
 local timerHaywire					= mod:NewBuffActiveTimer(30, 296080, nil, nil, nil, 6)
@@ -149,11 +153,11 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 295536 then
-		specWarnCannonBlast:Show()
-		specWarnCannonBlast:Play("farfromline")
+		warnCannonBlast:Show()
+		warnCannonBlast:Play("farfromline")
 	elseif spellId == 295939 then
-		specWarnAnnihilationRay:Show()
-		specWarnAnnihilationRay:Play("phasechange")
+		warnAnnihilationRay:Show()
+		warnAnnihilationRay:Play("phasechange")
 	end
 end
 
@@ -172,8 +176,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 302279 then
 		self.vb.wreckCount = self.vb.wreckCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnWreck:Show()
-			specWarnWreck:Play("defensive")
+			warnWreck:Show()
+			warnWreck:Play("defensive")
 		end
 		timerWreckCD:Start(nil, self.vb.wreckCount+1)
 	elseif spellId == 301177 then--Lift Off (haywire ended, return to stage 1)
@@ -202,21 +206,21 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnFulminatingZap:Show(args.destName)
 	elseif spellId == 303885 then
 		if args:IsPlayer() then
-			specWarnFulminatingBurst:Show(DBM_COMMON_L.ALLY)
+			warnFulminatingBurst:Show(DBM_COMMON_L.ALLY)
 			yellFulminatingBurst:Yell()
 			yellFulminatingBurstFades:Countdown(spellId)
 		else
-			specWarnFulminatingBurst:Show(args.destName)
+			warnFulminatingBurst:Show(args.destName)
 		end
-		specWarnFulminatingBurst:Play("gathershare")
+		warnFulminatingBurst:Play("gathershare")
 	elseif spellId == 303252 then
 		if args:IsPlayer() then
-			specWarnAntiTresField:Show(DBM_COMMON_L.ALLY)
+			warnAntiTresField:Show(DBM_COMMON_L.ALLY)
 			yellAntiTresField:Yell()
 		else
-			specWarnAntiTresField:Show(args.destName)
+			warnAntiTresField:Show(args.destName)
 		end
-		specWarnAntiTresField:Play("gathershare")
+		warnAntiTresField:Play("gathershare")
 	end
 end
 

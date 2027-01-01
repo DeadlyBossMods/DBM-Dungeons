@@ -14,9 +14,9 @@ mod:RegisterEventsInCombat(
 --	"SPELL_AURA_APPLIED"
 )
 
-local warnShards			= mod:NewSpellAnnounce(58678, 2)
-local warnStomp				= mod:NewSpellAnnounce(458670, 3)
-local warnLeap				= mod:NewSpellAnnounce(458676, 3)
+local warnShards			= mod:Warning({type = "spell", spellId = 58678, color = 1, legacyOption = "announce58678spell"})
+local warnStomp				= mod:Warning({type = "spell", spellId = 458670, color = 2, legacyOption = "announce458670spell"})
+local warnLeap				= mod:Warning({type = "spell", spellId = 458676, color = 2, legacyOption = "announce458676spell"})
 
 local timerRockShards		= mod:NewAITimer(45, 458672, nil, nil, nil, 3)
 local timerNextStomp		= mod:NewAITimer(45, 458670, nil, nil, nil, 2)

@@ -19,8 +19,8 @@ else
 		"SPELL_CAST_START 462222 460401"
 	)
 
-	local specWarnNova		= mod:NewSpecialWarningDodge(460401, nil, nil, nil, 2, 2, nil, nil, "justrun")
-	local specWarnShockwave	= mod:NewSpecialWarningDodge(462222, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+	local warnNova		= mod:Warning({type = "dodge", spellId = 460401, color = 2, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn460401dodge"})
+	local warnShockwave	= mod:Warning({type = "dodge", spellId = 462222, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn462222dodge"})
 
 	local timerShockwave	= mod:NewCastCountTimer(2, 462222, nil, nil, nil, 5)
 	local timerShockwaveCD	= mod:NewCDTimer(28, 462222, nil, nil, nil, 3)
@@ -40,15 +40,15 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpellID(462222) then
-			specWarnShockwave:Play("shockwave")
+			warnShockwave:Play("shockwave")
 			timerShockwave:Start(2.5, 1)
 			timerShockwave:Start(5.5, 2)
 			timerShockwave:Start(8.5, 3)
 			timerShockwaveCD:Start()
 		elseif args:IsSpellID(460401) then
 			timerNova:Start()
-			specWarnNova:Show()
-			specWarnNova:Play("justrun")
+			warnNova:Show()
+			warnNova:Play("justrun")
 		end
 	end
 end

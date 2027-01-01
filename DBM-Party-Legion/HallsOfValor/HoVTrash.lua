@@ -19,30 +19,30 @@ mod:RegisterEvents(
 
 --TODO wicked dagger (199674)?
 --TODO, HIGH chance most nameplate timers are wrong in Legion Remix, if so they'll be disabled in remix with "not self:IsRemix()" checks
---local warnCrackle					= mod:NewTargetAnnounce(199805, 2)
---local warnCracklingStorm			= mod:NewTargetAnnounce(198892, 2)
---local warnThunderousBolt			= mod:NewCastAnnounce(198595, 3)
---local warnCleansingFlame			= mod:NewCastAnnounce(192563, 4)
---local warnHolyRadiance				= mod:NewCastAnnounce(215433, 3)
---local warnRuneOfHealing				= mod:NewCastAnnounce(198934, 3)
+--local warnCrackle					= mod:Warning({type = "target", spellId = 199805, color = 1, legacyOption = "announce199805target"})
+--local warnCracklingStorm			= mod:Warning({type = "target", spellId = 198892, color = 1, legacyOption = "announce198892target"})
+--local warnThunderousBolt			= mod:Warning({type = "cast", spellId = 198595, color = 2, legacyOption = "announce198595cast"})
+--local warnCleansingFlame			= mod:Warning({type = "cast", spellId = 192563, color = 3, legacyOption = "announce192563cast"})
+--local warnHolyRadiance				= mod:Warning({type = "cast", spellId = 215433, color = 2, legacyOption = "announce215433cast"})
+--local warnRuneOfHealing				= mod:Warning({type = "cast", spellId = 198934, color = 2, legacyOption = "announce198934cast"})
 --
---local specWarnBlastofLight			= mod:NewSpecialWarningDodge(191508, nil, nil, nil, 2, 2)
---local specWarnPenetratingShot		= mod:NewSpecialWarningDodge(199210, nil, nil, nil, 2, 2)
---local specWarnChargePulse			= mod:NewSpecialWarningDodge(210875, nil, nil, nil, 2, 2)
---local specWarnSanctify				= mod:NewSpecialWarningDodge(192158, nil, nil, nil, 2, 5)
---local specWarnEyeofStorm			= mod:NewSpecialWarningMoveTo(200901, nil, nil, nil, 2, 2)
---local specWarnCrackle				= mod:NewSpecialWarningYou(199805, nil, nil, nil, 1, 2)
+--local warnBlastofLight			= mod:Warning({type = "dodge", spellId = 191508, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn191508dodge"})
+--local warnPenetratingShot		= mod:Warning({type = "dodge", spellId = 199210, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn199210dodge"})
+--local warnChargePulse			= mod:Warning({type = "dodge", spellId = 210875, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn210875dodge"})
+--local warnSanctify				= mod:Warning({type = "dodge", spellId = 192158, color = 2, special = true, voiceVersion = 5, legacyOption = "SpecWarn192158dodge"})
+--local warnEyeofStorm			= mod:Warning({type = "moveto", spellId = 200901, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn200901moveto"})
+--local warnCrackleYou				= mod:Warning({type = "you", spellId = 199805, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn199805you"})
 --local yellCrackle					= mod:NewShortYell(199805)
---local specWarnCracklingStorm		= mod:NewSpecialWarningYou(198892, nil, nil, nil, 1, 2)
+--local warnCracklingStormYou		= mod:Warning({type = "you", spellId = 198892, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn198892you"})
 --local yellCracklingStorm			= mod:NewShortYell(198892)
---local specWarnThunderstrike			= mod:NewSpecialWarningMoveAway(215430, nil, nil, nil, 1, 2)
+--local warnThunderstrike			= mod:Warning({type = "moveaway", spellId = 215430, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn215430moveaway"})
 --local yellThunderstrike				= mod:NewShortYell(215430)
---local specWarnThunderousBolt		= mod:NewSpecialWarningInterrupt(198595, "HasInterrupt", nil, nil, 1, 2)
---local specWarnHolyRadiance			= mod:NewSpecialWarningInterrupt(215433, "HasInterrupt", nil, nil, 1, 2)
---local specWarnRuneOfHealing			= mod:NewSpecialWarningInterrupt(198934, false, nil, nil, 1, 2)--Mob can be moved out of it so Holy more important spell to kick
---local specWarnCleansingFlame		= mod:NewSpecialWarningInterrupt(192563, "HasInterrupt", nil, nil, 1, 2)
---local specWarnUnrulyYell			= mod:NewSpecialWarningInterrupt(199726, "HasInterrupt", nil, nil, 1, 2)
---local specWarnSearingLight			= mod:NewSpecialWarningInterrupt(192288, "HasInterrupt", nil, nil, 1, 2)
+--local warnThunderousBoltInterrupt		= mod:Warning({type = "interrupt", spellId = 198595, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn198595interrupt"})
+--local warnHolyRadianceInterrupt			= mod:Warning({type = "interrupt", spellId = 215433, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn215433interrupt"})
+--local warnRuneOfHealingInterrupt			= mod:Warning({type = "interrupt", spellId = 198934, color = 1, special = true, optionDefault = false, voiceVersion = 2, legacyOption = "SpecWarn198934interrupt"})--Mob can be moved out of it so Holy more important spell to kick
+--local warnCleansingFlameInterrupt		= mod:Warning({type = "interrupt", spellId = 192563, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn192563interrupt"})
+--local warnUnrulyYell			= mod:Warning({type = "interrupt", spellId = 199726, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn199726interrupt"})
+--local warnSearingLight			= mod:Warning({type = "interrupt", spellId = 192288, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn192288interrupt"})
 --
 --local timerThunderousBoltCD			= mod:NewCDNPTimer(4.8, 198595, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--6-7
 --local timerRuneOfHealingCD			= mod:NewCDNPTimer(17, 198934, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--17-18.2
@@ -64,8 +64,8 @@ function mod:CrackleTarget(targetname, uId)
 		return
 	end
 	if targetname == UnitName("player") then
-		specWarnCrackle:Show()
-		specWarnCrackle:Play("targetyou")
+		warnCrackleYou:Show()
+		warnCrackleYou:Play("targetyou")
 		yellCrackle:Yell()
 	else
 		warnCrackle:Show(targetname)
@@ -78,8 +78,8 @@ function mod:CracklingStormTarget(targetname, uId)
 		return
 	end
 	if targetname == UnitName("player") then
-		specWarnCracklingStorm:Show()
-		specWarnCracklingStorm:Play("targetyou")
+		warnCracklingStormYou:Show()
+		warnCracklingStormYou:Play("targetyou")
 		yellCracklingStorm:Yell()
 	else
 		warnCracklingStorm:Show(targetname)
@@ -96,64 +96,64 @@ function mod:SPELL_CAST_START(args)
 		self:BossTargetScanner(args.sourceGUID, "CracklingStormTarget", 0.1, 9)
 	elseif spellId == 192563 then
 		timerCleansingFlameCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn192563interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCleansingFlame:Show(args.sourceName)
-			specWarnCleansingFlame:Play("kickcast")
+		if (warnCleansingFlameInterrupt.option and self.Options[warnCleansingFlameInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCleansingFlameInterrupt:Show(args.sourceName)
+			warnCleansingFlameInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnCleansingFlame:Show()
 		end
 	elseif spellId == 215433 then
 		timerHolyRadianceCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn215433interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHolyRadiance:Show(args.sourceName)
-			specWarnHolyRadiance:Play("kickcast")
+		if (warnHolyRadianceInterrupt.option and self.Options[warnHolyRadianceInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHolyRadianceInterrupt:Show(args.sourceName)
+			warnHolyRadianceInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnHolyRadiance:Show()
 		end
 	elseif spellId == 198934 then
 		timerRuneOfHealingCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn198934interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRuneOfHealing:Show(args.sourceName)
-			specWarnRuneOfHealing:Play("kickcast")
+		if (warnRuneOfHealingInterrupt.option and self.Options[warnRuneOfHealingInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRuneOfHealingInterrupt:Show(args.sourceName)
+			warnRuneOfHealingInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnRuneOfHealing:Show()
 		end
 	elseif spellId == 199726 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnUnrulyYell:Show(args.sourceName)
-		specWarnUnrulyYell:Play("kickcast")
+		warnUnrulyYell:Show(args.sourceName)
+		warnUnrulyYell:Play("kickcast")
 	elseif spellId == 191508 then
 		if self:AntiSpam(3, 2) then
-			specWarnBlastofLight:Show()
-			specWarnBlastofLight:Play("shockwave")
+			warnBlastofLight:Show()
+			warnBlastofLight:Play("shockwave")
 		end
 		timerBlastofLightCD:Start(nil, args.sourceGUID)
 	elseif spellId == 198595 then
 		timerThunderousBoltCD:Start(self:IsRemix() and 3.6 or 4.8, args.sourceGUID)
-		if self.Options.SpecWarn198595interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnThunderousBolt:Show(args.sourceName)
-			specWarnThunderousBolt:Play("kickcast")
+		if (warnThunderousBoltInterrupt.option and self.Options[warnThunderousBoltInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnThunderousBoltInterrupt:Show(args.sourceName)
+			warnThunderousBoltInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnThunderousBolt:Show()
 		end
 	elseif spellId == 199210 and self:AntiSpam(3, 2) then
-		specWarnPenetratingShot:Show()
-		specWarnPenetratingShot:Play("shockwave")
+		warnPenetratingShot:Show()
+		warnPenetratingShot:Play("shockwave")
 	elseif spellId == 210875 and self:AntiSpam(3, 2) then
-		specWarnChargePulse:Show()
-		specWarnChargePulse:Play("watchstep")
+		warnChargePulse:Show()
+		warnChargePulse:Play("watchstep")
 	elseif spellId == 192158 then--P1 2 adds
-		specWarnSanctify:Show()
-		specWarnSanctify:Play("watchorb")
+		warnSanctify:Show()
+		warnSanctify:Play("watchorb")
 		timerSanctifyCD:Start(nil, args.sourceGUID)
 	--2/22 01:53:53.948  SPELL_CAST_START,Creature-0-3019-1477-12381-97219-000075B856,"Solsten",0x10a48,0x0,0000000000000000,nil,0x80000000,0x80000000,200901,"Eye of the Storm",0x8
 	elseif spellId == 200901 and args:GetSrcCreatureID() == 97219 then
-		specWarnEyeofStorm:Show(eyeShortName)
-		specWarnEyeofStorm:Play("findshelter")
+		warnEyeofStorm:Show(eyeShortName)
+		warnEyeofStorm:Play("findshelter")
 		timerEyeofStormCD:Start(nil, args.sourceGUID)
 	elseif spellId == 192288 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSearingLight:Show(args.sourceName)
-			specWarnSearingLight:Play("kickcast")
+			warnSearingLight:Show(args.sourceName)
+			warnSearingLight:Play("kickcast")
 		end
 		--On fly correct santify which is delayed by the forced ICD of Searing Light casts
 		if (timerSanctifyCD:GetRemaining() > 0) and (timerSanctifyCD:GetRemaining() < 6) then
@@ -169,8 +169,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	if args.spellId == 215430 then
 		if args:IsPlayer() then
-			specWarnThunderstrike:Show()
-			specWarnThunderstrike:Play("scatter")
+			warnThunderstrike:Show()
+			warnThunderstrike:Play("scatter")
 			yellThunderstrike:Yell()
 		end
 	end

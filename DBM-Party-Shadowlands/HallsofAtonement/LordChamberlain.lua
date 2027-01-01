@@ -46,14 +46,14 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --[[
-local warnTelekineticToss			= mod:NewCountAnnounce(323142, 2)
---local warnStigmaofPride			= mod:NewTargetNoFilterAnnounce(323437, 4)
+local warnTelekineticToss			= mod:Warning({type = "count", spellId = 323142, color = 1, legacyOption = "announce323142count"})
+--local warnStigmaofPride			= mod:Warning({type = "target", spellId = 323437, color = 3, noFilter = true, legacyOption = "announce323437target"})
 
-local specWarnUnleashedSuffering	= mod:NewSpecialWarningDodgeCount(323236, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnTelekineticOnslaught	= mod:NewSpecialWarningDodge(329113, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnEruptingTorment		= mod:NewSpecialWarningRunCount(1236973, nil, nil, nil, 4, 2, nil, nil, "justrun")--327885
-local specWarnRitualofWoe			= mod:NewSpecialWarningSoakCount(328791, nil, nil, nil, 1, 7, nil, nil, "helpsoak")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnUnleashedSuffering	= mod:Warning({type = "dodgecount", spellId = 323236, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn323236dodgecount"})
+local warnTelekineticOnslaught	= mod:Warning({type = "dodge", spellId = 329113, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn329113dodge"})
+local warnEruptingTorment		= mod:Warning({type = "runcount", spellId = 1236973, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn1236973runcount"})--327885
+local warnRitualofWoe			= mod:Warning({type = "soakcount", spellId = 328791, color = 1, special = true, voiceVersion = 7, voice = "helpsoak", legacyOption = "SpecWarn328791soakcount"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 
 local timerTelekineticTossCD		= mod:NewVarCountTimer("v9.7-12.5", 323142, nil, nil, nil, 3)
 local timerUnleashedSufferingCD		= mod:NewVarCountTimer("v21.8-24.3", 323236, nil, nil, nil, 3)
@@ -88,18 +88,18 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 323393 or spellId == 328791 then--328791 is challenge (all statues), 323393 is non challenge (1 statue)
 		self.vb.woeCount = self.vb.woeCount + 1
-		specWarnRitualofWoe:Show(self.vb.woeCount)
-		specWarnRitualofWoe:Play("helpsoak")
+		warnRitualofWoe:Show(self.vb.woeCount)
+		warnRitualofWoe:Play("helpsoak")
 		timerRitualofWoeCD:Stop()--Avoid false debug in debugmode
 	elseif spellId == 323236 then--event fires multiple times
 		self.vb.sufferingCount = self.vb.sufferingCount + 1
-		specWarnUnleashedSuffering:Show(self.vb.sufferingCount)
-		specWarnUnleashedSuffering:Play("shockwave")
+		warnUnleashedSuffering:Show(self.vb.sufferingCount)
+		warnUnleashedSuffering:Play("shockwave")
 		timerUnleashedSufferingCD:Start(21.8, self.vb.sufferingCount+1)
 	elseif spellId == 327885 or spellId == 1236973 then
 		self.vb.tormentCount = self.vb.tormentCount + 1
-		specWarnEruptingTorment:Show(self.vb.tormentCount)
-		specWarnEruptingTorment:Play("justrun")
+		warnEruptingTorment:Show(self.vb.tormentCount)
+		warnEruptingTorment:Play("justrun")
 		timerEruptingTormentCD:Stop()--Avoid false debug in debugmode
 	elseif spellId == 329104 then--Door of Shadows (cast before Telekinetic Onslaught but slightly less accurate)
 		timerTelekineticTossCD:Stop()
@@ -116,8 +116,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 329113 then
-		specWarnTelekineticOnslaught:Show()
-		specWarnTelekineticOnslaught:Play("watchstep")
+		warnTelekineticOnslaught:Show()
+		warnTelekineticOnslaught:Play("watchstep")
 	elseif spellId == 323142 then
 		self.vb.tossCount = self.vb.tossCount + 1
 		warnTelekineticToss:Show(self.vb.tossCount)

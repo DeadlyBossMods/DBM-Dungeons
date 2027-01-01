@@ -14,10 +14,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 59304"
 )
 
-local warnChestBomb			= mod:NewTargetNoFilterAnnounce(88352, 4)
-local warnSpiritStrike		= mod:NewSpellAnnounce(59304, 3)
+--Regular Warnings
+local warnChestBomb			= mod:Warning({type = "target", spellId = 88352, color = 3, noFilter = true, legacyOption = "announce88352target"})
+local warnSpiritStrike		= mod:Warning({type = "spell", spellId = 59304, color = 2, legacyOption = "announce59304spell"})
 
-local specWarnChestBomb		= mod:NewSpecialWarningMoveAway(88352, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnChestBombMoveAway		= mod:Warning({type = "moveaway", spellId = 88352, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn88352moveaway"})
 
 local timerChestBomb		= mod:NewTargetTimer(10, 88352, nil, nil, nil, 3)
 
@@ -25,8 +27,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 88352 then
 		timerChestBomb:Start(args.destName)
 		if args:IsPlayer() then
-			specWarnChestBomb:Show()
-			specWarnChestBomb:Play("runout")
+			warnChestBombMoveAway:Show()
+			warnChestBombMoveAway:Play("runout")
 		else
 			warnChestBomb:Show(args.destName)
 		end

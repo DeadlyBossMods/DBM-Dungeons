@@ -25,19 +25,21 @@ else
 		"UNIT_DIED"
 	)
 
-	local warningHealingWave				= mod:NewCastAnnounce(12492, 2)
-	local warningEarthgrabTotem				= mod:NewSpellAnnounce(8376, 2)
-	local warningFlamestrike				= mod:NewCastAnnounce(12468, 2)
-	local warningHexofJammalan				= mod:NewTargetNoFilterAnnounce(12479, 2)
+	local warningHealingWave				= mod:Warning({type = "cast", spellId = 12492, color = 1, legacyOption = "announce12492cast"})
+	local warningEarthgrabTotem				= mod:Warning({type = "spell", spellId = 8376, color = 1, legacyOption = "announce8376spell"})
+	local warningFlamestrike				= mod:Warning({type = "cast", spellId = 12468, color = 1, legacyOption = "announce12468cast"})
+	local warningHexofJammalan				= mod:Warning({type = "target", spellId = 12479, color = 1, noFilter = true, legacyOption = "announce12479target"})
 	--Ogom
-	local warningCurseofWeakness			= mod:NewTargetNoFilterAnnounce(12493, 2, nil, "RemoveCurse")
-	local warningShadowWordPain				= mod:NewTargetNoFilterAnnounce(11639, 2, nil, "RemoveMagic")
+	--Regular Warnings
+	local warningCurseofWeakness			= mod:Warning({type = "target", spellId = 12493, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce12493target"})
+	local warningShadowWordPain				= mod:Warning({type = "target", spellId = 11639, color = 1, optionDefault = "RemoveMagic", noFilter = true, legacyOption = "announce11639target"})
 
-	local specWarnHexofJammalan				= mod:NewSpecialWarningYou(12479, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnHexofJammalan				= mod:Warning({type = "you", spellId = 12479, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn12479you"})
 	local yellHexofJammalan					= mod:NewYell(12479)
 	local yellHexofJammalanFades			= mod:NewShortFadesYell(12479)--Requires BC and later, to distinquish 12479 vs 12480
 	--Ogom
-	local specWarnShadowBolt				= mod:NewSpecialWarningInterrupt(12471, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnShadowBolt				= mod:Warning({type = "interrupt", spellId = 12471, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12471interrupt"})
 
 	--local timerHealingWaveCD				= mod:NewAITimer(180, 12492, nil, nil, nil, 3)
 	local timerEarthgrabTotemCD				= mod:NewAITimer(180, 8376, nil, nil, nil, 1)
@@ -63,8 +65,8 @@ else
 		elseif args:IsSpell(12471) and not args:IsSrcTypePlayer() then
 			timerShadowBoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnShadowBolt:Show(args.sourceName)
-				specWarnShadowBolt:Play("kickcast")
+				warnShadowBolt:Show(args.sourceName)
+				warnShadowBolt:Play("kickcast")
 			end
 		end
 	end
@@ -78,8 +80,8 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(12479) then--12480 is debuff ID after initial 10 seconds
 			if args:IsPlayer() then
-				specWarnHexofJammalan:Show()
-				specWarnHexofJammalan:Play("targetyou")
+				warnHexofJammalan:Show()
+				warnHexofJammalan:Play("targetyou")
 				yellHexofJammalan:Yell()
 				if not self:IsClassic() then--Requires BC plus, to distinquish 12479 vs 12480
 					yellHexofJammalanFades:Countdown(12479)--Valid in retail, in classic we can't tell what version of debuff is so disabled

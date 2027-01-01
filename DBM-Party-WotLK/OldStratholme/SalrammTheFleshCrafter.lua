@@ -15,9 +15,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 52451"
 )
 
-local warningCurse	= mod:NewTargetNoFilterAnnounce(58845, 2, nil, "RemoveCurse", 2)
-local warningSteal	= mod:NewTargetNoFilterAnnounce(52709, 2)
-local warningGhoul	= mod:NewSpellAnnounce(52451, 3)
+local warningCurse	= mod:Warning({type = "target", spellId = 58845, color = 1, optionDefault = "RemoveCurse", optionVersion = 2, noFilter = true, legacyOption = "announce58845target2"})
+local warningSteal	= mod:Warning({type = "target", spellId = 52709, color = 1, noFilter = true, legacyOption = "announce52709target"})
+local warningGhoul	= mod:Warning({type = "spell", spellId = 52451, color = 2, legacyOption = "announce52451spell"})
 
 local timerGhoulCD	= mod:NewCDTimer(20, 52451, nil, nil, nil, 1)
 local timerCurse	= mod:NewTargetTimer(30, 58845, nil, "RemoveCurse", nil, 5, nil, DBM_COMMON_L.CURSE_ICON)

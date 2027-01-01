@@ -19,14 +19,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 76184 75622 77241"
 )
 
-local warnAlphaBeams		= mod:NewSpellAnnounce(76184, 4)
-local warnOmegaStance		= mod:NewSpellAnnounce(75622, 4)
-local warnNemesis			= mod:NewTargetNoFilterAnnounce(75603, 3, nil, "Healer", 2)
-local warnBubble			= mod:NewTargetNoFilterAnnounce(77336, 3)
-local warnImpale			= mod:NewTargetNoFilterAnnounce(77235, 3)
-local warnInferno			= mod:NewSpellAnnounce(77241, 3)
+--Regular Warnings
+local warnAlphaBeams		= mod:Warning({type = "spell", spellId = 76184, color = 3, legacyOption = "announce76184spell"})
+local warnOmegaStance		= mod:Warning({type = "spell", spellId = 75622, color = 3, legacyOption = "announce75622spell"})
+local warnNemesis			= mod:Warning({type = "target", spellId = 75603, color = 2, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce75603target2"})
+local warnBubble			= mod:Warning({type = "target", spellId = 77336, color = 2, noFilter = true, legacyOption = "announce77336target"})
+local warnImpale			= mod:Warning({type = "target", spellId = 77235, color = 2, noFilter = true, legacyOption = "announce77235target"})
+local warnInferno			= mod:Warning({type = "spell", spellId = 77241, color = 2, legacyOption = "announce77241spell"})
 
-local specWarnAlphaBeams	= mod:NewSpecialWarningMove(76956, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnAlphaBeamsMove	= mod:Warning({type = "move", spellId = 76956, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn76956move"})
 
 local timerAlphaBeams		= mod:NewBuffActiveTimer(16, 76184, nil, nil, nil, 6)
 local timerAlphaBeamsCD		= mod:NewCDTimer(47, 76184, nil, nil, nil, 3)
@@ -58,8 +60,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerImpale:Start(args.destName)
 		timerImpaleCD:Start()
 	elseif args.spellId == 76956 and args:IsPlayer() then
-		specWarnAlphaBeams:Show()
-		specWarnAlphaBeams:Play("watchfeet")
+		warnAlphaBeamsMove:Show()
+		warnAlphaBeamsMove:Play("watchfeet")
 	end
 end
 

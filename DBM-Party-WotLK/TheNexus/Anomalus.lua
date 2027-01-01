@@ -16,8 +16,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 47743"
 )
 
-local warningRiftSoon	= mod:NewSoonAnnounce(47743, 2)
-local warningRiftNow	= mod:NewSpellAnnounce(47743, 3)
+local warningRiftSoon	= mod:Warning({type = "soon", spellId = 47743, color = 1, legacyOption = "announce47743soon"})
+local warningRiftNow	= mod:Warning({type = "spell", spellId = 47743, color = 2, legacyOption = "announce47743spell"})
 
 local warnedRift		= false
 

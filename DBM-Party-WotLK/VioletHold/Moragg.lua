@@ -12,7 +12,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 54396"
 )
 
-local warningLink 	= mod:NewTargetNoFilterAnnounce(54396, 2)
+local warningLink 	= mod:Warning({type = "target", spellId = 54396, color = 1, noFilter = true, legacyOption = "announce54396target"})
 
 local timerLink		= mod:NewTargetTimer(12, 54396, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
 local timerLinkCD	= mod:NewCDTimer(45, 54396, nil, nil, nil, 3)

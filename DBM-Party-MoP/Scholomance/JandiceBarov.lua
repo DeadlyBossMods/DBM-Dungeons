@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnWondrousRapidity		= mod:NewSpellAnnounce(114062, 3)
-local warnGravityFlux			= mod:NewTargetAnnounce(114059, 2)
-local warnWhirlofIllusion		= mod:NewSpellAnnounce(113808, 4)
+--Regular Warnings
+local warnWondrousRapidity		= mod:Warning({type = "spell", spellId = 114062, color = 2, legacyOption = "announce114062spell"})
+local warnGravityFlux			= mod:Warning({type = "target", spellId = 114059, color = 1, legacyOption = "announce114059target"})
+local warnWhirlofIllusion		= mod:Warning({type = "spell", spellId = 113808, color = 3, legacyOption = "announce113808spell"})
 
-local specWarnWondrousRapdity	= mod:NewSpecialWarningDodge(114062, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")--Frontal cone fixate attack, easily dodged (in fact if you don't, i imagine it'll wreck you on heroic, "shockwave")
+--Special Warnings
+local warnWondrousRapdity	= mod:Warning({type = "dodge", spellId = 114062, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn114062dodge"})--Frontal cone fixate attack, easily dodged (in fact if you don't, i imagine it'll wreck you on heroic, "shockwave")
 
 local timerWondrousRapidity		= mod:NewBuffFadesTimer(7.5, 114062)
 local timerWondrousRapidityCD	= mod:NewCDTimer(14, 114062, nil, "Tank", 2, 5)
@@ -47,9 +49,9 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 114062 then
-		if self.Options.SpecWarn114062dodge then
-			specWarnWondrousRapdity:Show()
-			specWarnWondrousRapdity:Play("shockwave")
+		if (warnWondrousRapdity.option and self.Options[warnWondrousRapdity.option]) then
+			warnWondrousRapdity:Show()
+			warnWondrousRapdity:Play("shockwave")
 		else
 			warnWondrousRapidity:Show()
 		end

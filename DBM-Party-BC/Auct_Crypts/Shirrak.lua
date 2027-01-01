@@ -17,15 +17,17 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_RAID_BOSS_EMOTE"
 )
 
-local warnFocusFire		= mod:NewTargetAnnounce(32300, 3)
+--Regular Warnings
+local warnFocusFire		= mod:Warning({type = "target", spellId = 32300, color = 2, legacyOption = "announce32300target"})
 
-local specWarnFocusFire	= mod:NewSpecialWarningDodge(32300, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnFocusFireDodge	= mod:Warning({type = "dodge", spellId = 32300, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn32300dodge"})
 
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(_, _, _, _, target)
 	local targetname = DBM:GetUnitFullName(target) or target
 	if targetname == UnitName("player") then
-		specWarnFocusFire:Show()
-		specWarnFocusFire:Play("watchstep")
+		warnFocusFireDodge:Show()
+		warnFocusFireDodge:Play("watchstep")
 	else
 		warnFocusFire:Show(target)
 	end

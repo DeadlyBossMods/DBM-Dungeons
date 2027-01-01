@@ -30,16 +30,18 @@ mod:RegisterEventsInCombat(
  or (ability.id = 324449) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnDeathGrasp				= mod:NewTargetNoFilterAnnounce(323831, 4)
+--Regular Warnings
+local warnDeathGrasp				= mod:Warning({type = "target", spellId = 323831, color = 3, noFilter = true, legacyOption = "announce323831target"})
 
-local specWarnReapingScythe			= mod:NewSpecialWarningDefensive(324079, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDarkDevastation		= mod:NewSpecialWarningDodgeCount(323608, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnManifestDeath			= mod:NewSpecialWarningMoveAway(324449, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnReapingScythe			= mod:Warning({type = "defensive", spellId = 324079, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn324079defensive"})
+local warnDarkDevastation		= mod:Warning({type = "dodgecount", spellId = 323608, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn323608dodgecount"})
+local warnManifestDeath			= mod:Warning({type = "moveaway", spellId = 324449, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn324449moveaway"})
 local yellManifestDeath				= mod:NewShortYell(324449)--Everyone gets, so short yell (no player names)
 local yellManifestDeathFades		= mod:NewShortFadesYell(324449)
-local specWarnDeathBolt				= mod:NewSpecialWarningInterrupt(324589, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGraspingRift			= mod:NewSpecialWarningRunCount(323685, nil, nil, nil, 4, 2, nil, nil, "justrun")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnDeathBolt				= mod:Warning({type = "interrupt", spellId = 324589, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn324589interrupt"})
+local warnGraspingRift			= mod:Warning({type = "runcount", spellId = 323685, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn323685runcount"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerReapingScytheCD			= mod:NewCDCountTimer(17, 324079, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--17-24.3
 local timerDarkDevastationCD		= mod:NewCDCountTimer(26.7, 323608, nil, nil, nil, 3)--26.7-28
@@ -121,23 +123,23 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 324079 then
 		self.vb.reapingCount = self.vb.reapingCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnReapingScythe:Show()
-			specWarnReapingScythe:Play("defensive")
+			warnReapingScythe:Show()
+			warnReapingScythe:Play("defensive")
 		end
 		timerReapingScytheCD:Start(nil, self.vb.reapingCount+1)
 	elseif spellId == 323608 then
 		self.vb.darkCount = self.vb.darkCount + 1
-		specWarnDarkDevastation:Show(self.vb.darkCount)
-		specWarnDarkDevastation:Play("frontal")
+		warnDarkDevastation:Show(self.vb.darkCount)
+		warnDarkDevastation:Play("frontal")
 		timerDarkDevastationCD:Start(nil, self.vb.darkCount+1)
 		updateAllTimers(self, 8.1)
 	elseif spellId == 324589 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDeathBolt:Show(args.sourceName)
-		specWarnDeathBolt:Play("kickcast")
+		warnDeathBolt:Show(args.sourceName)
+		warnDeathBolt:Play("kickcast")
 	elseif spellId == 323683 then
 		self.vb.graspingCount = self.vb.graspingCount + 1
-		specWarnGraspingRift:Show(self.vb.graspingCount)
-		specWarnGraspingRift:Play("justrun")
+		warnGraspingRift:Show(self.vb.graspingCount)
+		warnGraspingRift:Play("justrun")
 		timerGraspingriftCD:Start(nil, self.vb.graspingCount+1)
 	elseif spellId == 339550 and self:AntiSpam(3, 1) then
 		self.vb.echoCount = self.vb.echoCount + 1
@@ -179,8 +181,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 324449 then
 		if args:IsPlayer() then
-			specWarnManifestDeath:Show()
-			specWarnManifestDeath:Play("scatter")
+			warnManifestDeath:Show()
+			warnManifestDeath:Play("scatter")
 			yellManifestDeath:Yell()
 			yellManifestDeathFades:Countdown(spellId)
 		end
@@ -201,8 +203,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

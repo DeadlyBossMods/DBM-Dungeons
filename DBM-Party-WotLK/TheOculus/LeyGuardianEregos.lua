@@ -12,9 +12,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 51162 51170"
 )
 
-local warningShift		= mod:NewSpellAnnounce(51162, 4)
-local warningShiftEnd	= mod:NewEndAnnounce(51162, 1)
-local warningEnraged	= mod:NewSpellAnnounce(51170, 3)
+local warningShift		= mod:Warning({type = "spell", spellId = 51162, color = 3, legacyOption = "announce51162spell"})
+local warningShiftEnd	= mod:Warning({type = "ends", spellId = 51162, color = 0, legacyOption = "announce51162ends"})
+local warningEnraged	= mod:Warning({type = "spell", spellId = 51170, color = 2, legacyOption = "announce51170spell"})
 
 local timerEnraged		= mod:NewBuffActiveTimer(12, 51170, nil, nil, nil, 6)
 local timerShift		= mod:NewBuffActiveTimer(18, 51162, nil, nil, nil, 6)

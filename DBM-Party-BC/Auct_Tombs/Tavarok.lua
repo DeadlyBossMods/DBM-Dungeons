@@ -27,9 +27,11 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO: Timers
-local WarnPrison		= mod:NewTargetAnnounce(32361, 3)
+--Regular Warnings
+local WarnPrison		= mod:Warning({type = "target", spellId = 32361, color = 2, legacyOption = "announce32361target"})
 
-local specWarnQuake		= mod:NewSpecialWarningSpell(33919, nil, nil, nil, 2, 2, nil, nil, "stunsoon")
+--Special Warnings
+local warnQuake		= mod:Warning({type = "spell", spellId = 33919, color = 2, special = true, voiceVersion = 2, voice = "stunsoon", legacyOption = "SpecWarn33919spell"})
 
 local timerPrisonCD		= mod:NewCDTimer(17.8, 32361, nil, nil, nil, 3)
 local timerPrison		= mod:NewTargetTimer(5, 32361, nil, nil, nil, 5)
@@ -40,8 +42,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 33919 then
-		specWarnQuake:Show()
-		specWarnQuake:Play("stunsoon")
+		warnQuake:Show()
+		warnQuake:Play("stunsoon")
 	end
 end
 

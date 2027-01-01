@@ -40,9 +40,11 @@ else
 
 	local enrageTimer	= mod:NewBerserkTimer(300)
 
-	local warnPhase2Soon = mod:NewPrePhaseAnnounce(2)
+	--Regular Warnings
+	local warnPhase2Soon = mod:Warning({type = "prestage", spellId = 2, color = 1, legacyOption = "announce2prestage"})
 
-	local specWarnIllusion	= mod:NewSpecialWarningTargetChange(1220912, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+	--Special Warnings
+	local warnIllusion	= mod:Warning({type = "targetchange", spellId = 1220912, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1220912targetchange"})
 
 	mod:AddSetIconOption("SetIconOnIllusion", 1220912, true, 0, {1, 2, 3, 4, 5})
 	mod:AddBoolOption("EnableMinorNameplates", true, "misc")
@@ -192,8 +194,8 @@ else
 		if not UnitIsUnit(uId, "target") then
 			DBM:Debug("Found mirror image at " .. tostring(uId) .. ", not your current target", 3, false, true)
 			if self:AntiSpam(3, "AttackGhost") then
-				specWarnIllusion:Show(L.MirrorImage)
-				specWarnIllusion:Play("targetchange")
+				warnIllusion:Show(L.MirrorImage)
+				warnIllusion:Play("targetchange")
 			end
 		end
 		return true
@@ -281,8 +283,8 @@ else
 	-- The unit scanning above should be the most reliable way to detect it, either by nameplate or people spamming tab targeting
 	function mod:SWING_DAMAGE(srcGuid, _, _, _, destGuid)
 		if destGuid == UnitGUID("player") and self:GetCIDFromGUID(srcGuid) == 238443 and UnitGUID("target") ~= srcGuid and self:AntiSpam(15, "AttackGhost") then
-			specWarnIllusion:Show(L.MirrorImage)
-			specWarnIllusion:Play("targetchange")
+			warnIllusion:Show(L.MirrorImage)
+			warnIllusion:Play("targetchange")
 		end
 	end
 

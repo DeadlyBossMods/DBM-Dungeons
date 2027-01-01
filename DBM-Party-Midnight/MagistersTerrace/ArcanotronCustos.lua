@@ -16,11 +16,13 @@ DBM:RegisterAltSpellName(474496, 182557)--Repulsing Slam -> Slam
 DBM:RegisterAltSpellName(1214081, 28405)--Arcane Expulsion -> Knockback
 DBM:RegisterAltSpellName(1214038, DBM_COMMON_L.DISPELS)--Ethereal Shackles -> Dispels
 
-local warnEtherealShackles				= mod:NewCountAnnounce(1214038, 2)
+--Regular Warnings
+local warnEtherealShackles				= mod:Warning({type = "count", spellId = 1214038, color = 1, legacyOption = "announce1214038count"})
 
-local specWarnRefuelingProtocol			= mod:NewSpecialWarningCount(474345, nil, nil, nil, 2, 2, nil, nil, "catchballs")
-local specWarnRepulsingSlam				= mod:NewSpecialWarningCount(474496, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnArcaneExpulsion			= mod:NewSpecialWarningCount(1214081, nil, nil, nil, 2, 2, nil, nil, "carefly")
+--Special Warnings
+local warnRefuelingProtocol			= mod:Warning({type = "count", spellId = 474345, color = 2, special = true, voiceVersion = 2, voice = "catchballs", legacyOption = "SpecWarn474345count"})
+local warnRepulsingSlam				= mod:Warning({type = "count", spellId = 474496, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn474496count"})
+local warnArcaneExpulsion			= mod:Warning({type = "count", spellId = 1214081, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1214081count"})
 
 local timerRefuelingProtocolCD			= mod:NewCDCountTimer(20.5, 474345, nil, nil, nil, 6, nil, DBM_COMMON_L.IMPORTANT_ICON)
 local timerRepulsingSlamCD				= mod:NewCDCountTimer(20.5, 474496, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -40,11 +42,11 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnRefuelingProtocol:SetAlert(281, "catchballs", 12, 3)
+		warnRefuelingProtocol:SetAlert(281, "catchballs", 12, 3)
 		if self:IsTank() then
-			specWarnRepulsingSlam:SetAlert(286, "carefly", 2, 2)
+			warnRepulsingSlam:SetAlert(286, "carefly", 2, 2)
 		end
-		specWarnArcaneExpulsion:SetAlert(288, "carefly", 2, 3)
+		warnArcaneExpulsion:SetAlert(288, "carefly", 2, 3)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerRefuelingProtocolCD:SetTimeline(281, onlyColor)
@@ -138,18 +140,18 @@ else
 			if eventState == 2 then
 				if eventType and eventCount then
 					if eventType == "protocol" then
-						specWarnRefuelingProtocol:Show(eventCount)
-						specWarnRefuelingProtocol:Play("catchballs")
+						warnRefuelingProtocol:Show(eventCount)
+						warnRefuelingProtocol:Play("catchballs")
 					elseif eventType == "slam" then
 						if self:IsTank() then
-							specWarnRepulsingSlam:Show(eventCount)
-							specWarnRepulsingSlam:Play("carefly")
+							warnRepulsingSlam:Show(eventCount)
+							warnRepulsingSlam:Play("carefly")
 						end
 					elseif eventType == "shackles" then
 						warnEtherealShackles:Show(eventCount)
 					elseif eventType == "expulsion" then
-						specWarnArcaneExpulsion:Show(eventCount)
-						specWarnArcaneExpulsion:Play("carefly")
+						warnArcaneExpulsion:Show(eventCount)
+						warnArcaneExpulsion:Play("carefly")
 					end
 				end
 			end

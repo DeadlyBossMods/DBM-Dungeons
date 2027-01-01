@@ -29,16 +29,18 @@ mod:RegisterEventsInCombat(
  or ability.id = 250096 and (type = "cast" or type = "interrupt")
 --]]
 --TODO: Verify CHAT_MSG_RAID_BOSS_EMOTE for soulrend. I know i saw it but not sure I got spellId right since chatlog only grabs parsed name
-local warnSoulRend					= mod:NewTargetAnnounce(259187, 4)
-local warnWrackingPain				= mod:NewTargetNoFilterAnnounce(250096, 4, nil, "Healer")
+--Regular Warnings
+local warnSoulRend					= mod:Warning({type = "target", spellId = 259187, color = 3, legacyOption = "announce259187target"})
+local warnWrackingPain				= mod:Warning({type = "target", spellId = 250096, color = 3, optionDefault = "Healer", noFilter = true, legacyOption = "announce250096target"})
 
-local specWarnSoulRend				= mod:NewSpecialWarningRun(259187, nil, nil, nil, 4, 2, nil, nil, "runout")
+--Special Warnings
+local warnSoulRendRun				= mod:Warning({type = "run", spellId = 259187, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn259187run"})
 local yellSoulRend					= mod:NewYell(259187)
-local specWarnWrackingPain			= mod:NewSpecialWarningInterruptCount(250096, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWrackingPainYou		= mod:NewSpecialWarningYou(250096, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnSkewer				= mod:NewSpecialWarningDefensive(249919, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnEchoes				= mod:NewSpecialWarningDodgeCount(250050, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(250036, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnWrackingPainInterruptCount			= mod:Warning({type = "interruptcount", spellId = 250096, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn250096interruptcount"})
+local warnWrackingPainYou		= mod:Warning({type = "you", spellId = 250096, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn250096you"})
+local warnSkewer				= mod:Warning({type = "defensive", spellId = 249919, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn249919defensive"})
+local warnEchoes				= mod:Warning({type = "dodgecount", spellId = 250050, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn250050dodgecount"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 250036, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn250036gtfo"})
 
 local timerSoulrendCD				= mod:NewCDCountTimer(38.4, 259187, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerWrackingPainCD			= mod:NewCDCountTimer(16.7, 250096, nil, nil, nil, 3)--17-23
@@ -85,8 +87,8 @@ end
 function mod:WrackingPainTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnWrackingPainYou:Show()
-		specWarnWrackingPainYou:Play("targetyou")
+		warnWrackingPainYou:Show()
+		warnWrackingPainYou:Play("targetyou")
 	else
 		warnWrackingPain:Show(targetname)
 	end
@@ -109,31 +111,31 @@ function mod:SPELL_CAST_START(args)
 		self.vb.soulCount = self.vb.soulCount + 1
 		timerSoulrendCD:Start(nil, self.vb.soulCount+1)
 		if not self:IsNormal() and not self:IsTank() then
-			specWarnSoulRend:Show()
-			specWarnSoulRend:Play("runout")
+			warnSoulRendRun:Show()
+			warnSoulRendRun:Play("runout")
 		end
 		updateAllTimers(self, 6)
 	elseif spellId == 250096 then--Can stutter cast, but since it can be kicked on non mythic+, timer can't be moved to success
 		self.vb.wrackCount = self.vb.wrackCount + 1
 		timerWrackingPainCD:Start(nil, self.vb.wrackCount+1)
 		if not self:IsMythic() and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWrackingPain:Show(args.sourceName, self.vb.wrackCount+1)
-			specWarnWrackingPain:Play("kickcast")
+			warnWrackingPainInterruptCount:Show(args.sourceName, self.vb.wrackCount+1)
+			warnWrackingPainInterruptCount:Play("kickcast")
 		else
 			self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "WrackingPainTarget", 0.1, 7, true)
 		end
 	elseif spellId == 249919 then
 		self.vb.skewerCount = self.vb.skewerCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSkewer:Show()
-			specWarnSkewer:Play("defensive")
+			warnSkewer:Show()
+			warnSkewer:Play("defensive")
 		end
 		timerSkewerCD:Start(nil, self.vb.skewerCount+1)
 		updateAllTimers(self, 2.4)
 	elseif spellId == 250050 then
 		self.vb.echoCount = self.vb.echoCount + 1
-		specWarnEchoes:Show(self.vb.echoCount)
-		specWarnEchoes:Play("watchstep")
+		warnEchoes:Show(self.vb.echoCount)
+		warnEchoes:Play("watchstep")
 		timerEchoesCD:Start(nil, self.vb.echoCount+1)
 		updateAllTimers(self, 3.5)
 	end
@@ -142,8 +144,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 250036 and args:IsPlayer() and self:AntiSpam(2, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 
@@ -152,8 +154,8 @@ function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg, _, _, _, targetname)
 	if msg:find("spell:249924") then
 		if targetname then--Normal, only one person affected, name in emote (name isn't in emote in other difficulties)
 			if targetname == UnitName("player") then
-				specWarnSoulRend:Show()
-				specWarnSoulRend:Play("runout")
+				warnSoulRendRun:Show()
+				warnSoulRendRun:Play("runout")
 				yellSoulRend:Yell()
 			else
 				warnSoulRend:Show(targetname)
@@ -164,8 +166,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 250036 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

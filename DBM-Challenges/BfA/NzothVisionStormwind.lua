@@ -31,65 +31,65 @@ mod:RegisterEventsInCombat(
 --TODO, mental assault CD? also needs more data
 --NOTE: Alleria does not have RP timer because it has early termination based on proximity. Full rp is 14.4 seconds, but she'll end it early if you're in melee range (takes about 2 sec to trigger)
 --General
-local warnSanity				= mod:NewCountAnnounce(307831, 3)
-local warnSanityOrb				= mod:NewCastAnnounce(307870, 1)
-local warnGiftoftheTitans		= mod:NewSpellAnnounce(313698, 1)
-local warnScorchedFeet			= mod:NewSpellAnnounce(315385, 4)
+local warnSanity				= mod:Warning({type = "count", spellId = 307831, color = 2, legacyOption = "announce307831count"})
+local warnSanityOrb				= mod:Warning({type = "cast", spellId = 307870, color = 0, legacyOption = "announce307870cast"})
+local warnGiftoftheTitans		= mod:Warning({type = "spell", spellId = 313698, color = 0, legacyOption = "announce313698spell"})
+local warnScorchedFeet			= mod:Warning({type = "spell", spellId = 315385, color = 3, legacyOption = "announce315385spell"})
 --Extra Abilities (used by main boss and the area LTs)
-local warnTaintedPolymorph		= mod:NewCastAnnounce(309648, 3)
-local warnEntropicMissiles		= mod:NewSpellAnnounce(309373, 3)
-local warnExplosiveOrdnance		= mod:NewSpellAnnounce(305672, 3)
-local warnSeekAndDestroy		= mod:NewSpellAnnounce(311570, 3)
-local warnSummonEyeofChaos		= mod:NewSpellAnnounce(308681, 2)
-local warnCorruptedBlight		= mod:NewCastAnnounce(308265, 3)
-local warnLurkingAppendage		= mod:NewCastAnnounce(296669, 3)
+local warnTaintedPolymorph		= mod:Warning({type = "cast", spellId = 309648, color = 2, legacyOption = "announce309648cast"})
+local warnEntropicMissiles		= mod:Warning({type = "spell", spellId = 309373, color = 2, legacyOption = "announce309373spell"})
+local warnExplosiveOrdnance		= mod:Warning({type = "spell", spellId = 305672, color = 2, legacyOption = "announce305672spell"})
+local warnSeekAndDestroy		= mod:Warning({type = "spell", spellId = 311570, color = 2, legacyOption = "announce311570spell"})
+local warnSummonEyeofChaos		= mod:Warning({type = "spell", spellId = 308681, color = 1, legacyOption = "announce308681spell"})
+local warnCorruptedBlight		= mod:Warning({type = "cast", spellId = 308265, color = 2, legacyOption = "announce308265cast"})
+local warnLurkingAppendage		= mod:Warning({type = "cast", spellId = 296669, color = 2, legacyOption = "announce296669cast"})
 --Other notable abilities by mini bosses/trash
-local warnEntropicLeap			= mod:NewCastAnnounce(308406, 3)
-local warnConvert				= mod:NewTargetNoFilterAnnounce(308380, 3)
-local warnImprovedMorale		= mod:NewTargetNoFilterAnnounce(308998, 3)
-local warnTouchoftheAbyss		= mod:NewCastAnnounce(298033, 4)
-local warnViciousSlice			= mod:NewSpellAnnounce(1223111, 3)
-local warnTwistedSummons		= mod:NewSpellAnnounce(308865, 3)
+local warnEntropicLeap			= mod:Warning({type = "cast", spellId = 308406, color = 2, legacyOption = "announce308406cast"})
+local warnConvert				= mod:Warning({type = "target", spellId = 308380, color = 2, noFilter = true, legacyOption = "announce308380target"})
+local warnImprovedMorale		= mod:Warning({type = "target", spellId = 308998, color = 2, noFilter = true, legacyOption = "announce308998target"})
+local warnTouchoftheAbyss		= mod:Warning({type = "cast", spellId = 298033, color = 3, legacyOption = "announce298033cast"})
+local warnViciousSlice			= mod:Warning({type = "spell", spellId = 1223111, color = 2, legacyOption = "announce1223111spell"})
+local warnTwistedSummons		= mod:Warning({type = "spell", spellId = 308865, color = 2, legacyOption = "announce308865spell"})
 
 --General (GTFOs and Affixes)
-local specwarnSanity			= mod:NewSpecialWarningCount(307831, nil, nil, nil, 1, 10, nil, nil, "lowsanity")
-local specWarnGTFO				= mod:NewSpecialWarningGTFO(312121, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnEntomophobia		= mod:NewSpecialWarningJump(311389, nil, nil, nil, 1, 6, nil, nil, "keepjump")
---local specWarnHauntingShadows	= mod:NewSpecialWarningDodge(306545, false, nil, 4, 1, 2)
-local specWarnScorchedFeet		= mod:NewSpecialWarningYou(315385, false, nil, 2, 1, 2, nil, nil, "targetyou")
+local warnSanityLow			= mod:Warning({type = "count", spellId = 307831, color = 1, special = true, optionVersion = 2, voiceVersion = 10, voice = "lowsanity", legacyOption = "SpecWarn307831count"})
+local warnGTFO				= mod:Warning({type = "gtfo", spellId = 312121, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn312121gtfo"})
+local warnEntomophobia		= mod:Warning({type = "jump", spellId = 311389, color = 1, special = true, voiceVersion = 6, voice = "keepjump", legacyOption = "SpecWarn311389jump"})
+--local warnHauntingShadows	= mod:Warning({type = "dodge", spellId = 306545, color = 1, special = true, optionDefault = false, optionVersion = 4, voiceVersion = 2})
+local warnScorchedFeetYou		= mod:Warning({type = "you", spellId = 315385, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn315385you2"})
 local yellScorchedFeet			= mod:NewYell(315385, nil, false, 2)
---local specWarnSplitPersonality	= mod:NewSpecialWarningYou(316481, nil, nil, nil, 1, 2)
-local specWarnWaveringWill		= mod:NewSpecialWarningReflect(311641, "false", nil, nil, 1, 2, nil, nil, "stopattack")--Off by default, it's only 5%, but that might matter to some classes
+--local warnSplitPersonality	= mod:Warning({type = "you", spellId = 316481, color = 1, special = true, voiceVersion = 2})
+local warnWaveringWill		= mod:Warning({type = "reflect", spellId = 311641, color = 1, special = true, optionDefault = "false", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn311641reflect"})--Off by default, it's only 5%, but that might matter to some classes
 --Alleria Windrunner
-local specWarnDarkenedSky		= mod:NewSpecialWarningDodge(308278, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnVoidEruption		= mod:NewSpecialWarningMoveTo(309819, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+local warnDarkenedSky		= mod:Warning({type = "dodge", spellId = 308278, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn308278dodge"})
+local warnVoidEruption		= mod:Warning({type = "moveto", spellId = 309819, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn309819moveto"})
 --Extra Abilities (used by Alleria and the area LTs)
-local specWarnChainsofServitude	= mod:NewSpecialWarningRun(298691, nil, nil, nil, 4, 2, nil, nil, "justrun")--Health based, no CD. 66% and 33% on LT and 50% on alleria
-local specWarnDarkGaze			= mod:NewSpecialWarningLookAway(308669, false, nil, 2, 2, 2, nil, nil, "turnaway")
-local specWarnForgeBreath		= mod:NewSpecialWarningDodge(309671, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnTaintedPolymorph	= mod:NewSpecialWarningInterrupt(309648, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnChainsofServitude	= mod:Warning({type = "run", spellId = 298691, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn298691run"})--Health based, no CD. 66% and 33% on LT and 50% on alleria
+local warnDarkGaze			= mod:Warning({type = "lookaway", spellId = 308669, color = 2, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn308669lookaway2"})
+local warnForgeBreath		= mod:Warning({type = "dodge", spellId = 309671, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn309671dodge"})
+local warnTaintedPolymorphInterrupt	= mod:Warning({type = "interrupt", spellId = 309648, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn309648interrupt"})
 --Other notable abilities by mini bosses/trash
-local specWarnAgonizingTorment	= mod:NewSpecialWarningInterrupt(308366, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnEntropicMissiles	= mod:NewSpecialWarningInterrupt(309035, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnMentalAssault		= mod:NewSpecialWarningInterrupt(296537, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnShadowShift		= mod:NewSpecialWarningInterrupt(308575, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTouchoftheAbyss	= mod:NewSpecialWarningInterrupt(298033, "HasInterrupt", nil, 2, 3, 2, nil, nil, "kickcast")
-local specWarnPsychicScream		= mod:NewSpecialWarningInterrupt(308375, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnImproveMorale		= mod:NewSpecialWarningInterrupt(308998, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--possibly 9.7 CD
-local specWarnVoidBuffet		= mod:NewSpecialWarningInterrupt(297315, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBladeFlourish		= mod:NewSpecialWarningRun(311399, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnRoaringBlast		= mod:NewSpecialWarningDodge(311456, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnChaosBreath		= mod:NewSpecialWarningDodge(296911, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnAgonizingTormentD	= mod:NewSpecialWarningDispel(308366, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCorruptedBlight	= mod:NewSpecialWarningDispel(308265, "RemoveDisease", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnBlightEruption	= mod:NewSpecialWarningMoveAway(308305, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnAgonizingTorment	= mod:Warning({type = "interrupt", spellId = 308366, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn308366interrupt"})
+local warnEntropicMissilesInterrupt	= mod:Warning({type = "interrupt", spellId = 309035, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn309035interrupt"})
+local warnMentalAssault		= mod:Warning({type = "interrupt", spellId = 296537, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn296537interrupt"})
+local warnShadowShift		= mod:Warning({type = "interrupt", spellId = 308575, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn308575interrupt"})
+local warnTouchoftheAbyssInterrupt	= mod:Warning({type = "interrupt", spellId = 298033, color = 3, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn298033interrupt2"})
+local warnPsychicScream		= mod:Warning({type = "interrupt", spellId = 308375, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn308375interrupt"})
+local warnImproveMorale		= mod:Warning({type = "interrupt", spellId = 308998, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn308998interrupt"})--possibly 9.7 CD
+local warnVoidBuffet		= mod:Warning({type = "interrupt", spellId = 297315, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn297315interrupt"})
+local warnBladeFlourish		= mod:Warning({type = "run", spellId = 311399, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn311399run"})
+local warnRoaringBlast		= mod:Warning({type = "dodge", spellId = 311456, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn311456dodge"})
+local warnChaosBreath		= mod:Warning({type = "dodge", spellId = 296911, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn296911dodge"})
+local warnAgonizingTormentD	= mod:Warning({type = "dispel", spellId = 308366, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn308366dispel"})
+local warnCorruptedBlightDispel	= mod:Warning({type = "dispel", spellId = 308265, color = 1, special = true, optionDefault = "RemoveDisease", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn308265dispel2"})
+local warnBlightEruption	= mod:Warning({type = "moveaway", spellId = 308305, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn308305moveaway"})
 local yellBlightEruption		= mod:NewYell(308305)
-local specWarnRiftStrike		= mod:NewSpecialWarningDodge(308481, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDarkSmash			= mod:NewSpecialWarningDodge(296718, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBrutalSmash		= mod:NewSpecialWarningDodge(309882, nil, nil, nil, 2, 2, nil, nil, "frontal")
-local specWarnRainofFire		= mod:NewSpecialWarningDodge(308801, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnRiftStrike		= mod:Warning({type = "dodge", spellId = 308481, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn308481dodge"})
+local warnDarkSmash			= mod:Warning({type = "dodge", spellId = 296718, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn296718dodge"})
+local warnBrutalSmash		= mod:Warning({type = "dodge", spellId = 309882, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn309882dodge"})
+local warnRainofFire		= mod:Warning({type = "dodge", spellId = 308801, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn308801dodge"})
 --Hogger
-local specWarnMaddeningCall		= mod:NewSpecialWarningInterrupt(1223112, "HasInterrupt", nil, 2, 3, 2, nil, nil, "kickcast")
+local warnMaddeningCall		= mod:Warning({type = "interrupt", spellId = 1223112, color = 3, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1223112interrupt2"})
 
 --General
 local timerGiftoftheTitan		= mod:NewBuffFadesTimer(20, 313698, nil, nil, nil, 5)
@@ -157,18 +157,18 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 308278 then
-		specWarnDarkenedSky:Show()
-		specWarnDarkenedSky:Play("watchstep")
+		warnDarkenedSky:Show()
+		warnDarkenedSky:Play("watchstep")
 		timerDarkenedSkyCD:Start()
 	elseif spellId == 309819 then
-		specWarnVoidEruption:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnVoidEruption:Play("findshelter")
+		warnVoidEruption:Show(DBM_COMMON_L.BREAK_LOS)
+		warnVoidEruption:Play("findshelter")
 		timerVoidEruptionCD:Start()
 		timerVoidEruption:Start()
 	elseif spellId == 309648 then
-		if self.Options.SpecWarn309648interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTaintedPolymorph:Show(args.sourceName)
-			specWarnTaintedPolymorph:Play("kickcast")
+		if (warnTaintedPolymorphInterrupt.option and self.Options[warnTaintedPolymorphInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTaintedPolymorphInterrupt:Show(args.sourceName)
+			warnTaintedPolymorphInterrupt:Play("kickcast")
 		else
 			warnTaintedPolymorph:Show()
 		end
@@ -176,33 +176,33 @@ function mod:SPELL_CAST_START(args)
 			timerTaintedPolymorphCD:Start()--too dirty right now to do LTs timer due to his phases delaying his casts
 		end
 	elseif spellId == 298691 then
-		specWarnChainsofServitude:Show()
-		specWarnChainsofServitude:Play("justrun")
+		warnChainsofServitude:Show()
+		warnChainsofServitude:Play("justrun")
 	elseif spellId == 308669 and self:AntiSpam(5, 4) then
-		specWarnDarkGaze:Show(args.sourceName)
-		specWarnDarkGaze:Play("turnaway")
+		warnDarkGaze:Show(args.sourceName)
+		warnDarkGaze:Play("turnaway")
 	elseif spellId == 308366 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnAgonizingTorment:Show(args.sourceName)
-		specWarnAgonizingTorment:Play("kickcast")
+		warnAgonizingTorment:Show(args.sourceName)
+		warnAgonizingTorment:Play("kickcast")
 	elseif spellId == 296537 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnMentalAssault:Show(args.sourceName)
-		specWarnMentalAssault:Play("kickcast")
+		warnMentalAssault:Show(args.sourceName)
+		warnMentalAssault:Play("kickcast")
 	elseif spellId == 308575 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnShadowShift:Show(args.sourceName)
-		specWarnShadowShift:Play("kickcast")
+		warnShadowShift:Show(args.sourceName)
+		warnShadowShift:Play("kickcast")
 	elseif spellId == 308375 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnPsychicScream:Show(args.sourceName)
-		specWarnPsychicScream:Play("kickcast")
+		warnPsychicScream:Show(args.sourceName)
+		warnPsychicScream:Play("kickcast")
 	elseif spellId == 297315 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnVoidBuffet:Show(args.sourceName)
-		specWarnVoidBuffet:Play("kickcast")
+		warnVoidBuffet:Show(args.sourceName)
+		warnVoidBuffet:Play("kickcast")
 	elseif (spellId == 308998 or spellId == 1231047) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnImproveMorale:Show(args.sourceName)
-		specWarnImproveMorale:Play("kickcast")
+		warnImproveMorale:Show(args.sourceName)
+		warnImproveMorale:Play("kickcast")
 	elseif spellId == 298033 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTouchoftheAbyss:Show(args.sourceName)
-			specWarnTouchoftheAbyss:Play("kickcast")
+			warnTouchoftheAbyssInterrupt:Show(args.sourceName)
+			warnTouchoftheAbyssInterrupt:Play("kickcast")
 		else
 			warnTouchoftheAbyss:Show()
 		end
@@ -213,37 +213,37 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 311456 then
 		timerRoaringBlastCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnRoaringBlast:Show()
-			specWarnRoaringBlast:Play("frontal")
+			warnRoaringBlast:Show()
+			warnRoaringBlast:Play("frontal")
 		end
 	elseif spellId == 296911 then
 		timerChaosBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnChaosBreath:Show()
-			specWarnChaosBreath:Play("frontal")
+			warnChaosBreath:Show()
+			warnChaosBreath:Play("frontal")
 		end
 	elseif spellId == 309671 and self:AntiSpam(3, 5) then
-		specWarnForgeBreath:Show()
-		specWarnForgeBreath:Play("frontal")
+		warnForgeBreath:Show()
+		warnForgeBreath:Play("frontal")
 		timerForgeBreathCD:Start()
 	elseif spellId == 308481 then
 		timerRiftStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(5, 3) then
-			specWarnRiftStrike:Show()
-			specWarnRiftStrike:Play("watchstep")
+			warnRiftStrike:Show()
+			warnRiftStrike:Play("watchstep")
 		end
 	elseif spellId == 309882 then
 		if self:AntiSpam(3, 5) then
-			specWarnBrutalSmash:Show()
-			specWarnBrutalSmash:Play("frontal")
+			warnBrutalSmash:Show()
+			warnBrutalSmash:Play("frontal")
 		end
 	elseif spellId == 308305 and GetNumGroupMembers() > 1 and DBM:UnitDebuff("player", 308265) then
-		specWarnBlightEruption:Show()
-		specWarnBlightEruption:Play("runout")
+		warnBlightEruption:Show()
+		warnBlightEruption:Play("runout")
 		yellBlightEruption:Yell()
 	elseif spellId == 311399 then
-		specWarnBladeFlourish:Show()
-		specWarnBladeFlourish:Play("justrun")
+		warnBladeFlourish:Show()
+		warnBladeFlourish:Play("justrun")
 		timerBladeFlourishCD:Start(nil, args.sourceGUID)
 	elseif spellId == 308265 then
 		warnCorruptedBlight:Show()
@@ -254,20 +254,20 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 296718 then
 		timerDarkSmashCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 3) then
-			specWarnDarkSmash:Show()
-			specWarnDarkSmash:Play("watchstep")
+			warnDarkSmash:Show()
+			warnDarkSmash:Play("watchstep")
 		end
 	elseif spellId == 1223112 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMaddeningCall:Show(args.sourceName)
-			specWarnMaddeningCall:Play("kickcast")
+			warnMaddeningCall:Show(args.sourceName)
+			warnMaddeningCall:Play("kickcast")
 		end
 		--timerMaddeningCallCD:Start(nil, args.sourceGUID)
 	elseif spellId == 308801 then
 		timerRainofFireCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 3) then
-			specWarnRainofFire:Show()
-			specWarnRainofFire:Play("watchstep")
+			warnRainofFire:Show()
+			warnRainofFire:Play("watchstep")
 		end
 	end
 end
@@ -275,8 +275,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 309035 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnEntropicMissiles:Show(args.sourceName)
-		specWarnEntropicMissiles:Play("kickcast")
+		warnEntropicMissilesInterrupt:Show(args.sourceName)
+		warnEntropicMissilesInterrupt:Play("kickcast")
 	elseif spellId == 1223112 then
 		timerMaddeningCallCD:Start(17.7, args.sourceGUID)--20.7-3
 	elseif spellId == 1223111 then
@@ -304,13 +304,13 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 311390 and args:IsPlayer() then
 		local amount = args.amount or 1
 		if amount >= 4 then
-			specWarnEntomophobia:Show()
-			specWarnEntomophobia:Play("keepjump")
+			warnEntomophobia:Show()
+			warnEntomophobia:Play("keepjump")
 		end
 	elseif spellId == 315385 and args:IsPlayer() then
-		if self.Options.SpecWarn315385you then
-			specWarnScorchedFeet:Show()
-			specWarnScorchedFeet:Play("targetyou")
+		if warnScorchedFeetYou.option and self.Options[warnScorchedFeetYou.option] then
+			warnScorchedFeetYou:Show()
+			warnScorchedFeetYou:Play("targetyou")
 		else
 			warnScorchedFeet:Show()
 		end
@@ -318,20 +318,20 @@ function mod:SPELL_AURA_APPLIED(args)
 			yellScorchedFeet:Yell()
 		end
 --	elseif spellId == 316481 and args:IsPlayer() then
---		specWarnSplitPersonality:Show()
---		specWarnSplitPersonality:Play("targetyou")
+--		warnSplitPersonality:Show()
+--		warnSplitPersonality:Play("targetyou")
 	elseif spellId == 311641 and args:IsPlayer() then
-		specWarnWaveringWill:Show(playerName)
-		specWarnWaveringWill:Play("stopattack")
+		warnWaveringWill:Show(playerName)
+		warnWaveringWill:Play("stopattack")
 	elseif spellId == 308380 then
 		warnConvert:Show(args.destName)
 	elseif spellId == 308366 and self:CheckDispelFilter("curse") then
-		specWarnAgonizingTormentD:Show(args.destName)
-		specWarnAgonizingTormentD:Play("helpdispel")
+		warnAgonizingTormentD:Show(args.destName)
+		warnAgonizingTormentD:Play("helpdispel")
 	elseif spellId == 308265 then
 		if self:CheckDispelFilter("disease") then
-			specWarnCorruptedBlight:Show(args.destName)
-			specWarnCorruptedBlight:Play("helpdispel")
+			warnCorruptedBlightDispel:Show(args.destName)
+			warnCorruptedBlightDispel:Play("helpdispel")
 		end
 	elseif spellId == 308998 then
 		warnImprovedMorale:CombinedShow(0.5, args.destName)
@@ -353,8 +353,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if (spellId == 296674 or spellId == 312121 or spellId == 308807 or spellId == 313303) and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -511,12 +511,12 @@ function mod:UNIT_POWER_UPDATE(uId)
 	if self:AntiSpam(5, 6) then--Additional throttle in case you lose sanity VERY rapidly with increased ICD for special warning
 		if currentSanity < 40 and lastSanity > 40 then
 			lastSanity = currentSanity
-			specwarnSanity:Show(lastSanity)
-			specwarnSanity:Play("lowsanity")
+			warnSanityLow:Show(lastSanity)
+			warnSanityLow:Play("lowsanity")
 		elseif currentSanity < 80 and lastSanity > 80 then
 			lastSanity = currentSanity
-			specwarnSanity:Show(lastSanity)
-			specwarnSanity:Play("lowsanity")
+			warnSanityLow:Show(lastSanity)
+			warnSanityLow:Play("lowsanity")
 		end
 	elseif self:AntiSpam(3, 7) then--Additional throttle in case you lose sanity VERY rapidly
 		if currentSanity < 120 and lastSanity > 120 then

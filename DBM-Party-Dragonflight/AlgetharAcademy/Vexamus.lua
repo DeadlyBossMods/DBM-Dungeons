@@ -21,10 +21,10 @@ if DBM:IsRestricted() then
 	--Custom Aura Sounds
 --	mod:AddAuraSoundOption(386181, true, 386181, 1)
 
-	local specWarnArcaneOrbs			= mod:NewSpecialWarningCount(385974, nil, nil, nil, 2, 2, nil, nil, "catchballs")
-	local specWarnManaBombs				= mod:NewSpecialWarningCount(386173, nil, nil, nil, 2, 2, nil, nil, "scattersoon")
-	local specWarnArcaneExpulsion		= mod:NewSpecialWarningCount(385958, nil, "Tank|Healer", nil, 1, 2, nil, nil, "defensive")
-	local specWarnArcaneFissure			= mod:NewSpecialWarningCount(388537, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+	local warnArcaneOrbs			= mod:Warning({type = "count", spellId = 385974, color = 2, special = true, voiceVersion = 2, voice = "catchballs", legacyOption = "SpecWarn385974count"})
+	local warnManaBombsCount				= mod:Warning({type = "count", spellId = 386173, color = 2, special = true, voiceVersion = 2, voice = "scattersoon", legacyOption = "SpecWarn386173count"})
+	local warnArcaneExpulsion		= mod:Warning({type = "count", spellId = 385958, color = 1, special = true, optionDefault = "Tank|Healer", voiceVersion = 2, voice = "defensive", legacyOption = "Tank|Healer"})
+	local warnArcaneFissure			= mod:Warning({type = "count", spellId = 388537, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn388537count"})
 
 	local timerArcaneOrbsCD				= mod:NewCDCountTimer(20.5, 385974, nil, nil, nil, 5)
 	local timerManaBombsCD				= mod:NewCDCountTimer(20.5, 386173, nil, nil, nil, 3)
@@ -43,12 +43,12 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnArcaneOrbs:SetAlert(274, "catchballs", 2)
-			specWarnManaBombs:SetAlert(275, "scattersoon", 2)
+			warnArcaneOrbs:SetAlert(274, "catchballs", 2)
+			warnManaBombsCount:SetAlert(275, "scattersoon", 2)
 			if self:IsTank() then
-				specWarnArcaneExpulsion:SetAlert(276, "defensive", 2)
+				warnArcaneExpulsion:SetAlert(276, "defensive", 2)
 			end
-			specWarnArcaneFissure:SetAlert(277, "aesoon", 2)
+			warnArcaneFissure:SetAlert(277, "aesoon", 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -138,19 +138,19 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "orbs" then
-						specWarnArcaneOrbs:Show(eventCount)
-						specWarnArcaneOrbs:Play("catchballs")
+						warnArcaneOrbs:Show(eventCount)
+						warnArcaneOrbs:Play("catchballs")
 					elseif eventType == "bombs" then
-						specWarnManaBombs:Show(eventCount)
-						specWarnManaBombs:Play("scattersoon")
+						warnManaBombsCount:Show(eventCount)
+						warnManaBombsCount:Play("scattersoon")
 					elseif eventType == "expulsion" then
 						if self:IsTank() then
-							specWarnArcaneExpulsion:Show(eventCount)
-							specWarnArcaneExpulsion:Play("defensive")
+							warnArcaneExpulsion:Show(eventCount)
+							warnArcaneExpulsion:Play("defensive")
 						end
 					elseif eventType == "fissure" then
-						specWarnArcaneFissure:Show(eventCount)
-						specWarnArcaneFissure:Play("aesoon")
+						warnArcaneFissure:Show(eventCount)
+						warnArcaneFissure:Play("aesoon")
 					end
 				end
 			elseif eventState == 3 then
@@ -181,15 +181,17 @@ else
 	 or ability.id = 386088 and not type = "damage"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnArcaneOrbs							= mod:NewCountAnnounce(385974, 3)
-	local warnManaBombs								= mod:NewTargetNoFilterAnnounce(386173, 3)
+	--Regular Warnings
+	local warnArcaneOrbs							= mod:Warning({type = "count", spellId = 385974, color = 2, legacyOption = "announce385974count"})
+	local warnManaBombs								= mod:Warning({type = "target", spellId = 386173, color = 2, noFilter = true, legacyOption = "announce386173target"})
 
-	local specWarnArcaneFissure						= mod:NewSpecialWarningDodgeCount(388537, nil, nil, nil, 1, 2, nil, nil, "aesoon")
-	local specWarnManaBomb							= mod:NewSpecialWarningMoveAway(386181, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnArcaneFissure						= mod:Warning({type = "dodgecount", spellId = 388537, color = 1, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn388537dodgecount"})
+	local warnManaBomb							= mod:Warning({type = "moveaway", spellId = 386181, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn386181moveaway"})
 	local yellManaBomb								= mod:NewYell(386181)
 	local yellManaBombFades							= mod:NewShortFadesYell(386181)
-	local specWarnArcaneExpulsion					= mod:NewSpecialWarningDefensive(385958, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(386201, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnArcaneExpulsion					= mod:Warning({type = "defensive", spellId = 385958, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn385958defensive"})
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 386201, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn386201gtfo"})
 
 	local timerRP									= mod:NewRPTimer(19.8)
 	local timerArcaneOrbsCD							= mod:NewCDCountTimer(16.8, 385974, nil, nil, nil, 5)
@@ -229,9 +231,9 @@ else
 		local spellId = args.spellId
 		if spellId == 388537 then
 			self.vb.fissureCount = self.vb.fissureCount + 1
-			specWarnArcaneFissure:Show(self.vb.fissureCount)
-			specWarnArcaneFissure:Play("aesoon")
-			specWarnArcaneFissure:ScheduleVoice(1.5, "watchstep")
+			warnArcaneFissure:Show(self.vb.fissureCount)
+			warnArcaneFissure:Play("aesoon")
+			warnArcaneFissure:ScheduleVoice(1.5, "watchstep")
 			--Add 3.5 to existing manabomb and expulsion timers (Working Theory, need longer logs/larger sample)
 			--It seems to hold so far though, and if they are also energy based it would make sense since he doesn't gain energy for 3 seccond cast
 			--Of course if they are energy based, it also means the timers need to be corrected by SPELL_ENERGIZE as well :\
@@ -249,8 +251,8 @@ else
 	--		end
 		elseif spellId == 385958 then
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnArcaneExpulsion:Show()
-				specWarnArcaneExpulsion:Play("defensive")
+				warnArcaneExpulsion:Show()
+				warnArcaneExpulsion:Play("defensive")
 			end
 			timerArcaneExpulsionCD:Start()
 		end
@@ -278,8 +280,8 @@ else
 		if spellId == 386181 then
 			warnManaBombs:CombinedShow(0.3, args.destName)
 			if args:IsPlayer() then
-				specWarnManaBomb:Show()
-				specWarnManaBomb:Play("runout")
+				warnManaBomb:Show()
+				warnManaBomb:Play("runout")
 				yellManaBomb:Yell()
 				yellManaBombFades:Countdown(spellId)
 			end
@@ -297,8 +299,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

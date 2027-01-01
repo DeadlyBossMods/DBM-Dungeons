@@ -37,13 +37,15 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
   or (source.type = "NPC" and source.firstSeen = timestamp) and (source.id = 52019) or (target.type = "NPC" and target.firstSeen = timestamp) and (target.id = 52019)
 --]]
-local warnStaticCling			= mod:NewCastAnnounce(87618, 4)
-local warnChainLightning		= mod:NewTargetAnnounce(87622, 3)
+--Regular Warnings
+local warnStaticCling			= mod:Warning({type = "cast", spellId = 87618, color = 3, legacyOption = "announce87618cast"})
+local warnChainLightning		= mod:Warning({type = "target", spellId = 87622, color = 2, legacyOption = "announce87622target"})
 
-local specWarnStaticCling		= mod:NewSpecialWarningJump(87618, nil, nil, nil, 1, 2, nil, nil, "jumpnow")
-local specWarnNova				= mod:NewSpecialWarningSwitchCount(isRetail and 413263 or 96260, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnGroundingField	= mod:NewSpecialWarningMoveTo(86911, nil, DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.run:format(86911), nil, nil, 3, nil, nil, "findshelter")
-local specWarnChainLit			= mod:NewSpecialWarningMoveAway(87622, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnStaticClingJump		= mod:Warning({type = "jump", spellId = 87618, color = 1, special = true, voiceVersion = 2, voice = "jumpnow", legacyOption = "SpecWarn87618jump"})
+local warnNova					= mod:Warning({type = "switchcount", spellId = isRetail and 413263 or 96260, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn"..(isRetail and 413263 or 96260).."switchcount"})
+local warnGroundingField		= mod:Warning({type = "moveto", spellId = 86911, color = 1, special = true, optionName = DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.run:format(86911), voiceVersion = 3, voice = "findshelter"})
+local warnChainLit			= mod:Warning({type = "moveaway", spellId = 87622, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn87622moveaway"})
 local yellChainLit				= mod:NewYell(87622)
 
 local timerChainLightningCD		= mod:NewCDTimer(13.4, 87622, nil, nil, nil, 3)
@@ -59,8 +61,8 @@ mod.vb.novaCount = 0
 function mod:LitTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnChainLit:Show()
-		specWarnChainLit:Play("runout")
+		warnChainLit:Show()
+		warnChainLit:Play("runout")
 		yellChainLit:Yell()
 	else
 		warnChainLightning:Show(targetname)
@@ -88,8 +90,8 @@ function mod:SPELL_CAST_START(args)
 		--1.25 post nerf in classic, 1 sec pre nerf
 		--3 lol giga nerf in M+
 		warnStaticCling:Show()
-		specWarnStaticCling:Schedule(self:IsClassic() and 0.5 or 2.3)--delay message since jumping at start of cast is no longer correct in 4.0.6+
-		specWarnStaticCling:ScheduleVoice(self:IsClassic() and 0.5 or 2.3, "jumpnow")
+		warnStaticClingJump:Schedule(self:IsClassic() and 0.5 or 2.3)--delay message since jumping at start of cast is no longer correct in 4.0.6+
+		warnStaticClingJump:ScheduleVoice(self:IsClassic() and 0.5 or 2.3, "jumpnow")
 		timerStaticCling:Start(self:IsClassic() and 1.25 or 3)
 		local expectedTimer = self:IsMythicPlus() and 29.1 or 15.8
 		if timerGroundingFieldCD:GetRemaining() < expectedTimer then
@@ -123,8 +125,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 86911 and self:AntiSpam(5, 1) then
 		self.vb.groundingCount = self.vb.groundingCount + 1
-		specWarnGroundingField:Show(args.spellName)
-		specWarnGroundingField:Play("findshelter")
+		warnGroundingField:Show(args.spellName)
+		warnGroundingField:Play("findshelter")
 		timerStorm:Start()
 		if self:IsMythicPlus() then
 			timerChainLightningCD:Stop()
@@ -149,8 +151,8 @@ end
 function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 	if spellId == 96260 then
 		self.vb.novaCount = self.vb.novaCount + 1
-		specWarnNova:Show(self.vb.novaCount)
-		specWarnNova:Play("killmob")
+		warnNova:Show(self.vb.novaCount)
+		warnNova:Play("killmob")
 		local expectedTime = self:IsMythicPlus() and 25.1 or 12.1
 		if timerGroundingFieldCD:GetRemaining() < expectedTime then
 			timerNovaCD:Start(expectedTime, self.vb.novaCount+1)

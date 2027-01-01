@@ -22,10 +22,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_MISSED 67781"
 )
 
-local warnMarked			= mod:NewTargetNoFilterAnnounce(67823, 3)
+--Regular Warnings
+local warnMarked			= mod:Warning({type = "target", spellId = 67823, color = 2, noFilter = true, legacyOption = "announce67823target"})
 
-local specWarnDesecration	= mod:NewSpecialWarningMove(67781, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnExplode		= mod:NewSpecialWarningRun(67751, "Melee", nil, 2, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnDesecration	= mod:Warning({type = "move", spellId = 67781, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn67781move"})
+local warnExplode		= mod:Warning({type = "run", spellId = 67751, color = 4, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn67751run2"})
 
 local timerCombatStart		= mod:NewCombatTimer(55.5)
 local timerMarked			= mod:NewTargetTimer(10, 67823, nil, nil, nil, 3)
@@ -36,16 +38,16 @@ mod:AddSetIconOption("SetIconOnMarkedTarget", 67823, false, 0, {8})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 67729 and self:AntiSpam(2, 2) then
-		specWarnExplode:Show()
-		specWarnExplode:Play("justrun")
+		warnExplode:Show()
+		warnExplode:Play("justrun")
 		timerExplode:Start()
 	end
 end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, destName, _, _, spellId)
 	if spellId == 67781 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-		specWarnDesecration:Show()
-		specWarnDesecration:Play("watchfeet")
+		warnDesecration:Show()
+		warnDesecration:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE
@@ -58,8 +60,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnMarked:Show(args.destName)
 		timerMarked:Show(args.destName)
 	elseif args.spellId == 67751 and self:AntiSpam(2, 2) then	-- Ghoul Explode (BK exlodes Army of the dead. Phase 3)
-		specWarnExplode:Show()
-		specWarnExplode:Play("justrun")
+		warnExplode:Show()
+		warnExplode:Play("justrun")
 	end
 end
 

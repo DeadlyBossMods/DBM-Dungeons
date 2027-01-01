@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 7068"
 	)
 
-	local warningVeilofShadow			= mod:NewTargetNoFilterAnnounce(7068, 2)
+	local warningVeilofShadow			= mod:Warning({type = "target", spellId = 7068, color = 1, noFilter = true, legacyOption = "announce7068target"})
 
 	local timerVeilofShadowCD			= mod:NewAITimer(180, 7068, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 

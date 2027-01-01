@@ -13,10 +13,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 72362"
 )
 
-local warnWellCorruption		= mod:NewSpellAnnounce(72362, 3)
-local warnCorruptedFlesh		= mod:NewSpellAnnounce(72363, 3)
+--Regular Warnings
+local warnWellCorruption		= mod:Warning({type = "spell", spellId = 72362, color = 2, legacyOption = "announce72362spell"})
+local warnCorruptedFlesh		= mod:Warning({type = "spell", spellId = 72363, color = 2, legacyOption = "announce72363spell"})
 
-local specWarnWellCorruption	= mod:NewSpecialWarningMove(72362, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnWellCorruptionMove	= mod:Warning({type = "move", spellId = 72362, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn72362move"})
 
 local timerWellCorruptionCD		= mod:NewCDTimer(13, 72362, nil, nil, nil, 3)
 local timerCorruptedFlesh		= mod:NewBuffActiveTimer(8, 72363, nil, nil, nil, 5)
@@ -24,8 +26,8 @@ local timerCorruptedFleshCD		= mod:NewCDTimer(20, 72363, nil, nil, nil, 2)
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 72362 and args:IsPlayer() then
-		specWarnWellCorruption:Show()
-		specWarnWellCorruption:Play("watchfeet")
+		warnWellCorruptionMove:Show()
+		warnWellCorruptionMove:Play("watchfeet")
 	elseif args.spellId == 72363 then
 		if self:AntiSpam(5) then
 			warnCorruptedFlesh:Show()

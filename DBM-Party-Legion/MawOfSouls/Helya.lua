@@ -16,14 +16,16 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnTaintofSea					= mod:NewTargetAnnounce(197262, 2, nil, false)
-local warnSubmerged						= mod:NewTargetAnnounce(196947, 2)
+--Regular Warnings
+local warnTaintofSea					= mod:Warning({type = "target", spellId = 197262, color = 1, optionDefault = false, legacyOption = "announce197262target"})
+local warnSubmerged						= mod:Warning({type = "target", spellId = 196947, color = 1, legacyOption = "announce196947target"})
 
-local specWarnDestructorTentacle		= mod:NewSpecialWarningSwitch(-12364, "Tank")
-local specWarnBrackwaterBarrage			= mod:NewSpecialWarningDodge(202088, "-Tank", nil, nil, 2, 2, nil, nil, "breathsoon")--Tank stays with destructor tentacle no matter what
-local specWarnSubmergedOver				= mod:NewSpecialWarningEnd(196947)
-local specWarnBreath					= mod:NewSpecialWarningDodge(227233, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnTorrent					= mod:NewSpecialWarningInterrupt(198495, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnDestructorTentacle		= mod:Warning({type = "switch", spellId = -12364, color = 1, special = true, optionDefault = "Tank", legacyOption = "SpecWarn-12364switch"})
+local warnBrackwaterBarrage			= mod:Warning({type = "dodge", spellId = 202088, color = 2, special = true, optionDefault = "-Tank", voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn202088dodge"})--Tank stays with destructor tentacle no matter what
+local warnSubmergedOver				= mod:Warning({type = "ends", spellId = 196947, color = 1, special = true, legacyOption = "SpecWarn196947ends"})
+local warnBreath					= mod:Warning({type = "dodge", spellId = 227233, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn227233dodge"})
+local warnTorrent					= mod:Warning({type = "interrupt", spellId = 198495, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn198495interrupt"})
 
 local timerTaintofSeaCD					= mod:NewCDTimer(12, 197262, nil, false, nil, 3)
 local timerPiercingTentacleCD			= mod:NewNextTimer(9, 197596, nil, nil, nil, 3)
@@ -40,18 +42,18 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227233 then
-		specWarnBreath:Show()
-		specWarnBreath:Play("breathsoon")
+		warnBreath:Show()
+		warnBreath:Play("breathsoon")
 		timerBreathCD:Start()
 	elseif spellId == 202088 then
-		specWarnBrackwaterBarrage:Show()
-		specWarnBrackwaterBarrage:Play("breathsoon")
+		warnBrackwaterBarrage:Show()
+		warnBrackwaterBarrage:Play("breathsoon")
 		--timerBreathCD:Start()
 	elseif spellId == 198495 then
 		timerTorrentCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTorrent:Show(args.sourceName)
-			specWarnTorrent:Play("kickcast")
+			warnTorrent:Show(args.sourceName)
+			warnTorrent:Play("kickcast")
 		end
 	end
 end
@@ -77,7 +79,7 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 196947 then
 		timerTorrentCD:Start(5)
-		specWarnSubmergedOver:Show()
+		warnSubmergedOver:Show()
 		timerBreathCD:Start(15)
 	end
 end
@@ -85,7 +87,7 @@ end
 --"<50.03 00:13:36> [CHAT_MSG_RAID_BOSS_EMOTE] |TInterface\\Icons\\inv_misc_monsterhorn_03.blp:20|t A %s emerges!#Destructor Tentacle###Destructor Tentacle##0#0##0#257#nil#0#false#false#false#false"
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 	if msg:find("inv_misc_monsterhorn_03") then
-		specWarnDestructorTentacle:Show()
+		warnDestructorTentacle:Show()
 	end
 end
 

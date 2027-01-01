@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 21687"
 	)
 
-	local warningToxicVolley			= mod:NewSpellAnnounce(21687, 2, nil, "Healer|RemovePoison")
+	local warningToxicVolley			= mod:Warning({type = "spell", spellId = 21687, color = 1, optionDefault = "Healer|RemovePoison", legacyOption = "announce21687spell"})
 
 	local timerToxicVolleyCD			= mod:NewAITimer(180, 21687, nil, nil, nil, 3, nil, DBM_COMMON_L.POISON_ICON)
 

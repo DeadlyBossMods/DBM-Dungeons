@@ -23,11 +23,13 @@ else
 		"SPELL_AURA_APPLIED 13323"
 	)
 
-	local warningPolymorph				= mod:NewTargetNoFilterAnnounce(13323, 2)
-	local warningSilence				= mod:NewCastAnnounce(8988, 2)
-	local warningArcaneExplosion		= mod:NewSpellAnnounce(9433, 2, nil, false, 2)--Can be spammy if cast multiple times in succession
+	--Regular Warnings
+	local warningPolymorph				= mod:Warning({type = "target", spellId = 13323, color = 1, noFilter = true, legacyOption = "announce13323target"})
+	local warningSilence				= mod:Warning({type = "cast", spellId = 8988, color = 1, legacyOption = "announce8988cast"})
+	local warningArcaneExplosion		= mod:Warning({type = "spell", spellId = 9433, color = 1, optionDefault = false, optionVersion = 2, legacyOption = "announce9433spell2"})--Can be spammy if cast multiple times in succession
 
-	local specWarnDetonation			= mod:NewSpecialWarningRun(9435, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	local warnDetonation			= mod:Warning({type = "run", spellId = 9435, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn9435run"})
 
 	--local timerDetonationCD			= mod:NewCDTimer(180, 9435, nil, nil, nil, 2)
 	local timerSilenceCD				= mod:NewVarTimer("v15.5-19", 8988, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)--15-19
@@ -39,8 +41,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(9435) then
-			specWarnDetonation:Show()
-			specWarnDetonation:Play("justrun")
+			warnDetonation:Show()
+			warnDetonation:Play("justrun")
 			--timerDetonationCD:Start()
 		elseif args:IsSpell(8988) and args:IsSrcTypeHostile() then
 			warningSilence:Show()

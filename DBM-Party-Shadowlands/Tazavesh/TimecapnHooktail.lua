@@ -54,14 +54,14 @@ mod:RegisterEventsInCombat(
 --]]
 --[[
 --Boss
-local warnInfiniteBreath			= mod:NewTargetCountAnnounce(347149, 4, nil, nil, nil, nil, nil, nil, true)
-local warnHookd						= mod:NewTargetNoFilterAnnounce(354334, 2, nil, "Healer")
---local warnDoubleTime				= mod:NewCastAnnounce(350517, 3)
+local warnInfiniteBreath			= mod:Warning({type = "targetcount", spellId = 347149, color = 3, noFilter = true, legacyOption = "announce347149targetcount"})
+local warnHookd						= mod:Warning({type = "target", spellId = 354334, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce354334target"})
+--local warnDoubleTime				= mod:Warning({type = "cast", spellId = 350517, color = 2, legacyOption = "announce350517cast"})
 
-local specWarnInfiniteBreath		= mod:NewSpecialWarningCount(347149, nil, nil, nil, 1, 2, nil, nil, "bait")
-local specWarnInfiniteBreathDodge	= mod:NewSpecialWarningDodgeCount(347149, nil, nil, nil, 3, 2, nil, nil, "breathsoon")
-local specWarnAnchorShot			= mod:NewSpecialWarningYou(352345, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(358947, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnInfiniteBreathCount		= mod:Warning({type = "count", spellId = 347149, color = 1, special = true, voiceVersion = 2, voice = "bait", legacyOption = "SpecWarn347149count"})
+local warnInfiniteBreathDodge	= mod:Warning({type = "dodgecount", spellId = 347149, color = 3, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn347149dodgecount"})
+local warnAnchorShotYou			= mod:Warning({type = "you", spellId = 352345, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn352345you"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 358947, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn358947gtfo"})
 
 local timerInfiniteBreathCD			= mod:NewCDTimer(15, 347149, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 --local timerHookSwipeCD				= mod:NewCDTimer(12, 347151, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -69,13 +69,13 @@ local timerInfiniteBreathCD			= mod:NewCDTimer(15, 347149, nil, "Tank", nil, 5, 
 
 --mod:GroupSpells(347151, 354334)--Group Hook'd debuff with Hook Swipe
 --Corsair Cannoneers
---local warnCannonBarrage			= mod:NewSpellAnnounce(347370, 3)
-local warnAnchorShot				= mod:NewTargetNoFilterAnnounce(352345, 3)
+--local warnCannonBarrage			= mod:Warning({type = "spell", spellId = 347370, color = 2})
+local warnAnchorShot				= mod:Warning({type = "target", spellId = 352345, color = 2, noFilter = true, legacyOption = "announce352345target"})
 
 local timerAnchorShotCD				= mod:NewCDTimer(20, 352345, nil, nil, nil, 3)
 --11.2
-local warnTimeBomb 					= mod:NewTargetNoFilterAnnounce(1240097, 2, nil, "-Tank")--On by default for all but the tank
-local specWarnTimeBombDispel		= mod:NewSpecialWarningDispel(1240097, false, nil, nil, 1, 2, nil, nil, "helpdispel")--Off by default, because if it's on by default people will dispel it right away like on auto pilot, and it's a huge dps loss to not sit on it for a while
+local warnTimeBomb 					= mod:Warning({type = "target", spellId = 1240097, color = 1, optionDefault = "-Tank", noFilter = true, legacyOption = "announce1240097target"})--On by default for all but the tank
+local warnTimeBombDispel		= mod:Warning({type = "dispel", spellId = 1240097, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn1240097dispel"})--Off by default, because if it's on by default people will dispel it right away like on auto pilot, and it's a huge dps loss to not sit on it for a while
 
 mod.vb.breathCount = 0
 mod.vb.anchorCount = 0
@@ -117,8 +117,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 352345 then
 		self.vb.anchorCount = self.vb.anchorCount + 1
 		if args:IsPlayer() then
-			specWarnAnchorShot:Show()
-			specWarnAnchorShot:Play("targetyou")
+			warnAnchorShotYou:Show()
+			warnAnchorShotYou:Play("targetyou")
 		else
 			warnAnchorShot:Show(args.destName)
 		end
@@ -137,16 +137,16 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 350134 then
 		self.vb.breathCount = self.vb.breathCount + 1
 		if args:IsPlayer() then
-			specWarnInfiniteBreath:Show(self.vb.breathCount)
-			specWarnInfiniteBreath:Play("bait")
+			warnInfiniteBreathCount:Show(self.vb.breathCount)
+			warnInfiniteBreathCount:Play("bait")
 		else
 			warnInfiniteBreath:Show(self.vb.breathCount, args.destName)
 		end
 		timerInfiniteBreathCD:Start()
 	elseif spellId == 1240097 then
-		if self.Options.SpecWarn1240097dispel and self:CheckDispelFilter("magic") then
-			specWarnTimeBombDispel:CombinedShow(0.5, args.destName)
-			specWarnTimeBombDispel:ScheduleVoice(0.5, "helpdispel")
+		if (warnTimeBombDispel.option and self.Options[warnTimeBombDispel.option]) and self:CheckDispelFilter("magic") then
+			warnTimeBombDispel:CombinedShow(0.5, args.destName)
+			warnTimeBombDispel:ScheduleVoice(0.5, "helpdispel")
 		else
 			warnTimeBomb:CombinedShow(0.5, args.destName)
 		end
@@ -156,15 +156,15 @@ end
 function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 350134 and args:IsPlayer() then
-		specWarnInfiniteBreathDodge:Show(self.vb.breathCount)
-		specWarnInfiniteBreathDodge:Play("breathsoon")
+		warnInfiniteBreathDodge:Show(self.vb.breathCount)
+		warnInfiniteBreathDodge:Play("breathsoon")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 358947 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

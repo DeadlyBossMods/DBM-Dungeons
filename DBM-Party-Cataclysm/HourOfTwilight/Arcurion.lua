@@ -22,9 +22,9 @@ mod:RegisterEvents(
 	"CHAT_MSG_MONSTER_SAY"
 )
 
-local warnIcyTomb		= mod:NewTargetNoFilterAnnounce(103252, 4)
-local warnChainsFrost	= mod:NewSpellAnnounce(102582, 2)
-local prewarnPhase2		= mod:NewPrePhaseAnnounce(2, 3)
+local warnIcyTomb		= mod:Warning({type = "target", spellId = 103252, color = 3, noFilter = true, legacyOption = "announce103252target"})
+local warnChainsFrost	= mod:Warning({type = "spell", spellId = 102582, color = 1, legacyOption = "announce102582spell"})
+local prewarnPhase2		= mod:Warning({type = "prestage", spellId = 2, color = 2, legacyOption = "announce2prestage"})
 
 local timerCombatStart	= mod:NewCombatTimer(22.5)
 local timerIcyTombCD	= mod:NewNextTimer(30, 103252)

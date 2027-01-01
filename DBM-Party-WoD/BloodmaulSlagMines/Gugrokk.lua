@@ -18,13 +18,15 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, Add heroic ability "Flame Buffet"? Seems to just stack up over time and not really need warnings.
-local warnMoltenCore			= mod:NewTargetAnnounce(150678, 2)
+--Regular Warnings
+local warnMoltenCore			= mod:Warning({type = "target", spellId = 150678, color = 1, legacyOption = "announce150678target"})
 
-local specWarnMoltenBlast		= mod:NewSpecialWarningInterrupt(150677, "HasInterrupt", nil, 3, 1, 2, nil, nil, "helpkick")
-local specWarnUnstableSlag		= mod:NewSpecialWarningSwitch(150755, "Dps", nil, 2, 1, 2, nil, nil, "mobkill")
-local specWarnMagmaEruptionCast	= mod:NewSpecialWarningSpell(150784, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnMagmaEruption		= mod:NewSpecialWarningMove(150784, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnMoltenCore		= mod:NewSpecialWarningDispel(150678, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+--Special Warnings
+local warnMoltenBlast		= mod:Warning({type = "interrupt", spellId = 150677, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 3, voiceVersion = 2, voice = "helpkick", legacyOption = "SpecWarn150677interrupt3"})
+local warnUnstableSlag		= mod:Warning({type = "switch", spellId = 150755, color = 1, special = true, optionDefault = "Dps", optionVersion = 2, voiceVersion = 2, voice = "mobkill", legacyOption = "SpecWarn150755switch2"})
+local warnMagmaEruptionCast	= mod:Warning({type = "spell", spellId = 150784, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn150784spell"})
+local warnMagmaEruption		= mod:Warning({type = "move", spellId = 150784, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn150784move"})
+local warnMoltenCoreDispel		= mod:Warning({type = "dispel", spellId = 150678, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn150678dispel"})
 
 local timerMagmaEruptionCD		= mod:NewCDTimer(20, 150784)
 local timerUnstableSlagCD		= mod:NewCDTimer(20, 150755, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON, nil, 1, 4)
@@ -37,29 +39,29 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 150677 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnMoltenBlast:Show(args.sourceName)
+		warnMoltenBlast:Show(args.sourceName)
 		if self:IsTank() then
-			specWarnMoltenBlast:Play("kickcast")
+			warnMoltenBlast:Play("kickcast")
 		else
-			specWarnMoltenBlast:Play("helpkick")
+			warnMoltenBlast:Play("helpkick")
 		end
 	elseif spellId == 150784 then
-		specWarnMagmaEruptionCast:Show()
-		specWarnMagmaEruptionCast:Play("watchstep")
+		warnMagmaEruptionCast:Show()
+		warnMagmaEruptionCast:Play("watchstep")
 		timerMagmaEruptionCD:Start()
 	elseif spellId == 150755 then
-		specWarnUnstableSlag:Show()
+		warnUnstableSlag:Show()
 		timerUnstableSlagCD:Start()
-		specWarnUnstableSlag:Play("mobkill")
+		warnUnstableSlag:Play("mobkill")
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 150678 and not args:IsDestTypePlayer() then
-		if self.Options.SpecWarn150678dispel then
-			specWarnMoltenCore:Show(args.destName)
-			specWarnMoltenCore:Play("dispelboss")
+		if (warnMoltenCoreDispel.option and self.Options[warnMoltenCoreDispel.option]) then
+			warnMoltenCoreDispel:Show(args.destName)
+			warnMoltenCoreDispel:Play("dispelboss")
 		else
 			warnMoltenCore:Show(args.destName)
 		end
@@ -68,8 +70,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 150784 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnMagmaEruption:Show()
-		specWarnMagmaEruption:Play("watchfeet")
+		warnMagmaEruption:Show()
+		warnMagmaEruption:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

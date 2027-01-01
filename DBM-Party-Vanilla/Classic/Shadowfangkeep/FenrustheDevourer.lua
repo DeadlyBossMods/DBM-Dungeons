@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 7125"
 	)
 
-	local warningToxicSaliva				= mod:NewTargetNoFilterAnnounce(7125, 2, nil, "RemovePoison")
+	local warningToxicSaliva				= mod:Warning({type = "target", spellId = 7125, color = 1, optionDefault = "RemovePoison", noFilter = true, legacyOption = "announce7125target"})
 
 	local timerToxicSalivaCD				= mod:NewAITimer(180, 7125, nil, nil, nil, 3, nil, DBM_COMMON_L.POISON_ICON)
 

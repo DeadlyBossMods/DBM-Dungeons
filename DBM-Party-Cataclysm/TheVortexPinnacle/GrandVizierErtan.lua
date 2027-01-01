@@ -31,12 +31,14 @@ mod:RegisterEventsInCombat(
  or ability.id = 413562 and type = "begincast"
 --]]
 --TODO, Cyclone Shield Fragments do something with it? maybe upgrade shield to watch your step alert?
-local warnShield			= mod:NewCountAnnounce(86267, 2)
-local warnShieldEnd			= mod:NewEndAnnounce(86267, 1)
-local warnSummonTempest		= mod:NewCountAnnounce(86340, 2)
-local warnLethalCurrent		= mod:NewCastAnnounce(413151, 4)
+--Regular Warnings
+local warnShield			= mod:Warning({type = "count", spellId = 86267, color = 1, legacyOption = "announce86267count"})
+local warnShieldEnd			= mod:Warning({type = "ends", spellId = 86267, color = 0, legacyOption = "announce86267ends"})
+local warnSummonTempest		= mod:Warning({type = "count", spellId = 86340, color = 1, legacyOption = "announce86340count"})
+local warnLethalCurrent		= mod:Warning({type = "cast", spellId = 413151, color = 3, legacyOption = "announce413151cast"})
 
-local specWarnGTFO			= mod:NewSpecialWarningGTFO(86292, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnGTFO			= mod:Warning({type = "gtfo", spellId = 86292, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn86292gtfo"})
 
 local timerSummonTempest	= mod:NewCDCountTimer(16.8, 86340, nil, nil, nil, 1)--16.8 old
 local timerShield			= mod:NewNextCountTimer(30.5, 86292, nil, nil, nil, 6)
@@ -78,8 +80,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 86292 and args:IsPlayer() and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 

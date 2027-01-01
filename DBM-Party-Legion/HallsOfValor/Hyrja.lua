@@ -28,13 +28,15 @@ mod:RegisterEventsInCombat(
  or ability.id = 192044 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnExpelLight				= mod:NewTargetAnnounce(192048, 3)
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
+--Regular Warnings
+local warnExpelLight				= mod:Warning({type = "target", spellId = 192048, color = 2, legacyOption = "announce192048target"})
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
 
-local specWarnShieldOfLight			= mod:NewSpecialWarningDefensive(192018, nil, nil, nil, 3, 2, nil, nil, "defensive")--Journal lies, this is NOT dodgable
-local specWarnSanctify				= mod:NewSpecialWarningDodge(192307, nil, nil, nil, 2, 5, nil, nil, "watchorb")
-local specWarnEyeofStorm			= mod:NewSpecialWarningMoveTo(200901, nil, nil, nil, 2, 2, nil, nil, "findshelter")
-local specWarnExpelLight			= mod:NewSpecialWarningMoveAway(192048, nil, nil, nil, 2, 2, nil, nil, "runout")
+--Special Warnings
+local warnShieldOfLight			= mod:Warning({type = "defensive", spellId = 192018, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn192018defensive"})--Journal lies, this is NOT dodgable
+local warnSanctify				= mod:Warning({type = "dodge", spellId = 192307, color = 2, special = true, voiceVersion = 5, voice = "watchorb", legacyOption = "SpecWarn192307dodge"})
+local warnEyeofStorm			= mod:Warning({type = "moveto", spellId = 200901, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn200901moveto"})
+local warnExpelLightMoveAway			= mod:Warning({type = "moveaway", spellId = 192048, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn192048moveaway"})
 local yellExpelLight				= mod:NewYell(192048)
 
 local timerShieldOfLightCD			= mod:NewCDTimer(26.6, 192018, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, mod:IsTank() and 2 or nil, 4)--26.6-34
@@ -77,20 +79,20 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 192307 then--P2 boss
-		specWarnSanctify:Show()
-		specWarnSanctify:Play("watchorb")
+		warnSanctify:Show()
+		warnSanctify:Play("watchorb")
 		timerSpecialCD:Start()
 		updateAllTimers(self, 15.5)
 	elseif spellId == 192018 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnShieldOfLight:Show()
-			specWarnShieldOfLight:Play("defensive")
+			warnShieldOfLight:Show()
+			warnShieldOfLight:Play("defensive")
 		end
 		timerShieldOfLightCD:Start()
 		updateAllTimers(self, 6)
 	elseif spellId == 200901 and args:GetSrcCreatureID() == 95833 then
-		specWarnEyeofStorm:Show(eyeShortName)
-		specWarnEyeofStorm:Play("findshelter")
+		warnEyeofStorm:Show(eyeShortName)
+		warnEyeofStorm:Play("findshelter")
 		timerSpecialCD:Start()
 		updateAllTimers(self, 15.5)
 	end
@@ -108,8 +110,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 192048 then
 		if args:IsPlayer() then
-			specWarnExpelLight:Show()
-			specWarnExpelLight:Play("runout")
+			warnExpelLightMoveAway:Show()
+			warnExpelLightMoveAway:Play("runout")
 			yellExpelLight:Yell()
 		else
 			warnExpelLight:Show(args.destName)

@@ -23,7 +23,7 @@ else
 	)
 
 	--TODO, maybe interrupt warning for mind blast
-	local warningSleep			= mod:NewTargetNoFilterAnnounce(8399, 2)
+	local warningSleep			= mod:Warning({type = "target", spellId = 8399, color = 1, noFilter = true, legacyOption = "announce8399target"})
 
 	local timerSleepCD			= mod:NewAITimer(180, 8399, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 

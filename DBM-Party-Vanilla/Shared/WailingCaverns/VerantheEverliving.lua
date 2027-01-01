@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_START 8142"
 	)
 
-	local warnVines			= mod:NewSpellSourceAnnounce(8142, 2)
+	local warnVines			= mod:Warning({type = "spellsource", spellId = 8142, color = 1, legacyOption = "announce8142spellsource"})
 
 	local timerVinesCD		= mod:NewAITimer(180, 8142, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 

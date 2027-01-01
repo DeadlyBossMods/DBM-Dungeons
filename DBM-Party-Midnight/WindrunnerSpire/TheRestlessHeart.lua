@@ -12,12 +12,14 @@ mod.respawnTime = 29
 mod:RegisterCombat("combat")
 
 --NOTE: maybe also add a Bolt Gale general cast sound if the cone is large
-local warnBoltGale					= mod:NewCountAnnounce(474528, 3)
-local warnGustShot					= mod:NewCountAnnounce(1253979, 3)
+--Regular Warnings
+local warnBoltGale					= mod:Warning({type = "count", spellId = 474528, color = 2, legacyOption = "announce474528count"})
+local warnGustShot					= mod:Warning({type = "count", spellId = 1253979, color = 2, legacyOption = "announce1253979count"})
 
-local specWarnBullseyeWindblast		= mod:NewSpecialWarningCount(468429, nil, nil, nil, 1, 15, nil, nil, "getknockedup")
-local specWarnArrowRain				= mod:NewSpecialWarningDodgeCount(472556, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTempestSlash			= mod:NewSpecialWarningCount(472662, nil, nil, nil, 3, 2, nil, nil, "defensive")
+--Special Warnings
+local warnBullseyeWindblast		= mod:Warning({type = "count", spellId = 468429, color = 1, special = true, voiceVersion = 15, voice = "getknockedup", legacyOption = "SpecWarn468429count"})
+local warnArrowRain				= mod:Warning({type = "dodgecount", spellId = 472556, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn472556dodgecount"})
+local warnTempestSlash			= mod:Warning({type = "count", spellId = 472662, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn472662count"})
 
 local timerBullseyeWindblastCD		= mod:NewCDCountTimer(24, 468429, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
 local timerBoltGaleCD				= mod:NewCDCountTimer(39, 474528, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -46,10 +48,10 @@ local function setFallback(self, dontSetAlerts)
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	if not dontSetAlerts then
-		specWarnBullseyeWindblast:SetAlert(21, "getknockedup", 15)
-		specWarnArrowRain:SetAlert(23, "watchstep", 2)
+		warnBullseyeWindblast:SetAlert(21, "getknockedup", 15)
+		warnArrowRain:SetAlert(23, "watchstep", 2)
 		if self:IsTank() then
-			specWarnTempestSlash:SetAlert(24, "defensive", 2)
+			warnTempestSlash:SetAlert(24, "defensive", 2)
 		end
 	end
 	timerBullseyeWindblastCD:SetTimeline(21, onlyColor)
@@ -131,16 +133,16 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "arrowRain" then
-					specWarnArrowRain:Show(eventCount)
-					specWarnArrowRain:Play("watchstep")
+					warnArrowRain:Show(eventCount)
+					warnArrowRain:Play("watchstep")
 				elseif eventType == "tempestSlash" then
 					if self:IsTank() then
-						specWarnTempestSlash:Show(eventCount)
-						specWarnTempestSlash:Play("defensive")
+						warnTempestSlash:Show(eventCount)
+						warnTempestSlash:Play("defensive")
 					end
 				elseif eventType == "bullseyeWindblast" then
-					specWarnBullseyeWindblast:Show(eventCount)
-					specWarnBullseyeWindblast:Play("getknockedup")
+					warnBullseyeWindblast:Show(eventCount)
+					warnBullseyeWindblast:Play("getknockedup")
 				elseif eventType == "boltGale" then
 					warnBoltGale:Show(eventCount)
 				elseif eventType == "gustShot" then

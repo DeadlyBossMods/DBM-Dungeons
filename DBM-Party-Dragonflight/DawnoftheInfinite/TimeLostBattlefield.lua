@@ -52,27 +52,31 @@ mod:RegisterEventsInCombat(
 --TODO, targetscan/detect bladestorm target?
 --The Infinite Battlefield
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(26514))
-local warnAddAoE									= mod:NewSpellAnnounce(addAOESpellId, 3)
-local warnAddDebuff									= mod:NewTargetNoFilterAnnounce(addDebuffSpellId, 3, nil, false)
+--Regular Warnings
+local warnAddAoE									= mod:Warning({type = "spell", spellId = addAOESpellId, color = 2, legacyOption = "announce"..addAOESpellId.."spell"})
+local warnAddDebuff									= mod:Warning({type = "target", spellId = addDebuffSpellId, color = 2, optionDefault = false, noFilter = true, legacyOption = "announce"..addDebuffSpellId.."target"})
 
---local specWarnManaBomb							= mod:NewSpecialWarningMoveAway(386181, nil, nil, nil, 1, 2)
+--Special Warnings
+--local warnManaBomb							= mod:Warning({type = "moveaway", spellId = 386181, color = 1, special = true, voiceVersion = 2})
 --local yellManaBomb								= mod:NewYell(386181)
 --local yellManaBombFades							= mod:NewShortFadesYell(386181)
---local specWarnGTFO								= mod:NewSpecialWarningGTFO(386201, nil, nil, nil, 1, 8)
+--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 386201, color = 1, special = true, voiceVersion = 8})
 
 local timerAddAoECD									= mod:NewCDNPTimer(12.1, addAOESpellId, nil, nil, nil, 3)
 
 --mod:AddInfoFrameOption(391977, true)
 --Boss (Anduin Lothar / Grommash Hellscream
 mod:AddTimerLine(DBM_COMMON_L.BOSS)
-local warnBladestorm								= mod:NewCountAnnounce(410235, 3, nil, nil, nil, nil, nil, 2)
-local warnRally										= mod:NewCountAnnounce(rallySpellId, 2)
-local warnCry										= mod:NewCountAnnounce(crySpellId, 2)
-local warnShockwave									= mod:NewCountAnnounce(shockwaveSpellId, 3)--2nd and 3rd cast
+--Regular Warnings
+local warnBladestorm								= mod:Warning({type = "count", spellId = 410235, color = 2, voiceVersion = 2, legacyOption = "announce410235count"})
+local warnRally										= mod:Warning({type = "count", spellId = rallySpellId, color = 1, legacyOption = "announce"..rallySpellId.."count"})
+local warnCry										= mod:Warning({type = "count", spellId = crySpellId, color = 1, legacyOption = "announce"..crySpellId.."count"})
+local warnShockwave									= mod:Warning({type = "count", spellId = shockwaveSpellId, color = 2, legacyOption = "announce"..shockwaveSpellId.."count"})--2nd and 3rd cast
 
-local specWarnBladestorm							= mod:NewSpecialWarningDodgeCount(410235, "Melee", nil, nil, 2, 2, nil, nil, "whirlwind")
-local specWarnTankBuster							= mod:NewSpecialWarningDefensive(tankSpellId, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnShockwave								= mod:NewSpecialWarningDodgeCount(shockwaveSpellId, nil, nil, nil, 2, 2, nil, nil, "shockwave")--First cast in set
+--Special Warnings
+local warnBladestormDodgeCount							= mod:Warning({type = "dodgecount", spellId = 410235, color = 2, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "whirlwind", legacyOption = "SpecWarn410235dodgecount"})
+local warnTankBuster								= mod:Warning({type = "defensive", spellId = tankSpellId, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn"..tankSpellId.."defensive"})
+local warnShockwaveDodgeCount						= mod:Warning({type = "dodgecount", spellId = shockwaveSpellId, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn"..shockwaveSpellId.."dodgecount"})--First cast in set
 
 local timerRP										= mod:NewRPTimer(8)
 local timerBladestormCD								= mod:NewCDCountTimer(35.1, 410235, nil, nil, nil, 3)
@@ -115,8 +119,8 @@ local function checkWhichBoss(self)
 			warnAddAoE:UpdateKey(addAOESpellId)
 			warnAddDebuff:UpdateKey(addDebuffSpellId)
 
-			specWarnTankBuster:UpdateKey(tankSpellId)
-			specWarnShockwave:UpdateKey(shockwaveSpellId)
+			warnTankBuster:UpdateKey(tankSpellId)
+			warnShockwaveDodgeCount:UpdateKey(shockwaveSpellId)
 
 			timerTankBusterCD:UpdateKey(tankSpellId, 1)
 			timerShockwaveCD:UpdateKey(shockwaveSpellId, 1)
@@ -182,9 +186,9 @@ function mod:SPELL_CAST_START(args)
 		timerAddAoECD:Start(nil, args.sourceGUID)
 	elseif spellId == 410234 then--Same spell in both
 		self.vb.bladestormCount = self.vb.bladestormCount + 1
-		if self.Options.SpecWarn410234dodgecount then
-			specWarnBladestorm:Show(self.vb.bladestormCount)
-			specWarnBladestorm:Play("whirlwind")
+		if warnBladestormDodgeCount.option and self.Options[warnBladestormDodgeCount.option] then
+			warnBladestormDodgeCount:Show(self.vb.bladestormCount)
+			warnBladestormDodgeCount:Play("whirlwind")
 		else
 			warnBladestorm:Show(self.vb.bladestormCount)
 			warnBladestorm:Play("whirlwind")
@@ -194,16 +198,16 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 418059 or spellId == 410254 then--Mortal Strikes / Decapitate
 		self.vb.tankBusterCount = self.vb.tankBusterCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTankBuster:Show()
-			specWarnTankBuster:Play("defensive")
+			warnTankBuster:Show()
+			warnTankBuster:Play("defensive")
 		end
 		timerTankBusterCD:Start(nil, self.vb.tankBusterCount+1)
 	elseif spellId == 418056 or spellId == 408228 then--Shockwave / Shockwave (formerly Death Wish)
 		self.vb.shockwaveCount = self.vb.shockwaveCount + 1
 		if self.vb.shockwaveCount == 1 then
 			self.vb.shockwaveSet = self.vb.shockwaveSet + 1
-			specWarnShockwave:Show(self.vb.shockwaveSet)
-			specWarnShockwave:Play("shockwave")
+			warnShockwaveDodgeCount:Show(self.vb.shockwaveSet)
+			warnShockwaveDodgeCount:Play("shockwave")
 		else
 			warnShockwave:Show(self.vb.shockwaveSet)
 			if self.vb.shockwaveCount == 3 then
@@ -250,8 +254,8 @@ function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		warnCry:Show(self.vb.cryCount)
 		timerCryCD:Start(nil, self.vb.cryCount+1)
 --	elseif spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
---		specWarnGTFO:Show(spellName)
---		specWarnGTFO:Play("watchfeet")
+--		warnGTFO:Show(spellName)
+--		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

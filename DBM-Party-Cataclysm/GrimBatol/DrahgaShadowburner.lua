@@ -28,7 +28,7 @@ mod:RegisterEventsInCombat(
 )
 
 --shredding? Disabled since it seemed utterly useless in my limited testing
---local warnShredding			= mod:NewSpellAnnounce(75271, 3)
+--local warnShredding			= mod:Warning({type = "spell", spellId = 75271, color = 2, legacyOption = "announce75271spell"})
 --TODO, recheck phasing timers and add timers with transcriptor
 --[[
 (ability.id = 90950 or ability.id = 448013 or ability.id = 456751 or ability.id = 450095 or ability.id = 448105) and type = "begincast"
@@ -36,12 +36,14 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
-local warnFlamingFixate	 		= mod:NewTargetNoFilterAnnounce(82850, 4)
+--Regular Warnings
+local warnFlamingFixate	 		= mod:Warning({type = "target", spellId = 82850, color = 3, noFilter = true, legacyOption = "announce82850target"})
 
-local specWarnAdds				= mod:NewSpecialWarningSwitchCount(DBM:IsRetail() and 448013 or 75218, "Dps", nil, nil, 1, 2)
-local specWarnFlamingFixate		= mod:NewSpecialWarningRun(82850, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnDevouring 		= mod:NewSpecialWarningDodgeCount(DBM:IsRetail() and 448105 or 90950, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnSeepingTwilight	= mod:NewSpecialWarningGTFO(75317, nil, nil, nil, 2, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnAdds					= mod:Warning({type = "switchcount", spellId = DBM:IsRetail() and 448013 or 75218, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, legacyOption = "SpecWarn"..(DBM:IsRetail() and 448013 or 75218).."switchcount"})
+local warnFlamingFixateRun		= mod:Warning({type = "run", spellId = 82850, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn82850run"})
+local warnDevouring 			= mod:Warning({type = "dodgecount", spellId = DBM:IsRetail() and 448105 or 90950, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn"..(DBM:IsRetail() and 448105 or 90950).."dodgecount"})
+local warnSeepingTwilight	= mod:Warning({type = "gtfo", spellId = 75317, color = 2, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn75317gtfo"})
 
 local timerAddCD				= mod:NewCDCountTimer(20.6, DBM:IsRetail() and 448013 or 75218, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--20.6-27. 24 is the average
 local timerDevouringCD			= mod:NewCDCountTimer(40, DBM:IsRetail() and 448105 or 90950, nil, nil, nil, 3)
@@ -50,8 +52,8 @@ local timerDevouring			= mod:NewBuffActiveTimer(5, DBM:IsRetail() and 448105 or 
 --Add TWW unique stuff
 local warnTwilightBuffet, timerTwilightBuffetCD, warnCurseofEntropy, timerCurseofEntropyCD
 if not mod:IsCata() then
-	warnTwilightBuffet			= mod:NewCountAnnounce(456751, 3)
-	warnCurseofEntropy			= mod:NewCountAnnounce(450095, 3)
+	warnTwilightBuffet			= mod:Warning({type = "count", spellId = 456751, color = 2, legacyOption = "announce456751count"})
+	warnCurseofEntropy			= mod:Warning({type = "count", spellId = 450095, color = 2, legacyOption = "announce450095count"})
 	timerTwilightBuffetCD		= mod:NewCDCountTimer(35, 456751, nil, nil, nil, 2)
 	timerCurseofEntropyCD		= mod:NewCDCountTimer(26, 450095, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 end
@@ -79,13 +81,13 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 90950 or args.spellId == 448105 then--Cata version, TWW version
 		self.vb.devourCount = self.vb.devourCount + 1
-		specWarnDevouring:Show(self.vb.devourCount)
-		specWarnDevouring:Play("breathsoon")
+		warnDevouring:Show(self.vb.devourCount)
+		warnDevouring:Play("breathsoon")
 		timerDevouring:Start()
 		timerDevouringCD:Start(self:IsCata() and 40 or 35, self.vb.devourCount+1)
 	elseif args.spellId == 448013 then--Invocation of Shadowflame (New add summon spell trigger in TWW)
 		self.vb.addCount = self.vb.addCount + 1
-		specWarnAdds:Show(self.vb.addCount)
+		warnAdds:Show(self.vb.addCount)
 		timerAddCD:Start(self:GetStage(2) and 35 or 18, self.vb.addCount+1)
 	elseif args.spellId == 456751 then
 		self.vb.buffetCount = self.vb.buffetCount + 1
@@ -106,8 +108,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			timerTwilightBuffetCD:Stop()
 		end
 	elseif args.spellId == 75317 and args:IsPlayer() then
-		specWarnSeepingTwilight:Show(args.spellName)
-		specWarnSeepingTwilight:Play("watchfeet")
+		warnSeepingTwilight:Show(args.spellName)
+		warnSeepingTwilight:Play("watchfeet")
 	end
 end
 
@@ -142,7 +144,7 @@ end
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 	if msg:find("spell:75218") then--Add spawning
 		self.vb.addCount = self.vb.addCount + 1
-		specWarnAdds:Show(self.vb.addCount)
+		warnAdds:Show(self.vb.addCount)
 		timerAddCD:Start(nil, self.vb.addCount+1)
 	end
 end
@@ -158,8 +160,8 @@ do
 		elseif isFixate and not fixateWarned[name] then
 			fixateWarned[name] = true
 			if UnitIsUnit(uId, "player") then
-				specWarnFlamingFixate:Show()
-				specWarnFlamingFixate:Play("justrun")
+				warnFlamingFixateRun:Show()
+				warnFlamingFixateRun:Play("justrun")
 			else
 				warnFlamingFixate:Show(name)
 			end

@@ -25,20 +25,22 @@ mod:RegisterEventsInCombat(
 )
 
 --LOG THIS, needs whirlwind CD timer
-local warnGift			= mod:NewTargetNoFilterAnnounce(39009, 3)
+--Regular Warnings
+local warnGift			= mod:Warning({type = "target", spellId = 39009, color = 2, noFilter = true, legacyOption = "announce39009target"})
 
-local specwarnWhirlwind	= mod:NewSpecialWarningRun(36175, "Melee", nil, nil, 4, 6, nil, nil, "whirlwind")
-local specwarnHeal		= mod:NewSpecialWarningInterrupt(39013, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnWhirlwind	= mod:Warning({type = "run", spellId = 36175, color = 4, special = true, optionDefault = "Melee", voiceVersion = 6, voice = "whirlwind", legacyOption = "SpecWarn36175run"})
+local warnHeal		= mod:Warning({type = "interrupt", spellId = 39013, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn39013interrupt2"})
 
 local timerGift			= mod:NewTargetTimer(10, 39009, nil, nil, 3, 5, nil, DBM_COMMON_L.HEALER_ICON)
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(39013, 36144) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specwarnHeal:Show(args.sourceName)
-		specwarnHeal:Play("kickcast")
+		warnHeal:Show(args.sourceName)
+		warnHeal:Play("kickcast")
 	elseif args:IsSpellID(36175, 36142) then
-		specwarnWhirlwind:Show()
-		specwarnWhirlwind:Play("whirlwind")--Probably get this sound file renamed to "whirlwind" in 7.0
+		warnWhirlwind:Show()
+		warnWhirlwind:Play("whirlwind")--Probably get this sound file renamed to "whirlwind" in 7.0
 	end
 end
 

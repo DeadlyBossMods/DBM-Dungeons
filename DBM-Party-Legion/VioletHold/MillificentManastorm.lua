@@ -21,9 +21,9 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
---local warnCurtainOfFlame			= mod:NewTargetAnnounce(153396, 4)
+--local warnCurtainOfFlame			= mod:Warning({type = "target", spellId = 153396, color = 3})
 
---local specWarnCurtainOfFlame		= mod:NewSpecialWarningMoveAway(153396)
+--local warnCurtainOfFlameMoveAway		= mod:Warning({type = "moveaway", spellId = 153396, color = 1, special = true, legacyOption = "SpecWarn153396moveaway"})
 
 --local timerCurtainOfFlameCD			= mod:NewNextTimer(20, 153396, nil, nil, nil, 3)
 

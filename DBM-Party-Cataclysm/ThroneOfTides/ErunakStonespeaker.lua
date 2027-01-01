@@ -36,12 +36,14 @@ if (wowToc >= 100200) then
 	--TODO longer stage 2s to get repeat timer for fear
 	--Erunak Stonespeaker
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(2194))
-	local warnFlameShock								= mod:NewTargetNoFilterAnnounce(429048, 3)
+	--Regular Warnings
+	local warnFlameShock								= mod:Warning({type = "target", spellId = 429048, color = 2, noFilter = true, legacyOption = "announce429048target"})
 
-	local specWarnEarthfury								= mod:NewSpecialWarningDodge(429051, nil, nil, nil, 2, 2, nil, nil, "keepmove")
-	local specWarnStormflurryTotem						= mod:NewSpecialWarningSwitchCount(429037, "-Healer", nil, nil, 1, 2, nil, nil, "attacktotem")
+	--Special Warnings
+	local warnEarthfury								= mod:Warning({type = "dodge", spellId = 429051, color = 2, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn429051dodge"})
+	local warnStormflurryTotem						= mod:Warning({type = "switchcount", spellId = 429037, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn429037switchcount"})
 
-	--local specWarnGTFO								= mod:NewSpecialWarningGTFO(409058, nil, nil, nil, 1, 8)
+	--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 409058, color = 1, special = true, voiceVersion = 8})
 
 	local timerEarthfuryCD								= mod:NewCDTimer(32.7, 429051, nil, nil, nil, 3)
 	local timerStormflurryTotemCD						= mod:NewCDCountTimer(26.6, 429037, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -49,9 +51,11 @@ if (wowToc >= 100200) then
 
 	--Mindbender Ghur'sha
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(2199))
-	local warnPhase2									= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
+	--Regular Warnings
+	local warnPhase2									= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
 
-	local specWarnTerrifyingVision						= mod:NewSpecialWarningMoveTo(429172, nil, nil, nil, 2, 13, nil, nil, "breaklos")
+	--Special Warnings
+	local warnTerrifyingVision						= mod:Warning({type = "moveto", spellId = 429172, color = 2, special = true, voiceVersion = 13, voice = "breaklos", legacyOption = "SpecWarn429172moveto"})
 
 	local timerTerrifyingVisionCD						= mod:NewCDTimer(100, 429172, nil, nil, nil, 2)
 
@@ -69,17 +73,17 @@ if (wowToc >= 100200) then
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 429051 then
-			specWarnEarthfury:Schedule(2)--2.5 second cast, I want alert at 2 so it is just slightly faster than using success
-			specWarnEarthfury:ScheduleVoice(2, "keepmove")
+			warnEarthfury:Schedule(2)--2.5 second cast, I want alert at 2 so it is just slightly faster than using success
+			warnEarthfury:ScheduleVoice(2, "keepmove")
 			timerEarthfuryCD:Start()
 		elseif spellId == 429037 then
 			self.vb.totemCount = self.vb.totemCount + 1
-			specWarnStormflurryTotem:Show(self.vb.totemCount)
-			specWarnStormflurryTotem:Play("attacktotem")
+			warnStormflurryTotem:Show(self.vb.totemCount)
+			warnStormflurryTotem:Play("attacktotem")
 			timerStormflurryTotemCD:Start(nil, self.vb.totemCount+1)
 		elseif spellId == 429172 then
-			specWarnTerrifyingVision:Show(DBM_COMMON_L.BREAK_LOS)
-			specWarnTerrifyingVision:Play("breaklos")
+			warnTerrifyingVision:Show(DBM_COMMON_L.BREAK_LOS)
+			warnTerrifyingVision:Play("breaklos")
 --			timerTerrifyingVisionCD:Start()
 		end
 	end
@@ -123,17 +127,19 @@ else
 		"UNIT_DIED"
 	)
 
-	local warnMagmaSplash		= mod:NewTargetNoFilterAnnounce(76170, 3, nil, "Healer", 2)
-	local warnEmberstrike		= mod:NewTargetNoFilterAnnounce(76165, 3, nil, "Healer", 2)
-	local warnEarthShards		= mod:NewTargetAnnounce(84931, 2)
-	local warnPhase2			= mod:NewPhaseAnnounce(2)
-	local warnEnslave			= mod:NewTargetNoFilterAnnounce(76207, 2)
-	local warnMindFog			= mod:NewSpellAnnounce(76234, 3)
-	local warnAgony				= mod:NewSpellAnnounce(76339, 3)
+	local warnMagmaSplash		= mod:Warning({type = "target", spellId = 76170, color = 2, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce76170target2"})
+	local warnEmberstrike		= mod:Warning({type = "target", spellId = 76165, color = 2, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce76165target2"})
+	local warnEarthShards		= mod:Warning({type = "target", spellId = 84931, color = 1, legacyOption = "announce84931target"})
+	local warnPhase2			= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+	--Regular Warnings
+	local warnEnslave			= mod:Warning({type = "target", spellId = 76207, color = 1, noFilter = true, legacyOption = "announce76207target"})
+	local warnMindFog			= mod:Warning({type = "spell", spellId = 76234, color = 2, legacyOption = "announce76234spell"})
+	local warnAgony				= mod:Warning({type = "spell", spellId = 76339, color = 2, legacyOption = "announce76339spell"})
 
-	local specWarnLavaBolt		= mod:NewSpecialWarningInterrupt(76171, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnAbsorbMagic	= mod:NewSpecialWarningReflect(76307, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopattack")
-	local specWarnEarthShards	= mod:NewSpecialWarningYou(84931, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnLavaBolt		= mod:Warning({type = "interrupt", spellId = 76171, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn76171interrupt"})
+	local warnAbsorbMagic	= mod:Warning({type = "reflect", spellId = 76307, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn76307reflect"})
+	local warnEarthShardsYou	= mod:Warning({type = "you", spellId = 84931, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn84931you"})
 	local yellEarthShards		= mod:NewShortYell(84931)
 
 	local timerMagmaSplash		= mod:NewBuffActiveTimer(10, 76170, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
@@ -152,8 +158,8 @@ else
 	function mod:EarthShardsTarget(targetname, uId)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnEarthShards:Show()
-			specWarnEarthShards:Play("targetyou")
+			warnEarthShardsYou:Show()
+			warnEarthShardsYou:Play("targetyou")
 			yellEarthShards:Yell()
 		else
 			warnEarthShards:Show(targetname)
@@ -197,13 +203,13 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 76171 and self:CheckInterruptFilter(args.sourceGUID, false, true, true) then
-			specWarnLavaBolt:Show(args.sourceName)
-			specWarnLavaBolt:Play("kickcast")
+			warnLavaBolt:Show(args.sourceName)
+			warnLavaBolt:Play("kickcast")
 		elseif args.spellId == 84931 then
 			self:BossTargetScanner(args.sourceGUID, "EarthShardsTarget", 0.1, 6)
 		elseif args.spellId == 76307 then
-			specWarnAbsorbMagic:Show(args.sourceName)
-			specWarnAbsorbMagic:Play("stopattack")
+			warnAbsorbMagic:Show(args.sourceName)
+			warnAbsorbMagic:Play("stopattack")
 		end
 	end
 

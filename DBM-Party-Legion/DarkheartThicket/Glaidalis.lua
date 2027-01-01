@@ -33,14 +33,16 @@ ability.id = 198379 and type = "begincast"
 --]]
 --NOTE: Leap will be broken until 10.2 but that's fine. in TW or while leveling dungeon is easy
 --TODO, min timers could still possibly need tweaking/lowering. Same with min ICD of each ability
-local warnLeap					= mod:NewCountAnnounce(196354, 2)
-local warnNightFall				= mod:NewCountAnnounce(212464, 2)
+--Regular Warnings
+local warnLeap					= mod:Warning({type = "count", spellId = 196354, color = 1, legacyOption = "announce196354count"})
+local warnNightFall				= mod:Warning({type = "count", spellId = 212464, color = 1, legacyOption = "announce212464count"})
 
-local specWarnNightfall			= mod:NewSpecialWarningMove(212464, nil, nil, nil, 1, 2, nil, nil, "runaway")
---local specWarnLeap			= mod:NewSpecialWarningDodge(196354, nil, nil, nil, 1)
+--Special Warnings
+local warnNightfall			= mod:Warning({type = "move", spellId = 212464, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn212464move"})
+--local warnLeapDodge			= mod:Warning({type = "dodge", spellId = 196354, color = 1, special = true, legacyOption = "SpecWarn196354dodge"})
 local yellLeap					= mod:NewYell(196354)
-local specWarnRampage			= mod:NewSpecialWarningDefensive(198379, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnFixate			= mod:NewSpecialWarningYou(198477, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnRampage			= mod:Warning({type = "defensive", spellId = 198379, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn198379defensive"})
+local warnFixate			= mod:Warning({type = "you", spellId = 198477, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn198477you"})
 
 local timerLeapCD				= mod:NewCDCountTimer(11.9, 196354, nil, nil, nil, 3)--11.9-17 depending on travel time and spell queuing (timer could be even shorter, small sample)
 local timerRampageCD			= mod:NewCDCountTimer(26.7, 198379, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--26.7-32.7
@@ -117,8 +119,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 198379 then
 		self.vb.rampageCount = self.vb.rampageCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnRampage:Show()
-			specWarnRampage:Play("defensive")
+			warnRampage:Show()
+			warnRampage:Play("defensive")
 		end
 		timerRampageCD:Start(nil, self.vb.rampageCount+1)
 		updateAllTimers(self, 5.7)
@@ -161,8 +163,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 198477 and args:IsPlayer() then
 		if self:AntiSpam(3, 2) then
-			specWarnFixate:Show()
-			specWarnFixate:Play("targetyou")
+			warnFixate:Show()
+			warnFixate:Play("targetyou")
 		end
 		if self.Options.NPAuraOnFixate then
 			DBM.Nameplate:Show(true, args.sourceGUID, spellId, nil, 20)
@@ -181,8 +183,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 198408 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then
-		specWarnNightfall:Show()
-		specWarnNightfall:Play("runaway")
+		warnNightfall:Show()
+		warnNightfall:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

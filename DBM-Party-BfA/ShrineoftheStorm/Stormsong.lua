@@ -21,11 +21,11 @@ mod:RegisterEvents(
 	"CHAT_MSG_MONSTER_SAY"
 )
 
-local specWarnVoidBolt				= mod:NewSpecialWarningInterruptCount(268347, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
-local specWarnMindRend				= mod:NewSpecialWarningDispel(268896, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnWakentheVoid			= mod:NewSpecialWarningDodge(269097, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnAncientMindbender		= mod:NewSpecialWarningSwitch(269131, nil, nil, nil, 1, 2, nil, nil, "findmc")
-local specWarnAncientMindbenderYou	= mod:NewSpecialWarningMoveTo(269131, nil, nil, nil, 1, 2, nil, nil, "takedamage")
+local warnVoidBolt				= mod:Warning({type = "interruptcount", spellId = 268347, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn268347interruptcount"})
+local warnMindRend				= mod:Warning({type = "dispel", spellId = 268896, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn268896dispel2"})
+local warnWakentheVoid			= mod:Warning({type = "dodge", spellId = 269097, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn269097dodge"})
+local warnAncientMindbender		= mod:Warning({type = "switch", spellId = 269131, color = 1, special = true, voiceVersion = 2, voice = "findmc", legacyOption = "SpecWarn269131switch"})
+local warnAncientMindbenderYou	= mod:Warning({type = "moveto", spellId = 269131, color = 1, special = true, voiceVersion = 2, voice = "takedamage", legacyOption = "SpecWarn269131moveto"})
 local yellAncientMindbender			= mod:NewYell(269131)
 
 local timerRP						= mod:NewRPTimer(68)
@@ -46,16 +46,16 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 268896 and self:CheckDispelFilter("magic") then
-		specWarnMindRend:Show(args.destName)
-		specWarnMindRend:Play("helpdispel")
+		warnMindRend:Show(args.destName)
+		warnMindRend:Play("helpdispel")
 	elseif spellId == 269131 then
 		if args:IsPlayer() then
-			specWarnAncientMindbenderYou:Show(DBM_COMMON_L.ORB)
-			specWarnAncientMindbenderYou:Play("takedamage")
+			warnAncientMindbenderYou:Show(DBM_COMMON_L.ORB)
+			warnAncientMindbenderYou:Play("takedamage")
 			yellAncientMindbender:Yell()
 		else
-			specWarnAncientMindbender:Show()
-			specWarnAncientMindbender:Play("findmc")
+			warnAncientMindbender:Show()
+			warnAncientMindbender:Play("findmc")
 		end
 	end
 end
@@ -63,19 +63,19 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 269097 then
-		specWarnWakentheVoid:Show()
-		specWarnWakentheVoid:Play("watchorb")
+		warnWakentheVoid:Show()
+		warnWakentheVoid:Play("watchorb")
 		--timerWakentheVoidCD:Start()
 	elseif spellId == 268347 then
 		timerVoidBoltCD:Start()
 		if self.vb.interruptCount == 2 then self.vb.interruptCount = 0 end
 		self.vb.interruptCount = self.vb.interruptCount + 1
 		local kickCount = self.vb.interruptCount
-		specWarnVoidBolt:Show(args.sourceName, kickCount)
+		warnVoidBolt:Show(args.sourceName, kickCount)
 		if kickCount == 1 then
-			specWarnVoidBolt:Play("kick1r")
+			warnVoidBolt:Play("kick1r")
 		elseif kickCount == 2 then
-			specWarnVoidBolt:Play("kick2r")
+			warnVoidBolt:Play("kick2r")
 		end
 	end
 end

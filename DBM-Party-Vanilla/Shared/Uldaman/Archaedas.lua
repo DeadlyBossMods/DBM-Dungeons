@@ -22,9 +22,9 @@ else
 		"SPELL_CAST_SUCCESS 6524"
 	)
 
-	local warningAwakenEarthenGuardians		= mod:NewSpellAnnounce(10252, 2)
-	local warningAwakenVaultWarder			= mod:NewSpellAnnounce(10258, 2)
-	local warningGroundTremor				= mod:NewSpellAnnounce(6524, 3)
+	local warningAwakenEarthenGuardians		= mod:Warning({type = "spell", spellId = 10252, color = 1, legacyOption = "announce10252spell"})
+	local warningAwakenVaultWarder			= mod:Warning({type = "spell", spellId = 10258, color = 1, legacyOption = "announce10258spell"})
+	local warningGroundTremor				= mod:Warning({type = "spell", spellId = 6524, color = 2, legacyOption = "announce6524spell"})
 
 	local timerAwakenEarthenGuardiansCD		= mod:NewAITimer(180, 10252, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 	local timerGroundTremorCD				= mod:NewAITimer(180, 6524, nil, nil, nil, 2)

@@ -28,15 +28,17 @@ mod:RegisterEvents(
 (ability.id = 193659 or ability.id = 193668 or ability.id = 193826 or ability.id = 194112) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnAegis						= mod:NewTargetNoFilterAnnounce(193783, 1)
-local warnFelblazeRush				= mod:NewTargetNoFilterAnnounce(193659, 2)
-local warnClaimAegis				= mod:NewSpellAnnounce(194112, 2)
+--Regular Warnings
+local warnAegis						= mod:Warning({type = "target", spellId = 193783, color = 0, noFilter = true, legacyOption = "announce193783target"})
+local warnFelblazeRush				= mod:Warning({type = "target", spellId = 193659, color = 1, noFilter = true, legacyOption = "announce193659target"})
+local warnClaimAegis				= mod:Warning({type = "spell", spellId = 194112, color = 1, legacyOption = "announce194112spell"})
 
-local specWarnFelRush				= mod:NewSpecialWarningYou(193659, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnFelRush				= mod:Warning({type = "you", spellId = 193659, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn193659you"})
 local yellFelblazeRush				= mod:NewYell(193659)
-local specWarnSavageBlade			= mod:NewSpecialWarningDefensive(193668, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnRagnarok				= mod:NewSpecialWarningMoveTo(193826, nil, nil, nil, 3, 2, nil, nil, "findshield")
-local specWarnFlames				= mod:NewSpecialWarningMove(193702, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnSavageBlade			= mod:Warning({type = "defensive", spellId = 193668, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn193668defensive"})
+local warnRagnarok				= mod:Warning({type = "moveto", spellId = 193826, color = 3, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn193826moveto"})
+local warnFlames				= mod:Warning({type = "move", spellId = 193702, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn193702move"})
 
 local timerRP						= mod:NewCombatTimer(34.4)
 local timerRushCD					= mod:NewCDTimer(11, 193659, nil, nil, nil, 3)--11-13 unless delayed by claim aegis or ragnarok
@@ -46,8 +48,8 @@ local timerRagnarokCD				= mod:NewCDTimer(63.1, 193826, nil, nil, nil, 2, nil, D
 function mod:FelblazeRushTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnFelRush:Show()
-		specWarnFelRush:Play("targetyou")
+		warnFelRush:Show()
+		warnFelRush:Play("targetyou")
 		yellFelblazeRush:Yell()
 	else
 		warnFelblazeRush:Show(targetname)
@@ -76,8 +78,8 @@ function mod:SPELL_CAST_START(args)
 		--end
 	elseif spellId == 193668 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSavageBlade:Show()
-			specWarnSavageBlade:Play("defensive")
+			warnSavageBlade:Show()
+			warnSavageBlade:Play("defensive")
 		end
 --		local elapsed, total = timerRagnarokCD:GetTime()
 --		local remaining = total - elapsed
@@ -85,8 +87,8 @@ function mod:SPELL_CAST_START(args)
 			timerSavageBladeCD:Start()
 --		end
 	elseif spellId == 193826 then
-		specWarnRagnarok:Show(SHIELDSLOT)
-		specWarnRagnarok:Play("findshield")
+		warnRagnarok:Show(SHIELDSLOT)
+		warnRagnarok:Play("findshield")
 		timerRagnarokCD:Start()
 		--Other timers can be extended but they aren't restarted, they just get spell queued behind ragnarok
 	elseif spellId == 194112 then
@@ -109,8 +111,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 193702 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnFlames:Show()
-		specWarnFlames:Play("runaway")
+		warnFlames:Show()
+		warnFlames:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

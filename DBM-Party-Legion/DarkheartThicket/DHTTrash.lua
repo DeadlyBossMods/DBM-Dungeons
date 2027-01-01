@@ -26,33 +26,35 @@ mod:RegisterEvents(
 --]]
 --TODO, Grievous Rip is lacking a cast event, probably needs UNIT_SPELLCAST
 --TODO, HIGH chance most nameplate timers are wrong in Legion Remix, if so they'll be disabled in remix with "not self:IsRemix()" checks
-local warnSpewCorruption			= mod:NewSpellAnnounce(218755, 2)
-local warnMaddeningRoar				= mod:NewSpellAnnounce(200580, 3)
-local warnStarShower				= mod:NewSpellAnnounce(200658, 3)
-local warnBloodBomb					= mod:NewSpellAnnounce(201272, 4)
-local warnGrievousRip				= mod:NewTargetNoFilterAnnounce(225484, 4, nil, false)--Packs of 3 exist taht cast it near at once but staggered, so can feel spammy but too spread to aggregate
-local warnUnnervingScreech			= mod:NewCastAnnounce(200630, 4)--High prio off internet
-local warnTormentingEye				= mod:NewCastAnnounce(204243, 4, 4.5)--High prio off internet
-local warnBloodMeta					= mod:NewCastAnnounce(225562, 4)--High prio off internet
-local warnDreadInferno				= mod:NewCastAnnounce(201399, 4)--High prio off internet
+--Regular Warnings
+local warnSpewCorruption			= mod:Warning({type = "spell", spellId = 218755, color = 1, legacyOption = "announce218755spell"})
+local warnMaddeningRoar				= mod:Warning({type = "spell", spellId = 200580, color = 2, legacyOption = "announce200580spell"})
+local warnStarShower				= mod:Warning({type = "spell", spellId = 200658, color = 2, legacyOption = "announce200658spell"})
+local warnBloodBomb					= mod:Warning({type = "spell", spellId = 201272, color = 3, legacyOption = "announce201272spell"})
+local warnGrievousRip				= mod:Warning({type = "target", spellId = 225484, color = 3, optionDefault = false, noFilter = true, legacyOption = "announce225484target"})--Packs of 3 exist taht cast it near at once but staggered, so can feel spammy but too spread to aggregate
+local warnUnnervingScreech			= mod:Warning({type = "cast", spellId = 200630, color = 3, legacyOption = "announce200630cast"})--High prio off internet
+local warnTormentingEye				= mod:Warning({type = "cast", spellId = 204243, color = 3, castTime = 4.5, legacyOption = "announce204243cast"})--High prio off internet
+local warnBloodMeta					= mod:Warning({type = "cast", spellId = 225562, color = 3, legacyOption = "announce225562cast"})--High prio off internet
+local warnDreadInferno				= mod:Warning({type = "cast", spellId = 201399, color = 3, legacyOption = "announce201399cast"})--High prio off internet
 
-local specWarnPropellingCharge		= mod:NewSpecialWarningDodge(200768, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnRootBurst				= mod:NewSpecialWarningDodge(201129, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnVileMushroom			= mod:NewSpecialWarningDodge(198910, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDreadInfernoFailed	= mod:NewSpecialWarningMoveAway(201399, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnPropellingCharge		= mod:Warning({type = "dodge", spellId = 200768, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn200768dodge"})
+local warnRootBurst				= mod:Warning({type = "dodge", spellId = 201129, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn201129dodge"})
+local warnVileMushroom			= mod:Warning({type = "dodge", spellId = 198910, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn198910dodge"})
+local warnDreadInfernoFailed	= mod:Warning({type = "moveaway", spellId = 201399, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn201399moveaway"})
 local yellDreadInferno				= mod:NewYell(201399)
-local specWarnBloodAssault			= mod:NewSpecialWarningDefensive(201226, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnUnnervingScreech		= mod:NewSpecialWarningInterrupt(200630, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Priority
-local specWarnDespair				= mod:NewSpecialWarningInterrupt(200642, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTormentingEye			= mod:NewSpecialWarningInterrupt(204243, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Priority
-local specWarnBloodMeta				= mod:NewSpecialWarningInterrupt(225562, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Priority
-local specWarnDreadInferno			= mod:NewSpecialWarningInterrupt(201399, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Priority
-local specWarnCurseofIsolation		= mod:NewSpecialWarningInterrupt(201839, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnPoisonSpear			= mod:NewSpecialWarningDispel(198904, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnTormentingFear		= mod:NewSpecialWarningDispel(204246, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")--Missed eye interrupt
-local specWarnCurseofIsoDispel		= mod:NewSpecialWarningDispel(201839, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")--Missed Taintheart interrupt
-local specWarnDarksoulDrain			= mod:NewSpecialWarningDispel(201365, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(201123, nil, nil, nil, 1, 8)
+local warnBloodAssault			= mod:Warning({type = "defensive", spellId = 201226, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn201226defensive"})
+local warnUnnervingScreechInterrupt		= mod:Warning({type = "interrupt", spellId = 200630, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn200630interrupt"})--High Priority
+local warnDespair				= mod:Warning({type = "interrupt", spellId = 200642, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn200642interrupt"})
+local warnTormentingEyeInterrupt			= mod:Warning({type = "interrupt", spellId = 204243, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn204243interrupt"})--High Priority
+local warnBloodMetaInterrupt				= mod:Warning({type = "interrupt", spellId = 225562, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn225562interrupt"})--High Priority
+local warnDreadInfernoInterrupt			= mod:Warning({type = "interrupt", spellId = 201399, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn201399interrupt"})--High Priority
+local warnCurseofIsolation		= mod:Warning({type = "interrupt", spellId = 201839, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn201839interrupt"})
+local warnPoisonSpear			= mod:Warning({type = "dispel", spellId = 198904, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn198904dispel"})
+local warnTormentingFear		= mod:Warning({type = "dispel", spellId = 204246, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn204246dispel"})--Missed eye interrupt
+local warnCurseofIsoDispel		= mod:Warning({type = "dispel", spellId = 201839, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn201839dispel"})--Missed Taintheart interrupt
+local warnDarksoulDrain			= mod:Warning({type = "dispel", spellId = 201365, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn201365dispel"})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 201123, color = 1, special = true, voiceVersion = 8})
 
 local timerRP						= mod:NewRPTimer(68)
 local timerGrievousRipCD			= mod:NewCDNPTimer(18, 225484, nil, nil, nil, 3)--Kind of imprecise without an actual cast event, but should be a good approx
@@ -86,25 +88,25 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 200630 then
 		timerUnnervingScreechCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn200630interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnUnnervingScreech:Show(args.sourceName)
-			specWarnUnnervingScreech:Play("kickcast")
+		if (warnUnnervingScreechInterrupt.option and self.Options[warnUnnervingScreechInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnUnnervingScreechInterrupt:Show(args.sourceName)
+			warnUnnervingScreechInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnUnnervingScreech:Show()
 		end
 	elseif spellId == 225562 then
 		timerBloodMetaCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn225562interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBloodMeta:Show(args.sourceName)
-			specWarnBloodMeta:Play("kickcast")
+		if (warnBloodMetaInterrupt.option and self.Options[warnBloodMetaInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBloodMetaInterrupt:Show(args.sourceName)
+			warnBloodMetaInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBloodMeta:Show()
 		end
 	elseif spellId == 201399 then
 		timerDreadInfernoCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn201399interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDreadInferno:Show(args.sourceName)
-			specWarnDreadInferno:Play("kickcast")
+		if (warnDreadInfernoInterrupt.option and self.Options[warnDreadInfernoInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDreadInfernoInterrupt:Show(args.sourceName)
+			warnDreadInfernoInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDreadInferno:Show()
 		end
@@ -115,8 +117,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 200642 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDespair:Show(args.sourceName)
-			specWarnDespair:Play("kickcast")
+			warnDespair:Show(args.sourceName)
+			warnDespair:Play("kickcast")
 		end
 	elseif spellId == 200658 then
 		timerStarShowerCD:Start(nil, args.sourceGUID)
@@ -126,22 +128,22 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 200768 then
 		timerPropellingChargeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnPropellingCharge:Show()
-			specWarnPropellingCharge:Play("chargemove")
+			warnPropellingCharge:Show()
+			warnPropellingCharge:Play("chargemove")
 		end
 	elseif spellId == 198904 then
 		timerPoisonSpearCD:Start(nil, args.sourceGUID)
 	elseif spellId == 201226 then
 		timerBloodAssaultCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnBloodAssault:Show()
-			specWarnBloodAssault:Play("carefly")
+			warnBloodAssault:Show()
+			warnBloodAssault:Play("carefly")
 		end
 	elseif spellId == 201839 then
 		timerCurseofIsolationCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCurseofIsolation:Show(args.sourceName)
-			specWarnCurseofIsolation:Play("kickcast")
+			warnCurseofIsolation:Show(args.sourceName)
+			warnCurseofIsolation:Play("kickcast")
 		end
 	end
 end
@@ -156,9 +158,9 @@ function mod:SPELL_CAST_SUCCESS(args)
 		end
 	elseif spellId == 204243 then
 		timerTormentingEyeCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn204243interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTormentingEye:Show(args.sourceName)
-			specWarnTormentingEye:Play("kickcast")
+		if (warnTormentingEyeInterrupt.option and self.Options[warnTormentingEyeInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTormentingEyeInterrupt:Show(args.sourceName)
+			warnTormentingEyeInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnTormentingEye:Show()
 		end
@@ -168,14 +170,14 @@ function mod:SPELL_CAST_SUCCESS(args)
 			warnBloodBomb:Show()
 		end
 	elseif spellId == 201399 and args:IsPlayer() then
-		specWarnDreadInfernoFailed:Show()
-		specWarnDreadInfernoFailed:Play("runout")
+		warnDreadInfernoFailed:Show()
+		warnDreadInfernoFailed:Play("runout")
 		yellDreadInferno:Yell()
 	elseif spellId == 201129 then
 		timerRootBurstCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRootBurst:Show()
-			specWarnRootBurst:Play("watchstep")
+			warnRootBurst:Show()
+			warnRootBurst:Play("watchstep")
 		end
 	elseif spellId == 201361 then
 		timerDarksoulBiteCD:Start(nil, args.sourceGUID)
@@ -188,8 +190,8 @@ function mod:SPELL_SUMMON(args)
 	if spellId == 198910 and self:AntiSpam(3, 2) then
 		timerVileMushroomCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnVileMushroom:Show()
-			specWarnVileMushroom:Play("watchstep")
+			warnVileMushroom:Show()
+			warnVileMushroom:Play("watchstep")
 		end
 	end
 end
@@ -204,27 +206,27 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 198904 then
 		if self:CheckDispelFilter("poison") and self:AntiSpam(3, 3) then
-			specWarnPoisonSpear:Show(args.destName)
-			specWarnPoisonSpear:Play("helpdispel")
+			warnPoisonSpear:Show(args.destName)
+			warnPoisonSpear:Play("helpdispel")
 		end
 	elseif spellId == 204246 then
 		if self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnTormentingFear:Show(args.destName)
-			specWarnTormentingFear:Play("helpdispel")
+			warnTormentingFear:Show(args.destName)
+			warnTormentingFear:Play("helpdispel")
 		end
 	elseif spellId == 201839 then
 		if self:CheckDispelFilter("curse") and self:AntiSpam(3, 3) then
-			specWarnCurseofIsoDispel:Show(args.destName)
-			specWarnCurseofIsoDispel:Play("helpdispel")
+			warnCurseofIsoDispel:Show(args.destName)
+			warnCurseofIsoDispel:Play("helpdispel")
 		end
 	elseif spellId == 201365 then
 		if self:CheckDispelFilter("disease") and self:AntiSpam(3, 3) then
-			specWarnDarksoulDrain:Show(args.destName)
-			specWarnDarksoulDrain:Play("helpdispel")
+			warnDarksoulDrain:Show(args.destName)
+			warnDarksoulDrain:Play("helpdispel")
 		end
 --	elseif spellId == 201123 and args:IsPlayer() and self:AntiSpam(3, 8) then
---		specWarnGTFO:Show(args.spellName)
---		specWarnGTFO:Play("watchfeet")
+--		warnGTFO:Show(args.spellName)
+--		warnGTFO:Play("watchfeet")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

@@ -19,11 +19,11 @@ DBM:RegisterAltSpellName(1222642, DBM_COMMON_L.TANKBUSTER)--Hulking Claw --> Tan
 DBM:RegisterAltSpellName(1263977, DBM_COMMON_L.FRONTAL)--Noxious Breath --> Frontal
 DBM:RegisterAltSpellName(1226120, DBM_COMMON_L.POOLS)--Poison Splash --> Pools
 DBM:RegisterAltSpellName(1262497, DBM_COMMON_L.AOEDAMAGE)--Monstrous Roar --> AoE
-local specWarnProvokeCreeper				= mod:NewSpecialWarningCount(1222371, nil, nil, nil, 1, 2, nil, nil, "bigmob")--No direct timeline event; scheduled 3 seconds after Monstrous Roar
-local specWarnHulkingClaw					= mod:NewSpecialWarningDefensive(1222642, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnNoxiousBreath					= mod:NewSpecialWarningCount(1263977, nil, nil, nil, 2, 3, nil, nil, "frontal")
-local specWarnPoisonSplash					= mod:NewSpecialWarningCount(1226120, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnMonstrousRoar					= mod:NewSpecialWarningCount(1262497, nil, nil, nil, 2, 3, nil, nil, "aesoon")
+local warnProvokeCreeper				= mod:Warning({type = "count", spellId = 1222371, color = 1, special = true, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn1222371count"})--No direct timeline event; scheduled 3 seconds after Monstrous Roar
+local warnHulkingClaw					= mod:Warning({type = "defensive", spellId = 1222642, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1222642defensive"})
+local warnNoxiousBreath					= mod:Warning({type = "count", spellId = 1263977, color = 2, special = true, voiceVersion = 3, voice = "frontal", legacyOption = "SpecWarn1263977count"})
+local warnPoisonSplash					= mod:Warning({type = "count", spellId = 1226120, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1226120count"})
+local warnMonstrousRoar					= mod:Warning({type = "count", spellId = 1262497, color = 2, special = true, voiceVersion = 3, voice = "aesoon", legacyOption = "SpecWarn1262497count"})
 
 local timerProvokeCreeperCD					= mod:NewCDCountTimer(20.5, 1222371, nil, nil, nil, 1)--No direct timeline event; scheduled 3 seconds after Monstrous Roar
 local timerHulkingClawCD					= mod:NewCDCountTimer(20.5, 1222642, nil, nil, nil, 5)
@@ -43,13 +43,13 @@ local badStateDetected = false
 local count20 = 0
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnProvokeCreeper:SetAlert(46, "bigmob", 2, 2, 0)
+		warnProvokeCreeper:SetAlert(46, "bigmob", 2, 2, 0)
 		if self:IsTank() then
-			specWarnHulkingClaw:SetAlert(47, "defensive", 2, 2)
+			warnHulkingClaw:SetAlert(47, "defensive", 2, 2)
 		end
-		specWarnNoxiousBreath:SetAlert(54, "frontal", 15, 3)
-		specWarnPoisonSplash:SetAlert(55, "watchstep", 2, 2)
-		specWarnMonstrousRoar:SetAlert(297, "aesoon", 2, 3)
+		warnNoxiousBreath:SetAlert(54, "frontal", 15, 3)
+		warnPoisonSplash:SetAlert(55, "watchstep", 2, 2)
+		warnMonstrousRoar:SetAlert(297, "aesoon", 2, 3)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerProvokeCreeperCD:SetTimeline(46, onlyColor)
@@ -129,22 +129,22 @@ do
 			if eventType and eventCount then
 				if eventType == "hulkingClaw" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnHulkingClaw:Show()
-						specWarnHulkingClaw:Play("defensive")
+						warnHulkingClaw:Show()
+						warnHulkingClaw:Play("defensive")
 					end
 				elseif eventType == "noxiousBreath" then
-					specWarnNoxiousBreath:Show(eventCount)
-					specWarnNoxiousBreath:Play("frontal")
+					warnNoxiousBreath:Show(eventCount)
+					warnNoxiousBreath:Play("frontal")
 				elseif eventType == "poisonSplash" then
-					specWarnPoisonSplash:Show(eventCount)
-					specWarnPoisonSplash:Play("watchstep")
+					warnPoisonSplash:Show(eventCount)
+					warnPoisonSplash:Play("watchstep")
 				elseif eventType == "monstrousRoar" then
-					specWarnMonstrousRoar:Show(eventCount)
-					specWarnMonstrousRoar:Play("aesoon")
+					warnMonstrousRoar:Show(eventCount)
+					warnMonstrousRoar:Play("aesoon")
 					local provokeCount = self.vb.provokeCreeperCount
 					timerProvokeCreeperCD:Start(3, provokeCount)
-					specWarnProvokeCreeper:Schedule(3, provokeCount)
-					specWarnProvokeCreeper:ScheduleVoice(3, "bigmob")
+					warnProvokeCreeper:Schedule(3, provokeCount)
+					warnProvokeCreeper:ScheduleVoice(3, "bigmob")
 					self.vb.provokeCreeperCount = provokeCount + 1
 				end
 			end

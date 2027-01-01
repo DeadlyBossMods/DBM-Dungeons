@@ -28,18 +28,18 @@ mod:RegisterEventsInCombat(
 DBM:RegisterAltSpellName(229242, 219084)--Fel Beam -> Beam
 DBM:RegisterAltSpellName(229284, 229287)--Bombardment -> Bombardment
 --ALL
-local warnChaoticShadows			= mod:NewTargetAnnounce(229159, 3)
-local warnFelBeam					= mod:NewTargetAnnounce(229242, 4)
-local warnDisintegrate				= mod:NewSpellAnnounce(229151, 4)--Switch to special warning if target scanning works
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2)
-local warnPhase3					= mod:NewPhaseAnnounce(3, 2)
+local warnChaoticShadows			= mod:Warning({type = "target", spellId = 229159, color = 2, legacyOption = "announce229159target"})
+local warnFelBeam					= mod:Warning({type = "target", spellId = 229242, color = 3, legacyOption = "announce229242target"})
+local warnDisintegrate				= mod:Warning({type = "spell", spellId = 229151, color = 3, legacyOption = "announce229151spell"})--Switch to special warning if target scanning works
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnPhase3					= mod:Warning({type = "stage", spellId = 3, color = 1, legacyOption = "announce3stage"})
 
 --ALL
-local specWarnChaoticShadows		= mod:NewSpecialWarningYou(229159, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnChaoticShadowsYou		= mod:Warning({type = "you", spellId = 229159, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn229159you"})
 local yellChaoticShadows			= mod:NewShortPosYell(229159)
-local specWarnBurningBlast			= mod:NewSpecialWarningInterruptCount(229083, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
+local warnBurningBlast			= mod:Warning({type = "interruptcount", spellId = 229083, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn229083interruptcount"})
 --Phase 1
-local specWarnFelBeam				= mod:NewSpecialWarningRun(229242, nil, nil, 2, 4, 2, nil, nil, "justrun")
+local warnFelBeamRun				= mod:Warning({type = "run", spellId = 229242, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn229242run2"})
 local yellFelBeam					= mod:NewYell(229242)
 
 --ALL
@@ -85,11 +85,11 @@ function mod:SPELL_CAST_START(args)
 		if self.vb.kickCount == 2 then self.vb.kickCount = 0 end
 		self.vb.kickCount = self.vb.kickCount + 1
 		local kickCount = self.vb.kickCount
-		specWarnBurningBlast:Show(args.sourceName, kickCount)
+		warnBurningBlast:Show(args.sourceName, kickCount)
 		if kickCount == 1 then
-			specWarnBurningBlast:Play("kick1r")
+			warnBurningBlast:Play("kick1r")
 		elseif kickCount == 2 then
-			specWarnBurningBlast:Play("kick2r")
+			warnBurningBlast:Play("kick2r")
 		end
 	end
 end
@@ -135,8 +135,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:Schedule(1, breakShadows, self)
 		end
 		if args:IsPlayer() then
-			specWarnChaoticShadows:Show()
-			specWarnChaoticShadows:Play("runout")
+			warnChaoticShadowsYou:Show()
+			warnChaoticShadowsYou:Play("runout")
 			yellChaoticShadows:Yell(count, args.spellName, count)
 		end
 		if self.Options.SetIconOnShadows then
@@ -145,9 +145,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 229241 then
 		timerFelBeamCD:Start()
 		if args:IsPlayer() then
-			specWarnFelBeam:Show()
-			specWarnFelBeam:Play("justrun")
-			specWarnFelBeam:ScheduleVoice(1, "keepmove")
+			warnFelBeamRun:Show()
+			warnFelBeamRun:Play("justrun")
+			warnFelBeamRun:ScheduleVoice(1, "keepmove")
 		else
 			warnFelBeam:Show(args.destName)
 		end

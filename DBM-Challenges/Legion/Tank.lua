@@ -13,19 +13,21 @@ mod:RegisterCombat("combat")
 mod:SetReCombatTime(20, 5)--Basically killing of recombat restriction. mage tower lets you spam retry, we want the mod to let you
 
 if DBM:IsRestricted() then
-	--local warnHolyWard					= mod:NewCastAnnounce(233473, 1)
-	--local warnDecay						= mod:NewStackAnnounce(234422, 3)
-	--local warnShadowSweep					= mod:NewSpellAnnounce(234441, 3)
-	--local warnTormentingEye				= mod:NewSpellAnnounce(234428, 2)--Hardcode Only
-	--local warnNetherHorrors				= mod:NewSpellAnnounce(235110, 2)
-	--local warnInfernal					= mod:NewSpellAnnounce(235112, 2)
+	--Regular Warnings
+	--local warnHolyWard					= mod:Warning({type = "cast", spellId = 233473, color = 0})
+	--local warnDecay						= mod:Warning({type = "stack", spellId = 234422, color = 2})
+	--local warnShadowSweep					= mod:Warning({type = "spell", spellId = 234441, color = 2})
+	--local warnTormentingEye				= mod:Warning({type = "spell", spellId = 234428, color = 1})--Hardcode Only
+	--local warnNetherHorrors				= mod:Warning({type = "spell", spellId = 235110, color = 1})
+	--local warnInfernal					= mod:Warning({type = "spell", spellId = 235112, color = 1})
 
-	--local specWarnDecay					= mod:NewSpecialWarningStack(234422, nil, 5, nil, nil, 1, 6, nil, nil, "stackhigh")
-	local specWarnDrainLife					= mod:NewSpecialWarningInterrupt(234423, nil, nil, 2, 3, 2, nil, nil, "kickcast")
-	--local specWarnSmash					= mod:NewSpecialWarningDodge(234631, nil, nil, nil, 1, 2, nil, nil, "shockwave")
-	local specWarnAnnihilate				= mod:NewSpecialWarningDefensive(236572, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	--local specWarnTwistedReflection		= mod:NewSpecialWarningInterrupt(234676, nil, nil, nil, 3, 2, nil, nil, "kickcast")
-	local specWarnNetherStomp				= mod:NewSpecialWarningDodge(234672, nil, nil, nil, 3, 2, nil, nil, "runout")
+	--Special Warnings
+	--local warnDecayStack				= mod:Warning({type = "stackyou", spellId = 234422, color = 1, special = true, stacks = 5, voiceVersion = 6, voice = "stackhigh"})
+	local warnDrainLife					= mod:Warning({type = "interrupt", spellId = 234423, color = 3, special = true, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn234423interrupt2"})
+	--local warnSmash					= mod:Warning({type = "dodge", spellId = 234631, color = 1, special = true, voiceVersion = 2, voice = "shockwave"})
+	local warnAnnihilate				= mod:Warning({type = "defensive", spellId = 236572, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn236572defensive"})
+	--local warnTwistedReflection		= mod:Warning({type = "interrupt", spellId = 234676, color = 3, special = true, voiceVersion = 2, voice = "kickcast"})
+	local warnNetherStomp				= mod:Warning({type = "dodge", spellId = 234672, color = 3, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn234672dodge"})
 
 	local timerDrainLifeCD					= mod:NewCDCountTimer(30, 234423, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	--local timerHolyWardCD					= mod:NewCDCountTimer(30, 233473, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -42,9 +44,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnDrainLife:SetAlert(913, "kickcast", 2)
-			specWarnAnnihilate:SetAlert(919, "defensive", 2)
-			specWarnNetherStomp:SetAlert(917, "runout", 2, 4, 0)--Confirm this works
+			warnDrainLife:SetAlert(913, "kickcast", 2)
+			warnAnnihilate:SetAlert(919, "defensive", 2)
+			warnNetherStomp:SetAlert(917, "runout", 2, 4, 0)--Confirm this works
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerDrainLifeCD:SetTimeline(913, onlyColor)
@@ -93,20 +95,20 @@ else
 	-- Stack warning? what amounts switch from reg warning to special warning?
 	-- Improve timers still with more data?
 	--Tank (Kruul)
-	local warnHolyWard				= mod:NewCastAnnounce(233473, 1)
-	local warnDecay					= mod:NewStackAnnounce(234422, 3)
-	local warnShadowSweep			= mod:NewSpellAnnounce(234441, 3)
+	local warnHolyWard				= mod:Warning({type = "cast", spellId = 233473, color = 0, legacyOption = "announce233473cast"})
+	local warnDecay					= mod:Warning({type = "stack", spellId = 234422, color = 2, legacyOption = "announce234422stack"})
+	local warnShadowSweep			= mod:Warning({type = "spell", spellId = 234441, color = 2, legacyOption = "announce234441spell"})
 	----Add Spawns
-	local warnTormentingEye			= mod:NewSpellAnnounce(234428, 2)
-	local warnNetherAberration		= mod:NewSpellAnnounce(235110, 2)
-	local warnInfernal				= mod:NewSpellAnnounce(235112, 2)
+	local warnTormentingEye			= mod:Warning({type = "spell", spellId = 234428, color = 1, legacyOption = "announce234428spell"})
+	local warnNetherAberration		= mod:Warning({type = "spell", spellId = 235110, color = 1, legacyOption = "announce235110spell"})
+	local warnInfernal				= mod:Warning({type = "spell", spellId = 235112, color = 1, legacyOption = "announce235112spell"})
 
 	--Tank
-	local specWarnDecay				= mod:NewSpecialWarningStack(234422, nil, 5, nil, nil, 1, 6, nil, nil, "stackhigh")
-	local specWarnDrainLife			= mod:NewSpecialWarningInterrupt(234423, nil, nil, 2, 3, 2, nil, nil, "kickcast")
-	local specWarnSmash				= mod:NewSpecialWarningDodge(234631, nil, nil, nil, 1, 2, nil, nil, "shockwave")
-	local specWarnAnnihilate		= mod:NewSpecialWarningDefensive(236572, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnTwistedReflection	= mod:NewSpecialWarningInterrupt(234676, nil, nil, nil, 3, 2, nil, nil, "kickcast")
+	local warnDecayStack				= mod:Warning({type = "stackyou", spellId = 234422, color = 1, special = true, stacks = 5, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn234422stack"})
+	local warnDrainLife			= mod:Warning({type = "interrupt", spellId = 234423, color = 3, special = true, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn234423interrupt2"})
+	local warnSmash				= mod:Warning({type = "dodge", spellId = 234631, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn234631dodge"})
+	local warnAnnihilate		= mod:Warning({type = "defensive", spellId = 236572, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn236572defensive"})
+	local warnTwistedReflection	= mod:Warning({type = "interrupt", spellId = 234676, color = 3, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn234676interrupt"})
 
 	--Tank
 	local timerDrainLifeCD			= mod:NewCDTimer(24.3, 234423, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON, nil, 2, 4)
@@ -135,22 +137,22 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 234423 then
-			specWarnDrainLife:Show(args.sourceName)
-			specWarnDrainLife:Play("kickcast")
+			warnDrainLife:Show(args.sourceName)
+			warnDrainLife:Play("kickcast")
 			timerDrainLifeCD:Start()
 		elseif spellId == 233473 then
 			warnHolyWard:Show()
 			timerHolyWard:Start()
 			timerHolyWardCD:Start()
 		elseif (spellId == 234631 or spellId == 241717 or spellId == 236537) and self:AntiSpam(2.5, 1) then
-			specWarnSmash:Show()
-			specWarnSmash:Play("shockwave")
+			warnSmash:Show()
+			warnSmash:Play("shockwave")
 		elseif spellId == 236572 then
-			specWarnAnnihilate:Show()
-			specWarnAnnihilate:Play("defensive")
+			warnAnnihilate:Show()
+			warnAnnihilate:Play("defensive")
 		elseif spellId == 234676 then
-			specWarnTwistedReflection:Show(args.sourceName)
-			specWarnTwistedReflection:Play("kickcast")
+			warnTwistedReflection:Show(args.sourceName)
+			warnTwistedReflection:Play("kickcast")
 		end
 	end
 
@@ -166,11 +168,11 @@ else
 		if spellId == 234422 then
 			local amount = args.amount or 1
 			if amount >= 5 then
-				specWarnDecay:Show(amount)
+				warnDecayStack:Show(amount)
 				if amount > 10 then
-					specWarnDecay:Play("runout")
+					warnDecayStack:Play("runout")
 				else
-					specWarnDecay:Play("stackhigh")
+					warnDecayStack:Play("stackhigh")
 				end
 			elseif amount % 2 == 0 then
 				warnDecay:Show(args.destName, amount)

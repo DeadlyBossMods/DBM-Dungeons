@@ -33,16 +33,18 @@ ability.id = 376780 and (type = "begincast" or type = "applybuff" or type = "rem
  or ability.id = 377014
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnMagmaShield							= mod:NewTargetNoFilterAnnounce(376780, 3)
-local warnMagmaShieldOver						= mod:NewEndAnnounce(376780, 1)
-local warnMoltenGold							= mod:NewTargetNoFilterAnnounce(377018, 2, nil, "Healer")
-local warnHardenedGold							= mod:NewYouAnnounce(377022, 2)--So inconsiquential it doesn't even deserve a special announcement
-local warnBurningPursuit						= mod:NewTargetNoFilterAnnounce(377522, 3)
+--Regular Warnings
+local warnMagmaShield							= mod:Warning({type = "target", spellId = 376780, color = 2, noFilter = true, legacyOption = "announce376780target"})
+local warnMagmaShieldOver						= mod:Warning({type = "ends", spellId = 376780, color = 0, legacyOption = "announce376780ends"})
+local warnMoltenGold							= mod:Warning({type = "target", spellId = 377018, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce377018target"})
+local warnHardenedGold							= mod:Warning({type = "you", spellId = 377022, color = 1, legacyOption = "announce377022you"})--So inconsiquential it doesn't even deserve a special announcement
+local warnBurningPursuit						= mod:Warning({type = "target", spellId = 377522, color = 2, noFilter = true, legacyOption = "announce377522target"})
 
-local specWarnDragonsKiln						= mod:NewSpecialWarningDodge(377204, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnBurningEmber						= mod:NewSpecialWarningDodge(377477, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBurningPursuit					= mod:NewSpecialWarningYou(377522, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(377542, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnDragonsKiln						= mod:Warning({type = "dodge", spellId = 377204, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn377204dodge"})
+local warnBurningEmber						= mod:Warning({type = "dodge", spellId = 377477, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn377477dodge"})
+local warnBurningPursuitYou					= mod:Warning({type = "you", spellId = 377522, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn377522you"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 377542, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn377542gtfo"})
 
 local timerMagmaShieldCD						= mod:NewCDCountTimer(33.4, 376780, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerMoltenGoldCD							= mod:NewCDTimer(26.7, 377018, nil, nil, nil, 3)
@@ -107,13 +109,13 @@ function mod:SPELL_CAST_START(args)
 		end
 		updateAllTimers(self, 4.8)
 	elseif spellId == 377204 then
-		specWarnDragonsKiln:Show()
-		specWarnDragonsKiln:Play("shockwave")
+		warnDragonsKiln:Show()
+		warnDragonsKiln:Play("shockwave")
 		timerDragonsKilnCD:Start()
 		updateAllTimers(self, 6)
 	elseif spellId == 377473 then
-		specWarnBurningEmber:Show()
-		specWarnBurningEmber:Play("watchstep")
+		warnBurningEmber:Show()
+		warnBurningEmber:Play("watchstep")
 		timerBurningEmberCD:Start()
 		updateAllTimers(self, 4.6)
 	end
@@ -149,8 +151,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnHardenedGold:Show()
 	elseif spellId == 377522 then
 		if args:IsPlayer() then
-			specWarnBurningPursuit:Show()
-			specWarnBurningPursuit:Play("targetyou")
+			warnBurningPursuitYou:Show()
+			warnBurningPursuitYou:Play("targetyou")
 		else
 			warnBurningPursuit:Show(args.destName)
 		end
@@ -175,8 +177,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 377542 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) and not DBM:UnitDebuff("player", 377022) then--GTFO filtered if you have Hardened Gold
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

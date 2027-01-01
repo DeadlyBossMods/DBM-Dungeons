@@ -14,22 +14,22 @@ mod:RegisterEvents(
 )
 
 --TODO, for time being, not registering high cpu spell damage events for GTFOs. One warning should be enough. Will re-evalulate if it is a problem
-local specWarnArgusPortal			= mod:NewSpecialWarningInterrupt(211757, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnArcaneReconstitution	= mod:NewSpecialWarningInterrupt(226206, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnArgusPortal			= mod:Warning({type = "interrupt", spellId = 211757, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn211757interrupt"})
+local warnArcaneReconstitution	= mod:Warning({type = "interrupt", spellId = 226206, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn226206interrupt"})
 
-local specWarnOozePuddle			= mod:NewSpecialWarningMove(194006, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnColapsingRift			= mod:NewSpecialWarningMove(210750, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnFelStrike				= mod:NewSpecialWarningMove(211745, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnOozePuddle			= mod:Warning({type = "move", spellId = 194006, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn194006move"})
+local warnColapsingRift			= mod:Warning({type = "move", spellId = 210750, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn210750move"})
+local warnFelStrike				= mod:Warning({type = "move", spellId = 211745, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn211745move"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 211757 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnArgusPortal:Show(args.sourceName)
-		specWarnArgusPortal:Play("kickcast")
+		warnArgusPortal:Show(args.sourceName)
+		warnArgusPortal:Play("kickcast")
 	elseif spellId == 226206 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnArcaneReconstitution:Show(args.sourceName)
-		specWarnArcaneReconstitution:Play("kickcast")
+		warnArcaneReconstitution:Show(args.sourceName)
+		warnArcaneReconstitution:Play("kickcast")
 	end
 end
 
@@ -37,13 +37,13 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 194006 and args:IsPlayer() then
-		specWarnOozePuddle:Show()
-		specWarnOozePuddle:Play("runaway")
+		warnOozePuddle:Show()
+		warnOozePuddle:Play("runaway")
 	elseif spellId == 210750 and args:IsPlayer() then
-		specWarnColapsingRift:Show()
-		specWarnColapsingRift:Play("runaway")
+		warnColapsingRift:Show()
+		warnColapsingRift:Play("runaway")
 	elseif spellId == 211745 and args:IsPlayer() then
-		specWarnFelStrike:Show()
-		specWarnFelStrike:Play("runaway")
+		warnFelStrike:Show()
+		warnFelStrike:Play("runaway")
 	end
 end

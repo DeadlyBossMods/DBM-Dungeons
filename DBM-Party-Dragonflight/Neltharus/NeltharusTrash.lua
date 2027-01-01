@@ -28,44 +28,44 @@ mod:RegisterEvents(
  or (ability.id = 376169 or ability.id = 372296) and type = "cast"
  or ability.id = 383654
 ----]]
---local warnBlazingSlash						= mod:NewCastAnnounce(384597, 3, nil, nil, "Tank|Healer")
---local warnBrutalStrike						= mod:NewCastAnnounce(378847, 3, nil, nil, "Tank|Healer")
---local warnReverberatingSlam					= mod:NewCastAnnounce(372971, 3, nil, nil, "Tank|Healer")
---local warnMoltencore						= mod:NewCastAnnounce(378282, 4)
---local warnBurningRoar						= mod:NewCastAnnounce(395427, 4)
---local warnMoteofCombustion					= mod:NewCastAnnounce(384161, 4)
---local warnMendingClay						= mod:NewCastAnnounce(372223, 3)
---local warnForgestomp						= mod:NewCastAnnounce(384623, 3)
---local warnBoldAmbush						= mod:NewTargetNoFilterAnnounce(372566, 3)
---local warnBindingSpear						= mod:NewTargetNoFilterAnnounce(372561, 3)
---local warnMoltenBarrier						= mod:NewTargetNoFilterAnnounce(382791, 4)
---local warnBurningChain						= mod:NewTargetNoFilterAnnounce(374451, 1)
+--local warnBlazingSlash						= mod:Warning({type = "cast", spellId = 384597, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce384597cast"})
+--local warnBrutalStrike						= mod:Warning({type = "cast", spellId = 378847, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce378847cast"})
+--local warnReverberatingSlam					= mod:Warning({type = "cast", spellId = 372971, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce372971cast"})
+--local warnMoltencore						= mod:Warning({type = "cast", spellId = 378282, color = 3, legacyOption = "announce378282cast"})
+--local warnBurningRoar						= mod:Warning({type = "cast", spellId = 395427, color = 3, legacyOption = "announce395427cast"})
+--local warnMoteofCombustion					= mod:Warning({type = "cast", spellId = 384161, color = 3, legacyOption = "announce384161cast"})
+--local warnMendingClay						= mod:Warning({type = "cast", spellId = 372223, color = 2, legacyOption = "announce372223cast"})
+--local warnForgestomp						= mod:Warning({type = "cast", spellId = 384623, color = 2, legacyOption = "announce384623cast"})
+--local warnBoldAmbush						= mod:Warning({type = "target", spellId = 372566, color = 2, noFilter = true, legacyOption = "announce372566target"})
+--local warnBindingSpear						= mod:Warning({type = "target", spellId = 372561, color = 2, noFilter = true, legacyOption = "announce372561target"})
+--local warnMoltenBarrier						= mod:Warning({type = "target", spellId = 382791, color = 3, noFilter = true, legacyOption = "announce382791target"})
+--local warnBurningChain						= mod:Warning({type = "target", spellId = 374451, color = 0, noFilter = true, legacyOption = "announce374451target"})
 --
---local specWarnTempest						= mod:NewSpecialWarningSpell(381663, nil, nil, nil, 2, 13)--pushbackincoming
---local specWarnVolcanicGuard					= mod:NewSpecialWarningDodge(382708, nil, nil, nil, 1, 2)
---local specWarnEruptiveCrush					= mod:NewSpecialWarningDodge(376186, nil, nil, nil, 2, 2)
---local specWarnMagmaFist						= mod:NewSpecialWarningDodge(372311, nil, nil, nil, 2, 2)
---local specWarnExplosiveConcoction			= mod:NewSpecialWarningDodge(378827, nil, nil, nil, 2, 2)
---local specWarnScorchingBreath				= mod:NewSpecialWarningDodge(372201, nil, nil, nil, 2, 2)
---local specWarnThrowLava						= mod:NewSpecialWarningDodge(379406, nil, nil, nil, 2, 2)
---local specWarnPierceMarrow					= mod:NewSpecialWarningDodge(372262, nil, nil, nil, 2, 2)
---local specWarnBindingSpear					= mod:NewSpecialWarningDodge(372561, nil, nil, nil, 2, 2)
---local specWarnConflagrantBattery			= mod:NewSpecialWarningDodge(372296, nil, nil, nil, 2, 2)
+--local warnTempest						= mod:Warning({type = "spell", spellId = 381663, color = 2, special = true, voiceVersion = 13, legacyOption = "SpecWarn381663spell"})--pushbackincoming
+--local warnVolcanicGuard					= mod:Warning({type = "dodge", spellId = 382708, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn382708dodge"})
+--local warnEruptiveCrush					= mod:Warning({type = "dodge", spellId = 376186, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn376186dodge"})
+--local warnMagmaFist						= mod:Warning({type = "dodge", spellId = 372311, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn372311dodge"})
+--local warnExplosiveConcoction			= mod:Warning({type = "dodge", spellId = 378827, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn378827dodge"})
+--local warnScorchingBreath				= mod:Warning({type = "dodge", spellId = 372201, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn372201dodge"})
+--local warnThrowLava						= mod:Warning({type = "dodge", spellId = 379406, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn379406dodge"})
+--local warnPierceMarrow					= mod:Warning({type = "dodge", spellId = 372262, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn372262dodge"})
+--local warnBindingSpearDodge					= mod:Warning({type = "dodge", spellId = 372561, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn372561dodge"})
+--local warnConflagrantBattery			= mod:Warning({type = "dodge", spellId = 372296, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn372296dodge"})
 --local yellBindingSpear						= mod:NewYell(372561)
---local specWarnScorchingFusillade			= mod:NewSpecialWarningMoveAway(372543, nil, nil, nil, 1, 2)
+--local warnScorchingFusillade			= mod:Warning({type = "moveaway", spellId = 372543, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn372543moveaway"})
 --local yellScorchingFusillade				= mod:NewYell(372543)
---local specWarnMoteofCombustionYou			= mod:NewSpecialWarningYou(384161, nil, nil, nil, 1, 2)
+--local warnMoteofCombustionYou			= mod:Warning({type = "you", spellId = 384161, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn384161you"})
 --local yellMoteofCombustion					= mod:NewYell(384161)
---local specWarnBoldAmbush					= mod:NewSpecialWarningYou(372566, nil, nil, nil, 1, 2)
+--local warnBoldAmbushYou					= mod:Warning({type = "you", spellId = 372566, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn372566you"})
 --local yellBoldAmbush						= mod:NewYell(372566)
---local specWarnImbuedMagma					= mod:NewSpecialWarningDispel(372461, "RemoveMagic", nil, nil, 1, 2)
---local specWarnFiredUp						= mod:NewSpecialWarningDispel(371875, "RemoveEnrage", nil, nil, 2, 2)
---local specWarnMoltenCore					= mod:NewSpecialWarningInterrupt(378282, "HasInterrupt", nil, nil, 1, 2)
---local specWarnEmberReach					= mod:NewSpecialWarningInterrupt(372615, "HasInterrupt", nil, nil, 1, 2)
---local specWarnBurningRoar					= mod:NewSpecialWarningInterrupt(395427, "HasInterrupt", nil, nil, 1, 2)
---local specWarnMoteofCombustion				= mod:NewSpecialWarningInterrupt(384161, "HasInterrupt", nil, nil, 1, 2)
---local specWarnMendingClay					= mod:NewSpecialWarningInterrupt(372223, "HasInterrupt", nil, nil, 1, 2)
---local specWarnMoltenArmy					= mod:NewSpecialWarningInterrupt(383651, "HasInterrupt", nil, nil, 1, 2)
+--local warnImbuedMagma					= mod:Warning({type = "dispel", spellId = 372461, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn372461dispel"})
+--local warnFiredUp						= mod:Warning({type = "dispel", spellId = 371875, color = 2, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, legacyOption = "SpecWarn371875dispel"})
+--local warnMoltenCore					= mod:Warning({type = "interrupt", spellId = 378282, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn378282interrupt"})
+--local warnEmberReach					= mod:Warning({type = "interrupt", spellId = 372615, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn372615interrupt"})
+--local warnBurningRoarInterrupt					= mod:Warning({type = "interrupt", spellId = 395427, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn395427interrupt"})
+--local warnMoteofCombustionInterrupt				= mod:Warning({type = "interrupt", spellId = 384161, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn384161interrupt"})
+--local warnMendingClayInterrupt					= mod:Warning({type = "interrupt", spellId = 372223, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn372223interrupt"})
+--local warnMoltenArmy					= mod:Warning({type = "interrupt", spellId = 383651, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn383651interrupt"})
 --
 --local timerMagmaFistCD						= mod:NewCDNPTimer(25.4, 372311, nil, nil, nil, 3)
 --local timerBrutalStrikeCD					= mod:NewCDNPTimer(15.1, 378847, nil, "Tank|Healer", nil, 5)
@@ -102,8 +102,8 @@ function mod:AmbushTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnBoldAmbush:Show()
-			specWarnBoldAmbush:Play("targetyou")
+			warnBoldAmbushYou:Show()
+			warnBoldAmbushYou:Play("targetyou")
 		end
 		yellBoldAmbush:Yell()
 	else
@@ -117,85 +117,85 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 382708 then
 		timerVolcanicGuardCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnVolcanicGuard:Show()
-			specWarnVolcanicGuard:Play("shockwave")
+			warnVolcanicGuard:Show()
+			warnVolcanicGuard:Play("shockwave")
 		end
 	elseif spellId == 376186 then
 		timerEruptiveCrushCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnEruptiveCrush:Show()
-			specWarnEruptiveCrush:Play("watchstep")
+			warnEruptiveCrush:Show()
+			warnEruptiveCrush:Play("watchstep")
 		end
 	elseif spellId == 372561 then
 		timerBindingSpearCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(2, 2) then
-			specWarnBindingSpear:Show()
-			specWarnBindingSpear:Play("watchstep")
+			warnBindingSpearDodge:Show()
+			warnBindingSpearDodge:Play("watchstep")
 		end
 	elseif spellId == 379406 then
 		timerThrowLavaCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnThrowLava:Show()
-			specWarnThrowLava:Play("watchstep")
+			warnThrowLava:Show()
+			warnThrowLava:Play("watchstep")
 		end
 	elseif spellId == 372311 then
 		timerMagmaFistCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnMagmaFist:Show()
-			specWarnMagmaFist:Play("shockwave")
+			warnMagmaFist:Show()
+			warnMagmaFist:Play("shockwave")
 		end
 	elseif spellId == 372262 then
 		timerPierceMarrowCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnPierceMarrow:Show()
-			specWarnPierceMarrow:Play("chargemove")
+			warnPierceMarrow:Show()
+			warnPierceMarrow:Play("chargemove")
 		end
 	elseif spellId == 372201 then
 		timerScorchingBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnScorchingBreath:Show()
-			specWarnScorchingBreath:Play("shockwave")
+			warnScorchingBreath:Show()
+			warnScorchingBreath:Play("shockwave")
 		end
 	elseif spellId == 381663 then
 		timerCandescentTempestCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 6) then
-			specWarnTempest:Show()
-			specWarnTempest:Play("pushbackincoming")
+			warnTempest:Show()
+			warnTempest:Play("pushbackincoming")
 		end
 	elseif spellId == 372566 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "AmbushTarget", 0.1, 8)
 	elseif spellId == 372615 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnEmberReach:Show(args.sourceName)
-		specWarnEmberReach:Play("kickcast")
+		warnEmberReach:Show(args.sourceName)
+		warnEmberReach:Play("kickcast")
 	elseif spellId == 372223 then
 		timerMendingClayCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn372223interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMendingClay:Show(args.sourceName)
-			specWarnMendingClay:Play("kickcast")
+		if (warnMendingClayInterrupt.option and self.Options[warnMendingClayInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMendingClayInterrupt:Show(args.sourceName)
+			warnMendingClayInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMendingClay:Show()
 		end
 	elseif spellId == 378282 then
 		timerMoltenCoreCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn378282interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMoltenCore:Show(args.sourceName)
-			specWarnMoltenCore:Play("kickcast")
+		if (warnMoltenCore.option and self.Options[warnMoltenCore.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMoltenCore:Show(args.sourceName)
+			warnMoltenCore:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMoltencore:Show()
 		end
 	elseif spellId == 395427 then
 		timerBurningRoarCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn395427interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBurningRoar:Show(args.sourceName)
-			specWarnBurningRoar:Play("kickcast")
+		if (warnBurningRoarInterrupt.option and self.Options[warnBurningRoarInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBurningRoarInterrupt:Show(args.sourceName)
+			warnBurningRoarInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBurningRoar:Show()
 		end
 	elseif spellId == 384161 then
 		timerMoteofCombustionCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn384161interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMoteofCombustion:Show(args.sourceName)
-			specWarnMoteofCombustion:Play("kickcast")
+		if (warnMoteofCombustionInterrupt.option and self.Options[warnMoteofCombustionInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMoteofCombustionInterrupt:Show(args.sourceName)
+			warnMoteofCombustionInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMoteofCombustion:Show()
 		end
@@ -218,8 +218,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 378827 then
 		timerExplosiveConcoctionCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnExplosiveConcoction:Show()
-			specWarnExplosiveConcoction:Play("watchstep")
+			warnExplosiveConcoction:Show()
+			warnExplosiveConcoction:Play("watchstep")
 		end
 	elseif spellId == 384623 then
 		timerForgestompCD:Start(nil, args.sourceGUID)
@@ -237,8 +237,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 372296 then
 		timerConflagrantBatteryCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnConflagrantBattery:Show()
-			specWarnConflagrantBattery:Play("watchstep")
+			warnConflagrantBattery:Show()
+			warnConflagrantBattery:Play("watchstep")
 		end
 	elseif spellId == 374451 then
 		warnBurningChain:Show(args.destName)
@@ -252,27 +252,27 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 384161 then
 		if args:IsPlayer() then
-			specWarnMoteofCombustionYou:Show()
-			specWarnMoteofCombustionYou:Play("targetyou")
+			warnMoteofCombustionYou:Show()
+			warnMoteofCombustionYou:Play("targetyou")
 			yellMoteofCombustion:Yell()
 		end
 	elseif spellId == 373089 then
 		if args:IsPlayer() then
-			specWarnScorchingFusillade:Show()
-			specWarnScorchingFusillade:Play("scatter")
+			warnScorchingFusillade:Show()
+			warnScorchingFusillade:Play("scatter")
 			yellScorchingFusillade:Yell()
 		end
 	elseif spellId == 371875 and self:AntiSpam(3, 3) then
-		specWarnFiredUp:Show(args.destName)
-		specWarnFiredUp:Play("enrage")
+		warnFiredUp:Show(args.destName)
+		warnFiredUp:Play("enrage")
 	elseif spellId == 373540 then
 		warnBindingSpear:CombinedShow(0.3, args.destName)--Can it hit more than one?
 		if args:IsPlayer() then
 			yellBindingSpear:Yell()
 		end
 	elseif spellId == 372461 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-		specWarnImbuedMagma:Show(args.destName)
-		specWarnImbuedMagma:Play("helpdispel")
+		warnImbuedMagma:Show(args.destName)
+		warnImbuedMagma:Play("helpdispel")
 	elseif spellId == 382791 then
 		warnMoltenBarrier:Show(args.destName)
 	elseif spellId == 383651 then--Army Buff
@@ -285,8 +285,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 382791 then--Molten Barrier
 		if cachedGUIDS[args.destGUID] then--still casting
-			specWarnMoltenArmy:Show(args.destName)
-			specWarnMoltenArmy:Play("kickcast")
+			warnMoltenArmy:Show(args.destName)
+			warnMoltenArmy:Play("kickcast")
 		end
 	elseif spellId == 383651 then--Army Buff
 		cachedGUIDS[args.destGUID] = nil

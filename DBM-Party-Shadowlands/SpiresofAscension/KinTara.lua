@@ -35,11 +35,13 @@ mod:RegisterEventsInCombat(
 --Kin-Tara
 local KinTara = DBM:EJ_GetSectionInfo(21637)
 mod:AddTimerLine(KinTara)
-local warnChargedSpear				= mod:NewTargetNoFilterAnnounce(321009, 4)
+--Regular Warnings
+local warnChargedSpear				= mod:Warning({type = "target", spellId = 321009, color = 3, noFilter = true, legacyOption = "announce321009target"})
 
-local specWarnOverheadSlash			= mod:NewSpecialWarningDefensive(320966, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDarkLance				= mod:NewSpecialWarningInterrupt(327481, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnChargedSpear			= mod:NewSpecialWarningMoveAway(321009, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnOverheadSlash			= mod:Warning({type = "defensive", spellId = 320966, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn320966defensive"})
+local warnDarkLance				= mod:Warning({type = "interrupt", spellId = 327481, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn327481interrupt"})
+local warnChargedSpearMoveAway			= mod:Warning({type = "moveaway", spellId = 321009, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn321009moveaway"})
 local yellChargedSpear				= mod:NewYell(321009)
 
 local timerOverheadSlashCD			= mod:NewCDTimer(6.3, 320966, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--6.3-11
@@ -47,8 +49,8 @@ local timerFlightCD					= mod:NewCDTimer(145, 313606, nil, nil, nil, 6)
 local timerChargedSpearCD			= mod:NewCDTimer(15.8, 321009, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
 --Azules
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(21639))
-local specBarrage					= mod:NewSpecialWarningDodge(324368, nil, nil, nil, 2, 6, nil, nil, "watchorb")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(317626, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local specBarrage					= mod:Warning({type = "dodge", spellId = 324368, color = 2, special = true, voiceVersion = 6, voice = "watchorb", legacyOption = "SpecWarn324368dodge"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 317626, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn317626gtfo"})
 
 local timerInsidiousVenomCD			= mod:NewCDTimer(11.4, 317661, nil, nil, nil, 2)
 local timerMawTouchedVenomCD		= mod:NewCDTimer(15.8, 317655, nil, nil, nil, 3)
@@ -78,8 +80,8 @@ function mod:SPELL_CAST_START(args)
 			self:UnregisterShortTermEvents()
 		end
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnOverheadSlash:Show()--Will be moved to fire earlier with timers
-			specWarnOverheadSlash:Play("defensive")
+			warnOverheadSlash:Show()--Will be moved to fire earlier with timers
+			warnOverheadSlash:Play("defensive")
 		end
 		timerOverheadSlashCD:Start()
 	elseif spellId == 327481 then
@@ -88,8 +90,8 @@ function mod:SPELL_CAST_START(args)
 			self:UnregisterShortTermEvents()
 		end
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDarkLance:Show(args.sourceName)
-			specWarnDarkLance:Play("kickcast")
+			warnDarkLance:Show(args.sourceName)
+			warnDarkLance:Play("kickcast")
 		end
 --	elseif spellId == 317623 then
 --		timerMawTouchedVenomCD:Start()
@@ -178,8 +180,8 @@ function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg, _, _, _, target)
 		local targetname = DBM:GetUnitFullName(target)
 		if targetname then
 			if targetname == UnitName("player") then
-				specWarnChargedSpear:Show()
-				specWarnChargedSpear:Play("runout")
+				warnChargedSpearMoveAway:Show()
+				warnChargedSpearMoveAway:Play("runout")
 				yellChargedSpear:Yell()
 			else
 				warnChargedSpear:Show(targetname)
@@ -190,8 +192,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 317626 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

@@ -30,34 +30,40 @@ mod:RegisterEventsInCombat(
 --]]
 --Rira Hackclaw
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(24732))
-local warnSavageCharge							= mod:NewTargetNoFilterAnnounce(381461, 4)
-local warnBladestorm							= mod:NewTargetNoFilterAnnounce(377827, 3)
+local warnSavageCharge							= mod:Warning({type = "target", spellId = 381461, color = 3, noFilter = true, legacyOption = "announce381461target"})
+--Regular Warnings
+local warnBladestorm							= mod:Warning({type = "target", spellId = 377827, color = 2, noFilter = true, legacyOption = "announce377827target"})
 
-local specWarnSavageCharge						= mod:NewSpecialWarningYou(381461, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSavageChargeYou						= mod:Warning({type = "you", spellId = 381461, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn381461you"})
 local yellSavageCharge							= mod:NewYell(381461)
-local specWarnSavageChargeTarget				= mod:NewSpecialWarningTarget(381461, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
-local specWarnBladestorm						= mod:NewSpecialWarningYou(377827, nil, nil, nil, 1, 2, nil, nil, "whirlwind")
+local warnSavageChargeSoak						= mod:Warning({type = "soak", spellId = 381461, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn381461target"})
+local warnBladestormYou						= mod:Warning({type = "you", spellId = 377827, color = 1, special = true, voiceVersion = 2, voice = "whirlwind", legacyOption = "SpecWarn377827you"})
 
 local timerSavageChargeCD						= mod:NewCDTimer(59.4, 381461, nil, nil, nil, 3, nil, DBM_COMMON_L.TANK_ICON)
 local timerBladestormCD							= mod:NewCDTimer(59.4, 377827, nil, nil, nil, 3)
 --Gashtooth
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(24733))
-local warnMarkedforButchery						= mod:NewTargetCountAnnounce(378229, 4, nil, "Healer", nil, nil, nil, nil, true)
+--Regular Warnings
+local warnMarkedforButchery						= mod:Warning({type = "targetcount", spellId = 378229, color = 3, optionDefault = "Healer", noFilter = true, legacyOption = "announce378229targetcount"})
 
-local specWarnDecayedSenses						= mod:NewSpecialWarningDispel(381379, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnGashFrenzy						= mod:NewSpecialWarningCount(378029, "Healer", nil, nil, 2, 2, nil, nil, "healfull")
-local specWarnMarkedforButchery					= mod:NewSpecialWarningDefensive(378229, nil, nil, nil, 1, 2, nil, nil, "defensive")
+--Special Warnings
+local warnDecayedSenses						= mod:Warning({type = "dispel", spellId = 381379, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn381379dispel"})
+local warnGashFrenzy						= mod:Warning({type = "count", spellId = 378029, color = 2, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "healfull", legacyOption = "SpecWarn378029count"})
+local warnMarkedforButcheryDefensive					= mod:Warning({type = "defensive", spellId = 378229, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn378229defensive"})
 
 local timerDecayedSensesCD						= mod:NewCDTimer(59.4, 381379, nil, nil, nil, 3)
 local timerGashFrenzyCD							= mod:NewCDCountTimer(59.4, 378029, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.BLEED_ICON)
 local timerMarkedforButcheryCD					= mod:NewCDCountTimer(59.5, 378229, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
 --Tricktotem
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(24734))
-local warnHextrick								= mod:NewTargetNoFilterAnnounce(381466, 3)
-local warnBloodlust								= mod:NewSpellAnnounce(377965, 3)
+--Regular Warnings
+local warnHextrick								= mod:Warning({type = "target", spellId = 381466, color = 2, noFilter = true, legacyOption = "announce381466target"})
+local warnBloodlust								= mod:Warning({type = "spell", spellId = 377965, color = 2, legacyOption = "announce377965spell"})
 
-local specWarnHextrickTotem						= mod:NewSpecialWarningSwitch(381470, "-Healer", nil, nil, 1, 2, nil, nil, "attacktotem")
-local specWarnGreaterHealingRapids				= mod:NewSpecialWarningInterrupt(377950, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnHextrickTotem						= mod:Warning({type = "switch", spellId = 381470, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn381470switch"})
+local warnGreaterHealingRapids				= mod:Warning({type = "interrupt", spellId = 377950, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn377950interrupt"})
 
 local timerHexrickTotemCD						= mod:NewCDTimer(59.4, 381470, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerGreaterHealingRapidsCD				= mod:NewCDCountTimer(15.7, 377950, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -92,8 +98,8 @@ end
 function mod:MarkedTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnMarkedforButchery:Show()
-		specWarnMarkedforButchery:Play("defensive")
+		warnMarkedforButcheryDefensive:Show()
+		warnMarkedforButcheryDefensive:Play("defensive")
 	else
 		warnMarkedforButchery:Show(self.vb.markedCount, targetname)
 	end
@@ -112,12 +118,12 @@ function mod:SPELL_CAST_START(args)
 		timerDecayedSensesCD:Start(nil, args.sourceGUID)
 	elseif spellId == 378029 then
 		self.vb.frenzyCount = self.vb.frenzyCount + 1
-		specWarnGashFrenzy:Show(self.vb.frenzyCount)
-		specWarnGashFrenzy:Play("healfull")
+		warnGashFrenzy:Show(self.vb.frenzyCount)
+		warnGashFrenzy:Play("healfull")
 		timerGashFrenzyCD:Start(nil, self.vb.frenzyCount+1, args.sourceGUID)
 	elseif spellId == 381470 then
-		specWarnHextrickTotem:Show()
-		specWarnHextrickTotem:Play("attacktotem")
+		warnHextrickTotem:Show()
+		warnHextrickTotem:Play("attacktotem")
 		timerHexrickTotemCD:Start(nil, args.sourceGUID)
 	elseif spellId == 377950 then
 		self.vb.healingRapidsCount = self.vb.healingRapidsCount + 1
@@ -130,8 +136,8 @@ function mod:SPELL_CAST_START(args)
 			timerGreaterHealingRapidsCD:Start(19.4, self.vb.healingRapidsCount+1, args.sourceGUID)
 		end
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnGreaterHealingRapids:Show(args.sourceName)
-			specWarnGreaterHealingRapids:Play("kickcast")
+			warnGreaterHealingRapids:Show(args.sourceName)
+			warnGreaterHealingRapids:Play("kickcast")
 		end
 	elseif spellId == 378208 then
 		self.vb.markedCount = self.vb.markedCount + 1
@@ -151,12 +157,12 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 381461 then
 		if args:IsPlayer() then
-			specWarnSavageCharge:Show()
-			specWarnSavageCharge:Play("targetyou")
+			warnSavageChargeYou:Show()
+			warnSavageChargeYou:Play("targetyou")
 			yellSavageCharge:Yell()
 		elseif self:IsTank() then
-			specWarnSavageChargeTarget:Show(args.destName)
-			specWarnSavageChargeTarget:Play("helpsoak")
+			warnSavageChargeSoak:Show()
+			warnSavageChargeSoak:Play("helpsoak")
 		else
 			warnSavageCharge:Show(args.destName)
 		end
@@ -166,18 +172,18 @@ function mod:SPELL_AURA_APPLIED(args)
 			timerBladestormCD:Start(nil, args.sourceGUID)
 		end
 		if args:IsPlayer() and not self:IsTank() and self:AntiSpam(3, 1) then
-			specWarnBladestorm:Show()
-			specWarnBladestorm:Play("whirlwind")
+			warnBladestormYou:Show()
+			warnBladestormYou:Play("whirlwind")
 		else
 			warnBladestorm:Show(args.destName)
 		end
 	elseif args:IsSpellID(381387, 381379) and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnDecayedSenses:Show(args.destName)
-		specWarnDecayedSenses:Play("helpdispel")
+		warnDecayedSenses:Show(args.destName)
+		warnDecayedSenses:Play("helpdispel")
 --	elseif spellId == 378229 then
 --		if args:IsPlayer() then
---			specWarnMarkedforButchery:Show()
---			specWarnMarkedforButchery:Play("defensive")
+--			warnMarkedforButcheryDefensive:Show()
+--			warnMarkedforButcheryDefensive:Play("defensive")
 --		else
 --			warnMarkedforButchery:Show(args.destName)
 --		end

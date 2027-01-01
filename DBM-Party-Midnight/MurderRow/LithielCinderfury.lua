@@ -20,9 +20,9 @@ mod:RegisterCombat("combat")
 --NOTE, https://www.wowhead.com/beta/spell=1217262/seed-of-corruption has a private aura but not in journal
 DBM:RegisterAltSpellName(1218203, DBM_COMMON_L.CIRCLES .. " + " .. DBM_COMMON_L.ADDS)--Fingers of Guldan --> Circles + Adds
 DBM:RegisterAltSpellName(474408, DBM_COMMON_L.BIG_ADD)--Summon Vilefiend --> Big Add
-local specWarnFingersofGuldan				= mod:NewSpecialWarningCount(1218203, nil, nil, nil, 2, 2, nil, nil, "range5")
-local specWarnSummonVilefiend				= mod:NewSpecialWarningCount(474408, nil, nil, nil, 1, 2, nil, nil, "bigmob")
-local specWarnMaleficWave					= mod:NewSpecialWarningCount(1224478, nil, nil, nil, 2, 2, nil, nil, "usegate")
+local warnFingersofGuldan				= mod:Warning({type = "count", spellId = 1218203, color = 2, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn1218203count"})
+local warnSummonVilefiend				= mod:Warning({type = "count", spellId = 474408, color = 1, special = true, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn474408count"})
+local warnMaleficWave					= mod:Warning({type = "count", spellId = 1224478, color = 2, special = true, voiceVersion = 2, voice = "usegate", legacyOption = "SpecWarn1224478count"})
 
 local timerFingersofGuldanCD				= mod:NewCDCountTimer(20.5, 1218203, nil, nil, nil, 1)
 local timerSummonVilefiendCD				= mod:NewCDCountTimer(20.5, 474408, nil, nil, nil, 1)
@@ -37,9 +37,9 @@ local badStateDetected = false
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnFingersofGuldan:SetAlert(37, "range5", 2, 2)
-		specWarnSummonVilefiend:SetAlert(38, "bigmob", 1, 2)
-		specWarnMaleficWave:SetAlert(207, "usegate", 19, 2)
+		warnFingersofGuldan:SetAlert(37, "range5", 2, 2)
+		warnSummonVilefiend:SetAlert(38, "bigmob", 1, 2)
+		warnMaleficWave:SetAlert(207, "usegate", 19, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerFingersofGuldanCD:SetTimeline(37, onlyColor)
@@ -110,14 +110,14 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "fingers" then
-					specWarnFingersofGuldan:Show(eventCount)
-					specWarnFingersofGuldan:Play("range5")
+					warnFingersofGuldan:Show(eventCount)
+					warnFingersofGuldan:Play("range5")
 				elseif eventType == "vilefiend" then
-					specWarnSummonVilefiend:Show(eventCount)
-					specWarnSummonVilefiend:Play("bigmob")
+					warnSummonVilefiend:Show(eventCount)
+					warnSummonVilefiend:Play("bigmob")
 				elseif eventType == "wave" then
-					specWarnMaleficWave:Show(eventCount)
-					specWarnMaleficWave:Play("usegate")
+					warnMaleficWave:Show(eventCount)
+					warnMaleficWave:Play("usegate")
 				end
 			end
 		elseif eventState == 3 then

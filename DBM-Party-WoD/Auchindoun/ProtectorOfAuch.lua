@@ -16,11 +16,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_MISSED 161457"
 )
 
-local specWarnHolyShield		= mod:NewSpecialWarningTarget(153002, nil, nil, nil, 1, 2, nil, nil, "findshield")
+local warnHolyShield		= mod:Warning({type = "target", spellId = 153002, color = 1, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn153002target"})
 local yellHolyShield			= mod:NewYell(153002)
-local specWarnConsecreatedLight	= mod:NewSpecialWarningSpell(153006, nil, nil, nil, 3, 2, nil, nil, "findshelter")
-local specWarnFate				= mod:NewSpecialWarningSpell(157465, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnSanctifiedGround	= mod:NewSpecialWarningMove(161457, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnConsecreatedLight	= mod:Warning({type = "spell", spellId = 153006, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn153006spell"})
+local warnFate				= mod:Warning({type = "spell", spellId = 157465, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn157465spell"})
+local warnSanctifiedGround	= mod:Warning({type = "move", spellId = 161457, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn161457move"})
 
 local timerHolyShieldCD			= mod:NewNextTimer(47, 153002, nil, nil, nil, 3, nil, nil, nil, 1, 4)
 local timerConsecratedLightCD	= mod:NewNextTimer(7, 153006, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON, nil, 2, 4)
@@ -29,8 +29,8 @@ local timerFateCD				= mod:NewCDTimer(37, 157465, nil, nil, nil, 3)--Need more l
 
 function mod:ShieldTarget(targetname, uId)
 	if not targetname then return end
-	specWarnHolyShield:Show(targetname)
-	specWarnHolyShield:Play("findshield")
+	warnHolyShield:Show(targetname)
+	warnHolyShield:Play("findshield")
 	if targetname == UnitName("player") then
 		yellHolyShield:Yell()
 	end
@@ -52,20 +52,20 @@ function mod:SPELL_CAST_START(args)
 		timerConsecratedLightCD:Start()
 		timerHolyShieldCD:Start()
 	elseif spellId == 153006 then
-		specWarnConsecreatedLight:Show()
-		specWarnConsecreatedLight:Play("findshelter")
+		warnConsecreatedLight:Show()
+		warnConsecreatedLight:Play("findshelter")
 		timerConsecratedLight:Start()
 	elseif spellId == 157465 then
-		specWarnFate:Show()
-		specWarnFate:Play("watchstep")
+		warnFate:Show()
+		warnFate:Play("watchstep")
 		timerFateCD:Start()
 	end
 end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 161457 and destGUID == UnitGUID("player") and self:AntiSpam() then
-		specWarnSanctifiedGround:Show()
-		specWarnSanctifiedGround:Play("watchfeet")
+		warnSanctifiedGround:Show()
+		warnSanctifiedGround:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

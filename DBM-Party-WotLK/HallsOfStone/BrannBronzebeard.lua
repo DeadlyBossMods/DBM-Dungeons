@@ -17,7 +17,7 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warningPhase	= mod:NewAnnounce("WarningPhase", 2, "136116")
+local warningPhase	= mod:Warning({type = "text", text = "WarningPhase", color = 1, icon = "136116"})
 
 local timerEvent	= mod:NewTimer(302, "timerEvent", "237538", nil, nil, 6)
 

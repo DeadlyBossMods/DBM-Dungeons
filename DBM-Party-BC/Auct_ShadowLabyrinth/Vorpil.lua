@@ -19,7 +19,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 33563"
 )
 
-local warnTeleport         = mod:NewSpellAnnounce(33563)
+local warnTeleport         = mod:Warning({type = "spell", spellId = 33563, color = 1, legacyOption = "announce33563spell"})
 
 local timerTeleport        = mod:NewNextTimer(37, 33563, nil, nil, nil, 6)
 

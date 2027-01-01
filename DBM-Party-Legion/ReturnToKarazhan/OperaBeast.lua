@@ -26,22 +26,22 @@ mod:RegisterEventsInCombat(
 
 --TODO: Timers
 --Babblet
-local warnSevereDusting				= mod:NewTargetAnnounce(228221, 3)
+local warnSevereDusting				= mod:Warning({type = "target", spellId = 228221, color = 2, legacyOption = "announce228221target"})
 --Cogglestone
-local warnKaraKazham				= mod:NewSpellAnnounce(232153, 2)
+local warnKaraKazham				= mod:Warning({type = "spell", spellId = 232153, color = 1, legacyOption = "announce232153spell"})
 
 --Luminore
-local specWarnBurningBlaze			= mod:NewSpecialWarningMove(228193, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnHeatWave				= mod:NewSpecialWarningInterrupt(228025, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnBurningBlaze			= mod:Warning({type = "move", spellId = 228193, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn228193move"})
+local warnHeatWave				= mod:Warning({type = "interrupt", spellId = 228025, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228025interrupt"})
 --Mrs.Cauldrons
-local specWarnDrenched				= mod:NewSpecialWarningMoveTo(228013, nil, nil, nil, 1)--Voice?
-local specWarnLeftovers				= mod:NewSpecialWarningInterrupt(228019, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnDrenched				= mod:Warning({type = "moveto", spellId = 228013, color = 1, special = true, legacyOption = "SpecWarn228013moveto"})--Voice?
+local warnLeftovers				= mod:Warning({type = "interrupt", spellId = 228019, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228019interrupt"})
 --Babblet
-local specWarnSevereDusting			= mod:NewSpecialWarningRun(228221, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnSultryheat			= mod:NewSpecialWarningDispel(228225, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelnow")
+local warnSevereDustingRun			= mod:Warning({type = "run", spellId = 228221, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn228221run"})
+local warnSultryheat			= mod:Warning({type = "dispel", spellId = 228225, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn228225dispel"})
 --Coggleston
-local specWarnDentArmor				= mod:NewSpecialWarningDefensive(227985, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDinnerBell			= mod:NewSpecialWarningInterrupt(227987, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnDentArmor				= mod:Warning({type = "defensive", spellId = 227985, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn227985defensive"})
+local warnDinnerBell			= mod:Warning({type = "interrupt", spellId = 227987, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227987interrupt"})
 
 --Luminore
 local timerHeatWaveCD				= mod:NewCDTimer(26, 228025, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -75,20 +75,20 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 228025 then
 		timerHeatWaveCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHeatWave:Show(args.sourceName)
-			specWarnHeatWave:Play("kickcast")
+			warnHeatWave:Show(args.sourceName)
+			warnHeatWave:Play("kickcast")
 		end
 	elseif spellId == 228019 then
 		timerLeftoversCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnLeftovers:Show(args.sourceName)
-			specWarnLeftovers:Play("kickcast")
+			warnLeftovers:Show(args.sourceName)
+			warnLeftovers:Play("kickcast")
 		end
 	elseif spellId == 227987 then
 		timerDinnerBellCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDinnerBell:Show(args.sourceName)
-			specWarnDinnerBell:Play("kickcast")
+			warnDinnerBell:Show(args.sourceName)
+			warnDinnerBell:Play("kickcast")
 		end
 	elseif spellId == 232153 then
 		warnKaraKazham:Show()
@@ -99,14 +99,14 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 228013 then
 		if args:IsPlayer() then
-			specWarnDrenched:Show(burningBlaze)
+			warnDrenched:Show(burningBlaze)
 		end
 	elseif spellId == 228221 then
 		timerSevereDustingCD:Update(0, 12)
 		if args:IsPlayer() then
-			specWarnSevereDusting:Show()
-			specWarnSevereDusting:Play("justrun")
-			specWarnSevereDusting:ScheduleVoice(1, "keepmove")
+			warnSevereDustingRun:Show()
+			warnSevereDustingRun:Play("justrun")
+			warnSevereDustingRun:ScheduleVoice(1, "keepmove")
 		else
 			warnSevereDusting:Show(args.destName)
 		end
@@ -114,13 +114,13 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, 1)
 		end
 	elseif spellId == 228225 and not args:IsDestTypePlayer() then
-		specWarnSultryheat:Show(args.destName)
-		specWarnSultryheat:Play("dispelnow")
+		warnSultryheat:Show(args.destName)
+		warnSultryheat:Play("dispelnow")
 	elseif spellId == 227985 then
 		timerDentArmorCD:Start()
 		if args:IsPlayer() then
-			specWarnDentArmor:Show()
-			specWarnDentArmor:Play("defensive")
+			warnDentArmor:Show()
+			warnDentArmor:Play("defensive")
 		end
 	end
 end
@@ -138,8 +138,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 228200 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnBurningBlaze:Show()
-		specWarnBurningBlaze:Play("runaway")
+		warnBurningBlaze:Show()
+		warnBurningBlaze:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

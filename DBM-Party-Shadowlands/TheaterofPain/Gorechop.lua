@@ -23,11 +23,13 @@ mod:RegisterEventsInCombat(
 (ability.id = 323515 or ability.id = 318406) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnMeatHooks					= mod:NewCountAnnounce(322795, 2)
+--Regular Warnings
+local warnMeatHooks					= mod:Warning({type = "count", spellId = 322795, color = 1, legacyOption = "announce322795count"})
 
-local specWarnTenderizingSmash		= mod:NewSpecialWarningRunCount(318406, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnHatefulStrike			= mod:NewSpecialWarningDefensive(323515, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(323130, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnTenderizingSmash		= mod:Warning({type = "runcount", spellId = 318406, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn318406runcount"})
+local warnHatefulStrike			= mod:Warning({type = "defensive", spellId = 323515, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn323515defensive"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 323130, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn323130gtfo"})
 
 local timerMeatHooksCD				= mod:NewCDCountTimer(20.2, 322795, nil, nil, nil, 1)--"v20.6-24.3"
 local timerTenderizingSmashCD		= mod:NewCDCountTimer(19.0, 318406, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)--19.4 unless delayed by another spell
@@ -74,15 +76,15 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 323515 then
 		self.vb.strikeCount = self.vb.strikeCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnHatefulStrike:Show()
-			specWarnHatefulStrike:Play("defensive")
+			warnHatefulStrike:Show()
+			warnHatefulStrike:Play("defensive")
 		end
 		timerHatefulStrikeCD:Start(nil, self.vb.strikeCount+1)
 		updateAllTimers(self, 4.8)
 	elseif spellId == 318406 then
 		self.vb.smashCount = self.vb.smashCount + 1
-		specWarnTenderizingSmash:Show(self.vb.smashCount)
-		specWarnTenderizingSmash:Play("justrun")
+		warnTenderizingSmash:Show(self.vb.smashCount)
+		warnTenderizingSmash:Play("justrun")
 		timerTenderizingSmashCD:Start(nil, self.vb.smashCount+1)
 		updateAllTimers(self, 6)
 	end
@@ -90,8 +92,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 323130 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

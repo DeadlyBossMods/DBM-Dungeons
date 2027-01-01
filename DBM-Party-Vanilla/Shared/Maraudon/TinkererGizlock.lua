@@ -23,7 +23,7 @@ else
 
 	--TODO, support his other spells? technicaly they won't be cast if you stack on him
 	--TODO, more timer review on goblin Dragon Gun
-	local warningGoblinDragonGun		= mod:NewSpellAnnounce(21833, 2)
+	local warningGoblinDragonGun		= mod:Warning({type = "spell", spellId = 21833, color = 1, legacyOption = "announce21833spell"})
 
 	local timerGoblinDragonGunCD		= mod:NewCDTimer(20.7, 21833, nil, nil, nil, 3)
 

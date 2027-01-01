@@ -13,7 +13,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 52696 58823"
 )
 
-local warningChains		= mod:NewTargetNoFilterAnnounce(52696, 4)
+local warningChains		= mod:Warning({type = "target", spellId = 52696, color = 3, noFilter = true, legacyOption = "announce52696target"})
 
 local timerChains		= mod:NewTargetTimer(5, 52696, nil, nil, nil, 3)
 local timerChainsCD		= mod:NewCDTimer(15, 52696, nil, nil, nil, 3)

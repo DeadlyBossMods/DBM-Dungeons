@@ -13,12 +13,12 @@ mod:SetBossHPInfoToHighest()
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFlamingSlash						= mod:NewSpecialWarningCount(1321957, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnBombsquad						= mod:NewSpecialWarningCount(1322002, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnSanguineSphere					= mod:NewSpecialWarningCount(1322108, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnBurningBlade						= mod:NewSpecialWarningCount(1321947, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnMalfunctioningJumperCables9000XL	= mod:NewSpecialWarningCount(163376, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnBloodTeleport					= mod:NewSpecialWarningCount(1327301, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnFlamingSlash						= mod:Warning({type = "count", spellId = 1321957, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnBombsquad						= mod:Warning({type = "count", spellId = 1322002, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnSanguineSphere					= mod:Warning({type = "count", spellId = 1322108, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnBurningBlade						= mod:Warning({type = "count", spellId = 1321947, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnMalfunctioningJumperCables9000XL	= mod:Warning({type = "count", spellId = 163376, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnBloodTeleport					= mod:Warning({type = "count", spellId = 1327301, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerFlamingSlashCD						= mod:NewCDCountTimer(20.5, 1321957, nil, nil, nil, 3)
@@ -41,12 +41,12 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnFlamingSlash:SetAlert(1085, "placeholder", 2, 2)
-			--specWarnBombsquad:SetAlert(1086, "placeholder", 2, 2)
-			--specWarnSanguineSphere:SetAlert(1087, "placeholder", 2, 2)
-			--specWarnBurningBlade:SetAlert(1088, "placeholder", 2, 2)
-			--specWarnMalfunctioningJumperCables9000XL:SetAlert(1089, "placeholder", 2, 2)
-			--specWarnBloodTeleport:SetAlert(1181, "placeholder", 2, 2)
+			--warnFlamingSlash:SetAlert(1085, "placeholder", 2, 2)
+			--warnBombsquad:SetAlert(1086, "placeholder", 2, 2)
+			--warnSanguineSphere:SetAlert(1087, "placeholder", 2, 2)
+			--warnBurningBlade:SetAlert(1088, "placeholder", 2, 2)
+			--warnMalfunctioningJumperCables9000XL:SetAlert(1089, "placeholder", 2, 2)
+			--warnBloodTeleport:SetAlert(1181, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -113,23 +113,27 @@ else
 	--]]
 	--Ahri'ok Dugru
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10449))
-	local warnSphereEnd				= mod:NewEndAnnounce(163689, 1)
+	--Regular Warnings
+	local warnSphereEnd				= mod:Warning({type = "ends", spellId = 163689, color = 0, legacyOption = "announce163689ends"})
 
-	local specWarnSanguineSphere	= mod:NewSpecialWarningReflect(163689, "-Healer", nil, 2, 1, 2, nil, nil, "stopattack")
+	--Special Warnings
+	local warnSanguineSphere	= mod:Warning({type = "reflect", spellId = 163689, color = 1, special = true, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn163689reflect2"})
 
 	local timerSanguineSphere		= mod:NewTargetTimer(15, 163689, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 	--Makogg Emberblade
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10453))
-	local specWarnFlamingSlash		= mod:NewSpecialWarningDodge(163665, nil, nil, nil, 3, 2, nil, nil, "chargemove")--Devastating in challenge modes. move or die.
-	local specWarnLavaSwipe			= mod:NewSpecialWarningSpell(165152, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+	local warnFlamingSlash		= mod:Warning({type = "dodge", spellId = 163665, color = 3, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn163665dodge"})--Devastating in challenge modes. move or die.
+	local warnLavaSwipe			= mod:Warning({type = "spell", spellId = 165152, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn165152spell"})
 
 	local timerFlamingSlashCD		= mod:NewNextTimer(29, 163665, nil, nil, nil, 3, nil, nil, nil, 1, 4)
 	local timerLavaSwipeCD			= mod:NewNextTimer(29, 165152, nil, nil, nil, 3)
 	--Neesa Nox
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10456))
-	local warnOgreTraps				= mod:NewCastAnnounce(163390, 3)
+	--Regular Warnings
+	local warnOgreTraps				= mod:Warning({type = "cast", spellId = 163390, color = 2, legacyOption = "announce163390cast"})
 
-	local specWarnBigBoom			= mod:NewSpecialWarningSpell(163379, nil, nil, nil, 2, 2, nil, nil, "watchstep")--maybe use switch.
+	--Special Warnings
+	local warnBigBoom			= mod:Warning({type = "spell", spellId = 163379, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn163379spell"})--maybe use switch.
 
 	local timerOgreTrapsCD			= mod:NewCDTimer(24.4, 163390, nil, nil, nil, 3)--25-30 variation.
 
@@ -142,8 +146,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 163665 then
-			specWarnFlamingSlash:Show()
-			specWarnFlamingSlash:Play("chargemove")
+			warnFlamingSlash:Show()
+			warnFlamingSlash:Play("chargemove")
 			if self:IsNormal() then
 				timerFlamingSlashCD:Start(41.5)
 			else
@@ -153,15 +157,15 @@ else
 			warnOgreTraps:Show()
 			timerOgreTrapsCD:Start()
 		elseif spellId == 163379 then
-			specWarnBigBoom:Show()
-			specWarnBigBoom:Play("watchstep")
+			warnBigBoom:Show()
+			warnBigBoom:Play("watchstep")
 		end
 	end
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args.spellId == 163689 then
-			specWarnSanguineSphere:Show(args.destName)
-			specWarnSanguineSphere:Play("stopattack")
+			warnSanguineSphere:Show(args.destName)
+			warnSanguineSphere:Play("stopattack")
 			local unitid
 			for i = 1, 3 do
 				if UnitGUID("boss"..i) == args.destGUID then
@@ -175,8 +179,8 @@ else
 				end
 			end
 		elseif args.spellId == 181089 then--Encounter event
-			specWarnLavaSwipe:Show()
-			specWarnLavaSwipe:Play("shockwave")
+			warnLavaSwipe:Show()
+			warnLavaSwipe:Play("shockwave")
 			if self:IsHard() then
 				timerLavaSwipeCD:Start()--29
 			else

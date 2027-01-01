@@ -22,7 +22,7 @@ else
 	)
 
 	--TODO, Add cleave timer?
-	local warningEnrage			= mod:NewTargetNoFilterAnnounce(8269, 2)
+	local warningEnrage			= mod:Warning({type = "target", spellId = 8269, color = 1, noFilter = true, legacyOption = "announce8269target"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(8269) and args:IsDestTypePlayer() then

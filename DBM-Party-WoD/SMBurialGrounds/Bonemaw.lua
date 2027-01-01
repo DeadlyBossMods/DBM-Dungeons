@@ -30,14 +30,16 @@ mod:RegisterEventsInCombat(
  or ability.id = 153804
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnBodySlam				= mod:NewTargetAnnounce(154175, 4)
-local warnCorpseBreath			= mod:NewSpellAnnounce(165578, 2)
-local warnSubmerge				= mod:NewSpellAnnounce(177694, 1)
-local warnInhaleEnd				= mod:NewEndAnnounce(153804, 1)
+--Regular Warnings
+local warnBodySlam				= mod:Warning({type = "target", spellId = 154175, color = 3, legacyOption = "announce154175target"})
+local warnCorpseBreath			= mod:Warning({type = "spell", spellId = 165578, color = 1, legacyOption = "announce165578spell"})
+local warnSubmerge				= mod:Warning({type = "spell", spellId = 177694, color = 0, legacyOption = "announce177694spell"})
+local warnInhaleEnd				= mod:Warning({type = "ends", spellId = 153804, color = 0, legacyOption = "announce153804ends"})
 
-local specWarnBodySlam			= mod:NewSpecialWarningDodge(154175, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnInhale			= mod:NewSpecialWarningRun(153804, nil, nil, 2, 4, 12, nil, nil, "inhalegetinpuddle")
-local specWarnNecroticPitch		= mod:NewSpecialWarningMove(153692, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnBodySlamDodge			= mod:Warning({type = "dodge", spellId = 154175, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn154175dodge"})
+local warnInhale			= mod:Warning({type = "run", spellId = 153804, color = 4, special = true, optionVersion = 2, voiceVersion = 12, voice = "inhalegetinpuddle", legacyOption = "SpecWarn153804run2"})
+local warnNecroticPitch		= mod:Warning({type = "move", spellId = 153692, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn153692move"})
 
 local timerBodySlamCD			= mod:NewCDSourceTimer(23, 154175, nil, nil, nil, 3)--34
 local timerInhaleCD				= mod:NewCDTimer(22.1, 153804, nil, nil, nil, 6, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -59,8 +61,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 154175 then
 		warnBodySlam:Show(args.sourceName)
 		if self:AntiSpam(3) then--Throttle special warning when more than 1 slam at once happens.
-			specWarnBodySlam:Show()
-			specWarnBodySlam:Play("watchstep")
+			warnBodySlamDodge:Show()
+			warnBodySlamDodge:Play("watchstep")
 		end
 		if args:GetSrcCreatureID() == 75452 then--Source is Bonemaw, not one of his adds
 			timerBodySlamCD:Start(28, args.sourceName, args.sourceGUID)
@@ -98,8 +100,8 @@ end
 function mod:RAID_BOSS_EMOTE(msg)
 	if msg:find("spell:153804") then--Slightly faster than combat log (~2)
 		self.vb.inhaleActive = true
-		specWarnInhale:Show()
-		specWarnInhale:Play("inhalegetinpuddle")
+		warnInhale:Show()
+		warnInhale:Play("inhalegetinpuddle")
 		timerInhaleCD:Start()
 	end
 end
@@ -117,8 +119,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, destName, _, _, spellId)
 	if spellId == 153692 and not self.vb.inhaleActive and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-		specWarnNecroticPitch:Show()
-		specWarnNecroticPitch:Play("watchfeet")
+		warnNecroticPitch:Show()
+		warnNecroticPitch:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

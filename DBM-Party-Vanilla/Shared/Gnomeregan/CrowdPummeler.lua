@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 10887 8374"
 	)
 
-	local specWarnCrowdPummel			= mod:NewSpecialWarningSpell(10887, "Melee", nil, nil, 2, 2, nil, nil, "carefly")
+	local warnCrowdPummel			= mod:Warning({type = "spell", spellId = 10887, color = 2, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn10887spell"})
 
 	local timerCrowdPummelCD			= mod:NewAITimer(180, 10887, nil, nil, nil, 2)
 
@@ -34,8 +34,8 @@ else
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(10887) then
-			specWarnCrowdPummel:Show()
-			specWarnCrowdPummel:Play("carefly")
+			warnCrowdPummel:Show()
+			warnCrowdPummel:Play("carefly")
 			timerCrowdPummelCD:Start()
 		elseif args:IsSpell(8374) then
 			timerArcingSmashD:Start()

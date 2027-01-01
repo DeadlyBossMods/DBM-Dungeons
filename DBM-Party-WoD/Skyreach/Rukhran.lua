@@ -14,9 +14,9 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1253510, DBM_COMMON_L.ADD)--Sunbreak -> Add
 
-	local specWarnSunbreak			= mod:NewSpecialWarningCount(1253510, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-	local specWarnBurningClaws		= mod:NewSpecialWarningCount(1253519, "Tank", nil, nil, 2, 2, nil, nil, "defensive")
-	local specWarnSearingQuills		= mod:NewSpecialWarningCount(1253527, nil, nil, nil, 2, 12, nil, nil, "breaklos")
+	local warnSunbreak			= mod:Warning({type = "count", spellId = 1253510, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1253510count"})
+	local warnBurningClaws		= mod:Warning({type = "count", spellId = 1253519, color = 2, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1253519count"})
+	local warnSearingQuills		= mod:Warning({type = "count", spellId = 1253527, color = 2, special = true, voiceVersion = 12, voice = "breaklos", legacyOption = "SpecWarn1253527count"})
 
 	local timerSunbreakCD			= mod:NewCDCountTimer(20.5, 1253510, nil, nil, nil, 1)
 	local timerBurningClawsCD		= mod:NewCDCountTimer(20.5, 1253519, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -39,11 +39,11 @@ if DBM:IsRestricted() then
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		if not dontSetAlerts then
-			specWarnSunbreak:SetAlert(305, "mobsoon", 2, 2)
+			warnSunbreak:SetAlert(305, "mobsoon", 2, 2)
 			if self:IsTank() then
-				specWarnBurningClaws:SetAlert(306, "defensive", 2, 2)
+				warnBurningClaws:SetAlert(306, "defensive", 2, 2)
 			end
-			specWarnSearingQuills:SetAlert(308, "breaklos", 12, 2)
+			warnSearingQuills:SetAlert(308, "breaklos", 12, 2)
 			self:EnableAlertOptions(1253511, 603, "mobsoon", 2, 2, 0)--Using old object because it has no timer thus no hardcode
 		end
 		timerSunbreakCD:SetTimeline(305, onlyColor)
@@ -119,16 +119,16 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "sunbreak" then
-						specWarnSunbreak:Show(eventCount)
-						specWarnSunbreak:Play("mobsoon")
+						warnSunbreak:Show(eventCount)
+						warnSunbreak:Play("mobsoon")
 					elseif eventType == "burningClaws" then
 						if self:IsTank() then
-							specWarnBurningClaws:Show(eventCount)
-							specWarnBurningClaws:Play("defensive")
+							warnBurningClaws:Show(eventCount)
+							warnBurningClaws:Play("defensive")
 						end
 					elseif eventType == "searingQuills" then
-						specWarnSearingQuills:Show(eventCount)
-						specWarnSearingQuills:Play("breaklos")
+						warnSearingQuills:Show(eventCount)
+						warnSearingQuills:Play("breaklos")
 					end
 				end
 			elseif eventState == 3 then
@@ -143,12 +143,14 @@ else
 		"RAID_BOSS_WHISPER"
 	)
 
-	local warnSolarFlare			= mod:NewSpellAnnounce(153810, 3)
+	--Regular Warnings
+	local warnSolarFlare			= mod:Warning({type = "spell", spellId = 153810, color = 2, voiceVersion = 2, legacyOption = "announce153810spell"})
 
-	local specWarnPierceArmor		= mod:NewSpecialWarningDefensive(153794, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnFixate			= mod:NewSpecialWarningYou(176544, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-	local specWarnQuills			= mod:NewSpecialWarningMoveTo(159382, nil, nil, nil, 2, 13, nil, nil, "breaklos")
-	local specWarnQuillsEnd			= mod:NewSpecialWarningEnd(159382, nil, nil, nil, 1, 2, nil, nil, "safenow")
+	--Special Warnings
+	local warnPierceArmor		= mod:Warning({type = "defensive", spellId = 153794, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn153794defensive"})
+	local warnFixate			= mod:Warning({type = "you", spellId = 176544, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn176544you"})
+	local warnQuills			= mod:Warning({type = "moveto", spellId = 159382, color = 2, special = true, voiceVersion = 13, voice = "breaklos", legacyOption = "SpecWarn159382moveto"})
+	local warnQuillsEnd			= mod:Warning({type = "ends", spellId = 159382, color = 1, special = true, voiceVersion = 2, voice = "safenow", legacyOption = "SpecWarn159382ends"})
 
 	local timerSolarFlareCD			= mod:NewCDTimer(17, 153810, nil, nil, nil, 3)
 	local timerQuills				= mod:NewBuffActiveTimer(17, 159382, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
@@ -168,8 +170,8 @@ else
 	function mod:SPELL_AURA_REMOVED(args)
 		local spellId = args.spellId
 		if spellId == 159382 then
-			specWarnQuillsEnd:Show()
-			specWarnQuillsEnd:Play("safenow")
+			warnQuillsEnd:Show()
+			warnQuillsEnd:Play("safenow")
 		end
 	end
 
@@ -184,18 +186,18 @@ else
 			end
 		elseif spellId == 153794 then
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnPierceArmor:Show()
-				specWarnPierceArmor:Play("defensive")
+				warnPierceArmor:Show()
+				warnPierceArmor:Play("defensive")
 			end
 		elseif spellId == 159382 then
-			specWarnQuills:Show(DBM_COMMON_L.BREAK_LOS)
-			specWarnQuills:Play("breaklos")
+			warnQuills:Show(DBM_COMMON_L.BREAK_LOS)
+			warnQuills:Play("breaklos")
 			timerQuills:Start()
 		end
 	end
 
 	function mod:RAID_BOSS_WHISPER()
-		specWarnFixate:Show()
-		specWarnFixate:Play("targetyou")
+		warnFixate:Show()
+		warnFixate:Play("targetyou")
 	end
 end

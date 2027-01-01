@@ -26,36 +26,36 @@ mod:RegisterEventsInCombat(
 )
 
 --Chogal
-local warnFury					= mod:NewStackAnnounce(82524, 2, nil, "Tank|Healer")
+local warnFury					= mod:Warning({type = "stack", spellId = 82524, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce82524stack"})
 --Ragnaros
-local warnBurningWound			= mod:NewStackAnnounce(99399, 3, nil, "Tank|Healer")
-local warnSulfurasSmash			= mod:NewSpellAnnounce(98710, 4)--Phase 1-3 ability.
-local warnSonsLeft				= mod:NewAddsLeftAnnounce(-2637, 2, 99014)
-local warnBlazingHeat			= mod:NewTargetAnnounce(100460, 4)
-local warnSplittingBlow			= mod:NewAnnounce("warnSplittingBlow", 3, 98951)
-local warnEngulfingFlame		= mod:NewAnnounce("warnEngulfingFlame", 4, 99171)
-local warnLivingMeteor			= mod:NewTargetNoFilterAnnounce(99268, 4)--Phase 3 only ability
+local warnBurningWound			= mod:Warning({type = "stack", spellId = 99399, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce99399stack"})
+local warnSulfurasSmash			= mod:Warning({type = "spell", spellId = 98710, color = 3, legacyOption = "announce98710spell"})--Phase 1-3 ability.
+local warnSonsLeft				= mod:Warning({type = "addsleft", spellId = -2637, color = 1, icon = 99014, legacyOption = "announce-2637addsleft"})
+local warnBlazingHeat			= mod:Warning({type = "target", spellId = 100460, color = 3, legacyOption = "announce100460target"})
+local warnSplittingBlow			= mod:Warning({type = "text", text = "warnSplittingBlow", color = 2, icon = 98951})
+local warnEngulfingFlame		= mod:Warning({type = "text", text = "warnEngulfingFlame", color = 3, icon = 99171})
+local warnLivingMeteor			= mod:Warning({type = "target", spellId = 99268, color = 3, noFilter = true, legacyOption = "announce99268target"})--Phase 3 only ability
 
 --Chogal
-local specWarnFury				= mod:NewSpecialWarningStack(82524, nil, 2, nil, nil, 1, 6, nil, nil, "stackhigh")
-local specWarnFuryTaunt			= mod:NewSpecialWarningTaunt(82524, nil, nil, nil, 1, 2, nil, nil, "tauntboss")
-local specWarnAdherent			= mod:NewSpecialWarningSwitch(81628, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnDepravity			= mod:NewSpecialWarningInterrupt(81713, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSickness			= mod:NewSpecialWarningMoveAway(82235, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnFuryStack				= mod:Warning({type = "stackyou", spellId = 82524, color = 1, special = true, stacks = 2, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn82524stack"})
+local warnFuryTaunt			= mod:Warning({type = "taunt", spellId = 82524, color = 1, special = true, voiceVersion = 2, voice = "tauntboss", legacyOption = "SpecWarn82524taunt"})
+local warnAdherent			= mod:Warning({type = "switch", spellId = 81628, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn81628switch"})
+local warnDepravity			= mod:Warning({type = "interrupt", spellId = 81713, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn81713interrupt"})
+local warnSickness			= mod:Warning({type = "moveaway", spellId = 82235, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn82235moveaway"})
 local yellSickness				= mod:NewYell(82235, nil, false)
 --Nef
-local specWarnBlastsNova		= mod:NewSpecialWarningInterrupt(80734, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnBlastsNova		= mod:Warning({type = "interrupt", spellId = 80734, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn80734interrupt"})
 --Ragnaros
-local specWarnBurningWound		= mod:NewSpecialWarningStack(99399, nil, 4, nil, nil, 1, 6, nil, nil, "stackhigh")
-local specWarnBurningWoundTaunt	= mod:NewSpecialWarningTaunt(99399, nil, nil, nil, 1, 2, nil, nil, "tauntboss")
-local specWarnSplittingBlow		= mod:NewSpecialWarningSpell(98951, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnBlazingHeat		= mod:NewSpecialWarningYou(100460, nil, nil, nil, nil, nil, nil, nil, "targetyou")--Debuff on you
+local warnBurningWoundStack		= mod:Warning({type = "stackyou", spellId = 99399, color = 1, special = true, stacks = 4, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn99399stack"})
+local warnBurningWoundTaunt	= mod:Warning({type = "taunt", spellId = 99399, color = 1, special = true, voiceVersion = 2, voice = "tauntboss", legacyOption = "SpecWarn99399taunt"})
+local warnSplittingBlowSpell		= mod:Warning({type = "spell", spellId = 98951, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn98951spell"})
+local warnBlazingHeatYou		= mod:Warning({type = "you", spellId = 100460, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn100460you"})--Debuff on you
 local yellBlazingHeat			= mod:NewYell(100460)
-local specWarnMoltenSeed		= mod:NewSpecialWarningRun(98495, nil, nil, 2, 3, 2, nil, nil, "justrun")
-local specWarnEngulfing			= mod:NewSpecialWarningDodge(99171, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnMeteor			= mod:NewSpecialWarningDodge(99268, nil, nil, nil, 1, 2, nil, nil, "targetyou")--Spawning on you
+local warnMoltenSeed		= mod:Warning({type = "run", spellId = 98495, color = 3, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn98495run2"})
+local warnEngulfing			= mod:Warning({type = "dodge", spellId = 99171, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn99171dodge"})
+local warnMeteor			= mod:Warning({type = "dodge", spellId = 99268, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn99268dodge"})--Spawning on you
 local yellMeteor				= mod:NewYell(99268)
-local specWarnFixate			= mod:NewSpecialWarningRun(99849, nil, nil, nil, 4, 2, nil, nil, "justrun")--Chasing you after it spawned
+local warnFixate			= mod:Warning({type = "run", spellId = 99849, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn99849run"})--Chasing you after it spawned
 local yellFixate				= mod:NewYell(99849)
 
 local timerMoltenSeedCD			= mod:NewCDTimer(60, 98495, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON, nil, 1, 5)--60-63
@@ -76,8 +76,8 @@ mod.vb.phase = 0
 
 function mod:LivingMeteorTarget(targetname)
 	if targetname == UnitName("player") then
-		specWarnMeteor:Show()
-		specWarnMeteor:Play("targetyou")
+		warnMeteor:Show()
+		warnMeteor:Play("targetyou")
 		yellMeteor:Yell()
 	else
 		warnLivingMeteor:Show(targetname)
@@ -109,8 +109,8 @@ function mod:SPELL_CAST_START(args)
 		self.vb.sonsLeft = 8
 		timerMoltenSeedCD:Stop()
 		timerFlamesCD:Stop()
-		specWarnSplittingBlow:Show()
-		specWarnSplittingBlow:Play("phasechange")
+		warnSplittingBlowSpell:Show()
+		warnSplittingBlowSpell:Play("phasechange")
 		if spellId == 98951 then--West
 			warnSplittingBlow:Show(args.spellName, DBM_COMMON_L.WEST)
 		elseif spellId == 98952 then--Middle
@@ -129,22 +129,22 @@ function mod:SPELL_CAST_START(args)
 		end
 		if spellId == 99172 then--North
 			warnEngulfingFlame:Show(args.spellName, DBM_COMMON_L.NORTH)
-			specWarnEngulfing:Show()
-			specWarnEngulfing:Play("watchstep")
+			warnEngulfing:Show()
+			warnEngulfing:Play("watchstep")
 		elseif spellId == 99235 then--Middle
 			warnEngulfingFlame:Show(args.spellName, DBM_COMMON_L.MIDDLE)
 		elseif spellId == 99236 then--South
 			warnEngulfingFlame:Show(args.spellName, DBM_COMMON_L.SOUTH)
 		end
 	elseif spellId == 80734 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBlastsNova:Show(args.sourceName)
-		specWarnBlastsNova:Play("kickcast")
+		warnBlastsNova:Show(args.sourceName)
+		warnBlastsNova:Play("kickcast")
 	elseif spellId == 81713 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDepravity:Show(args.sourceName)
-		specWarnDepravity:Play("kickcast")
+		warnDepravity:Show(args.sourceName)
+		warnDepravity:Play("kickcast")
 	elseif spellId == 81628 then
-		specWarnAdherent:Show()
-		specWarnAdherent:Play("killmob")
+		warnAdherent:Show()
+		warnAdherent:Play("killmob")
 	end
 end
 
@@ -152,8 +152,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 100460 then	-- Blazing heat
 		if args:IsPlayer() then
-			specWarnBlazingHeat:Show()
-			specWarnBlazingHeat:Play("targetyou")
+			warnBlazingHeatYou:Show()
+			warnBlazingHeatYou:Play("targetyou")
 			yellBlazingHeat:Yell()
 		else
 			warnBlazingHeat:Show(args.destName)
@@ -177,12 +177,12 @@ function mod:SPELL_AURA_APPLIED(args)
 		local amount = args.amount or 1
 		if amount >= 4 then
 			if args:IsPlayer() then
-				specWarnBurningWound:Show(amount)
-				specWarnBurningWound:Play("stackhigh")
+				warnBurningWoundStack:Show(amount)
+				warnBurningWoundStack:Play("stackhigh")
 			else
 				if not UnitIsDeadOrGhost("player") and not DBM:UnitDebuff("player", spellId) then
-					specWarnBurningWoundTaunt:Show(args.destName)
-					specWarnBurningWoundTaunt:Play("tauntboss")
+					warnBurningWoundTaunt:Show(args.destName)
+					warnBurningWoundTaunt:Play("tauntboss")
 				else
 					warnBurningWound:Show(args.destName, amount)
 				end
@@ -196,12 +196,12 @@ function mod:SPELL_AURA_APPLIED(args)
 			local amount = args.amount or 1
 			if amount >= 2 then
 				if args:IsPlayer() then
-					specWarnFury:Show(amount)
-					specWarnFury:Play("stackhigh")
+					warnFuryStack:Show(amount)
+					warnFuryStack:Play("stackhigh")
 				else
 					if not UnitIsDeadOrGhost("player") and not DBM:UnitDebuff("player", spellId) then--Can't taunt less you've dropped yours off, period.
-						specWarnFuryTaunt:Show(args.destName)
-						specWarnFuryTaunt:Play("tauntboss")
+						warnFuryTaunt:Show(args.destName)
+						warnFuryTaunt:Play("tauntboss")
 					else
 						warnFury:Show(args.destName, amount)
 					end
@@ -216,15 +216,15 @@ mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
 
 function mod:UNIT_AURA()
 	if DBM:UnitDebuff("player", meteorTarget) and not meteorWarned then--Warn you that you have a meteor
-		specWarnFixate:Show()
-		specWarnFixate:Play("justrun")
+		warnFixate:Show()
+		warnFixate:Play("justrun")
 		yellFixate:Yell()
 		meteorWarned = true
 	elseif not DBM:UnitDebuff("player", meteorTarget) and meteorWarned then--reset warned status if you don't have debuff
 		meteorWarned = false
 	elseif DBM:UnitDebuff("player", 82235) and self:AntiSpam(7, 2) then
-		specWarnSickness:Show()
-		specWarnSickness:Play("scatter")
+		warnSickness:Show()
+		warnSickness:Play("scatter")
 		yellSickness:Yell()
 	end
 end
@@ -236,8 +236,8 @@ end
 function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 	if spellId == 98333 then -- The true molten seeds cast.
 		self.vb.seedsActive = true
-		specWarnMoltenSeed:Show()
-		specWarnMoltenSeed:Play("justrun")
+		warnMoltenSeed:Show()
+		warnMoltenSeed:Play("justrun")
 		timerMoltenSeedCD:Start()
 		self:Schedule(17.5, clearSeedsActive, self)--Clear active/warned seeds after they have all blown up.
 	elseif spellId == 98860 then--Base Visual

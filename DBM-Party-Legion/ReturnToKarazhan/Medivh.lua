@@ -20,18 +20,20 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1 boss2 boss3"
 )
 
-local warnInfernoBolt				= mod:NewTargetAnnounce(227615, 3)
-local warnFlameWreath				= mod:NewCastAnnounce(228269, 4)
-local warnFlameWreathTargets		= mod:NewTargetAnnounce(228269, 4)
+--Regular Warnings
+local warnInfernoBolt				= mod:Warning({type = "target", spellId = 227615, color = 2, legacyOption = "announce227615target"})
+local warnFlameWreath				= mod:Warning({type = "cast", spellId = 228269, color = 3, legacyOption = "announce228269cast"})
+local warnFlameWreathTargets		= mod:Warning({type = "target", spellId = 228269, color = 3, legacyOption = "announce228269target"})
 
-local specWarnArcaneMissiles		= mod:NewSpecialWarningDefensive(227628, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnFrostbite				= mod:NewSpecialWarningInterrupt(227592, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnInfernoBoltMoveTo		= mod:NewSpecialWarningMoveTo(227615, nil, nil, nil, 1, 2, nil, nil, "gather")
-local specWarnInfernoBoltMoveAway	= mod:NewSpecialWarningMoveAway(227615, nil, nil, nil, 1, 2, nil, nil, "scatter")
-local specWarnCeaselessWinter		= mod:NewSpecialWarningSpell(227779, nil, nil, nil, 2, 2, nil, nil, "keepjump")
-local specWarnFlameWreath			= mod:NewSpecialWarningYou(228261, nil, nil, nil, 3, 2, nil, nil, "stopmove")
+--Special Warnings
+local warnArcaneMissiles		= mod:Warning({type = "defensive", spellId = 227628, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn227628defensive"})
+local warnFrostbite				= mod:Warning({type = "interrupt", spellId = 227592, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227592interrupt"})
+local warnInfernoBoltMoveTo		= mod:Warning({type = "moveto", spellId = 227615, color = 1, special = true, voiceVersion = 2, voice = "gather", legacyOption = "SpecWarn227615moveto"})
+local warnInfernoBoltMoveAway	= mod:Warning({type = "moveaway", spellId = 227615, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn227615moveaway"})
+local warnCeaselessWinter		= mod:Warning({type = "spell", spellId = 227779, color = 2, special = true, voiceVersion = 2, voice = "keepjump", legacyOption = "SpecWarn227779spell"})
+local warnFlameWreathYou			= mod:Warning({type = "you", spellId = 228261, color = 3, special = true, voiceVersion = 2, voice = "stopmove", legacyOption = "SpecWarn228261you"})
 local yellFlameWreath				= mod:NewYell(228261)
-local specWarnGuardiansImage		= mod:NewSpecialWarningSwitch(228334, nil, nil, nil, 1, 2, nil, nil, "killmob")
+local warnGuardiansImage		= mod:Warning({type = "switch", spellId = 228334, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn228334switch"})
 
 local timerSpecialCD				= mod:NewCDSpecialTimer(30, 228582, nil, nil, nil, nil, nil, nil, nil, 1, 4)
 
@@ -52,23 +54,23 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227628 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnArcaneMissiles:Show()
-			specWarnArcaneMissiles:Play("defensive")
+			warnArcaneMissiles:Show()
+			warnArcaneMissiles:Play("defensive")
 		end
 	elseif spellId == 227592 then
-		specWarnFrostbite:Show(args.sourceName)
-		specWarnFrostbite:Play("kickcast")
+		warnFrostbite:Show(args.sourceName)
+		warnFrostbite:Play("kickcast")
 	elseif spellId == 227779 then
-		specWarnCeaselessWinter:Show()
-		specWarnCeaselessWinter:Play("keepjump")
+		warnCeaselessWinter:Show()
+		warnCeaselessWinter:Play("keepjump")
 		timerSpecialCD:Start(32.5)
 	elseif spellId == 228269 then
 		warnFlameWreath:Show()
 		timerSpecialCD:Start(31.5)
 	elseif spellId == 228334 then
 		self.vb.imagesActive = true
-		specWarnGuardiansImage:Show()
-		specWarnGuardiansImage:Play("killmob")
+		warnGuardiansImage:Show()
+		warnGuardiansImage:Play("killmob")
 	end
 end
 
@@ -79,8 +81,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 228261 then
 		warnFlameWreathTargets:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnFlameWreath:Show()
-			specWarnFlameWreath:Play("stopmove")
+			warnFlameWreathYou:Show()
+			warnFlameWreathYou:Play("stopmove")
 			yellFlameWreath:Yell()
 		end
 		if self.Options.SetIconOnWreath then
@@ -89,11 +91,11 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 228249 then
 		if args:IsPlayer() then
 			if self.vb.playersFrozen == 0 then
-				specWarnInfernoBoltMoveAway:Show()
-				specWarnInfernoBoltMoveAway:Play("scatter")
+				warnInfernoBoltMoveAway:Show()
+				warnInfernoBoltMoveAway:Play("scatter")
 			else
-				specWarnInfernoBoltMoveTo:Show(frostBiteName)
-				specWarnInfernoBoltMoveTo:Play("gather")
+				warnInfernoBoltMoveTo:Show(frostBiteName)
+				warnInfernoBoltMoveTo:Play("gather")
 			end
 		else
 			warnInfernoBolt:Show(args.destName)

@@ -31,30 +31,34 @@ mod:RegisterEventsInCombat(
 --TODO, outlier timer for killing solena last and actually seeing a second soul manipulation before iris ends
 --Sister Briar
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17738))
-local specWarnJaggedNettles			= mod:NewSpecialWarningTarget(260741, nil, nil, 2, 1, 2, nil, nil, "healfull")
+local warnJaggedNettles			= mod:Warning({type = "target", spellId = 260741, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "healfull", legacyOption = "SpecWarn260741target2"})
 
 local timerJaggedNettlesCD			= mod:NewCDTimer(12.5, 260741, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
 --Sister Malady
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17739))
-local warnUnstableMark				= mod:NewTargetAnnounce(260703, 2)
-local warnAuraofDreadOver			= mod:NewEndAnnounce(268086, 1)
+--Regular Warnings
+local warnUnstableMark				= mod:Warning({type = "target", spellId = 260703, color = 1, legacyOption = "announce260703target"})
+local warnAuraofDreadOver			= mod:Warning({type = "ends", spellId = 268086, color = 0, legacyOption = "announce268086ends"})
 
-local specWarnUnstableMark			= mod:NewSpecialWarningMoveAway(260703, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnUnstableMarkMoveAway			= mod:Warning({type = "moveaway", spellId = 260703, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn260703moveaway"})
 local yellUnstableMark				= mod:NewYell(260703)
-local specWarnAuraofDread			= mod:NewSpecialWarningKeepMove(268086, nil, nil, nil, 1, 2, nil, nil, "keepmove")
+local warnAuraofDread			= mod:Warning({type = "keepmove", spellId = 268086, color = 1, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn268086keepmove"})
 
 local timerUnstableRunicMarkCD		= mod:NewCDTimer(12.5, 260703, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 
 --Sister Solena
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17740))
-local specWarnSoulManipulation		= mod:NewSpecialWarningSwitch(260907, nil, nil, nil, 1, 2, nil, nil, "findmc")
+local warnSoulManipulation		= mod:Warning({type = "switch", spellId = 260907, color = 1, special = true, voiceVersion = 2, voice = "findmc", legacyOption = "SpecWarn260907switch"})
 
 local timerSoulManipulationCD		= mod:NewCDTimer(12.5, 260907, nil, nil, nil, 3, nil, DBM_COMMON_L.TANK_ICON)--Always tank? if not, remove tank icon
 --Focusing Iris
 mod:AddTimerLine(DBM:GetSpellName(260805))
-local warnActiveTriad				= mod:NewTargetNoFilterAnnounce(260805, 2)
+--Regular Warnings
+local warnActiveTriad				= mod:Warning({type = "target", spellId = 260805, color = 1, noFilter = true, legacyOption = "announce260805target"})
 
-local specWarnRitual				= mod:NewSpecialWarningSpell(260773, nil, nil, nil, 3, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnRitual				= mod:Warning({type = "spell", spellId = 260773, color = 3, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn260773spell"})
 
 local timerRitualCD					= mod:NewCDTimer(12.5, 260773, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
 
@@ -66,8 +70,8 @@ local IrisBuff = DBM:GetSpellName(260805)
 function mod:NettlesTargetQuestionMark(targetname)
 	if not targetname then return end
 	if self:AntiSpam(5, targetname) then
-		specWarnJaggedNettles:Show(targetname)
-		specWarnJaggedNettles:Play("healfull")
+		warnJaggedNettles:Show(targetname)
+		warnJaggedNettles:Play("healfull")
 	end
 end
 
@@ -90,8 +94,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 260773 then
-		specWarnRitual:Show()
-		specWarnRitual:Play("aesoon")
+		warnRitual:Show()
+		warnRitual:Play("aesoon")
 	elseif spellId == 260741 then
 		--People say LW warns this faster, but is target scanning actually accurate?
 		--My logs showed this spell was not a good candidate for target scanning, but maybe it merits more testing.
@@ -126,8 +130,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 			timerUnstableRunicMarkCD:Start(nil, args.sourceGUID)--Time until cast SUCCESS
 		end
 	elseif spellId == 268088 then
-		specWarnAuraofDread:Show()
-		specWarnAuraofDread:Play("keepmove")
+		warnAuraofDread:Show()
+		warnAuraofDread:Play("keepmove")
 	end
 end
 
@@ -149,17 +153,17 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 260703 then
 		warnUnstableMark:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnUnstableMark:Show()
-			specWarnUnstableMark:Play("scatter")
+			warnUnstableMarkMoveAway:Show()
+			warnUnstableMarkMoveAway:Play("scatter")
 			yellUnstableMark:Yell()
 		end
 	elseif spellId == 260741 and self:AntiSpam(5, args.destName) then
-		specWarnJaggedNettles:Show(args.destName)
-		specWarnJaggedNettles:Play("healfull")
+		warnJaggedNettles:Show(args.destName)
+		warnJaggedNettles:Play("healfull")
 	elseif spellId == 260900 then
 		if not args:IsPlayer() then
-			specWarnSoulManipulation:Show()
-			specWarnSoulManipulation:Play("findmc")
+			warnSoulManipulation:Show()
+			warnSoulManipulation:Play("findmc")
 		end
 	end
 end

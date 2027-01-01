@@ -25,13 +25,15 @@ mod:RegisterEvents(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warnRavage			= mod:NewTargetNoFilterAnnounce(119946, 3)--Mu'Shiba's Fixate attack
-local warnWhirlingDervish	= mod:NewSpellAnnounce(119981, 3)--Ming's Attack
-local warnTraumaticBlow		= mod:NewTargetNoFilterAnnounce(123655, 3, nil, "Healer")--Haiyan's Attack
-local warnConflag			= mod:NewTargetNoFilterAnnounce(120201, 3, nil, "Healer")--Haiyan's Attack
+--Regular Warnings
+local warnRavage			= mod:Warning({type = "target", spellId = 119946, color = 2, noFilter = true, legacyOption = "announce119946target"})--Mu'Shiba's Fixate attack
+local warnWhirlingDervish	= mod:Warning({type = "spell", spellId = 119981, color = 2, legacyOption = "announce119981spell"})--Ming's Attack
+local warnTraumaticBlow		= mod:Warning({type = "target", spellId = 123655, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce123655target"})--Haiyan's Attack
+local warnConflag			= mod:Warning({type = "target", spellId = 120201, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce120201target"})--Haiyan's Attack
 
-local specWarnShockwave		= mod:NewSpecialWarningDodge(119922, nil, nil, nil, 1, 2, nil, nil, "shockwave")--Not sure if he always faced it toward tank, or did it blackhorn style, if it's blackhorn style this needs to be changed to a targetscan if possible
-local specWarnLightningBolt	= mod:NewSpecialWarningInterrupt(123654, false, nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnShockwave		= mod:Warning({type = "dodge", spellId = 119922, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn119922dodge"})--Not sure if he always faced it toward tank, or did it blackhorn style, if it's blackhorn style this needs to be changed to a targetscan if possible
+local warnLightningBolt	= mod:Warning({type = "interrupt", spellId = 123654, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn123654interrupt"})
 
 local timerRP				= mod:NewCombatTimer(60)
 local timerRavageCD			= mod:NewCDTimer(20, 119946, nil, nil, nil, 3)
@@ -55,16 +57,16 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 119922 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnShockwave:Show()
-			specWarnShockwave:Play("shockwave")
+			warnShockwave:Show()
+			warnShockwave:Play("shockwave")
 		end
 		timerShockwaveCD:Start(shockwaveCD)
 	elseif args.spellId == 119981 then
 		warnWhirlingDervish:Show()
 		timerWhirlingDervishCD:Start()
 	elseif args.spellId == 123654 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnLightningBolt:Show(args.sourceName)
-		specWarnLightningBolt:Play("kickcast")
+		warnLightningBolt:Show(args.sourceName)
+		warnLightningBolt:Play("kickcast")
 	end
 end
 

@@ -50,12 +50,12 @@ mod:RegisterEventsInCombat(
 --]]
 --TODO, needs massive fixup once I can compare M+ to M0 version on WCL
 --[[
-local warnDivide					= mod:NewCountAnnounce(347249, 3)
-local warnQuickblade				= mod:NewSpellAnnounce(347623, 3)
+local warnDivide					= mod:Warning({type = "count", spellId = 347249, color = 2, legacyOption = "announce347249count"})
+local warnQuickblade				= mod:Warning({type = "spell", spellId = 347623, color = 2, legacyOption = "announce347623spell"})
 
-local specWarnShurl					= mod:NewSpecialWarningMoveTo(347481, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnDoubleTechnique		= mod:NewSpecialWarningInterruptCount(357188, "HasInterrupt", nil, nil, 1, 3, nil, nil, "kick2r")
-local specWarnTripleTechnique		= mod:NewSpecialWarningInterruptCount(347150, "HasInterrupt", nil, nil, 1, 3, nil, nil, "kick2r")
+local warnShurl					= mod:Warning({type = "moveto", spellId = 347481, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn347481moveto"})
+local warnDoubleTechnique		= mod:Warning({type = "interruptcount", spellId = 357188, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 3, voice = "kick2r", legacyOption = "SpecWarn357188interruptcount"})
+local warnTripleTechnique		= mod:Warning({type = "interruptcount", spellId = 347150, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 3, voice = "kick2r", legacyOption = "SpecWarn347150interruptcount"})
 
 --Both timers are 15 but boss spell queuing is a nightmare. quickblade delays shurl and shurl delays quickblade and they can come in any order
 --Double and triple technique also delay both even more
@@ -84,27 +84,27 @@ function mod:SPELL_CAST_START(args)
 		warnQuickblade:Show()
 		timerQuickbladeCD:Start()
 	elseif spellId == 347610 then
-		specWarnShurl:Show(relocator)
-		specWarnShurl:Play("justrun")
+		warnShurl:Show(relocator)
+		warnShurl:Play("justrun")
 		timerShurlCD:Start()
 	elseif spellId == 357188 or spellId == 1245669 then
 		if self.vb.techRemaining == 2 then
-			specWarnDoubleTechnique:Show(args.sourceName, 1)
-			specWarnDoubleTechnique:Play("kick1r")
+			warnDoubleTechnique:Show(args.sourceName, 1)
+			warnDoubleTechnique:Play("kick1r")
 		elseif self.vb.techRemaining == 1 then
-			specWarnDoubleTechnique:Show(args.sourceName, 2)
-			specWarnDoubleTechnique:Play("kick2r")
+			warnDoubleTechnique:Show(args.sourceName, 2)
+			warnDoubleTechnique:Play("kick2r")
 		end
 	elseif spellId == 347150 or spellId == 1245752 then
 		if self.vb.techRemaining == 3 then
-			specWarnTripleTechnique:Show(args.sourceName, 1)
-			specWarnTripleTechnique:Play("kick1r")
+			warnTripleTechnique:Show(args.sourceName, 1)
+			warnTripleTechnique:Play("kick1r")
 		elseif self.vb.techRemaining == 2 then
-			specWarnTripleTechnique:Show(args.sourceName, 2)
-			specWarnTripleTechnique:Play("kick2r")
+			warnTripleTechnique:Show(args.sourceName, 2)
+			warnTripleTechnique:Play("kick2r")
 		elseif self.vb.techRemaining == 1 then
-			specWarnTripleTechnique:Show(args.sourceName, 3)
-			specWarnTripleTechnique:Play("kick3r")
+			warnTripleTechnique:Show(args.sourceName, 3)
+			warnTripleTechnique:Play("kick3r")
 		end
 	end
 end

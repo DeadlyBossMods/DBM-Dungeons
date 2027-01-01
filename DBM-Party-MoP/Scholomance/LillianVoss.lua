@@ -24,14 +24,16 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, perfect phase transitions and how they effect ability timers. Find out what happens if you kill BODY first in phase 3, does it get rezzed again?
-local warnShadowShiv		= mod:NewSpellAnnounce(111775, 2)
-local warnUnleashedAnguish	= mod:NewSpellAnnounce(111649, 2)
-local warnFixateAnger		= mod:NewTargetAnnounce(115350, 4)
-local warnReanimateCorpse	= mod:NewSpellAnnounce(114262, 3)
+--Regular Warnings
+local warnShadowShiv		= mod:Warning({type = "spell", spellId = 111775, color = 1, legacyOption = "announce111775spell"})
+local warnUnleashedAnguish	= mod:Warning({type = "spell", spellId = 111649, color = 1, legacyOption = "announce111649spell"})
+local warnFixateAnger		= mod:Warning({type = "target", spellId = 115350, color = 3, legacyOption = "announce115350target"})
+local warnReanimateCorpse	= mod:Warning({type = "spell", spellId = 114262, color = 2, legacyOption = "announce114262spell"})
 
-local specWarnDeathsGrasp	= mod:NewSpecialWarningSpell(111570, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnDarkBlaze		= mod:NewSpecialWarningGTFO(111585, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnFixateAnger	= mod:NewSpecialWarningRun(115350, nil, nil, 2, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnDeathsGrasp	= mod:Warning({type = "spell", spellId = 111570, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn111570spell"})
+local warnDarkBlaze		= mod:Warning({type = "gtfo", spellId = 111585, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn111585gtfo"})
+local warnFixateAngerRun	= mod:Warning({type = "run", spellId = 115350, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn115350run2"})
 
 local timerShadowShivCD		= mod:NewCDTimer(12.5, 111775, nil, nil, nil, 3)--every 12.5-15.5 sec
 local timerDeathsGraspCD	= mod:NewCDTimer(34, 111570, nil, nil, nil, 2)
@@ -46,8 +48,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 111585 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnDarkBlaze:Show()
-		specWarnDarkBlaze:Play("watchfeet")
+		warnDarkBlaze:Show()
+		warnDarkBlaze:Play("watchfeet")
 	elseif args.spellId == 111649 and self:AntiSpam(3, 2) then--Soul released and body becomes inactive, phase 2.
 		timerShadowShivCD:Cancel()
 		timerDeathsGraspCD:Cancel()
@@ -57,8 +59,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerFixateAnger:Start(args.destName)
 		timerFixateAngerCD:Start()
 		if args:IsPlayer() then
-			specWarnFixateAnger:Show()
-			specWarnFixateAnger:Play("justrun")
+			warnFixateAngerRun:Show()
+			warnFixateAngerRun:Play("justrun")
 		else
 			warnFixateAnger:Show(args.destName)
 		end
@@ -67,8 +69,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 111570 then
-		specWarnDeathsGrasp:Show()
-		specWarnDeathsGrasp:Play("specialsoon")
+		warnDeathsGrasp:Show()
+		warnDeathsGrasp:Play("specialsoon")
 		timerDeathsGraspCD:Start()
 		timerShadowShivCD:Start()--Resets CD when she casts Grasp
 	elseif args.spellId == 111775 then
@@ -90,8 +92,8 @@ end
 -- he dies before health 1, so can't use overkill hack.
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName, _, _, overkill)
 	if spellId == 111628 and destGUID == UnitGUID("player") and self:AntiSpam(3, 3) then
-		specWarnDarkBlaze:Show(spellName)
-		specWarnDarkBlaze:Play("watchfeet")
+		warnDarkBlaze:Show(spellName)
+		warnDarkBlaze:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

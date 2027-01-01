@@ -16,10 +16,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe taunt special warnings for classic version when it matters more.
-local warnNoxiousBreath			= mod:NewStackAnnounce(243401, 2, nil, "Tank")
+--Regular Warnings
+local warnNoxiousBreath			= mod:Warning({type = "stack", spellId = 243401, color = 1, optionDefault = "Tank", legacyOption = "announce243401stack"})
 
-local specWarnSleepingFog		= mod:NewSpecialWarningDodge(243399, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnMushroom			= mod:NewSpecialWarningYou(243451, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSleepingFog		= mod:Warning({type = "dodge", spellId = 243399, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn243399dodge"})
+local warnMushroom			= mod:Warning({type = "you", spellId = 243451, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn243451you"})
 
 local timerNoxiousBreathCD		= mod:NewCDTimer(18.3, 243401, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Iffy
 local timerSleepingFogCD		= mod:NewCDTimer(12.8, 243399, nil, nil, nil, 3)
@@ -41,8 +43,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 243399 then
-		specWarnSleepingFog:Show()
-		specWarnSleepingFog:Play("watchstep")
+		warnSleepingFog:Show()
+		warnSleepingFog:Play("watchstep")
 		timerSleepingFogCD:Start()
 	end
 end
@@ -57,8 +59,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif args.spellId == 243451 then
 		--9.7-20 second timer
 		if args:IsPlayer() then
-			specWarnMushroom:Show()
-			specWarnMushroom:Play("targetyou")
+			warnMushroom:Show()
+			warnMushroom:Play("targetyou")
 		end
 	end
 end

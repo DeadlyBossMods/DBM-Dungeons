@@ -29,20 +29,22 @@ mod:RegisterEventsInCombat(
  or ability.id = 106797
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnDragonStrike			= mod:NewSpellAnnounce(106823, 2)
-local warnPhase2				= mod:NewPhaseAnnounce(2)
-local warnJadeDragonStrike		= mod:NewSpellAnnounce(106841, 3)
-local warnPhase3				= mod:NewPhaseAnnounce(3)
+--Regular Warnings
+local warnDragonStrike			= mod:Warning({type = "spell", spellId = 106823, color = 1, legacyOption = "announce106823spell"})
+local warnPhase2				= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnJadeDragonStrike		= mod:Warning({type = "spell", spellId = 106841, color = 2, legacyOption = "announce106841spell"})
+local warnPhase3				= mod:Warning({type = "stage", spellId = 3, color = 1, legacyOption = "announce3stage"})
 
-local specWarnDragonStrike		= mod:NewSpecialWarningDefensive(106823, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDragonKick		= mod:NewSpecialWarningDodge(106856, nil, nil, nil, 2, 2, nil, nil, "runout")
-local specWarnJadeDragonStrike	= mod:NewSpecialWarningDefensive(106841, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnJadeDragonKick	= mod:NewSpecialWarningDodge(106864, nil, nil, nil, 2, 2, nil, nil, "runout")
-local specWarnJadeBreath
+--Special Warnings
+local warnDragonStrikeDefensive		= mod:Warning({type = "defensive", spellId = 106823, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn106823defensive"})
+local warnDragonKick		= mod:Warning({type = "dodge", spellId = 106856, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn106856dodge"})
+local warnJadeDragonStrikeDefensive	= mod:Warning({type = "defensive", spellId = 106841, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn106841defensive"})
+local warnJadeDragonKick	= mod:Warning({type = "dodge", spellId = 106864, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn106864dodge"})
+local warnJadeBreath
 if mod:IsRetail() then
-	specWarnJadeBreath			= mod:NewSpecialWarningDodge(396907, nil, nil, nil, 2, 2, nil, nil, "breathsoon")--Retail only
+	warnJadeBreath			= mod:Warning({type = "dodge", spellId = 396907, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn396907dodge"})--Retail only
 end
-local specWarnGTFO				= mod:NewSpecialWarningGTFO(118540, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO				= mod:Warning({type = "gtfo", spellId = 118540, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn118540gtfo"})
 
 local timerDragonStrikeCD		= mod:NewNextTimer(15.7, 106823, nil, nil, 2, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.HEALER_ICON)--Kicks affect entire group as well (which are part of tank combo)
 local timerJadeDragonStrikeCD	= mod:NewNextTimer(15.7, 106841, nil, nil, 2, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.HEALER_ICON)--Kicks affect entire group as well (which are part of tank combo)
@@ -59,35 +61,35 @@ end
 		timerJadeDragonStrikeCD:Start(2.7)
 	elseif args.spellId == 106823 then--Phase 1 dragonstrike
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDragonStrike:Show()
-			specWarnDragonStrike:Play("defensive")
+			warnDragonStrikeDefensive:Show()
+			warnDragonStrikeDefensive:Play("defensive")
 		else
 			warnDragonStrike:Show()
 		end
 		timerDragonStrikeCD:Start(self:IsMythicPlus() and 15.7 or 12.2)
 	elseif spellId == 106841 then--phase 2 dragonstrike
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnJadeDragonStrike:Show()
-			specWarnJadeDragonStrike:Play("defensive")
+			warnJadeDragonStrikeDefensive:Show()
+			warnJadeDragonStrikeDefensive:Play("defensive")
 		else
 			warnJadeDragonStrike:Show()
 		end
 		timerJadeDragonStrikeCD:Start()
 	elseif spellId == 106856 then
-		specWarnDragonKick:Show()
+		warnDragonKick:Show()
 		if self:IsMelee() then
-			specWarnDragonKick:Play("runout")
+			warnDragonKick:Play("runout")
 		end
-		specWarnDragonKick:ScheduleVoice(1, "watchwave")
+		warnDragonKick:ScheduleVoice(1, "watchwave")
 	elseif spellId == 106864 then
-		specWarnJadeDragonKick:Show()
+		warnJadeDragonKick:Show()
 		if self:IsMelee() then
-			specWarnJadeDragonKick:Play("runout")
+			warnJadeDragonKick:Play("runout")
 		end
-		specWarnJadeDragonKick:ScheduleVoice(1, "watchwave")
+		warnJadeDragonKick:ScheduleVoice(1, "watchwave")
 	elseif spellId == 396907 then
-		specWarnJadeBreath:Show()
-		specWarnJadeBreath:Play("breathsoon")
+		warnJadeBreath:Show()
+		warnJadeBreath:Play("breathsoon")
 	end
 end
 
@@ -100,16 +102,16 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 107110 and destGUID == UnitGUID("player") and self:AntiSpam() then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 118540 and destGUID == UnitGUID("player") and self:AntiSpam() then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

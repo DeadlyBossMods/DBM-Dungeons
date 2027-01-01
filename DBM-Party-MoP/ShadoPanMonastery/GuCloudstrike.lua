@@ -20,15 +20,17 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnInvokeLightning		= mod:NewSpellAnnounce(106984, 2, nil, false)
-local warnStaticField			= mod:NewAnnounce("warnStaticField", 3, 106923, nil, nil, nil, 106923)--Target scanning verified working
-local warnChargingSoul			= mod:NewSpellAnnounce(110945, 3)--Phase 2
-local warnLightningBreath		= mod:NewSpellAnnounce(102573, 3)
-local warnOverchargedSoul		= mod:NewSpellAnnounce(110852, 3)--Phase 3
+--Regular Warnings
+local warnInvokeLightning		= mod:Warning({type = "spell", spellId = 106984, color = 1, optionDefault = false, legacyOption = "announce106984spell"})
+local warnStaticField			= mod:Warning({type = "text", text = "warnStaticField", color = 2, spellId = 106923, icon = 106923})--Target scanning verified working
+local warnChargingSoul			= mod:Warning({type = "spell", spellId = 110945, color = 2, legacyOption = "announce110945spell"})--Phase 2
+local warnLightningBreath		= mod:Warning({type = "spell", spellId = 102573, color = 2, legacyOption = "announce102573spell"})
+local warnOverchargedSoul		= mod:Warning({type = "spell", spellId = 110852, color = 2, legacyOption = "announce110852spell"})--Phase 3
 
-local specWarnStaticField		= mod:NewSpecialWarningMoveAway(106923, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnStaticFieldMoveAway		= mod:Warning({type = "moveaway", spellId = 106923, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn106923moveaway"})
 local yellStaticField			= mod:NewYell(106923)
-local specWarnMagneticShroud	= mod:NewSpecialWarningSpell(107140, nil, nil, nil, 2, 2, nil, nil, "healall")
+local warnMagneticShroud	= mod:Warning({type = "spell", spellId = 107140, color = 2, special = true, voiceVersion = 2, voice = "healall", legacyOption = "SpecWarn107140spell"})
 
 local timerInvokeLightningCD	= mod:NewNextTimer(6, 106984)--Phase 1 ability
 local timerStaticFieldCD		= mod:NewNextTimer(8, 106923, nil, nil, nil, 3)--^^
@@ -54,8 +56,8 @@ function mod:StaticFieldTarget(targetname, uId)
 		staticFieldText = targetFormatText:format(DBM:GetSpellName(106923), targetname)
 		warnStaticField:Show(staticFieldText)
 		if targetname == UnitName("player") then
-			specWarnStaticField:Show()
-			specWarnStaticField:Play("runout")
+			warnStaticFieldMoveAway:Show()
+			warnStaticFieldMoveAway:Play("runout")
 			yellStaticField:Yell()
 		end
 	end
@@ -96,8 +98,8 @@ function mod:SPELL_CAST_START(args)
 		warnLightningBreath:Show()
 		timerLightningBreathCD:Start()
 	elseif args.spellId == 107140 then
-		specWarnMagneticShroud:Show()
-		specWarnMagneticShroud:Play("healall")
+		warnMagneticShroud:Show()
+		warnMagneticShroud:Play("healall")
 		timerMagneticShroudCD:Start()
 	end
 end

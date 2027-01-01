@@ -16,13 +16,15 @@ mod:RegisterEventsInCombat(
 	"UNIT_DIED"
 )
 
-local warnFlashofSteel			= mod:NewSpellAnnounce(115627, 3)
-local warnDashingStrike			= mod:NewSpellAnnounce(115676, 3)
-local warnDeepSleep				= mod:NewSpellAnnounce(9256, 2)
+--Regular Warnings
+local warnFlashofSteel			= mod:Warning({type = "spell", spellId = 115627, color = 2, legacyOption = "announce115627spell"})
+local warnDashingStrike			= mod:Warning({type = "spell", spellId = 115676, color = 2, legacyOption = "announce115676spell"})
+local warnDeepSleep				= mod:Warning({type = "spell", spellId = 9256, color = 1, legacyOption = "announce9256spell"})
 
-local specWarnMassRes			= mod:NewSpecialWarningInterrupt(113134, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHeal				= mod:NewSpecialWarningInterrupt(12039, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnMC				= mod:NewSpecialWarningInterrupt(130857, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnMassRes			= mod:Warning({type = "interrupt", spellId = 113134, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn113134interrupt"})
+local warnHeal				= mod:Warning({type = "interrupt", spellId = 12039, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12039interrupt"})
+local warnMC				= mod:Warning({type = "interrupt", spellId = 130857, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn130857interrupt"})
 
 local timerFlashofSteel			= mod:NewCDTimer(26, 115627, nil, nil, nil, 3)--not confirmed.
 local timerDashingStrike		= mod:NewCDTimer(26, 115676, nil, nil, nil, 3)--not confirmed.
@@ -39,16 +41,16 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 113134 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMassRes:Show(args.sourceName)
-			specWarnMassRes:Play("kickcast")
+			warnMassRes:Show(args.sourceName)
+			warnMassRes:Play("kickcast")
 		end
 		timerMassResCD:Start()
 	elseif args.spellId == 12039 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHeal:Show(args.sourceName)
-		specWarnHeal:Play("kickcast")
+		warnHeal:Show(args.sourceName)
+		warnHeal:Play("kickcast")
 	elseif args.spellId == 130857 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnMC:Show(args.sourceName)
-		specWarnMC:Play("kickcast")
+		warnMC:Show(args.sourceName)
+		warnMC:Play("kickcast")
 	end
 end
 

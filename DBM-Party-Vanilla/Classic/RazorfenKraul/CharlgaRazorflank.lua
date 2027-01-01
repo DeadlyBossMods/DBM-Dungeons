@@ -23,16 +23,18 @@ else
 		"SPELL_AURA_APPLIED 8361"
 	)
 
-	local warningPurity				= mod:NewTargetNoFilterAnnounce(8361, 2)
-	local warningManaSpike			= mod:NewSpellAnnounce(8358, 2)
+	--Regular Warnings
+	local warningPurity				= mod:Warning({type = "target", spellId = 8361, color = 1, noFilter = true, legacyOption = "announce8361target"})
+	local warningManaSpike			= mod:Warning({type = "spell", spellId = 8358, color = 1, legacyOption = "announce8358spell"})
 
-	local specWarnChainBolt			= mod:NewSpecialWarningInterrupt(8292, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Spammy if CheckInterruptFilter is disabled or isn't working
+	--Special Warnings
+	local warnChainBolt			= mod:Warning({type = "interrupt", spellId = 8292, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn8292interrupt"})--Spammy if CheckInterruptFilter is disabled or isn't working
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(8292) and args:IsSrcTypeHostile() then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainBolt:Show(args.sourceName)
-				specWarnChainBolt:Play("kickcast")
+				warnChainBolt:Show(args.sourceName)
+				warnChainBolt:Play("kickcast")
 			end
 		end
 	end

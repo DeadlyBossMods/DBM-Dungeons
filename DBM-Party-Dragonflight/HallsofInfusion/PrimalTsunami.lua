@@ -26,11 +26,13 @@ mod:RegisterEventsInCombat(
 --]]
 --Stage One: Violent Swells
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25529))
-local warnFocusedDeluge							= mod:NewCastAnnounce(387571, 3)--On for everyone, since there will likely be many slow tanks in pugs
-local warnInfusedGlobule						= mod:NewCountAnnounce(387474, 2)
-local warnTempestsFury							= mod:NewCountAnnounce(388424, 3)
+--Regular Warnings
+local warnFocusedDeluge							= mod:Warning({type = "cast", spellId = 387571, color = 2, legacyOption = "announce387571cast"})--On for everyone, since there will likely be many slow tanks in pugs
+local warnInfusedGlobule						= mod:Warning({type = "count", spellId = 387474, color = 1, legacyOption = "announce387474count"})
+local warnTempestsFury							= mod:Warning({type = "count", spellId = 388424, color = 2, legacyOption = "announce388424count"})
 
-local specWarnSquallBuffet						= mod:NewSpecialWarningYou(387504, nil, nil, nil, 1, 2, nil, nil, "carefly")
+--Special Warnings
+local warnSquallBuffet						= mod:Warning({type = "you", spellId = 387504, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn387504you"})
 
 local timerSquallBuffetCD						= mod:NewCDTimer(35, 387504, DBM_COMMON_L.TANKCOMBO, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Squall Buffet/Focused Deluge tank combo
 local timerInfusedGlobuleCD						= mod:NewCDCountTimer(17.5, 387474, nil, nil, nil, 3)
@@ -38,8 +40,8 @@ local timerTempestsFuryCD						= mod:NewCDCountTimer(31, 388424, nil, nil, nil, 
 
 --Stage Two: Infused Waters
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25531))
-local warnSubmerged								= mod:NewSpellAnnounce(387585, 2)
-local warnSubmergedEnded						= mod:NewEndAnnounce(387585, 2)
+local warnSubmerged								= mod:Warning({type = "spell", spellId = 387585, color = 1, legacyOption = "announce387585spell"})
+local warnSubmergedEnded						= mod:Warning({type = "ends", spellId = 387585, color = 1, legacyOption = "announce387585ends"})
 
 --local timerSubmergedCD						= mod:NewCDTimer(29.9, 387585, nil, nil, nil, 6)--Phasing timer (Now Health based 50%)
 
@@ -60,8 +62,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 387504 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSquallBuffet:Show()
-			specWarnSquallBuffet:Play("carefly")
+			warnSquallBuffet:Show()
+			warnSquallBuffet:Play("carefly")
 		end
 	elseif spellId == 387571 then
 		warnFocusedDeluge:Show()

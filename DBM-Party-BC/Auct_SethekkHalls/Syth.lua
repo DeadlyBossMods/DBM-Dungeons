@@ -19,7 +19,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 33537 33538 33539 33540"
 )
 
-local warnSummon   = mod:NewAnnounce("warnSummon", 3)--(-5235)
+local warnSummon   = mod:Warning({type = "text", text = "warnSummon", color = 2})--(-5235)
 
 function mod:SPELL_SUMMON(args)
 	if args:IsSpellID(33537, 33538, 33539, 33540) and self:AntiSpam() then

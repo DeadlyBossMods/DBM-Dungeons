@@ -26,62 +26,62 @@ mod:RegisterEvents(
 --TODO, add https://www.wowhead.com/ptr-2/spell=411952/millennium-aid ?
 --TODO, electro Juiced Gigablast timer still needs data
 --TODO, Healing wave timer
---local warnTemposlice						= mod:NewSpellAnnounce(412012, 3, nil, nil, nil, nil, nil, 3)--High Prio Stun
---local warnElectroJuicedGigablast			= mod:NewCastAnnounce(412200, 3, nil, nil, nil, nil, nil, 3)--High Prio Stun
---local warnInfiniteSchism					= mod:NewCastAnnounce(419327, 3)--, nil, nil, nil, nil, nil, 3
---local warnDeployGoblinSappers				= mod:NewCastAnnounce(407535, 3, nil, nil, nil, nil, nil, 3)
---local warnTripleStrike						= mod:NewCastAnnounce(413487, 3, nil, nil, "Tank")
---local warnRendingCleave						= mod:NewCastAnnounce(412505, 3, nil, nil, "Tank")--High Prio
---local warnTitanicBulwark					= mod:NewCastAnnounce(413024, 3, nil, nil, "Tank")
---local warnStatickyPunch						= mod:NewCastAnnounce(412262, 3, nil, nil, "Tank")
---local warnBloom								= mod:NewCastAnnounce(413544, 3)
---local warnCorrodingVolley					= mod:NewCastAnnounce(413607, 4)--High Prio Off Interrupt
---local warnEnervateKick						= mod:NewCastAnnounce(415437, 4)--High Prio Off Interrupt
---local warnInfiniteBoltVolley				= mod:NewCastAnnounce(415770, 4)--High Prio Off Interrupt
---local warnDisplacedChronosequence			= mod:NewCastAnnounce(417481, 4)--High Prio Off Interrupt
---local warnInfiniteBurn						= mod:NewCastAnnounce(418200, 4)--High Prio Off Interrupt
---local warnFishBoltVolley					= mod:NewCastAnnounce(411300, 4)--High Prio Off Interrupt
---local warnDizzyingSands						= mod:NewCastAnnounce(412378, 4)--High Prio Off Interrupt
---local warnRocketBoltVolley					= mod:NewCastAnnounce(412233, 4)--High Prio Off Interrupt
---local warnHealingWave						= mod:NewCastAnnounce(407891, 4)--High Prio Off Interrupt
---local warnEnervate							= mod:NewTargetAnnounce(415437, 3)
+--local warnTemposlice						= mod:Warning({type = "spell", spellId = 412012, color = 2, voiceVersion = 3, legacyOption = "announce412012spell"})--High Prio Stun
+--local warnElectroJuicedGigablast			= mod:Warning({type = "cast", spellId = 412200, color = 2, voiceVersion = 3, legacyOption = "announce412200cast"})--High Prio Stun
+--local warnInfiniteSchism					= mod:Warning({type = "cast", spellId = 419327, color = 2, legacyOption = "announce419327cast"})--, nil, nil, nil, nil, nil, 3
+--local warnDeployGoblinSappers				= mod:Warning({type = "cast", spellId = 407535, color = 2, voiceVersion = 3, legacyOption = "announce407535cast"})
+--local warnTripleStrike						= mod:Warning({type = "cast", spellId = 413487, color = 2, optionDefault = "Tank", legacyOption = "announce413487cast"})
+--local warnRendingCleave						= mod:Warning({type = "cast", spellId = 412505, color = 2, optionDefault = "Tank", legacyOption = "announce412505cast"})--High Prio
+--local warnTitanicBulwark					= mod:Warning({type = "cast", spellId = 413024, color = 2, optionDefault = "Tank", legacyOption = "announce413024cast"})
+--local warnStatickyPunch						= mod:Warning({type = "cast", spellId = 412262, color = 2, optionDefault = "Tank", legacyOption = "announce412262cast"})
+--local warnBloom								= mod:Warning({type = "cast", spellId = 413544, color = 2, legacyOption = "announce413544cast"})
+--local warnCorrodingVolley					= mod:Warning({type = "cast", spellId = 413607, color = 3, legacyOption = "announce413607cast"})--High Prio Off Interrupt
+--local warnEnervateKick						= mod:Warning({type = "cast", spellId = 415437, color = 3, legacyOption = "announce415437cast"})--High Prio Off Interrupt
+--local warnInfiniteBoltVolley				= mod:Warning({type = "cast", spellId = 415770, color = 3, legacyOption = "announce415770cast"})--High Prio Off Interrupt
+--local warnDisplacedChronosequence			= mod:Warning({type = "cast", spellId = 417481, color = 3, legacyOption = "announce417481cast"})--High Prio Off Interrupt
+--local warnInfiniteBurn						= mod:Warning({type = "cast", spellId = 418200, color = 3, legacyOption = "announce418200cast"})--High Prio Off Interrupt
+--local warnFishBoltVolley					= mod:Warning({type = "cast", spellId = 411300, color = 3, legacyOption = "announce411300cast"})--High Prio Off Interrupt
+--local warnDizzyingSands						= mod:Warning({type = "cast", spellId = 412378, color = 3, legacyOption = "announce412378cast"})--High Prio Off Interrupt
+--local warnRocketBoltVolley					= mod:Warning({type = "cast", spellId = 412233, color = 3, legacyOption = "announce412233cast"})--High Prio Off Interrupt
+--local warnHealingWave						= mod:Warning({type = "cast", spellId = 407891, color = 3, legacyOption = "announce407891cast"})--High Prio Off Interrupt
+--local warnEnervate							= mod:Warning({type = "target", spellId = 415437, color = 2, legacyOption = "announce415437target"})
 --
---local specWarnInfiniteFury					= mod:NewSpecialWarningSpell(413622, nil, nil, nil, 2, 2)
---local specWarnAncientRadiance				= mod:NewSpecialWarningSpell(413023, nil, nil, nil, 2, 2)
---local specWarnTemporalStrike				= mod:NewSpecialWarningDodge(412136, nil, nil, nil, 2, 2)
---local specWarnTimerip						= mod:NewSpecialWarningDodge(412063, nil, nil, nil, 2, 2)
---local specWarnUntwist						= mod:NewSpecialWarningDodge(413529, nil, nil, nil, 2, 2)
---local specWarnTimelessCurse					= mod:NewSpecialWarningDodge(413621, nil, nil, nil, 2, 2)
---local specWarnBlightSpew					= mod:NewSpecialWarningDodge(412806, nil, nil, nil, 2, 2)
---local specWarnOrbofContemplation			= mod:NewSpecialWarningDodge(412129, nil, nil, nil, 2, 2)--High Prio
+--local warnInfiniteFury					= mod:Warning({type = "spell", spellId = 413622, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn413622spell"})
+--local warnAncientRadiance				= mod:Warning({type = "spell", spellId = 413023, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn413023spell"})
+--local warnTemporalStrike				= mod:Warning({type = "dodge", spellId = 412136, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412136dodge"})
+--local warnTimerip						= mod:Warning({type = "dodge", spellId = 412063, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412063dodge"})
+--local warnUntwist						= mod:Warning({type = "dodge", spellId = 413529, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn413529dodge"})
+--local warnTimelessCurse					= mod:Warning({type = "dodge", spellId = 413621, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn413621dodge"})
+--local warnBlightSpew					= mod:Warning({type = "dodge", spellId = 412806, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412806dodge"})
+--local warnOrbofContemplation			= mod:Warning({type = "dodge", spellId = 412129, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412129dodge"})--High Prio
 --local yellOrbofContemplation				= mod:NewShortYell(412129)--targets off a player, but everyone needs to dodge the orb
-----local specWarnElectroJuicedGigablast		= mod:NewSpecialWarningDodge(412200, nil, nil, nil, 2, 2)
---local specWarnVolatileMortar				= mod:NewSpecialWarningDodge(407205, nil, nil, nil, 2, 2)
---local specWarnBronzeExhalation				= mod:NewSpecialWarningDodge(419351, nil, nil, nil, 2, 2)--High Prio
---local specWarnShroudingSandstorm			= mod:NewSpecialWarningDodge(412215, nil, nil, nil, 2, 2)--High Prio
---local specWarnBombingRun					= mod:NewSpecialWarningDodge(412156, nil, nil, nil, 2, 2)
---local specWarnEnervateYou					= mod:NewSpecialWarningMoveAway(415437, nil, nil, nil, 1, 2)
+----local warnElectroJuicedGigablastDodge		= mod:Warning({type = "dodge", spellId = 412200, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412200dodge"})
+--local warnVolatileMortar				= mod:Warning({type = "dodge", spellId = 407205, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn407205dodge"})
+--local warnBronzeExhalation				= mod:Warning({type = "dodge", spellId = 419351, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn419351dodge"})--High Prio
+--local warnShroudingSandstorm			= mod:Warning({type = "dodge", spellId = 412215, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412215dodge"})--High Prio
+--local warnBombingRun					= mod:Warning({type = "dodge", spellId = 412156, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn412156dodge"})
+--local warnEnervateYou					= mod:Warning({type = "moveaway", spellId = 415437, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn415437moveaway"})
 --local yellEnervate							= mod:NewShortYell(415437)
 ----local yellAstralBombFades					= mod:NewShortFadesYell(387843)
---local specWarnChronoburst					= mod:NewSpecialWarningDispel(415769, "RemoveMagic", nil, nil, 1, 2)
+--local warnChronoburst					= mod:Warning({type = "dispel", spellId = 415769, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn415769dispel"})
 --local yellChronoburst						= mod:NewShortYell(415769)
---local specWarnEnervateDispel				= mod:NewSpecialWarningDispel(415437, "RemoveMagic", nil, nil, 1, 2)
---local specWarnBloom							= mod:NewSpecialWarningDispel(413544, "RemoveMagic", nil, nil, 1, 2)
---local specWarnInfiniteBoltVolley			= mod:NewSpecialWarningInterrupt(415770, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnChronomelt					= mod:NewSpecialWarningInterrupt(411994, "HasInterrupt", nil, nil, 1, 2)
---local specWarnInfiniteBolt					= mod:NewSpecialWarningInterrupt(415435, "HasInterrupt", nil, nil, 1, 2)
---local specWarnEnervate						= mod:NewSpecialWarningInterrupt(415437, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnStonebolt						= mod:NewSpecialWarningInterrupt(411958, "HasInterrupt", nil, nil, 1, 2)
---local specWarnCorrodingVolley				= mod:NewSpecialWarningInterrupt(413607, "HasInterrupt", nil, nil, 1, 2)
---local specWarnEpochBolt						= mod:NewSpecialWarningInterrupt(400165, false, nil, 2, 1, 2)--Lower prio over Corroding Volley
---local specWarnBindingGrasp					= mod:NewSpecialWarningInterrupt(412922, "HasInterrupt", nil, nil, 1, 2)
---local specWarnDisplacedChronosequence		= mod:NewSpecialWarningInterrupt(417481, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnDizzyingSands					= mod:NewSpecialWarningInterrupt(412378, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnRocketBoltVolley				= mod:NewSpecialWarningInterrupt(412233, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnInfiniteBurn					= mod:NewSpecialWarningInterrupt(418200, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnFishBoltVolley				= mod:NewSpecialWarningInterrupt(411300, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnHealingWave					= mod:NewSpecialWarningInterrupt(407891, "HasInterrupt", nil, nil, 1, 2)--High Prio
---local specWarnTimebeam						= mod:NewSpecialWarningInterrupt(413427, "HasInterrupt", nil, nil, 1, 2)
+--local warnEnervateDispel				= mod:Warning({type = "dispel", spellId = 415437, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn415437dispel"})
+--local warnBloomDispel							= mod:Warning({type = "dispel", spellId = 413544, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn413544dispel"})
+--local warnInfiniteBoltVolleyInterrupt			= mod:Warning({type = "interrupt", spellId = 415770, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn415770interrupt"})--High Prio
+--local warnChronomelt					= mod:Warning({type = "interrupt", spellId = 411994, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn411994interrupt"})
+--local warnInfiniteBolt					= mod:Warning({type = "interrupt", spellId = 415435, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn415435interrupt"})
+--local warnEnervateInterrupt						= mod:Warning({type = "interrupt", spellId = 415437, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn415437interrupt"})--High Prio
+--local warnStonebolt						= mod:Warning({type = "interrupt", spellId = 411958, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn411958interrupt"})
+--local warnCorrodingVolleyInterrupt				= mod:Warning({type = "interrupt", spellId = 413607, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn413607interrupt"})
+--local warnEpochBolt						= mod:Warning({type = "interrupt", spellId = 400165, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn400165interrupt2"})--Lower prio over Corroding Volley
+--local warnBindingGrasp					= mod:Warning({type = "interrupt", spellId = 412922, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn412922interrupt"})
+--local warnDisplacedChronosequenceInterrupt		= mod:Warning({type = "interrupt", spellId = 417481, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn417481interrupt"})--High Prio
+--local warnDizzyingSandsInterrupt					= mod:Warning({type = "interrupt", spellId = 412378, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn412378interrupt"})--High Prio
+--local warnRocketBoltVolleyInterrupt				= mod:Warning({type = "interrupt", spellId = 412233, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn412233interrupt"})--High Prio
+--local warnInfiniteBurnInterrupt					= mod:Warning({type = "interrupt", spellId = 418200, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn418200interrupt"})--High Prio
+--local warnFishBoltVolleyInterrupt				= mod:Warning({type = "interrupt", spellId = 411300, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn411300interrupt"})--High Prio
+--local warnHealingWaveInterrupt					= mod:Warning({type = "interrupt", spellId = 407891, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn407891interrupt"})--High Prio
+--local warnTimebeam						= mod:Warning({type = "interrupt", spellId = 413427, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn413427interrupt"})
 --
 ----First half
 --local timerChronomeltCD						= mod:NewCDNPTimer(18.2, 411994, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -135,14 +135,14 @@ local function additionalIds(self, args)
 	elseif spellId == 413427 then
 		timerTimeBeamCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTimebeam:Show(args.sourceName)
-			specWarnTimebeam:Play("kickcast")
+			warnTimebeam:Show(args.sourceName)
+			warnTimebeam:Play("kickcast")
 		end
 	elseif spellId == 407205 then
 		timerVolatileMortarCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnVolatileMortar:Show()
-			specWarnVolatileMortar:Play("watchstep")
+			warnVolatileMortar:Show()
+			warnVolatileMortar:Play("watchstep")
 		end
 	elseif spellId == 407535 then
 		timerDeployGoblinSappersCD:Start(nil, args.sourceGUID)
@@ -158,8 +158,8 @@ local function additionalIds(self, args)
 			timerBronzeExhalationCD:Start(nil, args.sourceGUID)--20.6
 		end
 		if self:AntiSpam(3, 2) then
-			specWarnBronzeExhalation:Show()
-			specWarnBronzeExhalation:Play("breathsoon")
+			warnBronzeExhalation:Show()
+			warnBronzeExhalation:Play("breathsoon")
 		end
 	elseif spellId == 413544 then
 		timerBloomCD:Start(nil, args.sourceGUID)
@@ -178,33 +178,33 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 415770 then
 		timerInfiniteBoltVolleyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn415770interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnInfiniteBoltVolley:Show(args.sourceName)
-			specWarnInfiniteBoltVolley:Play("kickcast")
+		if (warnInfiniteBoltVolleyInterrupt.option and self.Options[warnInfiniteBoltVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnInfiniteBoltVolleyInterrupt:Show(args.sourceName)
+			warnInfiniteBoltVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnInfiniteBoltVolley:Show()
 		end
 	elseif spellId == 418200 then
 		timerInfiniteBurnCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn418200interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnInfiniteBurn:Show(args.sourceName)
-			specWarnInfiniteBurn:Play("kickcast")
+		if (warnInfiniteBurnInterrupt.option and self.Options[warnInfiniteBurnInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnInfiniteBurnInterrupt:Show(args.sourceName)
+			warnInfiniteBurnInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnInfiniteBurn:Show()
 		end
 	elseif spellId == 407891 then
 
-		if self.Options.SpecWarn407891interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHealingWave:Show(args.sourceName)
-			specWarnHealingWave:Play("kickcast")
+		if (warnHealingWaveInterrupt.option and self.Options[warnHealingWaveInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHealingWaveInterrupt:Show(args.sourceName)
+			warnHealingWaveInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHealingWave:Show()
 		end
 	elseif spellId == 411300 then
 		timerFishBoltVolleyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn411300interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFishBoltVolley:Show(args.sourceName)
-			specWarnFishBoltVolley:Play("kickcast")
+		if (warnFishBoltVolleyInterrupt.option and self.Options[warnFishBoltVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnFishBoltVolleyInterrupt:Show(args.sourceName)
+			warnFishBoltVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnFishBoltVolley:Show()
 		end
@@ -215,58 +215,58 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 415435 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnInfiniteBolt:Show(args.sourceName)
-			specWarnInfiniteBolt:Play("kickcast")
+			warnInfiniteBolt:Show(args.sourceName)
+			warnInfiniteBolt:Play("kickcast")
 		end
 	elseif spellId == 415437 then
 		timerEnervateCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn415437interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnEnervate:Show(args.sourceName)
-			specWarnEnervate:Play("kickcast")
+		if (warnEnervateInterrupt.option and self.Options[warnEnervateInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnEnervateInterrupt:Show(args.sourceName)
+			warnEnervateInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnEnervateKick:Show()
 		end
 	elseif spellId == 413529 then
 		timerUntwistCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnUntwist:Show()
-			specWarnUntwist:Play("shockwave")
+			warnUntwist:Show()
+			warnUntwist:Play("shockwave")
 		end
 	elseif spellId == 412215 then
 		timerShroudingSandstormCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnShroudingSandstorm:Show()
-			specWarnShroudingSandstorm:Play("chargemove")
+			warnShroudingSandstorm:Show()
+			warnShroudingSandstorm:Play("chargemove")
 		end
 	elseif spellId == 413621 then
 		timerTimelessCurseCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnTimelessCurse:Show()
-			specWarnTimelessCurse:Play("watchstep")
+			warnTimelessCurse:Show()
+			warnTimelessCurse:Play("watchstep")
 		end
 	elseif spellId == 412156 then
 		timerBombingRunCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBombingRun:Show()
-			specWarnBombingRun:Play("watchstep")
+			warnBombingRun:Show()
+			warnBombingRun:Play("watchstep")
 		end
 	elseif spellId == 413622 then
 		timerInfiniteFuryCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnInfiniteFury:Show()
-			specWarnInfiniteFury:Play("aesoon")
+			warnInfiniteFury:Show()
+			warnInfiniteFury:Play("aesoon")
 		end
 	elseif spellId == 412806 then
 		timerBlightSpewCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBlightSpew:Show()
-			specWarnBlightSpew:Play("watchstep")
+			warnBlightSpew:Show()
+			warnBlightSpew:Play("watchstep")
 		end
 	elseif spellId == 411958 then
 		timerStoneboltCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnStonebolt:Show(args.sourceName)
-			specWarnStonebolt:Play("kickcast")
+			warnStonebolt:Show(args.sourceName)
+			warnStonebolt:Play("kickcast")
 		end
 	elseif spellId == 412505 then
 		timerRendingCleaveCD:Start(nil, args.sourceGUID)
@@ -275,22 +275,22 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 400165 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnEpochBolt:Show(args.sourceName)
-			specWarnEpochBolt:Play("kickcast")
+			warnEpochBolt:Show(args.sourceName)
+			warnEpochBolt:Play("kickcast")
 		end
 	elseif spellId == 413607 then
 		timerCorrodingVolleyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn413607interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCorrodingVolley:Show(args.sourceName)
-			specWarnCorrodingVolley:Play("kickcast")
+		if (warnCorrodingVolleyInterrupt.option and self.Options[warnCorrodingVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCorrodingVolleyInterrupt:Show(args.sourceName)
+			warnCorrodingVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnCorrodingVolley:Show()
 		end
 	elseif spellId == 412136 then
 		timerTemporalStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnTemporalStrike:Show()
-			specWarnTemporalStrike:Play("watchstep")
+			warnTemporalStrike:Show()
+			warnTemporalStrike:Play("watchstep")
 		end
 	elseif spellId == 413024 then
 		timerTitanticBulwarkCD:Start(nil, args.sourceGUID)
@@ -300,20 +300,20 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 413023 then
 		timerAncientRadianceCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnAncientRadiance:Show()
-			specWarnAncientRadiance:Play("aesoon")
+			warnAncientRadiance:Show()
+			warnAncientRadiance:Play("aesoon")
 		end
 	elseif spellId == 412922 then
 		timerBindingGraspCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBindingGrasp:Show(args.sourceName)
-			specWarnBindingGrasp:Play("kickcast")
+			warnBindingGrasp:Show(args.sourceName)
+			warnBindingGrasp:Play("kickcast")
 		end
 	elseif spellId == 417481 then
 		timerDisplacedChronosequenceCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn417481interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDisplacedChronosequence:Show(args.sourceName)
-			specWarnDisplacedChronosequence:Play("kickcast")
+		if (warnDisplacedChronosequenceInterrupt.option and self.Options[warnDisplacedChronosequenceInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDisplacedChronosequenceInterrupt:Show(args.sourceName)
+			warnDisplacedChronosequenceInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDisplacedChronosequence:Show()
 		end
@@ -325,9 +325,9 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 412378 then
 		timerDizzyingSandsCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn412378interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDizzyingSands:Show(args.sourceName)
-			specWarnDizzyingSands:Play("kickcast")
+		if (warnDizzyingSandsInterrupt.option and self.Options[warnDizzyingSandsInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDizzyingSandsInterrupt:Show(args.sourceName)
+			warnDizzyingSandsInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDizzyingSands:Show()
 		end
@@ -338,9 +338,9 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 412233 then
 		timerRocketBoltVolleyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn412233interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRocketBoltVolley:Show(args.sourceName)
-			specWarnRocketBoltVolley:Play("kickcast")
+		if (warnRocketBoltVolleyInterrupt.option and self.Options[warnRocketBoltVolleyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRocketBoltVolleyInterrupt:Show(args.sourceName)
+			warnRocketBoltVolleyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnRocketBoltVolley:Show()
 		end
@@ -354,8 +354,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 411994 then
 		timerChronomeltCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnChronomelt:Show(args.sourceName)
-			specWarnChronomelt:Play("kickcast")
+			warnChronomelt:Show(args.sourceName)
+			warnChronomelt:Play("kickcast")
 		end
 	elseif spellId == 412012 then
 --		timerHailofStoneCD:Start(nil, args.sourceGUID)
@@ -366,8 +366,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 418435 then
 		timerOrbofContemplationCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnOrbofContemplation:Show()
-			specWarnOrbofContemplation:Play("watchorb")
+			warnOrbofContemplation:Show()
+			warnOrbofContemplation:Play("watchorb")
 		end
 		if args:IsPlayer() then
 			yellOrbofContemplation:Yell()
@@ -379,32 +379,32 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 412063 and self:AntiSpam(3, 2) then
-		specWarnTimerip:Show()
-		specWarnTimerip:Play("watchstep")
+		warnTimerip:Show()
+		warnTimerip:Play("watchstep")
 	elseif spellId == 415554 and args:IsDestTypePlayer() then
 		if args:IsPlayer() then
 			yellChronoburst:Yell()
 		end
 		--Multi target, unknown target cap, but one dispel warning is still enough to get message across
 		if self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnChronoburst:Show(args.destName)
-			specWarnChronoburst:Play("helpdispel")
+			warnChronoburst:Show(args.destName)
+			warnChronoburst:Play("helpdispel")
 		end
 	elseif spellId == 415437 then
 --		warnViciousAmbush:Show(args.destName)
-		if self.Options.SpecWarn415437dispel and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnEnervateDispel:Show(args.destName)
-			specWarnEnervateDispel:Play("helpdispel")
+		if (warnEnervateDispel.option and self.Options[warnEnervateDispel.option]) and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
+			warnEnervateDispel:Show(args.destName)
+			warnEnervateDispel:Play("helpdispel")
 		elseif args:IsPlayer() then
-			specWarnEnervateYou:Show()
-			specWarnEnervateYou:Play("targetyou")
+			warnEnervateYou:Show()
+			warnEnervateYou:Play("targetyou")
 			yellEnervate:Yell()
 		else
 			warnEnervate:Show(args.destName)
 		end
 	elseif spellId == 413547 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-		specWarnBloom:Show(args.destName)
-		specWarnBloom:Play("helpdispel")
+		warnBloomDispel:Show(args.destName)
+		warnBloomDispel:Play("helpdispel")
 	end
 end
 

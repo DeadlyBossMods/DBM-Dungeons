@@ -15,9 +15,9 @@ mod:RegisterEvents(
 mod.noStatistics = true
 
 -- Portals
-local warnWavePortalSoon	= mod:NewAnnounce("WarnWavePortalSoon", 2, 57687)
-local warnWavePortal		= mod:NewAnnounce("WarnWavePortal", 3, 57687)
-local warnBossPortal		= mod:NewAnnounce("WarnBossPortal", 4, 33341)
+local warnWavePortalSoon	= mod:Warning({type = "text", text = "WarnWavePortalSoon", color = 1, icon = 57687})
+local warnWavePortal		= mod:Warning({type = "text", text = "WarnWavePortal", color = 2, icon = 57687})
+local warnBossPortal		= mod:Warning({type = "text", text = "WarnBossPortal", color = 3, icon = 33341})
 
 local timerNextPortal		= mod:NewTimer(120, "TimerNextPortal", 57687, nil, nil, 6)
 

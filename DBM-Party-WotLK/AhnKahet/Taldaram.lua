@@ -18,8 +18,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 55959 59513"
 )
 
-local warningEmbrace	= mod:NewTargetNoFilterAnnounce(55959, 2)
-local warningFlame		= mod:NewSpellAnnounce(55931, 3)
+local warningEmbrace	= mod:Warning({type = "target", spellId = 55959, color = 1, noFilter = true, legacyOption = "announce55959target"})
+local warningFlame		= mod:Warning({type = "spell", spellId = 55931, color = 2, legacyOption = "announce55931spell"})
 
 local timerEmbrace		= mod:NewTargetTimer(20, 55959, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerFlameCD		= mod:NewCDTimer(15, 55931, nil, nil, nil, 3)

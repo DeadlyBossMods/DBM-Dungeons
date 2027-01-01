@@ -52,16 +52,16 @@ mod:RegisterEventsInCombat(
  or ability.id = 323538 and type = "begincast"
 --]]
 --[[
-local warnFixate					= mod:NewTargetNoFilterAnnounce(323650, 4)
---local warnUnstableAnima			= mod:NewTargetNoFilterAnnounce(1236512, 3, nil, "RemoveMagic")
+local warnFixate					= mod:Warning({type = "target", spellId = 323650, color = 3, noFilter = true, legacyOption = "announce323650target"})
+--local warnUnstableAnima			= mod:Warning({type = "target", spellId = 1236512, color = 2, optionDefault = "RemoveMagic", noFilter = true})
 
-local specWarnFixate				= mod:NewSpecialWarningYou(323650, nil, nil, nil, 3, 2, nil, nil, "targetyou")
+local warnFixateYou				= mod:Warning({type = "you", spellId = 323650, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn323650you"})
 local yellFixate					= mod:NewShortYell(323650, nil, false)
-local specWarnUnstableAnima			= mod:NewSpecialWarningMoveAway(1236512, nil, nil, nil, 2, 2, nil, nil, "scatter")
+local warnUnstableAnimaMoveAway			= mod:Warning({type = "moveaway", spellId = 1236512, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1236512moveaway"})
 local yellUnstableAnima				= mod:NewShortYell(1236512)
-local specWarnAnimaBolt				= mod:NewSpecialWarningInterrupt(323538, false, nil, nil, 1, 2, nil, nil, "kickcast")
---local specWarnVolleyofPower		= mod:NewSpecialWarningInterrupt(323552, "HasInterrupt", nil, nil, 1, 2)--Disabled in 11.2
-local specWarnAnimaFountain			= mod:NewSpecialWarningDodgeCount(329340, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnAnimaBolt				= mod:Warning({type = "interrupt", spellId = 323538, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn323538interrupt"})
+--local warnVolleyofPower		= mod:Warning({type = "interrupt", spellId = 323552, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn323552interrupt"})--Disabled in 11.2
+local warnAnimaFountain			= mod:Warning({type = "dodgecount", spellId = 329340, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn329340dodgecount"})
 
 --local timerVolleyofPowerCD		= mod:NewCDTimer(10.9, 323552, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--12-20
 local timerSpectralProcessionCD		= mod:NewCDCountTimer(20.4, 323597, nil, nil, nil, 1)
@@ -97,19 +97,19 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 329340 then
 		self.vb.animaFountainCount = self.vb.animaFountainCount + 1
-		specWarnAnimaFountain:Show(self.vb.animaFountainCount)
-		specWarnAnimaFountain:Play("watchstep")
+		warnAnimaFountain:Show(self.vb.animaFountainCount)
+		warnAnimaFountain:Play("watchstep")
 		timerAnimaFountainCD:Start(nil, self.vb.animaFountainCount+1)
 	elseif spellId == 323538 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnAnimaBolt:Show(args.sourceName)
-			specWarnAnimaBolt:Play("kickcast")
+			warnAnimaBolt:Show(args.sourceName)
+			warnAnimaBolt:Play("kickcast")
 		end
 --	elseif spellId == 323552 then
 --		timerVolleyofPowerCD:Start()
 --		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
---			specWarnVolleyofPower:Show(args.sourceName)
---			specWarnVolleyofPower:Play("kickcast")
+--			warnVolleyofPower:Show(args.sourceName)
+--			warnVolleyofPower:Play("kickcast")
 --		end
 	end
 end
@@ -136,8 +136,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnFixate:CombinedShow(1, args.destName)
 		if args:IsPlayer() then
 			if self:AntiSpam(3, 2) then
-				specWarnFixate:Show()
-				specWarnFixate:Play("targetyou")
+				warnFixateYou:Show()
+				warnFixateYou:Play("targetyou")
 				yellFixate:Yell()
 			end
 			if self.Options.NPAuraOnFixate then
@@ -147,8 +147,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 1236513 then
 		--warnUnstableAnima:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnUnstableAnima:Show()
-			specWarnUnstableAnima:Play("scatter")
+			warnUnstableAnimaMoveAway:Show()
+			warnUnstableAnimaMoveAway:Play("scatter")
 			yellUnstableAnima:Yell()
 		end
 	end

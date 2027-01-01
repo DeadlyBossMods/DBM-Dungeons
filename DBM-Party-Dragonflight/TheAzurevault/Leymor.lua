@@ -27,16 +27,18 @@ mod:RegisterEventsInCombat(
  or ability.id =  374720 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnLeylineSprouts						= mod:NewCountAnnounce(374364, 3)
-local warnExplosiveEruption						= mod:NewTargetNoFilterAnnounce(374567, 4)
+--Regular Warnings
+local warnLeylineSprouts						= mod:Warning({type = "count", spellId = 374364, color = 2, legacyOption = "announce374364count"})
+local warnExplosiveEruption						= mod:Warning({type = "target", spellId = 374567, color = 3, noFilter = true, legacyOption = "announce374567target"})
 
-local specWarnExplosiveEruption					= mod:NewSpecialWarningYouPos(374567, nil, nil, nil, 1, 2, nil, nil, "mm1")
+--Special Warnings
+local warnExplosiveEruptionYouPos					= mod:Warning({type = "youpos", spellId = 374567, color = 1, special = true, voiceVersion = 2, voice = "mm1", legacyOption = "SpecWarn374567youpos"})
 local yellExplosiveEruption						= mod:NewShortPosYell(374567)
 local yellExplosiveEruptionFades				= mod:NewIconFadesYell(374567)
-local specWarnConsumingStomp					= mod:NewSpecialWarningCount(374720, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnEruptingFissure					= mod:NewSpecialWarningDodgeCount(386660, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+local warnConsumingStomp					= mod:Warning({type = "count", spellId = 374720, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn374720count"})
+local warnEruptingFissure					= mod:Warning({type = "dodgecount", spellId = 386660, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn386660dodgecount"})
 local yellEruptingFissure						= mod:NewYell(386660)
-local specWarnInfusedStrike						= mod:NewSpecialWarningDefensive(374789, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnInfusedStrike						= mod:Warning({type = "defensive", spellId = 374789, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn374789defensive"})
 
 local timerLeylineSproutsCD						= mod:NewCDCountTimer(47.4, 374364, nil, nil, nil, 3)
 local timerExplosiveEruptionCD					= mod:NewCDCountTimer(47.4, 374567, nil, nil, nil, 3)
@@ -87,14 +89,14 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 386660 then
 		self.vb.fissureCount = self.vb.fissureCount + 1
 		self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "EruptionTarget", 0.1, 8, true)
-		specWarnEruptingFissure:Show(self.vb.fissureCount)
-		specWarnEruptingFissure:Play("shockwave")
+		warnEruptingFissure:Show(self.vb.fissureCount)
+		warnEruptingFissure:Play("shockwave")
 		timerEruptingFissureCD:Start(nil, self.vb.fissureCount+1)
 	elseif spellId == 374789 then
 		self.vb.strikeCount = self.vb.strikeCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnInfusedStrike:Show()
-			specWarnInfusedStrike:Play("defensive")
+			warnInfusedStrike:Show()
+			warnInfusedStrike:Play("defensive")
 		end
 		timerInfusedStrikeCD:Start(nil, self.vb.strikeCount+1)
 	end
@@ -104,8 +106,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 374720 then
 		self.vb.stompCount  = self.vb.stompCount  + 1
-		specWarnConsumingStomp:Show(self.vb.stompCount )
-		specWarnConsumingStomp:Play("aesoon")
+		warnConsumingStomp:Show(self.vb.stompCount )
+		warnConsumingStomp:Play("aesoon")
 		timerConsumingStompCD:Start(nil, self.vb.stompCount+1)
 	end
 end
@@ -118,8 +120,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, icon)
 		end
 		if args:IsPlayer() then
-			specWarnExplosiveEruption:Show(self:IconNumToTexture(icon))
-			specWarnExplosiveEruption:Play("mm"..icon)
+			warnExplosiveEruptionYouPos:Show(self:IconNumToTexture(icon))
+			warnExplosiveEruptionYouPos:Play("mm"..icon)
 			yellExplosiveEruption:Yell(icon, icon)
 			yellExplosiveEruptionFades:Countdown(spellId, nil, icon)
 		else

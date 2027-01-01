@@ -20,13 +20,15 @@ mod:RegisterEventsInCombat(
 --	"UNIT_DIED"
 )
 
-local warnRecklessInspiration	= mod:NewStackAnnounce(118988, 3)
-local warnIronProtector			= mod:NewTargetNoFilterAnnounce(118958, 2)
+--Regular Warnings
+local warnRecklessInspiration	= mod:Warning({type = "stack", spellId = 118988, color = 2, legacyOption = "announce118988stack"})
+local warnIronProtector			= mod:Warning({type = "target", spellId = 118958, color = 1, noFilter = true, legacyOption = "announce118958target"})
 
-local specWarnShank				= mod:NewSpecialWarningInterrupt(118963, false, nil, nil, 1, 2, nil, nil, "kickcast")--specWarns can be spam. Default value is off. Use this manually.
-local specWarnCleansingFlame	= mod:NewSpecialWarningInterrupt(118940, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHexInterrupt		= mod:NewSpecialWarningInterrupt(118903, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHexDispel			= mod:NewSpecialWarningDispel(118903, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnShank				= mod:Warning({type = "interrupt", spellId = 118963, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn118963interrupt"})--specWarns can be spam. Default value is off. Use this manually.
+local warnCleansingFlame	= mod:Warning({type = "interrupt", spellId = 118940, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn118940interrupt"})
+local warnHexInterrupt		= mod:Warning({type = "interrupt", spellId = 118903, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn118903interrupt"})
+local warnHexDispel			= mod:Warning({type = "dispel", spellId = 118903, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn118903dispel"})
 
 local timerInspiriation			= mod:NewTargetTimer(20, 118988, nil, nil, nil, 5)
 local timerIronProtector		= mod:NewTargetTimer(15, 118958, nil, nil, nil, 5)
@@ -37,14 +39,14 @@ local timerHex					= mod:NewTargetTimer(20, 118903, nil, "Healer", nil, 5, nil, 
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 118903 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHexInterrupt:Show(args.sourceName)
-		specWarnHexInterrupt:Play("kickcast")
+		warnHexInterrupt:Show(args.sourceName)
+		warnHexInterrupt:Play("kickcast")
 	elseif args.spellId == 118963 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnShank:Show(args.sourceName)
-		specWarnShank:Play("kickcast")
+		warnShank:Show(args.sourceName)
+		warnShank:Play("kickcast")
 	elseif args.spellId == 118940 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnCleansingFlame:Show(args.sourceName)
-		specWarnCleansingFlame:Play("kickcast")
+		warnCleansingFlame:Show(args.sourceName)
+		warnCleansingFlame:Play("kickcast")
 	end
 end
 
@@ -57,8 +59,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerIronProtector:Start(args.destName)
 	elseif args.spellId == 118903 then
 		if self:CheckDispelFilter("magic") then
-			specWarnHexDispel:Show(args.destName)
-			specWarnHexDispel:Play("helpdispel")
+			warnHexDispel:Show(args.destName)
+			warnHexDispel:Play("helpdispel")
 		end
 		timerHex:Start(args.destName)
 	end

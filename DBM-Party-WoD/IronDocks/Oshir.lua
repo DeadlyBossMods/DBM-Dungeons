@@ -12,11 +12,11 @@ mod:SetEncounterID(1750)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnBreakout		= mod:NewSpecialWarningCount(1322377, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnRupturingPounce	= mod:NewSpecialWarningCount(1327315, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnFeralSwings		= mod:NewSpecialWarningCount(161530, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnDeafeningRoar	= mod:NewSpecialWarningCount(1322330, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnEruptingStomp	= mod:NewSpecialWarningCount(1327307, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnBreakout		= mod:Warning({type = "count", spellId = 1322377, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnRupturingPounce	= mod:Warning({type = "count", spellId = 1327315, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnFeralSwings		= mod:Warning({type = "count", spellId = 161530, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnDeafeningRoar	= mod:Warning({type = "count", spellId = 1322330, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnEruptingStomp	= mod:Warning({type = "count", spellId = 1327307, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerBreakoutCD			= mod:NewCDCountTimer(20.5, 1322377, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -39,11 +39,11 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnBreakout:SetAlert(1092, "placeholder", 2, 2)
-			--specWarnRupturingPounce:SetAlert(1093, "placeholder", 2, 2)
-			--specWarnFeralSwings:SetAlert(1094, "placeholder", 2, 2)
-			--specWarnDeafeningRoar:SetAlert(1095, "placeholder", 2, 2)
-			--specWarnEruptingStomp:SetAlert(1182, "placeholder", 2, 2)
+			--warnBreakout:SetAlert(1092, "placeholder", 2, 2)
+			--warnRupturingPounce:SetAlert(1093, "placeholder", 2, 2)
+			--warnFeralSwings:SetAlert(1094, "placeholder", 2, 2)
+			--warnDeafeningRoar:SetAlert(1095, "placeholder", 2, 2)
+			--warnEruptingStomp:SetAlert(1182, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -114,14 +114,15 @@ else
 	--]]
 	--TODO, Roar cd 37 seconds? Verify
 	--TODO, time to feed seems MUCH longer CD now, unfortunately because of this, fight too short to get good cooldown data
-	local warnTimeToFeed			= mod:NewTargetNoFilterAnnounce(162415, 3)
-	local warnBreakout				= mod:NewTargetNoFilterAnnounce(178124, 2)
+	local warnTimeToFeed			= mod:Warning({type = "target", spellId = 162415, color = mod:IsHealer() and 1 or 2, special = mod:IsHealer(), voiceVersion = mod:IsHealer() and 2 or nil, noFilter = true})
+	--Regular Warnings
+	local warnBreakout				= mod:Warning({type = "target", spellId = 178124, color = 1, noFilter = true, legacyOption = "announce178124target"})
 
-	local specWarnRendingSlashes	= mod:NewSpecialWarningDodge(161239, nil, nil, nil, 3, 2, nil, nil, "chargemove")
-	local specWarnRoar				= mod:NewSpecialWarningSpell(163054, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Did they delete this?
-	local specWarnTimeToFeed		= mod:NewSpecialWarningYou(162415, nil, nil, nil, 1, 2, nil, nil, "defensive")--Can still move and attack during it, a personal warning lets a person immediately hit self heals/damage reduction abilities.
-	local specWarnTimeToFeedOther	= mod:NewSpecialWarningTarget(162415, "Healer", nil, nil, 1, 2, nil, nil, "healfull")
-	local specWarnAcidSplash		= mod:NewSpecialWarningMove(178156, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnRendingSlashes	= mod:Warning({type = "dodge", spellId = 161239, color = 3, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn161239dodge"})
+	local warnRoar				= mod:Warning({type = "spell", spellId = 163054, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn163054spell"})--Did they delete this?
+	local warnTimeToFeedYou		= mod:Warning({type = "you", spellId = 162415, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn162415you"})--Can still move and attack during it, a personal warning lets a person immediately hit self heals/damage reduction abilities.
+	local warnAcidSplash		= mod:Warning({type = "move", spellId = 178156, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn178156move"})
 
 	--Rending Slashes still too varaible, like 26-40
 	local timerTimeToFeedCD			= mod:NewCDTimer(38.1, 162415, nil, nil, nil, 3)--38-50.2 (mostly 38-42 unless delayed by doubble rending slashhes
@@ -135,17 +136,17 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		if args.spellId == 162415 then
 			if args:IsPlayer() then
-				specWarnTimeToFeed:Show()
-				specWarnTimeToFeed:Play("defensive")
-			elseif self.Options.SpecWarn162415target then
-				specWarnTimeToFeedOther:Show(args.destName)
-				specWarnTimeToFeedOther:Play("healfull")
+				warnTimeToFeedYou:Show()
+				warnTimeToFeedYou:Play("defensive")
 			else
 				warnTimeToFeed:Show(args.destName)
+				if self:IsHealer() then
+					warnTimeToFeed:Play("healfull")
+				end
 			end
 		elseif args.spellId == 178156 and args:IsPlayer() and self:AntiSpam(2, 1) then
-			specWarnAcidSplash:Show()
-			specWarnAcidSplash:Play("watchfeet")
+			warnAcidSplash:Show()
+			warnAcidSplash:Play("watchfeet")
 		end
 	end
 
@@ -157,8 +158,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 163054 then--he do not target anything. so can't use target scan.
-			specWarnRoar:Show()
-			specWarnRoar:Play("aesoon")
+			warnRoar:Show()
+			warnRoar:Play("aesoon")
 		end
 	end
 
@@ -172,8 +173,8 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 161309 and self:AntiSpam(5, 2) then
-			specWarnRendingSlashes:Show()
-			specWarnRendingSlashes:Play("chargemove")
+			warnRendingSlashes:Show()
+			warnRendingSlashes:Play("chargemove")
 		end
 	end
 end

@@ -35,16 +35,18 @@ mod:RegisterEventsInCombat(
 --TODO, fine tune who should be soaking
 --TODO, Keep an eye on if the combo stays random order or if it gets normalized later to be static
 --TODO, *FIXME. Increased the cooldown of Double Strike and Triple Strike. 11-21-23
-local warnSparkofTyr								= mod:NewTargetNoFilterAnnounce(400681, 3, nil, "RemoveMagic|Healer")
-local warnSiphonOath								= mod:NewCountAnnounce(400642, 3)
-local warnSiphonOathOver							= mod:NewEndAnnounce(400642, 1)
+--Regular Warnings
+local warnSparkofTyr								= mod:Warning({type = "target", spellId = 400681, color = 2, optionDefault = "RemoveMagic|Healer", noFilter = true, legacyOption = "announce400681target"})
+local warnSiphonOath								= mod:Warning({type = "count", spellId = 400642, color = 2, legacyOption = "announce400642count"})
+local warnSiphonOathOver							= mod:Warning({type = "ends", spellId = 400642, color = 0, legacyOption = "announce400642ends"})
 
-local specWarnTitanicBlow							= mod:NewSpecialWarningDefensive(401248, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnInfiniteAnnihilation					= mod:NewSpecialWarningDodgeCount(401482, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnDividingStrike						= mod:NewSpecialWarningSoakCount(400641, nil, nil, nil, 2, 2, nil, nil, "helpsoak")
-local specWarnSparkofTyr							= mod:NewSpecialWarningMoveAway(400681, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnTitanicBlow							= mod:Warning({type = "defensive", spellId = 401248, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn401248defensive"})
+local warnInfiniteAnnihilation					= mod:Warning({type = "dodgecount", spellId = 401482, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn401482dodgecount"})
+local warnDividingStrike						= mod:Warning({type = "soakcount", spellId = 400641, color = 2, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn400641soakcount"})
+local warnSparkofTyrMoveAway							= mod:Warning({type = "moveaway", spellId = 400681, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn400681moveaway"})
 local yellSparkofTyr								= mod:NewShortPosYell(400681)
-local specWarnGTFO									= mod:NewSpecialWarningGTFO(403724, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO									= mod:Warning({type = "gtfo", spellId = 403724, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn403724gtfo"})
 
 --These 3 are shared timers tied to Infinite Hand Technique
 local timerTitanicBlowCD							= mod:NewCDCountTimer(8, 401248, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -88,8 +90,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 401248 then
 		self.vb.sharedCount = self.vb.sharedCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTitanicBlow:Show()
-			specWarnTitanicBlow:Play("carefly")
+			warnTitanicBlow:Show()
+			warnTitanicBlow:Play("carefly")
 		end
 		--Shared Cd between 3 abilities, have to do fancy logic stuffs
 		if self.vb.sharedCount == 1 then
@@ -118,8 +120,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 401482 then
 		self.vb.sharedCount = self.vb.sharedCount + 1
-		specWarnInfiniteAnnihilation:Show(self.vb.sharedCount)
-		specWarnInfiniteAnnihilation:Play("shockwave")
+		warnInfiniteAnnihilation:Show(self.vb.sharedCount)
+		warnInfiniteAnnihilation:Play("shockwave")
 		--Shared Cd between 3 abilities, have to do fancy logic stuffs
 		if self.vb.sharedCount == 1 then
 			--Shared Keys, 1 Titan, 2 Infinite, 3 Dividing
@@ -147,8 +149,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 400641 then
 		self.vb.sharedCount = self.vb.sharedCount + 1
-		specWarnDividingStrike:Show(self.vb.sharedCount)
-		specWarnDividingStrike:Play("helpsoak")
+		warnDividingStrike:Show(self.vb.sharedCount)
+		warnDividingStrike:Play("helpsoak")
 		--Shared Cd between 3 abilities, have to do fancy logic stuffs
 		if self.vb.sharedCount == 1 then
 			--Shared Keys, 1 Titan, 2 Infinite, 3 Dividing
@@ -195,16 +197,16 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 403724 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 400681 then
 		local icon = self.vb.DebuffIcon
 		if self.Options.SetIconOnSparkofTyr then
 			self:SetIcon(args.destName, icon)
 		end
 		if args:IsPlayer() then
-			specWarnSparkofTyr:Show()
-			specWarnSparkofTyr:Play("scatter")
+			warnSparkofTyrMoveAway:Show()
+			warnSparkofTyrMoveAway:Play("scatter")
 			yellSparkofTyr:Yell(icon, icon)
 		end
 		warnSparkofTyr:CombinedShow(0.5, args.destName)
@@ -244,8 +246,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

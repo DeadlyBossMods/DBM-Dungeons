@@ -25,17 +25,19 @@ mod:RegisterEventsInCombat(
  or (ability.id = 374635 or ability.id = 374534) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnBlazinAegis							= mod:NewTargetNoFilterAnnounce(374842, 3)
-local warnHeatedSwings							= mod:NewTargetNoFilterAnnounce(374534, 3)
+--Regular Warnings
+local warnBlazinAegis							= mod:Warning({type = "target", spellId = 374842, color = 2, noFilter = true, legacyOption = "announce374842target"})
+local warnHeatedSwings							= mod:Warning({type = "target", spellId = 374534, color = 2, noFilter = true, legacyOption = "announce374534target"})
 
-local specWarnMightoftheForge					= mod:NewSpecialWarningCount(374635, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnBlazinAegis						= mod:NewSpecialWarningMoveAway(374842, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnMightoftheForge					= mod:Warning({type = "count", spellId = 374635, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn374635count"})
+local warnBlazinAegisMoveAway						= mod:Warning({type = "moveaway", spellId = 374842, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn374842moveaway"})
 local yellBlazinAegis							= mod:NewYell(374842)
 local yellBlazinAegisFades						= mod:NewShortFadesYell(374842)
-local specWarnHeatedSwings						= mod:NewSpecialWarningMoveAwayCount(374534, nil, nil, nil, 1, 2, nil, nil, "specialsoon")
+local warnHeatedSwingsMoveAwayCount						= mod:Warning({type = "moveawaycount", spellId = 374534, color = 1, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn374534moveawaycount"})
 local yellHeatedSwings							= mod:NewYell(374534)
 local yellHeatedSwingsFades						= mod:NewShortFadesYell(374534)
-local specWarnForgestorm						= mod:NewSpecialWarningDodgeCount(374969, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnForgestorm						= mod:Warning({type = "dodgecount", spellId = 374969, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn374969dodgecount"})
 
 --All timers are 30-31 ish
 local timerMightoftheForgeCD					= mod:NewNextCountTimer(30.3, 374635, nil, nil, nil, 6, nil, DBM_COMMON_L.HEALER_ICON)--Technically Blazing Hammer is healer icon, but it's passive of this stage
@@ -56,8 +58,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 374969 then
-		specWarnForgestorm:Show(self.vb.setCount)
-		specWarnForgestorm:Play("watchstep")
+		warnForgestorm:Show(self.vb.setCount)
+		warnForgestorm:Play("watchstep")
 		timerForgestormCD:Start(nil, self.vb.setCount+1)
 		self.vb.setCount = self.vb.setCount + 1--Forgestorm is last sability of the 4 ability cast rotation, so increment for next set
 	elseif spellId == 374839 then
@@ -68,8 +70,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 374635 then
-		specWarnMightoftheForge:Show(self.vb.setCount)
-		specWarnMightoftheForge:Play("aesoon")
+		warnMightoftheForge:Show(self.vb.setCount)
+		warnMightoftheForge:Play("aesoon")
 		timerMightoftheForgeCD:Start(nil, self.vb.setCount+1)
 	elseif spellId == 374534 then
 		timerHeatedSwingsCD:Start(nil, self.vb.setCount+1)
@@ -81,15 +83,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 374842 then
 		warnBlazinAegis:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnBlazinAegis:Show()
-			specWarnBlazinAegis:Play("scatter")
+			warnBlazinAegisMoveAway:Show()
+			warnBlazinAegisMoveAway:Play("scatter")
 			yellBlazinAegis:Yell()
 			yellBlazinAegisFades:Countdown(spellId)
 		end
 	elseif spellId == 374534 then
 		if args:IsPlayer() then
-			specWarnHeatedSwings:Show(self.vb.setCount)
-			specWarnHeatedSwings:Play("specialsoon")
+			warnHeatedSwingsMoveAwayCount:Show(self.vb.setCount)
+			warnHeatedSwingsMoveAwayCount:Play("specialsoon")
 			yellHeatedSwings:Yell()
 			yellHeatedSwingsFades:Countdown(spellId)
 		else

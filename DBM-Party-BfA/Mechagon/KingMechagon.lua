@@ -29,22 +29,22 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --Stage One: Aerial Unit R-21/X
-local warnMegaZap					= mod:NewTargetCountAnnounce(291928, 2, nil, nil, nil, nil, nil, nil, true)
-local warnRecalibrate				= mod:NewSpellAnnounce(291865, 2, nil, nil, nil, nil, 2)
-local warnCuttingBeam				= mod:NewSpellAnnounce(291626, 2)
+local warnMegaZap					= mod:Warning({type = "targetcount", spellId = 291928, color = 1, noFilter = true, legacyOption = "announce291928targetcount"})
+local warnRecalibrate				= mod:Warning({type = "spell", spellId = 291865, color = 1, preWarnTime = 2, voiceVersion = 2, legacyOption = "announce291865spell"})
+local warnCuttingBeam				= mod:Warning({type = "spell", spellId = 291626, color = 1, legacyOption = "announce291626spell"})
 --Stage Two: Omega Buster
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, 2)
-local warnMagnetoArmSoon			= mod:NewSoonAnnounce(283143, 2)
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, preWarnTime = 2, voiceVersion = 2, legacyOption = "announce2stage"})
+local warnMagnetoArmSoon			= mod:Warning({type = "soon", spellId = 283143, color = 1, legacyOption = "announce283143soon"})
 
 --Stage One: Aerial Unit R-21/X
---local specWarnRecalibrate			= mod:NewSpecialWarningDodge(291865, nil, nil, nil, 2, 2)
-local specWarnMegaZap				= mod:NewSpecialWarningYouCount(291928, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--local warnRecalibrateDodge			= mod:Warning({type = "dodge", spellId = 291865, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn291865dodge"})
+local warnMegaZapYouCount				= mod:Warning({type = "youcount", spellId = 291928, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn291928youcount"})
 local yellMegaZap					= mod:NewCountYell(291928)
-local specWarnTakeOff				= mod:NewSpecialWarningRunCount(291613, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnTakeOff				= mod:Warning({type = "runcount", spellId = 291613, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn291613runcount"})
 --Stage Two: Omega Buster
-local specWarnMagnetoArm			= mod:NewSpecialWarningRunCount(283143, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnHardMode				= mod:NewSpecialWarningCount(292750, nil, nil, nil, 3, 2, nil, nil, "stilldanger")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+local warnMagnetoArm			= mod:Warning({type = "runcount", spellId = 283143, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn283143runcount"})
+local warnHardMode				= mod:Warning({type = "count", spellId = 292750, color = 3, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn292750count"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 --Stage One: Aerial Unit R-21/X
 local timerRecalibrateCD			= mod:NewVarCountTimer("v12.2-20.6", 291865, nil, nil, nil, 3)
@@ -68,8 +68,8 @@ mod.vb.hardModeCount = 0
 function mod:ZapTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") and self:AntiSpam(5, 5) then
-		specWarnMegaZap:Show(self.vb.zapCount)
-		specWarnMegaZap:Play("runout")
+		warnMegaZapYouCount:Show(self.vb.zapCount)
+		warnMegaZapYouCount:Play("runout")
 		yellMegaZap:Yell(self.vb.zapCount)
 	else
 		warnMegaZap:Show(self.vb.zapCount, targetname)
@@ -97,8 +97,8 @@ function mod:SPELL_CAST_START(args)
 		timerRecalibrateCD:Start(nil, self.vb.recalibrateCount+1)
 	elseif spellId == 291928 or spellId == 292264 then--Stage 1, Stage 2
 		self.vb.zapCount = self.vb.zapCount + 1
-		--specWarnMegaZap:Show()
-		--specWarnMegaZap:Play("watchstep")
+		--warnMegaZapYouCount:Show()
+		--warnMegaZapYouCount:Play("watchstep")
 		if spellId == 292264 then--Stage 2
 			if self.vb.zapCount % 3 == 0 then
 				--14.8, 3.5, 3.5, 28.6, 3.5, 3.5, 23.4, 3.5, 3.5, 23.3, 3.5, 3.5 --BFA
@@ -115,8 +115,8 @@ function mod:SPELL_CAST_START(args)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "ZapTarget", 0.1, 7, true)
 	elseif spellId == 291613 then
 		self.vb.takeOffCount = self.vb.takeOffCount + 1
-		specWarnTakeOff:Show(self.vb.takeOffCount)
-		specWarnTakeOff:Play("justrun")
+		warnTakeOff:Show(self.vb.takeOffCount)
+		warnTakeOff:Play("justrun")
 		timerTakeOffCD:Start(nil, self.vb.takeOffCount+1)
 		--Restart couple timers
 		timerMegaZapCD:Stop()
@@ -135,14 +135,14 @@ function mod:SPELL_CAST_SUCCESS(args)
 		warnMagnetoArmSoon:Show()
 	elseif spellId == 283143 then
 		self.vb.armCount = self.vb.armCount + 1
-		specWarnMagnetoArm:Show(self.vb.armCount)
-		specWarnMagnetoArm:Play("justrun")
-		specWarnMagnetoArm:ScheduleVoice(1.5, "keepmove")
+		warnMagnetoArm:Show(self.vb.armCount)
+		warnMagnetoArm:Play("justrun")
+		warnMagnetoArm:ScheduleVoice(1.5, "keepmove")
 		timerMagnetoArmCD:Start(nil, self.vb.armCount+1)
 	elseif spellId == 292750 then--H.A.R.D.M.O.D.E.
 		self.vb.hardModeCount = self.vb.hardModeCount + 1
-		specWarnHardMode:Show(self.vb.hardModeCount)
-		specWarnHardMode:Play("stilldanger")
+		warnHardMode:Show(self.vb.hardModeCount)
+		warnHardMode:Play("stilldanger")
 		timerHardModeCD:Start(nil, self.vb.hardModeCount+1)
 	end
 end

@@ -33,22 +33,26 @@ mod:RegisterEventsInCombat(
 --]]
 --Stage One: Lord of the Keep
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(12502))
-local warnWhirlingBlade				= mod:NewCountAnnounce(198641, 2)
+--Regular Warnings
+local warnWhirlingBlade				= mod:Warning({type = "count", spellId = 198641, color = 1, legacyOption = "announce198641count"})
 
-local specWarnDarkblast				= mod:NewSpecialWarningDodgeCount(198820, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnDarkblast				= mod:Warning({type = "dodgecount", spellId = 198820, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn198820dodgecount"})
 
 local timerDarkBlastCD				= mod:NewCDCountTimer(18.1, 198820, nil, nil, nil, 3)
 local timerWhirlingBladeCD			= mod:NewCDCountTimer(23, 198641, nil, nil, nil, 3)
 local timerUnerringShearCD			= mod:NewCDCountTimer(12.1, 198635, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, mod:IsTank() and 2 or nil, 4)
 --Stage Two: Vengeance of the Ancients
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(12509))
-local warnCloud						= mod:NewCountAnnounce(199143, 2)
-local warnSwarm						= mod:NewTargetNoFilterAnnounce(201733, 2)
+--Regular Warnings
+local warnCloud						= mod:Warning({type = "count", spellId = 199143, color = 1, legacyOption = "announce199143count"})
+local warnSwarm						= mod:Warning({type = "target", spellId = 201733, color = 1, noFilter = true, legacyOption = "announce201733target"})
 
-local specWarnGuile					= mod:NewSpecialWarningDodgeCount(199193, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGuileEnded			= mod:NewSpecialWarningEnd(199193, nil, nil, nil, 1, 2, nil, nil, "safenow")
-local specWarnSwarm					= mod:NewSpecialWarningYou(201733, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnShadowBoltVolley		= mod:NewSpecialWarningSpell(202019, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnGuile					= mod:Warning({type = "dodgecount", spellId = 199193, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn199193dodgecount"})
+local warnGuileEnded			= mod:Warning({type = "ends", spellId = 199193, color = 1, special = true, voiceVersion = 2, voice = "safenow", legacyOption = "SpecWarn199193ends"})
+local warnSwarmYou					= mod:Warning({type = "you", spellId = 201733, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn201733you"})
+local warnShadowBoltVolley		= mod:Warning({type = "spell", spellId = 202019, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn202019spell"})
 
 local timerGuileCD					= mod:NewCDCountTimer(39, 199193, nil, nil, nil, 6)
 local timerGuile					= mod:NewBuffFadesTimer(20, 199193, nil, nil, nil, 6)
@@ -87,8 +91,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 198820 then
 		self.vb.blastCount = self.vb.blastCount + 1
 		if self:GetStage(1) then
-			specWarnDarkblast:Show(self.vb.blastCount)
-			specWarnDarkblast:Play("watchstep")
+			warnDarkblast:Show(self.vb.blastCount)
+			warnDarkblast:Play("watchstep")
 			timerDarkBlastCD:Start(nil, self.vb.blastCount+1)
 		end
 	elseif spellId == 199143 then
@@ -102,15 +106,15 @@ function mod:SPELL_CAST_START(args)
 		timerSwarmCD:AddTime(23, self.vb.swarmCount+1)
 		timerShadowBoltVolleyCD:AddTime(23, self.vb.shadowboltCount+1)
 		self.vb.guileCount = self.vb.guileCount + 1
-		specWarnGuile:Show(self.vb.guileCount)
-		specWarnGuile:Play("watchstep")
-		specWarnGuile:ScheduleVoice(1.5, "keepmove")
+		warnGuile:Show(self.vb.guileCount)
+		warnGuile:Play("watchstep")
+		warnGuile:ScheduleVoice(1.5, "keepmove")
 		timerGuile:Start()
 	elseif spellId == 202019 then
 		self.vb.shadowboltCount = self.vb.shadowboltCount + 1
 		if self.vb.shadowboltCount == 1 then
-			specWarnShadowBoltVolley:Show()
-			specWarnShadowBoltVolley:Play("aesoon")
+			warnShadowBoltVolley:Show()
+			warnShadowBoltVolley:Play("aesoon")
 		end
 		timerShadowBoltVolleyCD:Start(nil, self.vb.shadowboltCount+1)
 	elseif spellId == 198641 then
@@ -136,8 +140,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 201733 then
 		if args:IsPlayer() then
-			specWarnSwarm:Show()
-			specWarnSwarm:Play("targetyou")
+			warnSwarmYou:Show()
+			warnSwarmYou:Play("targetyou")
 		else
 			warnSwarm:Show(args.destName)
 		end
@@ -147,8 +151,8 @@ end
 function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 199193 then
-		specWarnGuileEnded:Show()
-		specWarnGuileEnded:Play("safenow")
+		warnGuileEnded:Show()
+		warnGuileEnded:Play("safenow")
 		timerGuileCD:Start(63.8, self.vb.guileCount+1)
 	end
 end

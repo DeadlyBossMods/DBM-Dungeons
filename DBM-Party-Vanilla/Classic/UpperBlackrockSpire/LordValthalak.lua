@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 27249"
 	)
 
-	local warnSummonAssassin		= mod:NewSpellAnnounce(27249, 2)
+	local warnSummonAssassin		= mod:Warning({type = "spell", spellId = 27249, color = 1, legacyOption = "announce27249spell"})
 
 	local timerSummonAssassinCD		= mod:NewAITimer(180, 27249, nil, nil, nil, 1)
 

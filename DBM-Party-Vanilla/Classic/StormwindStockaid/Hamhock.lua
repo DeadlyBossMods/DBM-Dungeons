@@ -22,7 +22,7 @@ else
 	)
 
 	--TODO, add timer for chain lightning if it's not spam cast
-	local warningBloodlust				= mod:NewTargetNoFilterAnnounce(6742, 2)
+	local warningBloodlust				= mod:Warning({type = "target", spellId = 6742, color = 1, noFilter = true, legacyOption = "announce6742target"})
 
 
 	function mod:OnCombatStart(delay)

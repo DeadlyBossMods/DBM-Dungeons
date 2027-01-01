@@ -24,10 +24,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 38619 38618"
 )
 
-local warningFear		= mod:NewSpellAnnounce(19134, 3)
-local warningWhirlwind	= mod:NewSpellAnnounce(38619, 3)
+--Regular Warnings
+local warningFear		= mod:Warning({type = "spell", spellId = 19134, color = 2, legacyOption = "announce19134spell"})
+local warningWhirlwind	= mod:Warning({type = "spell", spellId = 38619, color = 2, legacyOption = "announce38619spell"})
 
-local specWarnWW		= mod:NewSpecialWarningRun(38619, "MeleeDps", nil, nil, 4, 2, nil, nil, "runaway")
+--Special Warnings
+local warnWW		= mod:Warning({type = "run", spellId = 38619, color = 4, special = true, optionDefault = "MeleeDps", voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn38619run"})
 
 local timerFearCD		= mod:NewCDTimer(20, 19134, nil, nil, nil, 2)--Correct?
 local timerWhirlwindCD	= mod:NewCDTimer(15, 38619, nil, nil, nil, 2)--Correct?
@@ -41,9 +43,9 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(38619, 38618) then
-		if self.Options.SpecWarn38619run then
-			specWarnWW:Show()
-			specWarnWW:Play("runaway")
+		if (warnWW.option and self.Options[warnWW.option]) then
+			warnWW:Show()
+			warnWW:Play("runaway")
 		else
 			warningWhirlwind:Show()
 		end

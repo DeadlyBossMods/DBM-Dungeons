@@ -14,9 +14,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 75790"
 )
 
-local warnWither		= mod:NewTargetNoFilterAnnounce(76043, 3, nil, "Healer", 2)
-local warnConsume		= mod:NewTargetNoFilterAnnounce(80968, 3)
-local warnRampant		= mod:NewSpellAnnounce(75790, 4)
+local warnWither		= mod:Warning({type = "target", spellId = 76043, color = 2, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce76043target2"})
+local warnConsume		= mod:Warning({type = "target", spellId = 80968, color = 2, noFilter = true, legacyOption = "announce80968target"})
+local warnRampant		= mod:Warning({type = "spell", spellId = 75790, color = 3, legacyOption = "announce75790spell"})
 
 local timerWither		= mod:NewTargetTimer(10, 76043, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerWitherCD		= mod:NewCDTimer(18, 76043, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)

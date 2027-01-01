@@ -35,15 +35,17 @@ mod:RegisterEventsInCombat(
 --TODO, nameplate aura on trapped familar face? need to see how good visual is for it first
 --TODO, detect when your add breaks free from trap and warn you it's lose again?
 --TODO Familiar Faces timers
-local warnMoreProblems								= mod:NewCountAnnounce(403891, 3)
-local warnFamiliarFaces								= mod:NewCountAnnounce(405279, 3)
-local warnFixate									= mod:NewYouAnnounce(401200, 4)
-local warnTimeStasis								= mod:NewTargetNoFilterAnnounce(401667, 4)
+--Regular Warnings
+local warnMoreProblems								= mod:Warning({type = "count", spellId = 403891, color = 2, legacyOption = "announce403891count"})
+local warnFamiliarFaces								= mod:Warning({type = "count", spellId = 405279, color = 2, legacyOption = "announce405279count"})
+local warnFixate									= mod:Warning({type = "you", spellId = 401200, color = 3, legacyOption = "announce401200you"})
+local warnTimeStasis								= mod:Warning({type = "target", spellId = 401667, color = 3, noFilter = true, legacyOption = "announce401667target"})
 
-local specWarnSandBlast								= mod:NewSpecialWarningCount(404916, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnDragonBreath							= mod:NewSpecialWarningDodge(404364, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnTimeTraps								= mod:NewSpecialWarningDodgeCount(406481, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO									= mod:NewSpecialWarningGTFO(412769, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnSandBlast								= mod:Warning({type = "count", spellId = 404916, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn404916count"})
+local warnDragonBreath							= mod:Warning({type = "dodge", spellId = 404364, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn404364dodge"})
+local warnTimeTraps								= mod:Warning({type = "dodgecount", spellId = 406481, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn406481dodgecount"})
+local warnGTFO									= mod:Warning({type = "gtfo", spellId = 412769, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn412769gtfo"})
 
 local timerSandBlastCD								= mod:NewCDCountTimer(21.8, 404916, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--21.8-38.8
 local timerMoreProblemsCD							= mod:NewCDCountTimer(39.7, 403891, nil, nil, nil, 6)--40-52
@@ -123,8 +125,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 404916 then
 		self.vb.blastCount = self.vb.blastCount + 1
-		specWarnSandBlast:Show(self.vb.blastCount)
-		specWarnSandBlast:Play("shockwave")
+		warnSandBlast:Show(self.vb.blastCount)
+		warnSandBlast:Play("shockwave")
 		local timer = self:GetFromTimersTable(allTimers, false, false, spellId, self.vb.blastCount+1)
 		if timer and timer > 0 then
 			timerSandBlastCD:Start(timer, self.vb.blastCount+1)
@@ -149,8 +151,8 @@ function mod:SPELL_CAST_START(args)
 			end
 		end
 	elseif spellId == 404364 and self:AntiSpam(3, 1) then--All 6 cast it at once
-		specWarnDragonBreath:Show()
-		specWarnDragonBreath:Play("breathsoon")
+		warnDragonBreath:Show()
+		warnDragonBreath:Play("breathsoon")
 	elseif spellId == 405279 or spellId == 407504 then
 		self.vb.facesCount = self.vb.facesCount + 1
 		warnFamiliarFaces:Show(self.vb.facesCount)
@@ -165,8 +167,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 406481 then
 		self.vb.trapsCount = self.vb.trapsCount + 1
-		specWarnTimeTraps:Show(self.vb.trapsCount)
-		specWarnTimeTraps:Play("watchstep")
+		warnTimeTraps:Show(self.vb.trapsCount)
+		warnTimeTraps:Play("watchstep")
 		local timer = self:GetFromTimersTable(allTimers, false, false, spellId, self.vb.trapsCount+1)
 		if timer and timer > 0 then
 			timerTimeTrapsCD:Start(timer, self.vb.trapsCount+1)
@@ -217,8 +219,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 412769 and destGUID == UnitGUID("player") and self:AntiSpam(3, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

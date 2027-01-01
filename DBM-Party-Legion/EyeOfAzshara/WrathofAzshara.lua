@@ -18,11 +18,13 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnMythicTornado				= mod:NewSpellAnnounce(192680, 3)--target scanning not available
-local warnArcaneBomb				= mod:NewTargetAnnounce(192706, 4)
+--Regular Warnings
+local warnMythicTornado				= mod:Warning({type = "spell", spellId = 192680, color = 2, legacyOption = "announce192680spell"})--target scanning not available
+local warnArcaneBomb				= mod:Warning({type = "target", spellId = 192706, color = 3, legacyOption = "announce192706target"})
 
-local specWarnMassiveDeluge			= mod:NewSpecialWarningDodge(192617, "Tank", nil, nil, 3, 2, nil, nil, "shockwave")
-local specWarnArcaneBomb			= mod:NewSpecialWarningMoveAway(192706, nil, nil, nil, 3, 2, nil, nil, "runout")
+--Special Warnings
+local warnMassiveDeluge			= mod:Warning({type = "dodge", spellId = 192617, color = 3, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn192617dodge"})
+local warnArcaneBombMoveAway			= mod:Warning({type = "moveaway", spellId = 192706, color = 3, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn192706moveaway"})
 local yellArcaneBomb				= mod:NewYell(192706)
 
 local timerMythicTornadoCD			= mod:NewCDTimer(25, 192680, nil, nil, nil, 3)
@@ -64,8 +66,8 @@ function mod:SPELL_CAST_START(args)
 		self:SetStage(2)
 		serpMod:UpdateWinds()--At present it may not actually reset here. Just in case though
 	elseif spellId == 192617 then
-		specWarnMassiveDeluge:Show()
-		specWarnMassiveDeluge:Play("shockwave")
+		warnMassiveDeluge:Show()
+		warnMassiveDeluge:Play("shockwave")
 		if self:GetStage(2) then
 			timerMassiveDelugeCD:Start(35)
 		else
@@ -79,8 +81,8 @@ function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg, _, _, _, targetname)
 	if msg:find("spell:192708") then
 		timerArcaneBombCD:Start()
 		if targetname == UnitName("player") then
-			specWarnArcaneBomb:Show()
-			specWarnArcaneBomb:Play("runout")
+			warnArcaneBombMoveAway:Show()
+			warnArcaneBombMoveAway:Play("runout")
 			yellArcaneBomb:Yell()
 		else
 			warnArcaneBomb:Show(targetname)

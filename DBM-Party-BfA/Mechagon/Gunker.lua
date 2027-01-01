@@ -20,14 +20,16 @@ mod:RegisterEventsInCombat(
 (ability.id = 297834 or ability.id = 297835) and type = "begincast"
  or (ability.id = 297821 or ability.id = 297985) and type = "cast"
 --]]
-local warnGooped					= mod:NewTargetNoFilterAnnounce(298259, 2)
-local warnSplatter					= mod:NewCountAnnounce(297985, 2)
+--Regular Warnings
+local warnGooped					= mod:Warning({type = "target", spellId = 298259, color = 1, noFilter = true, legacyOption = "announce298259target"})
+local warnSplatter					= mod:Warning({type = "count", spellId = 297985, color = 1, legacyOption = "announce297985count"})
 
-local specWarnToxicWave				= mod:NewSpecialWarningCount(297834, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnGooped				= mod:NewSpecialWarningYou(298259, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnGoopedDispel			= mod:NewSpecialWarningDispel(298259, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnToxicGoopDispel		= mod:NewSpecialWarningDispel(297913, false, nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCoalesce				= mod:NewSpecialWarningDodgeCount(297835, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnToxicWave				= mod:Warning({type = "count", spellId = 297834, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn297834count"})
+local warnGoopedYou				= mod:Warning({type = "you", spellId = 298259, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn298259you"})
+local warnGoopedDispel			= mod:Warning({type = "dispel", spellId = 298259, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn298259dispel"})
+local warnToxicGoopDispel		= mod:Warning({type = "dispel", spellId = 297913, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn297913dispel"})
+local warnCoalesce				= mod:Warning({type = "dodgecount", spellId = 297835, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn297835dodgecount"})
 
 local timerToxicWaveCD				= mod:NewCDCountTimer(49.8, 297834, nil, nil, nil, 2)
 local timerSplatterCD				= mod:NewCDCountTimer(24.2, 297985, nil, nil, nil, 3)
@@ -50,13 +52,13 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 297834 then
 		self.vb.toxicCount = self.vb.toxicCount + 1
-		specWarnToxicWave:Show(self.vb.toxicCount)
-		specWarnToxicWave:Play("specialsoon")--watchwave (if dodgable)
+		warnToxicWave:Show(self.vb.toxicCount)
+		warnToxicWave:Play("specialsoon")--watchwave (if dodgable)
 		timerToxicWaveCD:Start(nil, self.vb.toxicCount+1)
 	elseif spellId == 297835 then
 		self.vb.coalesceCount = self.vb.coalesceCount + 1
-		specWarnCoalesce:Show(self.vb.coalesceCount)
-		specWarnCoalesce:Play("watchstep")
+		warnCoalesce:Show(self.vb.coalesceCount)
+		warnCoalesce:Play("watchstep")
 		timerCoalesceCD:Start(nil, self.vb.coalesceCount+1)
 	end
 end
@@ -74,21 +76,21 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 298259 then
 		if args:IsPlayer() then
-			specWarnGooped:Show()
-			specWarnGooped:Play("targetyou")
-		elseif self.Options.SpecWarn298259dispel and self:CheckDispelFilter("disease") then
-			specWarnGoopedDispel:Show(args.destName)
-			specWarnGoopedDispel:Play("helpdispel")
+			warnGoopedYou:Show()
+			warnGoopedYou:Play("targetyou")
+		elseif (warnGoopedDispel.option and self.Options[warnGoopedDispel.option]) and self:CheckDispelFilter("disease") then
+			warnGoopedDispel:Show(args.destName)
+			warnGoopedDispel:Play("helpdispel")
 		else
 			warnGooped:CombinedShow(1, args.destName)
 		end
 	elseif spellId == 297913 then
 		if args:IsPlayer() then
-			specWarnGooped:Show()
-			specWarnGooped:Play("targetyou")
-		elseif self.Options.SpecWarn297913dispel and self:CheckDispelFilter("disease") then
-			specWarnToxicGoopDispel:Show(args.destName)
-			specWarnToxicGoopDispel:Play("helpdispel")
+			warnGoopedYou:Show()
+			warnGoopedYou:Play("targetyou")
+		elseif (warnToxicGoopDispel.option and self.Options[warnToxicGoopDispel.option]) and self:CheckDispelFilter("disease") then
+			warnToxicGoopDispel:Show(args.destName)
+			warnToxicGoopDispel:Play("helpdispel")
 		end
 	end
 end

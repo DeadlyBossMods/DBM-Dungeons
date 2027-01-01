@@ -19,12 +19,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED_DOSE 93527 93689 93617"
 )
 
-local warnFrostMix		= mod:NewSpellAnnounce(93505, 3)
-local warnIceShards		= mod:NewSpellAnnounce(93527, 3)
-local warnPoisonMix		= mod:NewSpellAnnounce(93697, 3)
+--Regular Warnings
+local warnFrostMix		= mod:Warning({type = "spell", spellId = 93505, color = 2, legacyOption = "announce93505spell"})
+local warnIceShards		= mod:Warning({type = "spell", spellId = 93527, color = 2, legacyOption = "announce93527spell"})
+local warnPoisonMix		= mod:Warning({type = "spell", spellId = 93697, color = 2, legacyOption = "announce93697spell"})
 
-local specWarnGreenMix	= mod:NewSpecialWarning("specWarnCoagulant", nil, false, nil, 1, 2, nil, nil, nil, nil, "keepmove")
-local specWarnRedMix	= mod:NewSpecialWarning("specWarnRedMix", nil, false, nil, 1, 2, nil, nil, nil, nil, "stopmove")
+--Special Warnings
+local warnGreenMix	= mod:Warning({type = "text", text = "specWarnCoagulant", color = 1, special = true, optionName = false, voiceVersion = 2, voice = "keepmove"})
+local warnRedMix	= mod:Warning({type = "text", text = "specWarnRedMix", color = 1, special = true, optionName = false, voiceVersion = 2, voice = "stopmove"})
 mod:AddBoolOption("RedLightGreenLight", true, "announce")
 
 local timerIceShards	= mod:NewBuffActiveTimer(5, 93527)
@@ -37,13 +39,13 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif args.spellId == 93689 and self:AntiSpam(4, 1) then--Red Light
 		timerRedMix:Start()
 		if self.Options.RedLightGreenLight then
-			specWarnRedMix:Show()
-			specWarnRedMix:Play("stopmove")
+			warnRedMix:Show()
+			warnRedMix:Play("stopmove")
 		end
 	elseif args.spellId == 93617 and self:AntiSpam(10, 2) then--Green Light
 		if self.Options.RedLightGreenLight then
-			specWarnGreenMix:Show()
-			specWarnGreenMix:Play("keepmove")
+			warnGreenMix:Show()
+			warnGreenMix:Play("keepmove")
 		end
 	end
 end

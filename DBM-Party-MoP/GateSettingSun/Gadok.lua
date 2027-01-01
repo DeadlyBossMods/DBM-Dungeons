@@ -21,11 +21,13 @@ mod:RegisterEventsInCombat(
 	"RAID_BOSS_EMOTE"
 )
 
-local warnImpalingStrike	= mod:NewTargetAnnounce(107047, 3)
-local warnPreyTime			= mod:NewTargetAnnounce(106933, 3, nil, "Healer")
+--Regular Warnings
+local warnImpalingStrike	= mod:Warning({type = "target", spellId = 107047, color = 2, legacyOption = "announce107047target"})
+local warnPreyTime			= mod:Warning({type = "target", spellId = 106933, color = 2, optionDefault = "Healer", legacyOption = "announce106933target"})
 
-local specWarnStafingRun	= mod:NewSpecialWarningDodge(-5660, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO			= mod:NewSpecialWarningGTFO(116297, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnStafingRun	= mod:Warning({type = "dodge", spellId = -5660, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn-5660dodge"})
+local warnGTFO			= mod:Warning({type = "gtfo", spellId = 116297, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn116297gtfo"})
 
 local timerImpalingStrikeCD	= mod:NewCDTimer(25.5, 107047, nil, "Tank|Healer", nil, 5)
 local timerPreyTime			= mod:NewTargetTimer(5, 106933, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -59,16 +61,16 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if (spellId == 115458 or spellId == 116297) and destGUID == UnitGUID("player") and self:AntiSpam() then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE
 
 function mod:RAID_BOSS_EMOTE(msg)--Needs a better trigger if possible using transcriptor.
 	if msg == L.StaffingRun or msg:find(L.StaffingRun) then
-		specWarnStafingRun:Show()
-		specWarnStafingRun:Play("watchstep")
+		warnStafingRun:Show()
+		warnStafingRun:Play("watchstep")
 		timerPreyTimeCD:Stop()
 		timerImpalingStrikeCD:Stop()
 		timerImpalingStrikeCD:Start(29)

@@ -25,12 +25,14 @@ DBM:RegisterAltSpellName(381525, 17088)--Roaring Firebreath --> Breath
 DBM:RegisterAltSpellName(381512, DBM_COMMON_L.TANKBUSTER)--Stormslam --> Tank Buster
 if DBM:IsRestricted() then
 	--TODO, infernospit has two IDs, 381602 for timer and 381605 for debuff alert an one is cast alert (889 vs 894).
-	local warnWindsofChange						= mod:NewCountAnnounce(381517, 3)--Not actually a count timer, but has best localized text
+	--Regular Warnings
+	local warnWindsofChange						= mod:Warning({type = "count", spellId = 381517, color = 2, legacyOption = "announce381517count"})--Not actually a count timer, but has best localized text
 
-	local specWarnInfernoSpit						= mod:NewSpecialWarningBlizzYou(381602, nil, nil, nil, 2, 18, nil, nil, "poolyou")--381605
-	local specWarnRoaringFirebreath					= mod:NewSpecialWarningDodge(381525, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-	local specWarnStormslam							= mod:NewSpecialWarningDefensive(381512, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnInterruptingCloudburst			= mod:NewSpecialWarningCast(381516, "SpellCaster", nil, nil, 2, 2, 4, nil, "stopcast")
+	--Special Warnings
+	local warnInfernoSpit						= mod:Warning({type = "blizzyou", spellId = 381602, color = 2, special = true, voiceVersion = 18, voice = "poolyou", legacyOption = "SpecWarn381602blizzyou"})--381605
+	local warnRoaringFirebreath					= mod:Warning({type = "dodge", spellId = 381525, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn381525dodge"})
+	local warnStormslam							= mod:Warning({type = "defensive", spellId = 381512, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn381512defensive"})
+	local warnInterruptingCloudburst				= mod:Warning({type = "stopcast", spellId = 381516, color = 2, special = true, optionDefault = "SpellCaster", voiceVersion = 2, difficulty = 4, voice = "stopcast", legacyOption = "SpecWarn381516cast"})
 
 	local timerInfernoSpitCD						= mod:NewCDCountTimer(0, 381602, nil, nil, nil, 2)
 	local timerRoaringFirebreathCD					= mod:NewCDCountTimer(0, 381525, nil, nil, nil, 3)
@@ -48,13 +50,13 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnInfernoSpit:SetAlert({889, 894}, "poolyou", 18, 2, 0)
-			specWarnRoaringFirebreath:SetAlert(890, "breathsoon", 2)
+			warnInfernoSpit:SetAlert({889, 894}, "poolyou", 18, 2, 0)
+			warnRoaringFirebreath:SetAlert(890, "breathsoon", 2)
 			if self:IsTank() then
-				specWarnStormslam:SetAlert(888, "defensive", 2)
+				warnStormslam:SetAlert(888, "defensive", 2)
 			end
 			if self:IsSpellCaster() then
-				specWarnInterruptingCloudburst:SetAlert(885, "stopcast", 2)
+				warnInterruptingCloudburst:SetAlert(885, "stopcast", 2)
 			end
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
@@ -177,21 +179,21 @@ if DBM:IsRestricted() then
 		if eventState == 2 then
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType == "infernospit" and eventCount then
-				specWarnInfernoSpit:Show(eventCount, "poolyou", 5)
+				warnInfernoSpit:Show(eventCount, "poolyou", 5)
 			elseif eventType == "firebreath" and eventCount then
-				specWarnRoaringFirebreath:Show()
-				specWarnRoaringFirebreath:Play("breathsoon")
+				warnRoaringFirebreath:Show()
+				warnRoaringFirebreath:Play("breathsoon")
 			elseif eventType == "winds" and eventCount then
 				---@diagnostic disable-next-line: param-type-mismatch
 				warnWindsofChange:Show(windDirections[(eventCount - 1) % 4])
 			elseif eventType == "stormslam" and eventCount then
 				if self:IsTank() then
-					specWarnStormslam:Show()
-					specWarnStormslam:Play("defensive")
+					warnStormslam:Show()
+					warnStormslam:Play("defensive")
 				end
 			elseif eventType == "cloudburst" and eventCount and self:IsSpellCaster() then
-				specWarnInterruptingCloudburst:Show()
-				specWarnInterruptingCloudburst:Play("stopcast")
+				warnInterruptingCloudburst:Show()
+				warnInterruptingCloudburst:Play("stopcast")
 			end
 		elseif eventState == 3 then
 			self:TLCountCancel(eventID)
@@ -213,23 +215,25 @@ else
 	--]]
 	--Kyrakka
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(25365))
-	local warnFlamespit								= mod:NewTargetNoFilterAnnounce(381605, 3)
-	local warnInfernoCore							= mod:NewYouAnnounce(381862, 4)
+	local warnFlamespit								= mod:Warning({type = "target", spellId = 381605, color = 2, noFilter = true, legacyOption = "announce381605target"})
+	local warnInfernoCore							= mod:Warning({type = "you", spellId = 381862, color = 3, legacyOption = "announce381862you"})
 
 	local yellFlamespit								= mod:NewYell(381605)
-	local specWarnInfernoCore						= mod:NewSpecialWarningMoveAway(381862, nil, nil, nil, 1, 2, nil, nil, "runout")
-	local specWarnRoaringFirebreath					= mod:NewSpecialWarningDodge(381525, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
+	local warnInfernoCoreMoveAway						= mod:Warning({type = "moveaway", spellId = 381862, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn381862moveaway"})
+	local warnRoaringFirebreath					= mod:Warning({type = "dodge", spellId = 381525, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn381525dodge"})
 
 	local timerFlamespitCD							= mod:NewCDTimer(15.7, 381605, nil, nil, nil, 3)
 	local timerRoaringFirebreathCD					= mod:NewCDTimer(18, 381525, nil, nil, nil, 3)
 	--Erkhart Stormvein
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(25369))
-	local warnWindsofChange							= mod:NewCountAnnounce(381517, 3)--Not actually a count timer, but has best localized text
-	local warnCloudburst							= mod:NewSpellAnnounce(385558, 3)
+	--Regular Warnings
+	local warnWindsofChange							= mod:Warning({type = "count", spellId = 381517, color = 2, legacyOption = "announce381517count"})--Not actually a count timer, but has best localized text
+	local warnCloudburst							= mod:Warning({type = "spell", spellId = 385558, color = 2, legacyOption = "announce385558spell"})
 
-	local specWarnStormslam							= mod:NewSpecialWarningDefensive(381512, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnStormslamDispel					= mod:NewSpecialWarningDispel(381512, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnInterruptingCloudburst			= mod:NewSpecialWarningCast(381516, "SpellCaster", nil, nil, 2, 2, 4, nil, "stopcast")
+	--Special Warnings
+	local warnStormslam							= mod:Warning({type = "defensive", spellId = 381512, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn381512defensive"})
+	local warnStormslamDispel					= mod:Warning({type = "dispel", spellId = 381512, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn381512dispel"})
+	local warnInterruptingCloudburst			= mod:Warning({type = "stopcast", spellId = 381516, color = 2, special = true, optionDefault = "SpellCaster", voiceVersion = 2, difficulty = 4, voice = "stopcast", legacyOption = "SpecWarn381516cast"})
 
 	local timerWindsofChangeCD						= mod:NewCDCountTimer(15.8, 381517, nil, nil, nil, 3)
 	local timerStormslamCD							= mod:NewCDTimer(17, 381512, nil, "Tank|RemoveMagic", nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.MAGIC_ICON)
@@ -292,22 +296,22 @@ else
 			self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "SpitTarget", 0.1, 8, true)
 			timerFlamespitCD:Start(self:GetStage(1) and 21.1 or 15, args.sourceGUID)
 		elseif spellId == 381525 then
-			specWarnRoaringFirebreath:Show()
-			specWarnRoaringFirebreath:Play("breathsoon")
+			warnRoaringFirebreath:Show()
+			warnRoaringFirebreath:Play("breathsoon")
 			timerRoaringFirebreathCD:Start(18, args.sourceGUID)--18-27
 		elseif spellId == 381517 then
 			---@diagnostic disable-next-line: param-type-mismatch
 			warnWindsofChange:Show(windDirections[self.vb.windDirection])
 		elseif spellId == 381512 then
 			if self:IsTanking("player", nil, nil, true, args.sourceGUID) then--Using GUID check because might be boss1 or boss2
-				specWarnStormslam:Show()
-				specWarnStormslam:Play("defensive")
+				warnStormslam:Show()
+				warnStormslam:Play("defensive")
 			end
 			timerStormslamCD:Start(nil, args.sourceGUID)--self:GetStage(1) and 10 or 14
 		elseif spellId == 385558 or spellId == 381516 then
-			if spellId == 381516 and self.Options.SpecWarn381516cast then--Mythic
-				specWarnInterruptingCloudburst:Show()
-				specWarnInterruptingCloudburst:Play("stopcast")
+			if spellId == 381516 and (warnInterruptingCloudburst.option and self.Options[warnInterruptingCloudburst.option]) then--Mythic
+				warnInterruptingCloudburst:Show()
+				warnInterruptingCloudburst:Play("stopcast")
 			else--Normal/Heroic
 				warnCloudburst:Show()
 			end
@@ -329,8 +333,8 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 381515 and self:CheckDispelFilter("magic") then
-			specWarnStormslamDispel:Show(args.destName)
-			specWarnStormslamDispel:Play("helpdispel")
+			warnStormslamDispel:Show(args.destName)
+			warnStormslamDispel:Play("helpdispel")
 		elseif spellId == 181089 then
 			self:SetStage(2)
 			--Timers reset by staging
@@ -344,9 +348,9 @@ else
 			end
 			--Rest not reset
 		elseif spellId == 381862 and args:IsPlayer() then
-			if self.Options.SpecWarn381862moveaway and self:AntiSpam(3, 2) then
-				specWarnInfernoCore:Show()
-				specWarnInfernoCore:Play("runout")
+			if (warnInfernoCoreMoveAway.option and self.Options[warnInfernoCoreMoveAway.option]) and self:AntiSpam(3, 2) then
+				warnInfernoCoreMoveAway:Show()
+				warnInfernoCoreMoveAway:Play("runout")
 			else
 				warnInfernoCore:Show()
 			end

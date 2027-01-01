@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnGroundPound		= mod:NewSpellAnnounce(106807, 3)
-local warnBananas			= mod:NewStackAnnounce(106651, 2)
+local warnGroundPound		= mod:Warning({type = "spell", spellId = 106807, color = 2, legacyOption = "announce106807spell"})
+local warnBananas			= mod:Warning({type = "stack", spellId = 106651, color = 1, legacyOption = "announce106651stack"})
 
 --local timerGroundPoundCD	= mod:NewCDTimer(4.8, 106807, nil, "Melee", 2, 5)
 

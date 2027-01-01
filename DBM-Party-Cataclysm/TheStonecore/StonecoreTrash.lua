@@ -28,10 +28,12 @@ else
 	--[[
 	(ability.id = 81459) and type = "begincast"
 	--]]
-	--local warnCyclone								= mod:NewTargetNoFilterAnnounce(88010, 4)
-	local warnForceofEarth							= mod:NewCastAnnounce(81459, 4)
+	--local warnCyclone								= mod:Warning({type = "target", spellId = 88010, color = 3, noFilter = true})
+	--Regular Warnings
+	local warnForceofEarth							= mod:Warning({type = "cast", spellId = 81459, color = 3, legacyOption = "announce81459cast"})
 
-	local specWarnForceofEarth						= mod:NewSpecialWarningInterrupt(81459, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnForceofEarthInterrupt						= mod:Warning({type = "interrupt", spellId = 81459, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn81459interrupt"})
 
 	--local timerForceofEarthCD						= mod:NewCDNPTimer(14.1, 81459, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 
@@ -45,9 +47,9 @@ else
 		if not self:IsValidWarning(args.sourceGUID) then return end
 		if spellId == 81459 then
 	--		timerForceofEarthCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn372223interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnForceofEarth:Show(args.sourceName)
-				specWarnForceofEarth:Play("kickcast")
+			if warnForceofEarthInterrupt.option and self.Options[warnForceofEarthInterrupt.option] and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnForceofEarthInterrupt:Show(args.sourceName)
+				warnForceofEarthInterrupt:Play("kickcast")
 			elseif self:AntiSpam(3, 7) then
 				warnForceofEarth:Show()
 			end

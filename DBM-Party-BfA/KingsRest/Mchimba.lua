@@ -14,12 +14,14 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(267618, DBM_COMMON_L.DEBUFFS)--Drain Fluids --> Debuffs
 	DBM:RegisterAltSpellName(267639, DBM_COMMON_L.POOLS)--Burn Corruption --> Pools
 	DBM:RegisterAltSpellName(1312146, DBM_COMMON_L.AOEDAMAGE)--Awakening Slam --> AoE
-	local warnDrainFluids				= mod:NewCountAnnounce(267618, 2)--Cast count for use in hardode only
-	local warnBurnCorruption			= mod:NewCountAnnounce(267639, 2)--Cast count for use in hardode only
+	--Regular Warnings
+	local warnDrainFluids				= mod:Warning({type = "count", spellId = 267618, color = 1, legacyOption = "announce267618count"})--Cast count for use in hardode only
+	local warnBurnCorruption			= mod:Warning({type = "count", spellId = 267639, color = 1, legacyOption = "announce267639count"})--Cast count for use in hardode only
 
-	--local specWarnBurnCorruption		= mod:NewSpecialWarningBlizzYou(1311956, nil, nil, nil, 1, 2, nil, nil, "poolyou")
-	local specWarnEntomb				= mod:NewSpecialWarningBlizzTarget(267702, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-	local specWarnAwakeningSlam			= mod:NewSpecialWarningCount(1312146, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+	--Special Warnings
+	--local warnBurnCorruptionBlizzYou		= mod:Warning({type = "blizzyou", spellId = 1311956, color = 1, special = true, voiceVersion = 2, voice = "poolyou", legacyOption = "SpecWarn1311956blizzyou"})
+	local warnEntomb				= mod:Warning({type = "blizztarget", spellId = 267702, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn267702blizztarget"})
+	local warnAwakeningSlam			= mod:Warning({type = "count", spellId = 1312146, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1312146count"})
 
 	local timerBurnCorruptionCD			= mod:NewCDCountTimer(0, 1311956, nil, nil, nil, 3)
 	local timerDrainFluidsCD			= mod:NewCDCountTimer(0, 267618, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -52,9 +54,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnBurnCorruption:SetAlert(878, "poolyou", 18, 2, 0)
-			specWarnEntomb:SetAlert(879, "targetchange", 2, 3, 0)
-			specWarnAwakeningSlam:SetAlert(973, "aesoon", 2, 2)
+			--warnBurnCorruptionBlizzYou:SetAlert(878, "poolyou", 18, 2, 0)
+			warnEntomb:SetAlert(879, "targetchange", 2, 3, 0)
+			warnAwakeningSlam:SetAlert(973, "aesoon", 2, 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerBurnCorruptionCD:SetTimeline(878, onlyColor)
@@ -151,10 +153,10 @@ if DBM:IsRestricted() then
 				elseif eventType == "drainFluids" and eventCount then
 					warnDrainFluids:Show(eventCount)
 				elseif eventType == "entomb" and eventCount then
-					specWarnEntomb:Show(eventCount, "targetchange")
+					warnEntomb:Show(eventCount, "targetchange")
 				elseif eventType == "awakeningSlam" and eventCount then
-					specWarnAwakeningSlam:Show(eventCount)
-					specWarnAwakeningSlam:Play("aesoon")
+					warnAwakeningSlam:Show(eventCount)
+					warnAwakeningSlam:Play("aesoon")
 				end
 			elseif eventState == 3 then
 				self:TLCountCancel(eventID)
@@ -172,14 +174,14 @@ else
 		"CHAT_MSG_RAID_BOSS_EMOTE"
 	)
 
-	local specWarnBurnCorruption		= mod:NewSpecialWarningRun(267639, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnDrainFluids			= mod:NewSpecialWarningYou(267618, nil, nil, 2, 1, 2, nil, nil, "targetyou")
-	local specWarnDrainFluidsTarget		= mod:NewSpecialWarningTarget(267618, "Healer", nil, nil, 1, 2, nil, nil, "healfull")
-	local specWarnEntomb				= mod:NewSpecialWarningYou(267702, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	local warnBurnCorruption		= mod:Warning({type = "run", spellId = 267639, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn267639run"})
+	local warnDrainFluidsYou			= mod:Warning({type = "you", spellId = 267618, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn267618you2"})
+	local warnDrainFluidsTarget		= mod:Warning({type = "target", spellId = 267618, color = 1, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "healfull", legacyOption = "SpecWarn267618target"})
+	local warnEntomb				= mod:Warning({type = "you", spellId = 267702, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn267702you"})
 	local yellEntomb					= mod:NewYell(267702)
-	local specWarnEntombOther			= mod:NewSpecialWarningSwitch(267702, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-	local specWarnWretchedDischarge		= mod:NewSpecialWarningInterrupt(267763, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(267874, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnEntombOther			= mod:Warning({type = "switch", spellId = 267702, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn267702switch"})
+	local warnWretchedDischarge		= mod:Warning({type = "interrupt", spellId = 267763, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn267763interrupt"})
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 267874, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn267874gtfo"})
 
 	local timerBurnCorruptionCD			= mod:NewCDTimer(15.5, 267639, nil, "Melee", nil, 2, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
 	local timerDrainFluidsCD			= mod:NewCDTimer(16.8, 267618, nil, nil, nil, 3)
@@ -196,11 +198,11 @@ else
 		local spellId = args.spellId
 		if spellId == 267618 then
 			if args:IsPlayer() then
-				specWarnDrainFluids:Show()
-				specWarnDrainFluids:Play("targetyou")
+				warnDrainFluidsYou:Show()
+				warnDrainFluidsYou:Play("targetyou")
 			else
-				specWarnDrainFluidsTarget:Show(args.destName)
-				specWarnDrainFluidsTarget:Play("healfull")
+				warnDrainFluidsTarget:Show(args.destName)
+				warnDrainFluidsTarget:Play("healfull")
 			end
 		elseif spellId == 267702 then
 			--Boss stops casting stuff and opens tombs until phase ends
@@ -222,12 +224,12 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 267639 then
-			specWarnBurnCorruption:Show()
-			specWarnBurnCorruption:Play("justrun")
+			warnBurnCorruption:Show()
+			warnBurnCorruption:Play("justrun")
 			timerBurnCorruptionCD:Start()
 		elseif spellId == 267763 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWretchedDischarge:Show(args.sourceName)
-			specWarnWretchedDischarge:Play("kickcast")
+			warnWretchedDischarge:Show(args.sourceName)
+			warnWretchedDischarge:Play("kickcast")
 		elseif spellId == 267702 then
 			timerEntombCD:Start()
 		end
@@ -242,8 +244,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if spellId == 267874 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show()
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show()
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -252,12 +254,12 @@ else
 		if msg:find("spell:267702") then
 			if targetname and self:AntiSpam(5, targetname) then
 				if targetname == UnitName("player") then
-					specWarnEntomb:Show()
-					specWarnEntomb:Play("targetyou")
+					warnEntomb:Show()
+					warnEntomb:Play("targetyou")
 					yellEntomb:Yell()
 				else
-					specWarnEntombOther:Show()
-					specWarnEntombOther:Play("targetchange")
+					warnEntombOther:Show()
+					warnEntombOther:Play("targetchange")
 				end
 			end
 		end

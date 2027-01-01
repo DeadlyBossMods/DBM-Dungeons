@@ -18,18 +18,20 @@ mod:RegisterEventsInCombat(
 	"SPELL_ABSORBED 150011"
 )
 
-local warnDancingFlames			= mod:NewTargetNoFilterAnnounce(149975, 3, nil, "Healer")
-local warnMoltenImpact			= mod:NewSpellAnnounce(150038, 3)
+--Regular Warnings
+local warnDancingFlames			= mod:Warning({type = "target", spellId = 149975, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce149975target"})
+local warnMoltenImpact			= mod:Warning({type = "spell", spellId = 150038, color = 2, legacyOption = "announce150038spell"})
 
-local specWarnMagmaBarrage		= mod:NewSpecialWarningGTFO(150011, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnRoughSmash		= mod:NewSpecialWarningDodge(149941, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnRuination			= mod:NewSpecialWarningSwitch(-8622, "-Healer", nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnCalamity			= mod:NewSpecialWarningSwitch(-8626, "-Healer", nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnFirestorm			= mod:NewSpecialWarningInterrupt(149997, "HasInterrupt", nil, 2, 1, 2, nil, nil, "helpkick")
-local specWarnDancingFlames		= mod:NewSpecialWarningDispel(149975, "RemoveMagic", nil, nil, 1, 2, nil, nil, "dispelnow")
-local specWarnMagmolatus		= mod:NewSpecialWarningSwitch(-8621, nil, nil, 2, 1, 2, nil, nil, "bigmob")--Dps can turn this on too I suppose but 5 seconds after boss spawns they are switching to add anyways, so this is mainly for tank to pick it up
-local specWarnSlagSmash			= mod:NewSpecialWarningDodge(150023, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnWitheringFlames	= mod:NewSpecialWarningDispel(150032, "RemoveMagic", nil, nil, 1, 2, nil, nil, "dispelnow")
+--Special Warnings
+local warnMagmaBarrage		= mod:Warning({type = "gtfo", spellId = 150011, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn150011gtfo"})
+local warnRoughSmash		= mod:Warning({type = "dodge", spellId = 149941, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn149941dodge"})
+local warnRuination			= mod:Warning({type = "switch", spellId = -8622, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn-8622switch"})
+local warnCalamity			= mod:Warning({type = "switch", spellId = -8626, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn-8626switch"})
+local warnFirestorm			= mod:Warning({type = "interrupt", spellId = 149997, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "helpkick", legacyOption = "SpecWarn149997interrupt2"})
+local warnDancingFlamesDispel		= mod:Warning({type = "dispel", spellId = 149975, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn149975dispel"})
+local warnMagmolatus		= mod:Warning({type = "switch", spellId = -8621, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn-8621switch2"})--Dps can turn this on too I suppose but 5 seconds after boss spawns they are switching to add anyways, so this is mainly for tank to pick it up
+local warnSlagSmash			= mod:Warning({type = "dodge", spellId = 150023, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn150023dodge"})
+local warnWitheringFlames	= mod:Warning({type = "dispel", spellId = 150032, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn150032dispel"})
 
 local timerMoltenImpactCD		= mod:NewNextTimer(21.5, 150038, nil, nil, nil, 1)
 
@@ -57,14 +59,14 @@ function mod:INSTANCE_ENCOUNTER_ENGAGE_UNIT()
 				activeAddGUIDS[unitGUID] = true
 				--Ruination#Creature:0:3314:1175:11531:74570
 				if cid == 74570 then--Ruination
-					specWarnRuination:Show()
-					specWarnRuination:Play("mobsoon")
+					warnRuination:Show()
+					warnRuination:Play("mobsoon")
 				elseif cid == 74571 then--Calamity
-					specWarnCalamity:Show()
-					specWarnCalamity:Play("mobsoon")
+					warnCalamity:Show()
+					warnCalamity:Play("mobsoon")
 				elseif cid == 74475 then--Magmolatus
-					specWarnMagmolatus:Show()
-					specWarnMagmolatus:Play("bigmob")
+					warnMagmolatus:Show()
+					warnMagmolatus:Play("bigmob")
 					timerMoltenImpactCD:Start(5)
 				end
 			end
@@ -75,43 +77,43 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 149997 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnFirestorm:Show(args.sourceName)
+		warnFirestorm:Show(args.sourceName)
 		if self:IsTank() then
-			specWarnFirestorm:Play("kickcast")
+			warnFirestorm:Play("kickcast")
 		else
-			specWarnFirestorm:Play("helpkick")
+			warnFirestorm:Play("helpkick")
 		end
 	elseif spellId == 149975 then
 		if self:CheckDispelFilter("magic") then--only show once. (prevent loud sound)
-			specWarnDancingFlames:CombinedShow(0.3, args.destName)
-			specWarnDancingFlames:ScheduleVoice(0.3, "dispelnow")
+			warnDancingFlamesDispel:CombinedShow(0.3, args.destName)
+			warnDancingFlamesDispel:ScheduleVoice(0.3, "dispelnow")
 		else
 			warnDancingFlames:CombinedShow(0.3, args.destName)--heroic is 2 targets so combined.
 		end
 	elseif spellId == 150032 and self:CheckDispelFilter("magic") then
-		specWarnWitheringFlames:Show(args.destName)
-		specWarnWitheringFlames:Play("dispelnow")
+		warnWitheringFlames:Show(args.destName)
+		warnWitheringFlames:Play("dispelnow")
 	end
 end
 
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 149941 then
-		specWarnRoughSmash:Show()
-		specWarnRoughSmash:Play("justrun")
+		warnRoughSmash:Show()
+		warnRoughSmash:Play("justrun")
 	elseif spellId == 150038 then
 		warnMoltenImpact:Show()
 		timerMoltenImpactCD:Start()
 	elseif spellId == 150023 then
-		specWarnSlagSmash:Show()
-		specWarnSlagSmash:Play("justrun")
+		warnSlagSmash:Show()
+		warnSlagSmash:Play("justrun")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 150011 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then--need to check spell ids again
-		specWarnMagmaBarrage:Show(spellName)
-		specWarnMagmaBarrage:Play("watchfeet")
+		warnMagmaBarrage:Show(spellName)
+		warnMagmaBarrage:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

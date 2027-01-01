@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 106872"
 )
 
-local warnDisorientingSmash		= mod:NewTargetAnnounce(106872, 2)
-local warnShaSpike				= mod:NewTargetAnnounce(106877, 3)
-local warnEnrage				= mod:NewSpellAnnounce(38166, 4)
+--Regular Warnings
+local warnDisorientingSmash		= mod:Warning({type = "target", spellId = 106872, color = 1, legacyOption = "announce106872target"})
+local warnShaSpike				= mod:Warning({type = "target", spellId = 106877, color = 2, legacyOption = "announce106877target"})
+local warnEnrage				= mod:Warning({type = "spell", spellId = 38166, color = 3, legacyOption = "announce38166spell"})
 
-local specWarnShaSpike			= mod:NewSpecialWarningMoveAway(106877, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnShaSpikeMoveAway			= mod:Warning({type = "moveaway", spellId = 106877, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn106877moveaway"})
 
 local timerDisorientingSmashCD	= mod:NewCDTimer(13, 106872, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON..DBM_COMMON_L.HEALER_ICON)
 local timerShaSpikeCD			= mod:NewNextTimer(8.5, 106877, nil, nil, nil, 3)
@@ -31,8 +33,8 @@ local timerShaSpikeCD			= mod:NewNextTimer(8.5, 106877, nil, nil, nil, 3)
 function mod:ShaSpikeTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnShaSpike:Show()
-		specWarnShaSpike:Play("runout")
+		warnShaSpikeMoveAway:Show()
+		warnShaSpikeMoveAway:Play("runout")
 	else
 		warnShaSpike:Show(targetname)
 	end

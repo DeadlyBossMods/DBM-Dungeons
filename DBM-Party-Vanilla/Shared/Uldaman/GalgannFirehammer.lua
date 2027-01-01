@@ -21,10 +21,12 @@ else
 		"SPELL_CAST_START 6725 3356 11969"
 	)
 
-	local warningFireNova				= mod:NewSpellAnnounce(11969, 2)
+	--Regular Warnings
+	local warningFireNova				= mod:Warning({type = "spell", spellId = 11969, color = 1, legacyOption = "announce11969spell"})
 
-	local specWarnFlameSpike			= mod:NewSpecialWarningInterrupt(6725, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnFlameLash				= mod:NewSpecialWarningInterrupt(3356, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnFlameSpike			= mod:Warning({type = "interrupt", spellId = 6725, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn6725interrupt"})
+	local warnFlameLash				= mod:Warning({type = "interrupt", spellId = 3356, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn3356interrupt"})
 
 	local timerFireNovaCD				= mod:NewAITimer(180, 11969, nil, nil, nil, 2)
 
@@ -35,13 +37,13 @@ else
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(6725) then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFlameSpike:Show(args.sourceName)
-				specWarnFlameSpike:Play("kickcast")
+				warnFlameSpike:Show(args.sourceName)
+				warnFlameSpike:Play("kickcast")
 			end
 		elseif args:IsSpell(3356) then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFlameLash:Show(args.sourceName)
-				specWarnFlameLash:Play("kickcast")
+				warnFlameLash:Show(args.sourceName)
+				warnFlameLash:Play("kickcast")
 			end
 		elseif args:IsSpell(11969) then
 			warningFireNova:Show()

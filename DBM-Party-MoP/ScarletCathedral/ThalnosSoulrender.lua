@@ -16,11 +16,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 115250"
 )
 
-local warnEvictSoul				= mod:NewTargetNoFilterAnnounce(115297, 3)
-local warnEmpowerZombie			= mod:NewSpellAnnounce(115250, 4)
+--Regular Warnings
+local warnEvictSoul				= mod:Warning({type = "target", spellId = 115297, color = 2, noFilter = true, legacyOption = "announce115297target"})
+local warnEmpowerZombie			= mod:Warning({type = "spell", spellId = 115250, color = 3, legacyOption = "announce115250spell"})
 
-local specWarnFallenCrusader	= mod:NewSpecialWarningSwitch(-5863, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")--Need more data, nots sure if they are meaningful enough to kill or ignore.
-local specWarnEmpoweredSpirit	= mod:NewSpecialWarningSwitch(-5869, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")--These need to die before they become zombies. Cannot see a way in combat log to detect target, i'll have to watch for target scanning next time to warn that player to run away from dead crusaders.
+--Special Warnings
+local warnFallenCrusader	= mod:Warning({type = "switch", spellId = -5863, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-5863switch"})--Need more data, nots sure if they are meaningful enough to kill or ignore.
+local warnEmpoweredSpirit	= mod:Warning({type = "switch", spellId = -5869, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-5869switch"})--These need to die before they become zombies. Cannot see a way in combat log to detect target, i'll have to watch for target scanning next time to warn that player to run away from dead crusaders.
 
 local timerEvictSoul			= mod:NewTargetTimer(6, 115297, nil, nil, nil, 5)
 local timerEvictSoulCD			= mod:NewCDTimer(41, 115297, nil, nil, nil, 3)
@@ -49,12 +51,12 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 115297 then--Trigger CD off success, since we can resist it. do NOT add ID 115548, it's a similcast to 115297
 		timerEvictSoulCD:Start()
 	elseif args.spellId == 115147 then--Summon Empowering Spirits
-		specWarnEmpoweredSpirit:Show()
-		specWarnEmpoweredSpirit:Play("killmob")
+		warnEmpoweredSpirit:Show()
+		warnEmpoweredSpirit:Play("killmob")
 		timerRaiseCrusadeCD:Start(20)--Raise crusaders always 20 seconds after spirits in all modes
 	elseif args.spellId == 115139 then--Raise Fallen Crusade
-		specWarnFallenCrusader:Show()
-		specWarnFallenCrusader:Play("killmob")
+		warnFallenCrusader:Show()
+		warnFallenCrusader:Play("killmob")
 		if self:IsDifficulty("challenge5") then
 			timerSummonSpiritsCD:Start(20)
 		else

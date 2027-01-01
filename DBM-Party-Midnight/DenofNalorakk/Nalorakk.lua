@@ -20,10 +20,12 @@ mod:RegisterCombat("combat")
 DBM:RegisterAltSpellName(1243011, DBM_COMMON_L.GROUPSOAKS)--Fury of the War God --> Soaks
 DBM:RegisterAltSpellName(1243569, DBM_COMMON_L.TANKCOMBO)--Overwhelming Onslaught --> Tank Combo
 DBM:RegisterAltSpellName(1242860, DBM_COMMON_L.SPREADDEBUFFS)--Echoing Maul --> Spread Debuffs
-local warnEchoingMaul						= mod:NewCountAnnounce(1242860, 3)
+--Regular Warnings
+local warnEchoingMaul						= mod:Warning({type = "count", spellId = 1242860, color = 2, legacyOption = "announce1242860count"})
 
-local specWarnFuryoftheWarGod				= mod:NewSpecialWarningCount(1243011, nil, nil, nil, 2, 3, nil, nil, "specialsoon")
-local specWarnOverwhelmingOnslaught			= mod:NewSpecialWarningCount(1243569, nil, nil, nil, 2, 2, nil, nil, "findshield")
+--Special Warnings
+local warnFuryoftheWarGod				= mod:Warning({type = "count", spellId = 1243011, color = 2, special = true, voiceVersion = 3, voice = "specialsoon", legacyOption = "SpecWarn1243011count"})
+local warnOverwhelmingOnslaught			= mod:Warning({type = "count", spellId = 1243569, color = 2, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn1243569count"})
 
 local timerEchoingMaulCD					= mod:NewCDCountTimer(20.5, 1242860, nil, nil, nil, 3)
 local timerFuryoftheWarGodCD				= mod:NewCDCountTimer(20.5, 1243011, nil, nil, nil, 5)
@@ -55,9 +57,9 @@ local batchTimerValues = {
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnFuryoftheWarGod:SetAlert({91, 910}, "specialsoon", 2, 3)
+		warnFuryoftheWarGod:SetAlert({91, 910}, "specialsoon", 2, 3)
 		if self:IsTank() then
-			specWarnOverwhelmingOnslaught:SetAlert(92, "findshield", 2, 2)
+			warnOverwhelmingOnslaught:SetAlert(92, "findshield", 2, 2)
 		end
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
@@ -173,11 +175,11 @@ do
 				if eventType == "maul" then
 					warnEchoingMaul:Show(eventCount)
 				elseif eventType == "onslaught" and self:IsTank() then
-					specWarnOverwhelmingOnslaught:Show(eventCount)
-					specWarnOverwhelmingOnslaught:Play("findshield")
+					warnOverwhelmingOnslaught:Show(eventCount)
+					warnOverwhelmingOnslaught:Play("findshield")
 				elseif eventType == "fury" then
-					specWarnFuryoftheWarGod:Show(eventCount)
-					specWarnFuryoftheWarGod:Play("specialsoon")
+					warnFuryoftheWarGod:Show(eventCount)
+					warnFuryoftheWarGod:Play("specialsoon")
 				end
 			end
 		elseif eventState == 3 then

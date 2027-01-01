@@ -26,16 +26,17 @@ mod:RegisterEventsInCombat(
  or (ability.id = 325245) and type = "cast"
 --]]
 --TODO, shadowclone removed and replaced with adds?
-local warnAmbush					= mod:NewTargetNoFilterAnnounce(325245, 4)
-local warnSolitaryPrey				= mod:NewYouAnnounce(336258, 4)
+--Regular Warnings
+local warnAmbush					= mod:Warning({type = "target", spellId = 325245, color = 3, noFilter = true, legacyOption = "announce325245target"})
+local warnSolitaryPrey				= mod:Warning({type = "you", spellId = 336258, color = 3, voiceVersion = 2, voice = "targetyou"})
 
-local specWarnAmbush				= mod:NewSpecialWarningYou(325245, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnAmbushYou				= mod:Warning({type = "you", spellId = 325245, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn325245you"})
 local yellAmbush					= mod:NewYell(325245)
 local yellAmbushFades				= mod:NewShortFadesYell(325245)
-local specWarnSolitaryPrey			= mod:NewSpecialWarningYou(336258, false, nil, nil, 1, 2, nil, nil, "targetyou")--Off by default since it may feel excessively spammy if they move a lot
-local specWarnCytotoxicSlash		= mod:NewSpecialWarningDispel(325552, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCytotoxicSlashTank	= mod:NewSpecialWarningDefensive(325552, nil, nil, nil, 1, 2, nil, nil, "defensive")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnCytotoxicSlash		= mod:Warning({type = "dispel", spellId = 325552, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn325552dispel"})
+local warnCytotoxicSlashTank	= mod:Warning({type = "defensive", spellId = 325552, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn325552defensive"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 --local timerShadowcloneCD			= mod:NewCDTimer(13, 325457, nil, nil, nil, 6)
 local timerBroodAssassinsCD			= mod:NewCDTimer(35.2, 332313, nil, nil, nil, 1)
@@ -70,29 +71,25 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 325552 then
-		if self.Options.SpecWarn325552dispel and self:CheckDispelFilter("poison") then
-			specWarnCytotoxicSlash:Show(args.destName)
-			specWarnCytotoxicSlash:Play("helpdispel")
+		if (warnCytotoxicSlash.option and self.Options[warnCytotoxicSlash.option]) and self:CheckDispelFilter("poison") then
+			warnCytotoxicSlash:Show(args.destName)
+			warnCytotoxicSlash:Play("helpdispel")
 		elseif args:IsPlayer() then
-			specWarnCytotoxicSlashTank:Show()
-			specWarnCytotoxicSlashTank:Play("defensive")
+			warnCytotoxicSlashTank:Show()
+			warnCytotoxicSlashTank:Play("defensive")
 		end
 	elseif spellId == 333353 then
 		if args:IsPlayer() then
-			specWarnAmbush:Show()
-			specWarnAmbush:Play("targetyou")
+			warnAmbushYou:Show()
+			warnAmbushYou:Play("targetyou")
 			yellAmbush:Yell()
 			yellAmbushFades:Countdown(spellId)
 		else
 			warnAmbush:Show(args.destName)
 		end
 	elseif spellId == 336258 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		if self.Options.SpecWarn336258you then
-			specWarnSolitaryPrey:Show()
-			specWarnSolitaryPrey:Play("targetyou")
-		else
-			warnSolitaryPrey:Show()
-		end
+		warnSolitaryPrey:Show()
+		warnSolitaryPrey:Play("targetyou")
 		timerSolitaryPrey:Start()
 	end
 end
@@ -111,8 +108,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

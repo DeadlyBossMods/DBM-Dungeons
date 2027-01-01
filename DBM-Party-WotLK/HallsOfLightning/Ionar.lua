@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 52770"
 )
 
-local warningDisperseSoon	= mod:NewSoonAnnounce(52770, 2)
-local warningDisperse		= mod:NewSpellAnnounce(52770, 3)
-local warningOverload		= mod:NewTargetAnnounce(52658, 2)
+--Regular Warnings
+local warningDisperseSoon	= mod:Warning({type = "soon", spellId = 52770, color = 1, legacyOption = "announce52770soon"})
+local warningDisperse		= mod:Warning({type = "spell", spellId = 52770, color = 2, legacyOption = "announce52770spell"})
+local warningOverload		= mod:Warning({type = "target", spellId = 52658, color = 1, legacyOption = "announce52658target"})
 
-local specWarnOverload		= mod:NewSpecialWarningMoveAway(52658, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnOverload		= mod:Warning({type = "moveaway", spellId = 52658, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn52658moveaway"})
 
 local timerOverload			= mod:NewTargetTimer(10, 52658, nil, nil, nil, 3)
 
@@ -51,8 +53,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(52658, 59795) then
 		if args:IsPlayer() then
-			specWarnOverload:Show()
-			specWarnOverload:Play("runout")
+			warnOverload:Show()
+			warnOverload:Play("runout")
 		else
 			warningOverload:Show(args.destName)
 		end

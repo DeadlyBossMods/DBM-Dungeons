@@ -14,27 +14,29 @@ mod:RegisterEvents(
 )
 
 --TODO, still missing some GTFOs for this. Possibly other important spells.
-local warnArcaneBomb			= mod:NewTargetAnnounce(192706, 4)
+--Regular Warnings
+local warnArcaneBomb			= mod:Warning({type = "target", spellId = 192706, color = 3, legacyOption = "announce192706target"})
 
-local specWarnStorm				= mod:NewSpecialWarningInterrupt(196870, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRejuvWaters		= mod:NewSpecialWarningInterrupt(195046, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnUndertow			= mod:NewSpecialWarningInterrupt(195284, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Might only be interruptable by stuns, if so change option default?
-local specWarnSpraySand			= mod:NewSpecialWarningDodge(196127, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnArcaneBomb		= mod:NewSpecialWarningMoveAway(192706, nil, nil, nil, 3, 2, nil, nil, "runout")
+--Special Warnings
+local warnStorm				= mod:Warning({type = "interrupt", spellId = 196870, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn196870interrupt"})
+local warnRejuvWaters		= mod:Warning({type = "interrupt", spellId = 195046, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn195046interrupt"})
+local warnUndertow			= mod:Warning({type = "interrupt", spellId = 195284, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn195284interrupt"})--Might only be interruptable by stuns, if so change option default?
+local warnSpraySand			= mod:Warning({type = "dodge", spellId = 196127, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn196127dodge"})
+local warnArcaneBombMoveAway		= mod:Warning({type = "moveaway", spellId = 192706, color = 3, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn192706moveaway"})
 local yellArcaneBomb			= mod:NewYell(192706)
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 196870 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnStorm:Show(args.sourceName)
-		specWarnStorm:Play("kickcast")
+		warnStorm:Show(args.sourceName)
+		warnStorm:Play("kickcast")
 	elseif spellId == 195046 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRejuvWaters:Show(args.sourceName)
-		specWarnRejuvWaters:Play("kickcast")
+		warnRejuvWaters:Show(args.sourceName)
+		warnRejuvWaters:Play("kickcast")
 	elseif spellId == 195284 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnUndertow:Show(args.sourceName)
-		specWarnUndertow:Play("kickcast")
+		warnUndertow:Show(args.sourceName)
+		warnUndertow:Play("kickcast")
 	end
 end
 
@@ -42,12 +44,12 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 196127 then
-		specWarnSpraySand:Show()
-		specWarnSpraySand:Play("shockwave")
+		warnSpraySand:Show()
+		warnSpraySand:Play("shockwave")
 	elseif spellId == 192706 then
 		if args:IsPlayer() then
-			specWarnArcaneBomb:Show()
-			specWarnArcaneBomb:Play("runout")
+			warnArcaneBombMoveAway:Show()
+			warnArcaneBombMoveAway:Play("runout")
 			yellArcaneBomb:Yell()
 		else
 			warnArcaneBomb:Show(args.destName)

@@ -18,16 +18,18 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED_UNFILTERED"
 )
 
---TODO, actually detect wave number and change specWarnAdds to count warning
+--TODO, actually detect wave number and change warnAdds to count warning
 --TODO, on wave 20 disable the looping adds timer
-local warnBeam						= mod:NewSpellAnnounce(462892, 3)
-local warnPurifyingFlames			= mod:NewSpellAnnounce(462802, 3)
-local warnSelfDestruct				= mod:NewSpellAnnounce(63801, 4)--Bomb spawns
+--Regular Warnings
+local warnBeam						= mod:Warning({type = "spell", spellId = 462892, color = 2, legacyOption = "announce462892spell"})
+local warnPurifyingFlames			= mod:Warning({type = "spell", spellId = 462802, color = 2, legacyOption = "announce462802spell"})
+local warnSelfDestruct				= mod:Warning({type = "spell", spellId = 63801, color = 3, legacyOption = "announce63801spell"})--Bomb spawns
 
-local specWarnAdds					= mod:NewSpecialWarningAdds(433320, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnBellowingSlam			= mod:NewSpecialWarningDodge(463052, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnEarthshakingCharge	= mod:NewSpecialWarningDodge(463081, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnVolatileMagma			= mod:NewSpecialWarningMove(462983, nil, nil, nil, 1, 2, nil, nil, "turnaway")
+--Special Warnings
+local warnAdds					= mod:Warning({type = "adds", spellId = 433320, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn433320adds"})
+local warnBellowingSlam			= mod:Warning({type = "dodge", spellId = 463052, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn463052dodge"})
+local warnEarthshakingCharge	= mod:Warning({type = "dodge", spellId = 463081, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn463081dodge"})
+local warnVolatileMagma			= mod:Warning({type = "move", spellId = 462983, color = 1, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn462983move"})
 
 --local timerAdds					= mod:NewAddsTimer(9.8, 433320)--Initial wave only
 local timerBellowingSlamCD			= mod:NewCDNPTimer(20.6, 463052, nil, nil, nil, 3)
@@ -36,12 +38,12 @@ local timerVolatileMagmaCD			= mod:NewCDNPTimer(17.3, 462983, nil, nil, nil, 3)
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 463052 then
-		specWarnBellowingSlam:Show()
-		specWarnBellowingSlam:Play("watchstep")
+		warnBellowingSlam:Show()
+		warnBellowingSlam:Play("watchstep")
 		timerBellowingSlamCD:Start(nil, args.sourceGUID)
 	elseif args.spellId == 463081 then
-		specWarnEarthshakingCharge:Show()
-		specWarnEarthshakingCharge:Play("shockwave")
+		warnEarthshakingCharge:Show()
+		warnEarthshakingCharge:Play("shockwave")
 	elseif args.spellId == 462892 then
 		warnBeam:Show()
 	elseif args.spellId == 462802 and self:AntiSpam(4, 1) then
@@ -59,8 +61,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 462983 and args:IsPlayer() then
-		specWarnVolatileMagma:Show()
-		specWarnVolatileMagma:Play("turnaway")
+		warnVolatileMagma:Show()
+		warnVolatileMagma:Play("turnaway")
 	end
 end
 
@@ -82,8 +84,8 @@ end
 function mod:UPDATE_UI_WIDGET(table)
 	local id = table.widgetID
 	if id == 5573 then
-		specWarnAdds:Show()
-		specWarnAdds:Play("killmob")
+		warnAdds:Show()
+		warnAdds:Play("killmob")
 --	elseif id == 6187 then
 		--timerAdds:Stop()
 	end

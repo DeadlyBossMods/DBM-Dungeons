@@ -27,48 +27,48 @@ mod:RegisterEvents(
 (ability.id = 390290 or ability.id = 374080 or ability.id = 375351 or ability.id = 375348 or ability.id = 375327 or ability.id = 375384 or ability.id = 374563 or ability.id = 374045 or ability.id = 374339 or ability.id = 374066 or ability.id = 374020 or ability.id = 395694 or ability.id = 374699 or ability.id = 374706 or ability.id = 375079 or ability.id = 374823 or ability.id = 385141 or ability.id = 377341 or ability.id = 377402 or ability.id = 437719) and type = "begincast"
  or ability.id = 374724 and type = "applydebuff"
 --]]
---local warnBlastingGust						= mod:NewCastAnnounce(374080, 4)
---local warnContainmentBeam					= mod:NewCastAnnounce(374020, 2, nil, nil, false)--Can be spammy, it's kind of sort of a passive constant cast of these mobs, so opt in
---local warnExpulse							= mod:NewCastAnnounce(374045, 3)
---local warnDemoralizingShout					= mod:NewCastAnnounce(374339, 2)
---local warnElementalFocus					= mod:NewCastAnnounce(395694, 4)
---local warnCauterize							= mod:NewCastAnnounce(374699, 3)--20.6?
---local warnWhirlingFury						= mod:NewCastAnnounce(375079, 3)
---local warnZephyrsCall						= mod:NewCastAnnounce(374823, 2)
---local warnTidalDivergence					= mod:NewCastAnnounce(377341, 3)
---local warnAqueousBarrier					= mod:NewCastAnnounce(377402, 4)
---local warnRefreshingTides					= mod:NewCastAnnounce(376171, 3)
---local warnCheapShot							= mod:NewTargetNoFilterAnnounce(374615, 4)
---local warnMoltenSubduction					= mod:NewTargetNoFilterAnnounce(374724, 3)
---local warnThunderstrike						= mod:NewTargetAnnounce(437719, 2)
+--local warnBlastingGust						= mod:Warning({type = "cast", spellId = 374080, color = 3, legacyOption = "announce374080cast"})
+--local warnContainmentBeam					= mod:Warning({type = "cast", spellId = 374020, color = 1, optionDefault = false, legacyOption = "announce374020cast"})--Can be spammy, it's kind of sort of a passive constant cast of these mobs, so opt in
+--local warnExpulse							= mod:Warning({type = "cast", spellId = 374045, color = 2, legacyOption = "announce374045cast"})
+--local warnDemoralizingShout					= mod:Warning({type = "cast", spellId = 374339, color = 1, legacyOption = "announce374339cast"})
+--local warnElementalFocus					= mod:Warning({type = "cast", spellId = 395694, color = 3, legacyOption = "announce395694cast"})
+--local warnCauterize							= mod:Warning({type = "cast", spellId = 374699, color = 2, legacyOption = "announce374699cast"})--20.6?
+--local warnWhirlingFury						= mod:Warning({type = "cast", spellId = 375079, color = 2, legacyOption = "announce375079cast"})
+--local warnZephyrsCall						= mod:Warning({type = "cast", spellId = 374823, color = 1, legacyOption = "announce374823cast"})
+--local warnTidalDivergence					= mod:Warning({type = "cast", spellId = 377341, color = 2, legacyOption = "announce377341cast"})
+--local warnAqueousBarrier					= mod:Warning({type = "cast", spellId = 377402, color = 3, legacyOption = "announce377402cast"})
+--local warnRefreshingTides					= mod:Warning({type = "cast", spellId = 376171, color = 2, legacyOption = "announce376171cast"})
+--local warnCheapShot							= mod:Warning({type = "target", spellId = 374615, color = 3, noFilter = true, legacyOption = "announce374615target"})
+--local warnMoltenSubduction					= mod:Warning({type = "target", spellId = 374724, color = 2, noFilter = true, legacyOption = "announce374724target"})
+--local warnThunderstrike						= mod:Warning({type = "target", spellId = 437719, color = 1, legacyOption = "announce437719target"})
 --
---local specWarnGulpSwogToxin					= mod:NewSpecialWarningStack(374389, nil, 8, nil, nil, 1, 6)
---local specWarnOceanicBreath					= mod:NewSpecialWarningDodge(375351, nil, nil, nil, 2, 2)
---local specWarnGustingBreath					= mod:NewSpecialWarningDodge(375348, nil, nil, nil, 2, 2)
---local specWarnTectonicBreath				= mod:NewSpecialWarningDodge(375327, nil, nil, nil, 2, 2)
---local specWarnRumblingEarth					= mod:NewSpecialWarningDodge(375384, nil, nil, nil, 2, 2)
---local specWarnDazzle						= mod:NewSpecialWarningDodge(374563, nil, nil, nil, 2, 2)
---local specWarnFlashFlood					= mod:NewSpecialWarningDodge(390290, nil, nil, nil, 3, 2)
---local specWarnThunderstorm					= mod:NewSpecialWarningYou(385141, nil, nil, nil, 1, 2)
---local specWarnCreepingMold					= mod:NewSpecialWarningYou(391613, nil, nil, nil, 2, 2)
---local specWarnThunderstrike					= mod:NewSpecialWarningMoveAway(437719, nil, nil, nil, 1, 2)
+--local warnGulpSwogToxin					= mod:Warning({type = "stackyou", spellId = 374389, color = 1, special = true, stacks = 8, voiceVersion = 6, legacyOption = "SpecWarn374389stack"})
+--local warnOceanicBreath					= mod:Warning({type = "dodge", spellId = 375351, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn375351dodge"})
+--local warnGustingBreath					= mod:Warning({type = "dodge", spellId = 375348, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn375348dodge"})
+--local warnTectonicBreath				= mod:Warning({type = "dodge", spellId = 375327, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn375327dodge"})
+--local warnRumblingEarth					= mod:Warning({type = "dodge", spellId = 375384, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn375384dodge"})
+--local warnDazzle						= mod:Warning({type = "dodge", spellId = 374563, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn374563dodge"})
+--local warnFlashFlood					= mod:Warning({type = "dodge", spellId = 390290, color = 3, special = true, voiceVersion = 2, legacyOption = "SpecWarn390290dodge"})
+--local warnThunderstorm					= mod:Warning({type = "you", spellId = 385141, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn385141you"})
+--local warnCreepingMold					= mod:Warning({type = "you", spellId = 391613, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn391613you"})
+--local warnThunderstrikeMoveAway					= mod:Warning({type = "moveaway", spellId = 437719, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn437719moveaway"})
 --local yellThunderstrike						= mod:NewYell(437719)
---local specWarnCreepingMoldDispel			= mod:NewSpecialWarningDispel(391613, "RemoveDisease", nil, nil, 1, 2)
---local specWarnBindingWinds					= mod:NewSpecialWarningDispel(391610, "RemoveMagic", nil, nil, 1, 2)
---local specWarnBoilingRage					= mod:NewSpecialWarningDispel(377384, "RemoveEnrage", nil, nil, 1, 2)
---local specWarnAqueousBarrierDispel			= mod:NewSpecialWarningDispel(377402, "MagicDispeller", nil, nil, 1, 2)
+--local warnCreepingMoldDispel			= mod:Warning({type = "dispel", spellId = 391613, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, legacyOption = "SpecWarn391613dispel"})
+--local warnBindingWinds					= mod:Warning({type = "dispel", spellId = 391610, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn391610dispel"})
+--local warnBoilingRage					= mod:Warning({type = "dispel", spellId = 377384, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, legacyOption = "SpecWarn377384dispel"})
+--local warnAqueousBarrierDispel			= mod:Warning({type = "dispel", spellId = 377402, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn377402dispel"})
 --local yellThunderstorm						= mod:NewYell(385141)
 ----local yellConcentrateAnimaFades				= mod:NewShortFadesYell(339525)
---local specWarnBlastingGust					= mod:NewSpecialWarningInterrupt(374080, "HasInterrupt", nil, nil, 1, 2)
---local specWarnExpulse						= mod:NewSpecialWarningInterrupt(374045, "HasInterrupt", nil, nil, 1, 2)
---local specWarnDemoShout						= mod:NewSpecialWarningInterrupt(374339, "HasInterrupt", nil, nil, 1, 2)
---local specWarnEarthShield					= mod:NewSpecialWarningInterrupt(374066, "HasInterrupt", nil, nil, 1, 2)
---local specWarnElementalFocus				= mod:NewSpecialWarningInterrupt(395694, "HasInterrupt", nil, nil, 1, 2)
---local specWarnCauterize						= mod:NewSpecialWarningInterrupt(374699, "HasInterrupt", nil, nil, 1, 2)
---local specWarnPyreticBurst					= mod:NewSpecialWarningInterrupt(374706, false, nil, nil, 1, 2)
---local specWarnTidalDivergence				= mod:NewSpecialWarningInterrupt(377341, "HasInterrupt", nil, nil, 1, 2)
---local specWarnAqueousBarrier				= mod:NewSpecialWarningInterrupt(377402, "HasInterrupt", nil, nil, 1, 2)
---local specWarnRefreshingTides				= mod:NewSpecialWarningInterrupt(376171, "HasInterrupt", nil, nil, 1, 2)
+--local warnBlastingGustInterrupt					= mod:Warning({type = "interrupt", spellId = 374080, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn374080interrupt"})
+--local warnExpulseInterrupt						= mod:Warning({type = "interrupt", spellId = 374045, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn374045interrupt"})
+--local warnDemoShout						= mod:Warning({type = "interrupt", spellId = 374339, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn374339interrupt"})
+--local warnEarthShield					= mod:Warning({type = "interrupt", spellId = 374066, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn374066interrupt"})
+--local warnElementalFocusInterrupt				= mod:Warning({type = "interrupt", spellId = 395694, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn395694interrupt"})
+--local warnCauterizeInterrupt						= mod:Warning({type = "interrupt", spellId = 374699, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn374699interrupt"})
+--local warnPyreticBurst					= mod:Warning({type = "interrupt", spellId = 374706, color = 1, special = true, optionDefault = false, voiceVersion = 2, legacyOption = "SpecWarn374706interrupt"})
+--local warnTidalDivergenceInterrupt				= mod:Warning({type = "interrupt", spellId = 377341, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn377341interrupt"})
+--local warnAqueousBarrierInterrupt				= mod:Warning({type = "interrupt", spellId = 377402, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn377402interrupt"})
+--local warnRefreshingTidesInterrupt				= mod:Warning({type = "interrupt", spellId = 376171, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn376171interrupt"})
 --
 --local timerDemoShoutCD						= mod:NewCDNPTimer(30, 374339, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 --local timerDazzleCD							= mod:NewCDNPTimer(17, 374563, nil, nil, nil, 3)
@@ -95,8 +95,8 @@ mod:AddGossipOption(true, "Buff")
 function mod:ThunderstormTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnThunderstorm:Show()
-		specWarnThunderstorm:Play("targetyou")
+		warnThunderstorm:Show()
+		warnThunderstorm:Play("targetyou")
 		yellThunderstorm:Yell()
 	end
 end
@@ -107,80 +107,80 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 390290 then
 		timerFlashFloodCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 6) then
-			specWarnFlashFlood:Show()
-			specWarnFlashFlood:Play("justrun")
-			specWarnFlashFlood:ScheduleVoice(1.2, "carefly")
+			warnFlashFlood:Show()
+			warnFlashFlood:Play("justrun")
+			warnFlashFlood:ScheduleVoice(1.2, "carefly")
 		end
 	elseif spellId == 374080 then
-		if self.Options.SpecWarn374080interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBlastingGust:Show(args.sourceName)
-			specWarnBlastingGust:Play("kickcast")
+		if (warnBlastingGustInterrupt.option and self.Options[warnBlastingGustInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBlastingGustInterrupt:Show(args.sourceName)
+			warnBlastingGustInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBlastingGust:Show()
 		end
 	elseif spellId == 374045 then
-		if self.Options.SpecWarn374045interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnExpulse:Show(args.sourceName)
-			specWarnExpulse:Play("kickcast")
+		if (warnExpulseInterrupt.option and self.Options[warnExpulseInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnExpulseInterrupt:Show(args.sourceName)
+			warnExpulseInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnExpulse:Show()
 		end
 	elseif spellId == 374339 then
 		timerDemoShoutCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn374339interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDemoShout:Show(args.sourceName)
-			specWarnDemoShout:Play("kickcast")
+		if (warnDemoShout.option and self.Options[warnDemoShout.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDemoShout:Show(args.sourceName)
+			warnDemoShout:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDemoralizingShout:Show()
 		end
 	elseif spellId == 374066 then
-		if self.Options.SpecWarn374066interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnEarthShield:Show(args.sourceName)
-			specWarnEarthShield:Play("kickcast")
+		if (warnEarthShield.option and self.Options[warnEarthShield.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnEarthShield:Show(args.sourceName)
+			warnEarthShield:Play("kickcast")
 --		elseif self:AntiSpam(3, 7) then
 --			warnDemoralizingShout:Show()
 		end
 	elseif spellId == 395694 then
-		if self.Options.SpecWarn395694interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnElementalFocus:Show(args.sourceName)
-			specWarnElementalFocus:Play("kickcast")
+		if (warnElementalFocusInterrupt.option and self.Options[warnElementalFocusInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnElementalFocusInterrupt:Show(args.sourceName)
+			warnElementalFocusInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnElementalFocus:Show()
 		end
 	elseif spellId == 374699 then
-		if self.Options.SpecWarn374699interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCauterize:Show(args.sourceName)
-			specWarnCauterize:Play("kickcast")
+		if (warnCauterizeInterrupt.option and self.Options[warnCauterizeInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCauterizeInterrupt:Show(args.sourceName)
+			warnCauterizeInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnCauterize:Show()
 		end
 	elseif spellId == 374706 then
-		if self.Options.SpecWarn374706interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPyreticBurst:Show(args.sourceName)
-			specWarnPyreticBurst:Play("kickcast")
+		if (warnPyreticBurst.option and self.Options[warnPyreticBurst.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnPyreticBurst:Show(args.sourceName)
+			warnPyreticBurst:Play("kickcast")
 --		elseif self:AntiSpam(3, 7) then
 --			warnDemoralizingShout:Show()
 		end
 	elseif spellId == 377341 then
-		if self.Options.SpecWarn377341interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTidalDivergence:Show(args.sourceName)
-			specWarnTidalDivergence:Play("kickcast")
+		if (warnTidalDivergenceInterrupt.option and self.Options[warnTidalDivergenceInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTidalDivergenceInterrupt:Show(args.sourceName)
+			warnTidalDivergenceInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnTidalDivergence:Show()
 		end
 	elseif spellId == 377402 then
 		timerAqueousBarrierCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn377402interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnAqueousBarrier:Show(args.sourceName)
-			specWarnAqueousBarrier:Play("kickcast")
+		if (warnAqueousBarrierInterrupt.option and self.Options[warnAqueousBarrierInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnAqueousBarrierInterrupt:Show(args.sourceName)
+			warnAqueousBarrierInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnAqueousBarrier:Show()
 		end
 	elseif spellId == 376171 then
 		timerRefreshingTidesCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn374339interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRefreshingTides:Show(args.sourceName)
-			specWarnRefreshingTides:Play("kickcast")
+		if (warnDemoShout.option and self.Options[warnDemoShout.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRefreshingTidesInterrupt:Show(args.sourceName)
+			warnRefreshingTidesInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnRefreshingTides:Show()
 		end
@@ -189,29 +189,29 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 375351 then
 		timerOceanicBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnOceanicBreath:Show()
-			specWarnOceanicBreath:Play("breathsoon")
+			warnOceanicBreath:Show()
+			warnOceanicBreath:Play("breathsoon")
 		end
 	elseif spellId == 375348 then
 		timerGustingBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnGustingBreath:Show()
-			specWarnGustingBreath:Play("breathsoon")
+			warnGustingBreath:Show()
+			warnGustingBreath:Play("breathsoon")
 		end
 	elseif spellId == 375327 then
 		timerTectonicBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnTectonicBreath:Show()
-			specWarnTectonicBreath:Play("breathsoon")
+			warnTectonicBreath:Show()
+			warnTectonicBreath:Play("breathsoon")
 		end
 	elseif spellId == 375384 and self:AntiSpam(3, 2) then
-		specWarnRumblingEarth:Show()
-		specWarnRumblingEarth:Play("watchstep")
+		warnRumblingEarth:Show()
+		warnRumblingEarth:Play("watchstep")
 	elseif spellId == 374563 then
 		timerDazzleCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnDazzle:Show()
-			specWarnDazzle:Play("shockwave")
+			warnDazzle:Show()
+			warnDazzle:Play("shockwave")
 		end
 	elseif spellId == 375079 then
 		timerWhirlingFuryCD:Start(nil, args.sourceGUID)
@@ -245,8 +245,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 374389 and args:IsPlayer()then
 		local amount = args.amount or 1
 		if amount >= 8 and self:AntiSpam(3, 5) then
-			specWarnGulpSwogToxin:Show(amount)
-			specWarnGulpSwogToxin:Play("stackhigh")
+			warnGulpSwogToxin:Show(amount)
+			warnGulpSwogToxin:Play("stackhigh")
 		end
 	elseif spellId == 374724 then
 		warnMoltenSubduction:Show(args.destName)
@@ -254,26 +254,26 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 374615 then
 		warnCheapShot:Show(args.destName)
 	elseif spellId == 391610 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-		specWarnBindingWinds:Show(args.destName)
-		specWarnBindingWinds:Play("helpdispel")
+		warnBindingWinds:Show(args.destName)
+		warnBindingWinds:Play("helpdispel")
 	elseif spellId == 391613 then
 		if args:IsPlayer() then
-			specWarnCreepingMold:Show()
-			specWarnCreepingMold:Play("targetyou")
+			warnCreepingMold:Show()
+			warnCreepingMold:Play("targetyou")
 		elseif self:CheckDispelFilter("disease") and self:AntiSpam(3, 3) then
-			specWarnCreepingMoldDispel:Show(args.destName)
-			specWarnCreepingMoldDispel:Play("helpdispel")
+			warnCreepingMoldDispel:Show(args.destName)
+			warnCreepingMoldDispel:Play("helpdispel")
 		end
 	elseif spellId == 377384 and self:AntiSpam(3, 3) then
-		specWarnBoilingRage:Show(args.destName)
-		specWarnBoilingRage:Play("enrage")
+		warnBoilingRage:Show(args.destName)
+		warnBoilingRage:Play("enrage")
 	elseif spellId == 377402 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnAqueousBarrierDispel:Show(args.destName)
-		specWarnAqueousBarrierDispel:Play("helpdispel")
+		warnAqueousBarrierDispel:Show(args.destName)
+		warnAqueousBarrierDispel:Play("helpdispel")
 	elseif spellId == 437717 then
 		if args:IsPlayer() then
-			specWarnThunderstrike:Show()
-			specWarnThunderstrike:Play("runout")
+			warnThunderstrikeMoveAway:Show()
+			warnThunderstrikeMoveAway:Play("runout")
 			yellThunderstrike:Yell()
 		else
 			warnThunderstrike:Show(args.destName)

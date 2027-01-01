@@ -18,8 +18,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 48294 59301"
 )
 
-local warningBane		= mod:NewSpellAnnounce(48294, 3)
-local warningScreams	= mod:NewSpellAnnounce(51750, 2)
+local warningBane		= mod:Warning({type = "spell", spellId = 48294, color = 2, legacyOption = "announce48294spell"})
+local warningScreams	= mod:Warning({type = "spell", spellId = 51750, color = 1, legacyOption = "announce51750spell"})
 
 local timerBane			= mod:NewBuffActiveTimer(5, 48294, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerScreams		= mod:NewBuffActiveTimer(8, 51750, nil, nil, nil, 2)

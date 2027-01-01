@@ -19,14 +19,16 @@ mod:RegisterEventsInCombat(
 
 --TODO, verify some of this is actually timer based and not just mana depletion related.
 --TODO, verify first special timers some more
-local warnVolatileMagic				= mod:NewTargetAnnounce(196562, 3)
-local warnNetherLink				= mod:NewTargetAnnounce(196805, 4)
+--Regular Warnings
+local warnVolatileMagic				= mod:Warning({type = "target", spellId = 196562, color = 2, legacyOption = "announce196562target"})
+local warnNetherLink				= mod:Warning({type = "target", spellId = 196805, color = 3, legacyOption = "announce196805target"})
 
-local specWarnVolatileMagic			= mod:NewSpecialWarningMoveAway(196562, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnVolatileMagicMoveAway			= mod:Warning({type = "moveaway", spellId = 196562, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn196562moveaway"})
 local yellVolatileMagic				= mod:NewYell(196562)
-local specWarnNetherLink			= mod:NewSpecialWarningYou(196805, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnNetherLinkGTFO		= mod:NewSpecialWarningMove(196805, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnOverchargeMana		= mod:NewSpecialWarningInterrupt(196392, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnNetherLinkYou			= mod:Warning({type = "you", spellId = 196805, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn196805you"})
+local warnNetherLinkGTFO		= mod:Warning({type = "move", spellId = 196805, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn196805move"})
+local warnOverchargeMana		= mod:Warning({type = "interrupt", spellId = 196392, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn196392interrupt"})
 
 local timerVolatileMagicCD			= mod:NewCDTimer(32, 196562, nil, nil, nil, 3)--Review, Might be health based? or just really variable
 local timerNetherLinkCD				= mod:NewCDTimer(30, 196805, nil, nil, nil, 3)
@@ -47,8 +49,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 196804 then
 		timerNetherLinkCD:Start()
 	elseif spellId == 196392 then
-		specWarnOverchargeMana:Show(args.sourceName)
-		specWarnOverchargeMana:Play("kickcast")
+		warnOverchargeMana:Show(args.sourceName)
+		warnOverchargeMana:Play("kickcast")
 		timerOverchargeManaCD:Start()
 	end
 end
@@ -58,23 +60,23 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 196562 then
 		warnVolatileMagic:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnVolatileMagic:Show()
-			specWarnVolatileMagic:Play("runout")
+			warnVolatileMagicMoveAway:Show()
+			warnVolatileMagicMoveAway:Play("runout")
 			yellVolatileMagic:Yell()
 		end
 	elseif spellId == 196805 then
 		warnNetherLink:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnNetherLink:Show()
-			specWarnNetherLink:Play("targetyou")
+			warnNetherLinkYou:Show()
+			warnNetherLinkYou:Play("targetyou")
 		end
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 196824 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnNetherLinkGTFO:Show()
-		specWarnNetherLinkGTFO:Play("runaway")
+		warnNetherLinkGTFO:Show()
+		warnNetherLinkGTFO:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

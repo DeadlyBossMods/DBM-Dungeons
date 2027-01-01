@@ -18,14 +18,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 203641 202328"
 )
 
-local warnFelSlash				= mod:NewTargetAnnounce(203641, 4)
-local warnSeedofDestruction		= mod:NewTargetAnnounce(210879, 3)
-local warnExecute				= mod:NewTargetAnnounce(205233, 4)
+--Regular Warnings
+local warnFelSlash				= mod:Warning({type = "target", spellId = 203641, color = 3, legacyOption = "announce203641target"})
+local warnSeedofDestruction		= mod:Warning({type = "target", spellId = 210879, color = 2, legacyOption = "announce210879target"})
+local warnExecute				= mod:Warning({type = "target", spellId = 205233, color = 3, legacyOption = "announce205233target"})
 
-local specWarnFelSlash			= mod:NewSpecialWarningDodge(203641, nil, nil, nil, 1, 2, nil, nil, "shockwave")--warn Everyone since cone is so wide
+--Special Warnings
+local warnFelSlashDodge			= mod:Warning({type = "dodge", spellId = 203641, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn203641dodge"})--warn Everyone since cone is so wide
 local yellFelSlash				= mod:NewYell(203641)
-local specWarnMightySmash		= mod:NewSpecialWarningSpell(202328, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnSeedofDestruction	= mod:NewSpecialWarningYou(210879, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnMightySmash		= mod:Warning({type = "spell", spellId = 202328, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn202328spell"})
+local warnSeedofDestructionYou	= mod:Warning({type = "you", spellId = 210879, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn210879you"})
 local yellSeedsofDestruction	= mod:NewYell(210879)
 
 --local timerFelSlashCD			= mod:NewCDTimer(18, 203641, nil, nil, nil, 3)--Too unreliable do to smash/executions
@@ -56,9 +58,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 210879 then
 		warnSeedofDestruction:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnSeedofDestruction:Show()
+			warnSeedofDestructionYou:Show()
 			yellSeedsofDestruction:Yell()
-			specWarnSeedofDestruction:Play("runout")
+			warnSeedofDestructionYou:Play("runout")
 		end
 		if self.Options.SetIconOnSeeds then
 			self:SetAlphaIcon(0.5, args.destName)
@@ -87,13 +89,13 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 203641 then
-		specWarnFelSlash:Show()
-		specWarnFelSlash:Play("shockwave")
+		warnFelSlashDodge:Show()
+		warnFelSlashDodge:Play("shockwave")
 		self:BossUnitTargetScanner("boss1", "SlashTarget", 3)
 		--timerFelSlashCD:Start()
 	elseif spellId == 202328 then
-		specWarnMightySmash:Show()
-		specWarnMightySmash:Play("carefly")
+		warnMightySmash:Show()
+		warnMightySmash:Play("carefly")
 		timerMightySmashCD:Start()
 	end
 end

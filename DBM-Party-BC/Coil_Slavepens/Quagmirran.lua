@@ -22,7 +22,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 39340"
 )
 
-local WarnPoisonBoltVolley		= mod:NewSpellAnnounce(39340)
+local WarnPoisonBoltVolley		= mod:Warning({type = "spell", spellId = 39340, color = 1, legacyOption = "announce39340spell"})
 
 local timerPoisonBoltVolleyCD	= mod:NewCDTimer(22.6, 39340, nil, nil, nil, 2)--22.6-67
 

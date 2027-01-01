@@ -16,15 +16,17 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 52027 52028"
 )
 
-local warningWhirlwind		= mod:NewSpellAnnounce(52027, 3)
+--Regular Warnings
+local warningWhirlwind		= mod:Warning({type = "spell", spellId = 52027, color = 2, legacyOption = "announce52027spell"})
 
-local specWarnWhirlwind		= mod:NewSpecialWarningRun(52027, "Melee", nil, nil, 4, 2, nil, nil, "runout")
+--Special Warnings
+local warnWhirlwind		= mod:Warning({type = "run", spellId = 52027, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn52027run"})
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(52027, 52028) then
-		if self.Options.SpecWarn52024run then
-			specWarnWhirlwind:Show()
-			specWarnWhirlwind:Play("runout")
+		if warnWhirlwind.option and self.Options[warnWhirlwind.option] then
+			warnWhirlwind:Show()
+			warnWhirlwind:Play("runout")
 		else
 			warningWhirlwind:Show()
 		end

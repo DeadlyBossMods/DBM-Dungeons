@@ -16,13 +16,13 @@ mod:RegisterEventsInCombat(
 
 local WarnCrystalHandler, timerCrystalHandler
 if mod:IsClassic() then
-	WarnCrystalHandler			= mod:NewAddsLeftAnnounce(49179, 2, 59910)
+	WarnCrystalHandler			= mod:Warning({type = "addsleft", spellId = 49179, color = 1, icon = 59910, legacyOption = "announce49179addsleft"})
 	timerCrystalHandler 		= mod:NewNextTimer(15.5, 49179, nil, nil, nil, 1, 59910, DBM_COMMON_L.DAMAGE_ICON)
 else
-	WarnCrystalHandler			= mod:NewAddsLeftAnnounce(-6378, 2, 59910)
+	WarnCrystalHandler			= mod:Warning({type = "addsleft", spellId = -6378, color = 1, icon = 59910, legacyOption = "announce-6378addsleft"})
 	timerCrystalHandler 		= mod:NewNextTimer(15.5, -6378, nil, nil, nil, 1, 59910, DBM_COMMON_L.DAMAGE_ICON)
 end
-local warnPhase2				= mod:NewPhaseAnnounce(2)
+local warnPhase2				= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
 
 
 mod.vb.CrystalHandlers = 4

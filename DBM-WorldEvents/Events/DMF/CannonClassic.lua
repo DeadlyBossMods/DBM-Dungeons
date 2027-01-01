@@ -11,7 +11,7 @@ mod:RegisterEvents(
 mod.noStatistics = true
 
 local timerMagicWings = mod:NewBuffFadesTimer(0, 24742, nil, nil, nil, 5, nil, nil, nil, 1, 5)
-local specWarnCancelNow = mod:NewSpecialWarningSpell(24742)
+local warnCancelNow = mod:Warning({type = "spell", spellId = 24742, color = 1, special = true, legacyOption = "SpecWarn24742spell"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpell(24742) and args:IsPlayer() then
@@ -19,7 +19,7 @@ function mod:SPELL_AURA_APPLIED(args)
 			or C_Map.GetBestMapForUnit("player") == 1429 and 4.83 -- Elwynn Forest
 		if timer and timer > 0 then
 			timerMagicWings:Start(timer)
-			specWarnCancelNow:Schedule(timer)
+			warnCancelNow:Schedule(timer)
 		end
 	end
 end
@@ -27,6 +27,6 @@ end
 function mod:SPELL_AURA_REMOVED(args)
 	if args:IsSpell(24742) and args:IsPlayer() then
 		timerMagicWings:Cancel()
-		specWarnCancelNow:Cancel()
+		warnCancelNow:Cancel()
 	end
 end

@@ -26,14 +26,16 @@ mod:RegisterEventsInCombat(
  or ability.id = 272421 and type = "applydebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnWithdraw					= mod:NewCountAnnounce(268752, 2)
-local warnCrimsonSwipe				= mod:NewSpellAnnounce(268230, 2, nil, false, 2)--Can't be avoided by tanks, so opt in, not opt out
-local warnUnstableOrdnance			= mod:NewSpellAnnounce(268995, 1)
-local warnFieryRicochet				= mod:NewCountAnnounce(463182, 3)
+--Regular Warnings
+local warnWithdraw					= mod:Warning({type = "count", spellId = 268752, color = 1, legacyOption = "announce268752count"})
+local warnCrimsonSwipe				= mod:Warning({type = "spell", spellId = 268230, color = 1, optionDefault = false, optionVersion = 2, legacyOption = "announce268230spell2"})--Can't be avoided by tanks, so opt in, not opt out
+local warnUnstableOrdnance			= mod:Warning({type = "spell", spellId = 268995, color = 0, legacyOption = "announce268995spell"})
+local warnFieryRicochet				= mod:Warning({type = "count", spellId = 463182, color = 2, legacyOption = "announce463182count"})
 
-local specWarnMassBombardment		= mod:NewSpecialWarningDodgeCount(463185, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCleartheDeck			= mod:NewSpecialWarningDodgeCount(269029, "Tank", nil, nil, 3, 15, nil, nil, "frontal")
-local specWarnBroadside				= mod:NewSpecialWarningDodgeCount(268260, "Tank", nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnMassBombardment		= mod:Warning({type = "dodgecount", spellId = 463185, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn463185dodgecount"})
+local warnCleartheDeck			= mod:Warning({type = "dodgecount", spellId = 269029, color = 3, special = true, optionDefault = "Tank", voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn269029dodgecount"})
+local warnBroadside				= mod:Warning({type = "dodgecount", spellId = 268260, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn268260dodgecount"})
 
 local timerMassBombardmentCD		= mod:NewCDCountTimer(25, 463185, nil, nil, nil, 3)
 local timerRicochetCD				= mod:NewCDCountTimer(17.9, 463182, nil, nil, nil, 3)
@@ -68,8 +70,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 269029 then
 		self.vb.clearDeckCount = self.vb.clearDeckCount + 1
-		specWarnCleartheDeck:Show(self.vb.clearDeckCount)
-		specWarnCleartheDeck:Play("frontal")
+		warnCleartheDeck:Show(self.vb.clearDeckCount)
+		warnCleartheDeck:Play("frontal")
 		timerCleartheDeckCD:Start(nil, self.vb.clearDeckCount+1)
 	elseif spellId == 268230 then
 		if self:AntiSpam(3, 1) then
@@ -77,8 +79,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 268260 and args:GetSrcCreatureID() == 136549 then--Broadside
 		self.vb.broadCount = self.vb.broadCount + 1
-		specWarnBroadside:Show(self.vb.broadCount)
-		specWarnBroadside:Play("watchstep")
+		warnBroadside:Show(self.vb.broadCount)
+		warnBroadside:Play("watchstep")
 		timerBroadsideCD:Start(nil, self.vb.broadCount+1)--10.9-14.6 in TWW
 	elseif spellId == 463182 then
 		warnFieryRicochet:Show(self.vb.ricochetCount+1)
@@ -118,8 +120,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 272421 and self:AntiSpam(5, 2) then
 		self.vb.massBombCount = self.vb.massBombCount + 1
-		specWarnMassBombardment:Show(self.vb.massBombCount)
-		specWarnMassBombardment:Play("watchstep")
+		warnMassBombardment:Show(self.vb.massBombCount)
+		warnMassBombardment:Play("watchstep")
 		timerMassBombardmentCD:Start(25, self.vb.massBombCount+1)
 	end
 end

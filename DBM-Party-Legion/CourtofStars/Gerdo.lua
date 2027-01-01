@@ -22,12 +22,14 @@ mod:RegisterEventsInCombat(
  or (ability.id = 219488 or ability.id = 207278) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnStreetsweeper				= mod:NewTargetNoFilterAnnounce(219488, 2, nil, false)
-local warnFlask						= mod:NewSpellAnnounce(207815, 2)
+--Regular Warnings
+local warnStreetsweeper				= mod:Warning({type = "target", spellId = 219488, color = 1, optionDefault = false, noFilter = true, legacyOption = "announce219488target"})
+local warnFlask						= mod:Warning({type = "spell", spellId = 207815, color = 1, legacyOption = "announce207815spell"})
 
-local specWarnResonantSlash			= mod:NewSpecialWarningDodge(207261, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnArcaneLockdown		= mod:NewSpecialWarningJump(207278, nil, nil, nil, 2, 6, nil, nil, "keepjump")
-local specWarnBeacon				= mod:NewSpecialWarningSwitch(207806, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
+--Special Warnings
+local warnResonantSlash			= mod:Warning({type = "dodge", spellId = 207261, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn207261dodge"})
+local warnArcaneLockdown		= mod:Warning({type = "jump", spellId = 207278, color = 2, special = true, voiceVersion = 6, voice = "keepjump", legacyOption = "SpecWarn207278jump"})
+local warnBeacon				= mod:Warning({type = "switch", spellId = 207806, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn207806switch"})
 
 local timerStreetsweeperCD			= mod:NewCDTimer(6, 219488, nil, nil, nil, 3)
 local timerResonantSlashCD			= mod:NewCDTimer(12.1, 207261, nil, nil, nil, 3)
@@ -43,8 +45,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 207261 then
-		specWarnResonantSlash:Show()
-		specWarnResonantSlash:Play("watchstep")
+		warnResonantSlash:Show()
+		warnResonantSlash:Play("watchstep")
 		if self:GetStage(2) then
 			timerResonantSlashCD:Start(10)
 		else
@@ -54,16 +56,16 @@ function mod:SPELL_CAST_START(args)
 		self:SetStage(2)
 		warnFlask:Show()
 	elseif spellId == 207806 then
-		specWarnBeacon:Show()
-		specWarnBeacon:Play("mobsoon")
+		warnBeacon:Show()
+		warnBeacon:Play("mobsoon")
 	end
 end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 207278 then--Success since jumping on cast start too early
-		specWarnArcaneLockdown:Show()
-		specWarnArcaneLockdown:Play("keepjump")
+		warnArcaneLockdown:Show()
+		warnArcaneLockdown:Play("keepjump")
 		if self:GetStage(2) then
 			timerArcaneLockdownCD:Start(26.7)
 		else

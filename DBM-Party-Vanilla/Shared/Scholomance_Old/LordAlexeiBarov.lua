@@ -21,7 +21,7 @@ else
 		"SPELL_AURA_APPLIED 17820"
 	)
 
-	local warningVeilofShadow			= mod:NewTargetNoFilterAnnounce(17820, 2, nil, "RemoveCurse")
+	local warningVeilofShadow			= mod:Warning({type = "target", spellId = 17820, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce17820target"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(17820) then

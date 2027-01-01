@@ -13,9 +13,9 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnShockingRelic	= mod:NewSpecialWarningCount(382306, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnQuakingSlam		= mod:NewSpecialWarningCount(369703, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnChieftainsCall	= mod:NewSpecialWarningCount(369605, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnShockingRelic	= mod:Warning({type = "count", spellId = 382306, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnQuakingSlam		= mod:Warning({type = "count", spellId = 369703, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnChieftainsCall	= mod:Warning({type = "count", spellId = 369605, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Option collision with warnCalloftheDeep needs review before activation
 
 	--Likely primary timers
 	--local timerShockingRelicCD	= mod:NewCDCountTimer(20.5, 382306, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -35,9 +35,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnShockingRelic:SetAlert(1222, "placeholder", 2, 2)
-			--specWarnQuakingSlam:SetAlert(1223, "placeholder", 2, 2)
-			--specWarnChieftainsCall:SetAlert(1224, "placeholder", 2, 2)
+			--warnShockingRelic:SetAlert(1222, "placeholder", 2, 2)
+			--warnQuakingSlam:SetAlert(1223, "placeholder", 2, 2)
+			--warnChieftainsCall:SetAlert(1224, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -108,12 +108,14 @@ else
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	 or ability.id = 369675 and type = "begincast"
 	--]]
-	local warnCalloftheDeep							= mod:NewCountAnnounce(369605, 3)
-	local warnBloodlust								= mod:NewSpellAnnounce(369754, 3)
+	--Regular Warnings
+	local warnCalloftheDeep							= mod:Warning({type = "count", spellId = 369605, color = 2, legacyOption = "announce369605count"})
+	local warnBloodlust								= mod:Warning({type = "spell", spellId = 369754, color = 2, legacyOption = "announce369754spell"})
 
-	local specWarnQuakingTotem						= mod:NewSpecialWarningSwitchCount(369700, "-Healer", nil, nil, 1, 2, nil, nil, "attacktotem")
-	local specWarnChainLightning					= mod:NewSpecialWarningInterrupt(369675, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnThunderingSlam					= mod:NewSpecialWarningDodgeCount(369703, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnQuakingTotem						= mod:Warning({type = "switchcount", spellId = 369700, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn369700switchcount"})
+	local warnChainLightning					= mod:Warning({type = "interrupt", spellId = 369675, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369675interrupt"})
+	local warnThunderingSlam					= mod:Warning({type = "dodgecount", spellId = 369703, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn369703dodgecount"})
 
 	local timerCalloftheDeepCD						= mod:NewCDCountTimer(27.4, 369605, nil, nil, nil, 1)--28-30
 	local timerQuakingTotemCD						= mod:NewCDCountTimer(30, 369700, nil, nil, nil, 5)
@@ -140,19 +142,19 @@ else
 		if spellId == 369675 and args:GetSrcCreatureID() == 186658 then--186658 boss version of mob
 			timerChainLightningCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainLightning:Show(args.sourceName)
-				specWarnChainLightning:Play("kickcast")
+				warnChainLightning:Show(args.sourceName)
+				warnChainLightning:Play("kickcast")
 			end
 		elseif spellId == 369754 then
 			warnBloodlust:Show()
 			timerBloodlustCD:Start()
 		elseif spellId == 369703 then
-			specWarnThunderingSlam:Show(self.vb.thunderingCount)
-			specWarnThunderingSlam:Play("watchstep")
+			warnThunderingSlam:Show(self.vb.thunderingCount)
+			warnThunderingSlam:Play("watchstep")
 		elseif spellId == 382303 then
 			self.vb.totemCount = self.vb.totemCount + 1
-			specWarnQuakingTotem:Show(self.vb.totemCount)
-			specWarnQuakingTotem:Play("attacktotem")
+			warnQuakingTotem:Show(self.vb.totemCount)
+			warnQuakingTotem:Play("attacktotem")
 			timerQuakingTotemCD:Start(nil, self.vb.totemCount+1)
 		end
 	end

@@ -31,13 +31,15 @@ mod:RegisterEventsInCombat(
  or target.id = 194367 and type = "death"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnShardsofStone							= mod:NewCountAnnounce(388817, 3)
-local warnLanced								= mod:NewTargetNoFilterAnnounce(387155, 1)
-local warnReload								= mod:NewCastAnnounce(386921, 2)
-local warnAdd									= mod:NewCountAnnounce(386320, 3)
+--Regular Warnings
+local warnShardsofStone							= mod:Warning({type = "count", spellId = 388817, color = 2, legacyOption = "announce388817count"})
+local warnLanced								= mod:Warning({type = "target", spellId = 387155, color = 0, noFilter = true, legacyOption = "announce387155target"})
+local warnReload								= mod:Warning({type = "cast", spellId = 386921, color = 1, legacyOption = "announce386921cast"})
+local warnAdd									= mod:Warning({type = "count", spellId = 386320, color = 2, legacyOption = "announce386320count"})
 
-local specWarnEruption							= mod:NewSpecialWarningCount(388283, nil, nil, nil, 1, 2, nil, nil, "interruptsoon")
-local specWarnTectonicStomp						= mod:NewSpecialWarningRun(385916, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnEruption							= mod:Warning({type = "count", spellId = 388283, color = 1, special = true, voiceVersion = 2, voice = "interruptsoon", legacyOption = "SpecWarn388283count"})
+local warnTectonicStomp						= mod:Warning({type = "run", spellId = 385916, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn385916run"})
 
 local timerEruptionCD							= mod:NewCDTimer(35, 388283, nil, nil, nil, 2)
 local timerShardsofStoneCD						= mod:NewCDTimer(13.3, 388817, nil, nil, nil, 2)
@@ -68,16 +70,16 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 388283 then
 		self.vb.eruptionCount = self.vb.eruptionCount + 1
-		specWarnEruption:Show(self.vb.eruptionCount)
-		specWarnEruption:Play("interruptsoon")
+		warnEruption:Show(self.vb.eruptionCount)
+		warnEruption:Play("interruptsoon")
 --		timerEruptionCD:Start()--In between times not known yet since doing fight correctly shouldn't see in betweens
 	elseif spellId == 388817 then--388817 confirmed on mythic/heroic/normal, 385657 unused?
 		self.vb.shardsCount = self.vb.shardsCount + 1
 		warnShardsofStone:Show(self.vb.shardsCount)
 		timerShardsofStoneCD:Start()
 	elseif spellId == 385916 then
-		specWarnTectonicStomp:Show()
-		specWarnTectonicStomp:Play("justrun")
+		warnTectonicStomp:Show()
+		warnTectonicStomp:Play("justrun")
 --		timerTectonicStompCD:Start()--In between times not known yet since doing fight correctly shouldn't see in betweens
 	elseif spellId == 386921 then
 		warnReload:Show()

@@ -21,20 +21,22 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnCurtainOfFlame			= mod:NewTargetAnnounce(153396, 4)
-local warnFelLash					= mod:NewTargetAnnounce(153234, 3, nil, "Tank|Healer", 2)
-local warnFelPool					= mod:NewSpellAnnounce(153616, 1)
+--Regular Warnings
+local warnCurtainOfFlame			= mod:Warning({type = "target", spellId = 153396, color = 3, legacyOption = "announce153396target"})
+local warnFelLash					= mod:Warning({type = "target", spellId = 153234, color = 2, optionDefault = "Tank|Healer", optionVersion = 2, legacyOption = "announce153234target2"})
+local warnFelPool					= mod:Warning({type = "spell", spellId = 153616, color = 0, legacyOption = "announce153616spell"})
 
-local specWarnCurtainOfFlame		= mod:NewSpecialWarningMoveAway(153396, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnCurtainOfFlameMoveAway		= mod:Warning({type = "moveaway", spellId = 153396, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn153396moveaway"})
 local yellWarnCurtainOfFlame		= mod:NewYell(153396)
-local specWarnFelLash				= mod:NewSpecialWarningYou(153234, nil, nil, 2, 1, 2, nil, nil, "targetyou")
-local specWarnFelStomp				= mod:NewSpecialWarningDodge(157173, "Melee", nil, 2, 1, 2, nil, nil, "shockwave")
-local specWarnClawsOfArgus			= mod:NewSpecialWarningSpell(153764, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnClawsOfArgusEnd		= mod:NewSpecialWarningEnd(153764, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnSummonFelguard		= mod:NewSpecialWarningSwitch(164081, "Tank", nil, nil, 1, 2, nil, nil, "bigmob")
-local specWarnFelblast				= mod:NewSpecialWarningInterrupt(154221, "HasInterrupt", nil, 2, 1, 2, nil, nil, "helpkick")--Very spammy
-local specWarnFelPool				= mod:NewSpecialWarningMove(153616, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnFelSpark				= mod:NewSpecialWarningMove(153726, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnFelLashYou				= mod:Warning({type = "you", spellId = 153234, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn153234you2"})
+local warnFelStomp				= mod:Warning({type = "dodge", spellId = 157173, color = 1, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn157173dodge2"})
+local warnClawsOfArgus			= mod:Warning({type = "spell", spellId = 153764, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn153764spell"})
+local warnClawsOfArgusEnd		= mod:Warning({type = "ends", spellId = 153764, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn153764ends"})
+local warnSummonFelguard		= mod:Warning({type = "switch", spellId = 164081, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn164081switch"})
+local warnFelblast				= mod:Warning({type = "interrupt", spellId = 154221, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "helpkick", legacyOption = "SpecWarn154221interrupt2"})--Very spammy
+local warnFelPoolMove				= mod:Warning({type = "move", spellId = 153616, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn153616move"})
+local warnFelSpark				= mod:Warning({type = "move", spellId = 153726, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn153726move"})
 
 local timerCurtainOfFlameCD			= mod:NewNextTimer(20, 153396, nil, nil, nil, 3, nil, nil, nil, 2, 4)--20sec cd but can be massively delayed by adds phases
 local timerFelLash					= mod:NewTargetTimer(7.5, 153234, nil, "Tank|Healer", 2, 5)
@@ -51,7 +53,7 @@ function mod:OnCombatStart(delay)
 	self.vb.flamesCast = 2--Set to 2 on pull to offset first argus
 	timerCurtainOfFlameCD:Start(16-delay)
 	timerClawsOfArgusCD:Start(34-delay)
-	specWarnClawsOfArgus:ScheduleVoice(27.5-delay, "mobsoon")
+	warnClawsOfArgus:ScheduleVoice(27.5-delay, "mobsoon")
 end
 
 
@@ -71,15 +73,15 @@ function mod:SPELL_AURA_APPLIED(args)
 		local targetname = args.destName
 		warnCurtainOfFlame:CombinedShow(0.5, targetname)
 		if args:IsPlayer() then
-			specWarnCurtainOfFlame:Show()
+			warnCurtainOfFlameMoveAway:Show()
 			yellWarnCurtainOfFlame:Yell()
-			specWarnCurtainOfFlame:Play("runout")
+			warnCurtainOfFlameMoveAway:Play("runout")
 		end
 	elseif spellId == 153234 then
 		timerFelLash:Start(args.destName)
 		if args:IsPlayer() then
-			specWarnFelLash:Show()
-			specWarnFelLash:Play("targetyou")
+			warnFelLashYou:Show()
+			warnFelLashYou:Play("targetyou")
 		else
 			warnFelLash:Show(args.destName)
 		end
@@ -92,48 +94,48 @@ function mod:SPELL_AURA_REMOVED(args)
 		self.vb.debuffCount = self.vb.debuffCount - 1
 	elseif spellId == 153764 then--Claws of Argus ending
 		self.vb.flamesCast = 0
-		specWarnClawsOfArgusEnd:Show()
-		specWarnClawsOfArgusEnd:Play("phasechange")
+		warnClawsOfArgusEnd:Show()
+		warnClawsOfArgusEnd:Play("phasechange")
 		timerCurtainOfFlameCD:Start(7)
 		timerClawsOfArgusCD:Start()
-		specWarnClawsOfArgus:ScheduleVoice(63.5, "mobsoon")
+		warnClawsOfArgus:ScheduleVoice(63.5, "mobsoon")
 	end
 end
 
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 153764 then
-		specWarnClawsOfArgus:Show()
-		specWarnClawsOfArgus:Play("killmob")
+		warnClawsOfArgus:Show()
+		warnClawsOfArgus:Play("killmob")
 		timerClawsOfArgus:Start()
 	elseif spellId == 154221 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnFelblast:Show(args.sourceName)
+		warnFelblast:Show(args.sourceName)
 		if self:IsTank() then
-			specWarnFelblast:Play("kickcast")
+			warnFelblast:Play("kickcast")
 		else
-			specWarnFelblast:Play("helpkick")
+			warnFelblast:Play("helpkick")
 		end
 	elseif spellId == 157173 then
-		specWarnFelStomp:Show()
-		specWarnFelStomp:Play("shockwave")
+		warnFelStomp:Show()
+		warnFelStomp:Play("shockwave")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 153616 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnFelPool:Show()
-		specWarnFelPool:Play("watchfeet")
+		warnFelPoolMove:Show()
+		warnFelPoolMove:Play("watchfeet")
 	elseif spellId == 153726 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnFelSpark:Show()
-		specWarnFelSpark:Play("watchfeet")
+		warnFelSpark:Show()
+		warnFelSpark:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE
 
 function mod:SPELL_SUMMON(args)
 	if args.spellId == 164081 then
-		specWarnSummonFelguard:Show()
-		specWarnSummonFelguard:Play("bigmob")
+		warnSummonFelguard:Show()
+		warnSummonFelguard:Play("bigmob")
 	end
 end
 

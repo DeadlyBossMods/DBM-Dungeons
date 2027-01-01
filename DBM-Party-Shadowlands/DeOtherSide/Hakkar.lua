@@ -29,21 +29,21 @@ mod:RegisterEventsInCombat(
  or (ability.id = 322773) and (type = "applybuff" or type = "removebuff")
 --]]
 --Hakkar the Soulflayer
-local warnBloodBarrier				= mod:NewTargetNoFilterAnnounce(322773, 2)
-local warnBloodBarrierEnded			= mod:NewEndAnnounce(322773, 1)
-local warnCorruptedBlood			= mod:NewTargetAnnounce(322746, 3)
+local warnBloodBarrier				= mod:Warning({type = "target", spellId = 322773, color = 1, noFilter = true, legacyOption = "announce322773target"})
+local warnBloodBarrierEnded			= mod:Warning({type = "ends", spellId = 322773, color = 0, legacyOption = "announce322773ends"})
+local warnCorruptedBlood			= mod:Warning({type = "target", spellId = 322746, color = 2, legacyOption = "announce322746target"})
 --Son of Hakkar:
-local warnDevotedSacrifice			= mod:NewCastAnnounce(332329, 2)
-local warnZealous					= mod:NewTargetAnnounce(328987, 2)
+local warnDevotedSacrifice			= mod:Warning({type = "cast", spellId = 332329, color = 1, legacyOption = "announce332329cast"})
+local warnZealous					= mod:Warning({type = "target", spellId = 328987, color = 1, legacyOption = "announce328987target"})
 
 --Hakkar the Soulflayer
-local specWarnBloodBarrage			= mod:NewSpecialWarningInterrupt(323064, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnCorruptedBlood		= mod:NewSpecialWarningMoveAway(322746, nil, nil, nil, 3, 2, nil, nil, "scatter")
+local warnBloodBarrage			= mod:Warning({type = "interrupt", spellId = 323064, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn323064interrupt"})
+local warnCorruptedBloodMoveAway		= mod:Warning({type = "moveaway", spellId = 322746, color = 3, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn322746moveaway"})
 local yellCorruptedBlood			= mod:NewYell(322746)
-local specWarnPiercingBarb			= mod:NewSpecialWarningDefensive(322736, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnPiercingBarb			= mod:Warning({type = "defensive", spellId = 322736, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn322736defensive"})
 --Son of Hakkar:
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(323569, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnZealous				= mod:NewSpecialWarningRun(328987, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 323569, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn323569gtfo"})
+local warnZealousRun				= mod:Warning({type = "run", spellId = 328987, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn328987run"})
 
 --Hakkar the Soulflayer
 local timerBloodBarrierCD			= mod:NewCDTimer(27.9, 322773, nil, nil, nil, 6)
@@ -78,15 +78,15 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 322736 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnPiercingBarb:Show()
-			specWarnPiercingBarb:Play("defensive")
+			warnPiercingBarb:Show()
+			warnPiercingBarb:Play("defensive")
 		end
 		timerPiercingBarbCD:Start()
 	elseif spellId == 323064 then
 		--timerBloodBarrageCD:Start()
 		if not self.vb.barrierActive and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBloodBarrage:Show(args.sourceName)
-			specWarnBloodBarrage:Play("kickcast")
+			warnBloodBarrage:Show(args.sourceName)
+			warnBloodBarrage:Play("kickcast")
 		end
 	elseif spellId == 332329 and self:AntiSpam(3, 1) then
 		warnDevotedSacrifice:Show()
@@ -109,8 +109,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnBloodBarrier:Show(args.destName)
 	elseif spellId == 322746 then
 		if args:IsPlayer() then
-			specWarnCorruptedBlood:Show()
-			specWarnCorruptedBlood:Play("scatter")
+			warnCorruptedBloodMoveAway:Show()
+			warnCorruptedBloodMoveAway:Play("scatter")
 			yellCorruptedBlood:Yell()
 			--end
 		else
@@ -118,8 +118,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 328987 then
 		if args:IsPlayer() then
-			specWarnZealous:Show()
-			specWarnZealous:Play("justrun")
+			warnZealousRun:Show()
+			warnZealousRun:Play("justrun")
 			if self.Options.NPAuraOnFixate then
 				DBM.Nameplate:Show(true, args.sourceGUID, spellId, nil, 20)
 			end
@@ -154,8 +154,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 323569 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

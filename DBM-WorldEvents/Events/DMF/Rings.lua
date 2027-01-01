@@ -19,7 +19,7 @@ else
 end
 mod.noStatistics = true
 
-local warnRings		= mod:NewCountAnnounce(170823, 1, nil, false)--Spammy, so off by default, but requested because blizz bug, ring does not always make sound when passing through so this alert can serve as confirmation sound
+local warnRings		= mod:Warning({type = "count", spellId = 170823, color = 0, optionDefault = false, legacyOption = "announce170823count"})--Spammy, so off by default, but requested because blizz bug, ring does not always make sound when passing through so this alert can serve as confirmation sound
 
 local timerGame		= mod:NewBuffActiveTimer(10, 170820, nil, nil, nil, 5, nil, nil, nil, 1, 5)
 

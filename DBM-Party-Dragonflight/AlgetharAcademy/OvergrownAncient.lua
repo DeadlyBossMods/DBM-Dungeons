@@ -43,10 +43,10 @@ if DBM:IsRestricted() then
 	--Custom Aura Sounds
 --	mod:AddAuraSoundOption(433740, true, 433740, 1)
 
-	local specWarnGerminate				= mod:NewSpecialWarningCount(388796, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnBurstForth			= mod:NewSpecialWarningCount(388923, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnBranchOut				= mod:NewSpecialWarningCount(388623, nil, nil, nil, 1, 2, nil, nil, "bigmob")
-	local specWarnBarkbreaker			= mod:NewSpecialWarningCount(388544, nil, "Tank|Healer", nil, 1, 2, nil, nil, "defensive")
+	local warnGerminate				= mod:Warning({type = "count", spellId = 388796, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn388796count"})
+	local warnBurstForth			= mod:Warning({type = "count", spellId = 388923, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn388923count"})
+	local warnBranchOut				= mod:Warning({type = "count", spellId = 388623, color = 1, special = true, voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn388623count"})
+	local warnBarkbreaker			= mod:Warning({type = "count", spellId = 388544, color = 1, special = true, optionDefault = "Tank|Healer", voiceVersion = 2, voice = "defensive", legacyOption = "Tank|Healer"})
 
 	local timerGerminateCD				= mod:NewCDCountTimer(20.5, 388796, nil, nil, nil, 3)
 	local timerBurstForthCD				= mod:NewCDCountTimer(20.5, 388923, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -65,11 +65,11 @@ if DBM:IsRestricted() then
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnBarkbreaker:SetAlert(282, "defensive", 2)
+				warnBarkbreaker:SetAlert(282, "defensive", 2)
 			end
-			specWarnBranchOut:SetAlert(283, "bigmob", 2)
-			specWarnGerminate:SetAlert(284, "watchstep", 2)
-			specWarnBurstForth:SetAlert(285, "aesoon", 2)
+			warnBranchOut:SetAlert(283, "bigmob", 2)
+			warnGerminate:SetAlert(284, "watchstep", 2)
+			warnBurstForth:SetAlert(285, "aesoon", 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -149,18 +149,18 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "germinate" then
-						specWarnGerminate:Show(eventCount)
-						specWarnGerminate:Play("watchstep")
+						warnGerminate:Show(eventCount)
+						warnGerminate:Play("watchstep")
 					elseif eventType == "burstForth" then
-						specWarnBurstForth:Show(eventCount)
-						specWarnBurstForth:Play("aesoon")
+						warnBurstForth:Show(eventCount)
+						warnBurstForth:Play("aesoon")
 					elseif eventType == "branchOut" then
-						specWarnBranchOut:Show(eventCount)
-						specWarnBranchOut:Play("bigmob")
+						warnBranchOut:Show(eventCount)
+						warnBranchOut:Play("bigmob")
 					elseif eventType == "bark" then
 						if self:IsTank() then
-							specWarnBarkbreaker:Show(eventCount)
-							specWarnBarkbreaker:Play("defensive")
+							warnBarkbreaker:Show(eventCount)
+							warnBarkbreaker:Play("defensive")
 						end
 					end
 				end
@@ -186,15 +186,17 @@ else
 	 or ability.id = 388796 and type = "applybuff"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnHealingTouch							= mod:NewCastAnnounce(396640, 3)
-	local warnLasherToxin							= mod:NewStackAnnounce(389033, 2, nil, "Tank|Healer|RemoveDisease")
+	--Regular Warnings
+	local warnHealingTouch							= mod:Warning({type = "cast", spellId = 396640, color = 2, legacyOption = "announce396640cast"})
+	local warnLasherToxin							= mod:Warning({type = "stack", spellId = 389033, color = 1, optionDefault = "Tank|Healer|RemoveDisease", legacyOption = "announce389033stack"})
 
-	local specWarnGerminate							= mod:NewSpecialWarningDodge(388796, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnLasherToxin						= mod:NewSpecialWarningStack(389033, nil, 12, nil, nil, 1, 6, nil, nil, "stackhigh")
-	local specWarnBurstForth						= mod:NewSpecialWarningSpell(388923, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnBranchOut							= mod:NewSpecialWarningDodge(388623, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnHealingTouch						= mod:NewSpecialWarningInterrupt(396640, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnBarkbreaker						= mod:NewSpecialWarningDefensive(388544, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	--Special Warnings
+	local warnGerminate							= mod:Warning({type = "dodge", spellId = 388796, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn388796dodge"})
+	local warnLasherToxinStack						= mod:Warning({type = "stackyou", spellId = 389033, color = 1, special = true, stacks = 12, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn389033stack"})
+	local warnBurstForth						= mod:Warning({type = "spell", spellId = 388923, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn388923spell"})
+	local warnBranchOut							= mod:Warning({type = "dodge", spellId = 388623, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn388623dodge"})
+	local warnHealingTouchInterrupt						= mod:Warning({type = "interrupt", spellId = 396640, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn396640interrupt"})
+	local warnBarkbreaker						= mod:Warning({type = "defensive", spellId = 388544, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn388544defensive"})
 
 	local timerGerminateCD							= mod:NewCDCountTimer(29.1, 388796, nil, nil, nil, 3)
 	local timerBurstForthCD							= mod:NewCDTimer(58.2, 388923, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)--Assumed it's on same cycle as branch out, CD not confirmed
@@ -232,24 +234,24 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 388923 then
-			specWarnBurstForth:Show()
-			specWarnBurstForth:Play("aesoon")
+			warnBurstForth:Show()
+			warnBurstForth:Play("aesoon")
 			timerBurstForthCD:Start()
 
 			--The other possible timer explanation
 			--timerBarkbreakerCD:Restart(6, self.vb.barkCount+1)
 			--timerGerminateCD:Restart(15.7, self.vb.germinateCount+1)
 		elseif spellId == 388623 then
-			specWarnBranchOut:Show()
-			specWarnBranchOut:Play("watchstep")
-			specWarnBranchOut:ScheduleVoice(2.5, "bigmob")
+			warnBranchOut:Show()
+			warnBranchOut:Play("watchstep")
+			warnBranchOut:ScheduleVoice(2.5, "bigmob")
 			timerBranchOutCD:Start()
 			timerHealingTouchCD:Start(5)--Add guid not known yet here, so it'll assign first timer to boss1 :\
 		elseif spellId == 396640 then
 			timerHealingTouchCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn396640interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHealingTouch:Show(args.sourceName)
-				specWarnHealingTouch:Play("kickcast")
+			if (warnHealingTouchInterrupt.option and self.Options[warnHealingTouchInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnHealingTouchInterrupt:Show(args.sourceName)
+				warnHealingTouchInterrupt:Play("kickcast")
 			else
 				warnHealingTouch:Show()
 			end
@@ -257,8 +259,8 @@ else
 			self.vb.barkCount = self.vb.barkCount + 1
 			timerBarkbreakerCD:Start(27.9, self.vb.barkCount+1)
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnBarkbreaker:Show()
-				specWarnBarkbreaker:Play("defensive")
+				warnBarkbreaker:Show()
+				warnBarkbreaker:Play("defensive")
 			end
 		end
 	end
@@ -267,8 +269,8 @@ else
 		local spellId = args.spellId
 		if spellId == 388796 then
 			self.vb.germinateCount = self.vb.germinateCount + 1
-			specWarnGerminate:Show()
-			specWarnGerminate:Play("watchstep")
+			warnGerminate:Show()
+			warnGerminate:Play("watchstep")
 			if self.vb.germinateCount % 2 == 0 then
 				timerGerminateCD:Start(25, self.vb.germinateCount+1)
 			else
@@ -281,8 +283,8 @@ else
 				DBM.InfoFrame:UpdateTable(toxinStacks, 0.2)
 			end
 			if args:IsPlayer() and amount >= (self:IsTank() and 20 or 12) and self:AntiSpam(3.5, 1) then
-				specWarnLasherToxin:Show(amount)
-				specWarnLasherToxin:Play("stackhigh")
+				warnLasherToxinStack:Show(amount)
+				warnLasherToxinStack:Play("stackhigh")
 			elseif amount % 8 == 0 then
 				warnLasherToxin:Show(args.destName, amount)
 			end

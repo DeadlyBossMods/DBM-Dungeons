@@ -12,12 +12,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 193211 193364 193977 193460 193566"
 )
 
-local warnBane						= mod:NewSpellAnnounce(193460, 3)
+--Regular Warnings
+local warnBane						= mod:Warning({type = "spell", spellId = 193460, color = 2, legacyOption = "announce193460spell"})
 
-local specWarnDarkSlash				= mod:NewSpecialWarningDefensive(193211, nil, nil, nil, 3, 2, nil, nil, "defensive")
-local specWarnScreams				= mod:NewSpecialWarningRun(193364, "Melee", nil, nil, 4, 2, nil, nil, "runout")
-local specWarnWinds					= mod:NewSpecialWarningSpell(193977, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specAriseFallen				= mod:NewSpecialWarningSwitch(193566, "-Healer", nil, nil, 1, 2, nil, nil, "mobkill")
+--Special Warnings
+local warnDarkSlash				= mod:Warning({type = "defensive", spellId = 193211, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn193211defensive"})
+local warnScreams				= mod:Warning({type = "run", spellId = 193364, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn193364run"})
+local warnWinds					= mod:Warning({type = "spell", spellId = 193977, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn193977spell"})
+local specAriseFallen				= mod:Warning({type = "switch", spellId = 193566, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobkill", legacyOption = "SpecWarn193566switch"})
 
 local timerDarkSlashCD				= mod:NewCDTimer(14.6, 193211, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerScreamsCD				= mod:NewCDTimer(23, 193364, nil, "Melee", nil, 2)
@@ -36,17 +38,17 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 193211 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDarkSlash:Show()
-			specWarnDarkSlash:Play("defensive")
+			warnDarkSlash:Show()
+			warnDarkSlash:Play("defensive")
 		end
 		timerDarkSlashCD:Start()
 	elseif spellId == 193364 then
-		specWarnScreams:Show()
-		specWarnScreams:Play("runout")
+		warnScreams:Show()
+		warnScreams:Play("runout")
 		timerScreamsCD:Start()
 	elseif spellId == 193977 then
-		specWarnWinds:Show()
-		specWarnWinds:Play("carefly")
+		warnWinds:Show()
+		warnWinds:Play("carefly")
 		timerWindsCD:Start()
 	elseif spellId == 193460 then
 		warnBane:Show()

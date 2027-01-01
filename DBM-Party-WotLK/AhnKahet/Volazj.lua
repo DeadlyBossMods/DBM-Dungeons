@@ -23,10 +23,12 @@ else
 	)
 end
 
-local warnShadowCrash			= mod:NewTargetAnnounce(62660, 4)
-local warningInsanity			= mod:NewCastAnnounce(57496, 3)--Not currently working, no CLEU for it
+--Regular Warnings
+local warnShadowCrash			= mod:Warning({type = "target", spellId = 62660, color = 3, legacyOption = "announce62660target"})
+local warningInsanity			= mod:Warning({type = "cast", spellId = 57496, color = 2, legacyOption = "announce57496cast"})--Not currently working, no CLEU for it
 
-local specWarnShadowCrash		= mod:NewSpecialWarningDodge(62660, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnShadowCrashDodge		= mod:Warning({type = "dodge", spellId = 62660, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn62660dodge"})
 local yellShadowCrash			= mod:NewYell(62660)
 
 local timerInsanity				= mod:NewCastTimer(5, 57496, nil, nil, nil, 6)
@@ -47,8 +49,8 @@ function mod:ShadowCrashTarget(targetname, uId)
 	end
 	if self:AntiSpam(2, targetname) then--In case more than 1 pulled and target same person, avoid double/tripple warn
 		if targetname == UnitName("player") then
-			specWarnShadowCrash:Show()
-			specWarnShadowCrash:Play("watchstep")
+			warnShadowCrashDodge:Show()
+			warnShadowCrashDodge:Play("watchstep")
 			yellShadowCrash:Yell()
 		else
 			warnShadowCrash:Show(targetname)

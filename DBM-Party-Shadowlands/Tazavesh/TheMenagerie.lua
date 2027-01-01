@@ -66,13 +66,13 @@ mod:RegisterEventsInCombat(
 --[[
 --Alcruux
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(23159))
-local warnGluttony					= mod:NewTargetNoFilterAnnounce(349627, 2)
+local warnGluttony					= mod:Warning({type = "target", spellId = 349627, color = 1, noFilter = true, legacyOption = "announce349627target"})
 
-local specWarnGluttony				= mod:NewSpecialWarningYou(349627, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnGluttonyYou				= mod:Warning({type = "you", spellId = 349627, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn349627you"})
 local yellGluttony					= mod:NewYell(349627)
 local yellGluttonyFades				= mod:NewShortFadesYell(349627)
-local specWarnGripofHunger			= mod:NewSpecialWarningRun(349663, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnGrandConsumption		= mod:NewSpecialWarningDodge(349797, nil, nil, nil, 2, 2, nil, nil, "watchorb")
+local warnGripofHunger			= mod:Warning({type = "run", spellId = 349663, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn349663run"})
+local warnGrandConsumption		= mod:Warning({type = "dodge", spellId = 349797, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn349797dodge"})
 
 local timerGripofHungerCD			= mod:NewCDTimer(23, 349663, nil, nil, nil, 2)--23-30
 local timerGrandconsumptionCD		= mod:NewCDTimer(30, 349797, nil, nil, nil, 3)
@@ -80,8 +80,8 @@ local timerGrandconsumptionCD		= mod:NewCDTimer(30, 349797, nil, nil, nil, 3)
 mod:AddSetIconOption("SetIconOnGluttony", 349627, true, 0, {1})
 --Achillite
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(23231))
-local specWarnVentingProtocol		= mod:NewSpecialWarningDodge(349987, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnPurificationProtocol	= mod:NewSpecialWarningDispel(349954, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+local warnVentingProtocol		= mod:Warning({type = "dodge", spellId = 349987, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn349987dodge"})
+local warnPurificationProtocol	= mod:Warning({type = "dispel", spellId = 349954, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn349954dispel"})
 
 local timerAchilliteCD				= mod:NewNextTimer(23, -23231, nil, nil, nil, 1, "132349")
 local timerVentingProtocolCD		= mod:NewCDTimer(26.6, 349987, nil, nil, nil, 3)
@@ -91,8 +91,8 @@ local timerPurificationProtocolCD	= mod:NewCDTimer(18.2, 349954, nil, nil, nil, 
 mod:AddInfoFrameOption(349934, true)
 --Venza Goldfuse
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(23241))
-local specWarnWhirlingAnnihilation	= mod:NewSpecialWarningRun(350086, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnChainsofDamnation		= mod:NewSpecialWarningSwitch(350101, "-Healer", nil, nil, 1, 2, nil, nil, "targetchange")
+local warnWhirlingAnnihilation	= mod:Warning({type = "run", spellId = 350086, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn350086run"})
+local warnChainsofDamnation		= mod:Warning({type = "switch", spellId = 350101, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn350101switch"})
 local yellChainsofDamnation			= mod:NewYell(350101, nil, nil, nil, "YELL")
 
 local timerVenzaCD					= mod:NewNextTimer(23, -23241, nil, nil, nil, 1, "132349")
@@ -122,30 +122,30 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 349663 then
-		specWarnGripofHunger:Show()
-		specWarnGripofHunger:Play("justrun")
+		warnGripofHunger:Show()
+		warnGripofHunger:Play("justrun")
 		timerGripofHungerCD:Start()
 	elseif spellId == 349797 then
-		specWarnGrandConsumption:Show()
-		specWarnGrandConsumption:Play("watchorb")
+		warnGrandConsumption:Show()
+		warnGrandConsumption:Play("watchorb")
 		timerGrandconsumptionCD:Start()
 	elseif spellId == 349987 then
-		specWarnVentingProtocol:Show()
-		specWarnVentingProtocol:Play("watchorb")
+		warnVentingProtocol:Show()
+		warnVentingProtocol:Play("watchorb")
 		timerVentingProtocolCD:Start()
 	elseif spellId == 349934 then
 		timerFlagellationProtocolCD:Start()
 	elseif spellId == 349954 then
 		timerPurificationProtocolCD:Start()
 	elseif spellId == 350086 then
-		specWarnWhirlingAnnihilation:Show()
-		specWarnWhirlingAnnihilation:Play("justrun")
-		specWarnWhirlingAnnihilation:ScheduleVoice(1, "keepmove")
+		warnWhirlingAnnihilation:Show()
+		warnWhirlingAnnihilation:Play("justrun")
+		warnWhirlingAnnihilation:ScheduleVoice(1, "keepmove")
 		timerWhirlingAnnihilationCD:Start()
 	elseif spellId == 350101 then
 		self.vb.chainsCast = self.vb.chainsCast + 1
-		specWarnChainsofDamnation:Show()
-		specWarnChainsofDamnation:Play("targetchange")
+		warnChainsofDamnation:Show()
+		warnChainsofDamnation:Play("targetchange")
 		timerChainsofDamnationCD:Start(self.vb.chainsCast == 1 and 21.8 or 29.1, self.vb.chainsCast+1)
 	end
 end
@@ -170,8 +170,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 349627 then
 		if args:IsPlayer() then
-			specWarnGluttony:Show()
-			specWarnGluttony:Play("targetyou")
+			warnGluttonyYou:Show()
+			warnGluttonyYou:Play("targetyou")
 			yellGluttony:Yell()
 			yellGluttonyFades:Countdown(spellId)
 		else
@@ -187,8 +187,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			DBM.InfoFrame:Show(2, "enemyabsorb", nil, args.amount, bossUnitID)
 		end
 	elseif spellId == 349954 then
-		specWarnPurificationProtocol:CombinedShow(0.3, args.destName)
-		specWarnPurificationProtocol:ScheduleVoice(0.3, "helpdispel")
+		warnPurificationProtocol:CombinedShow(0.3, args.destName)
+		warnPurificationProtocol:ScheduleVoice(0.3, "helpdispel")
 	elseif spellId == 350037 then--Achillite "dying" (doesn't fire UNIT_DIED)
 		timerVentingProtocolCD:Stop()
 		timerFlagellationProtocolCD:Stop()

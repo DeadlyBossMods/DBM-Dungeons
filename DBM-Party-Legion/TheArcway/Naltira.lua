@@ -24,12 +24,14 @@ mod:RegisterEventsInCombat(
 --TODO timers are iffy.
 --TODO, blink scanning should work but may not if logic errors. May be spammy in certain situations such as pets/etc taunting boss
 --["200227-Tangled Web"] = "pull:35.2, 26.6, 21.8",
-local warnBlink					= mod:NewTargetAnnounce(199811, 4)
-local warnWeb					= mod:NewTargetAnnounce(200284, 3)
+--Regular Warnings
+local warnBlink					= mod:Warning({type = "target", spellId = 199811, color = 3, legacyOption = "announce199811target"})
+local warnWeb					= mod:Warning({type = "target", spellId = 200284, color = 2, legacyOption = "announce200284target"})
 
-local specWarnBlink				= mod:NewSpecialWarningRun(199811, nil, nil, nil, 4, 2, nil, nil, "runaway")
+--Special Warnings
+local warnBlinkRun				= mod:Warning({type = "run", spellId = 199811, color = 4, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn199811run"})
 local yellBlink					= mod:NewYell(199811, nil, false)
-local specWarnVenomGTFO			= mod:NewSpecialWarningMove(200040, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnVenomGTFO			= mod:Warning({type = "move", spellId = 200040, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn200040move"})
 
 local timerBlinkCD				= mod:NewNextTimer(30, 199811, nil, nil, nil, 3)
 local timerWebCD				= mod:NewCDTimer(21.8, 200284, nil, nil, nil, 3)--21-26
@@ -74,8 +76,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 200040 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnVenomGTFO:Show()
-		specWarnVenomGTFO:Play("runaway")
+		warnVenomGTFO:Show()
+		warnVenomGTFO:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -97,8 +99,8 @@ function mod:UNIT_SPELLCAST_CHANNEL_START(uId, _, spellId)
 			return
 		end
 		if UnitIsUnit("boss1target", "player") then
-			specWarnBlink:Show()
-			specWarnBlink:Play("runaway")
+			warnBlinkRun:Show()
+			warnBlinkRun:Play("runaway")
 			yellBlink:Yell()
 		else
 			warnBlink:Show(targetname)

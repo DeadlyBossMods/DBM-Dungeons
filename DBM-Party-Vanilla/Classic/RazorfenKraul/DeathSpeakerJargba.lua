@@ -23,8 +23,8 @@ else
 		"SPELL_AURA_APPLIED 14515"
 	)
 
-	local warningMCCast			= mod:NewCastAnnounce(14515, 3)
-	local warningMC				= mod:NewTargetNoFilterAnnounce(14515, 4, nil, false, 2)--Don't want to announce the MC cast AND the target, 2 second apart warnings for same thing is not agreeable in classic (by default)
+	local warningMCCast			= mod:Warning({type = "cast", spellId = 14515, color = 2, legacyOption = "announce14515cast"})
+	local warningMC				= mod:Warning({type = "target", spellId = 14515, color = 3, optionDefault = false, optionVersion = 2, noFilter = true, legacyOption = "announce14515target2"})--Don't want to announce the MC cast AND the target, 2 second apart warnings for same thing is not agreeable in classic (by default)
 
 	local timerMCCD				= mod:NewAITimer(180, 14515, nil, nil, nil, 3)--Uses success, because start can be interrupted by CC, evem though normal interrupts don't work, but boss recasts immediately on CC break
 

@@ -18,11 +18,11 @@ mod:RegisterEventsInCombat(
 
 local warningSplitSoon, warningSplitNow
 if mod:IsClassic() then
-	warningSplitSoon	= mod:NewSoonAnnounce(19570, 2)
-	warningSplitNow		= mod:NewSpellAnnounce(19570, 3)
+	warningSplitSoon	= mod:Warning({type = "soon", spellId = 19570, color = 1, legacyOption = "announce19570soon"})
+	warningSplitNow		= mod:Warning({type = "spell", spellId = 19570, color = 2, legacyOption = "announce19570spell"})
 else
-	warningSplitSoon	= mod:NewSoonAnnounce(-7395, 2)
-	warningSplitNow		= mod:NewSpellAnnounce(-7395, 3)
+	warningSplitSoon	= mod:Warning({type = "soon", spellId = -7395, color = 1, legacyOption = "announce-7395soon"})
+	warningSplitNow		= mod:Warning({type = "spell", spellId = -7395, color = 2, legacyOption = "announce-7395spell"})
 end
 
 mod.vb.warnedSplit1		= false

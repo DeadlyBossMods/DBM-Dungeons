@@ -56,21 +56,21 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --[[
-local warnPurgedbyFire				= mod:NewTargetNoFilterAnnounce(346959, 2)
-local warnKeepersprotection			= mod:NewEndAnnounce(347958, 1)
-local warnLightningNova				= mod:NewTargetNoFilterAnnounce(358131, 3)
-local warnVaultPurifierSoon			= mod:NewSoonAnnounce(-23004, 2, "136116", false)
-local warnVaultPurifier				= mod:NewSpellAnnounce(-23004, 2, "136116")
-local warnPurifyingBurst			= mod:NewCountAnnounce(353312, 2)
-local warnTitanicInsight			= mod:NewTargetNoFilterAnnounce(346427, 2)
+local warnPurgedbyFire				= mod:Warning({type = "target", spellId = 346959, color = 1, noFilter = true, legacyOption = "announce346959target"})
+local warnKeepersprotection			= mod:Warning({type = "ends", spellId = 347958, color = 0, legacyOption = "announce347958ends"})
+local warnLightningNova				= mod:Warning({type = "target", spellId = 358131, color = 2, noFilter = true, legacyOption = "announce358131target"})
+local warnVaultPurifierSoon			= mod:Warning({type = "soon", spellId = -23004, color = 1, icon = "136116", optionDefault = false, legacyOption = "announce-23004soon"})
+local warnVaultPurifier				= mod:Warning({type = "spell", spellId = -23004, color = 1, icon = "136116", legacyOption = "announce-23004spell"})
+local warnPurifyingBurst			= mod:Warning({type = "count", spellId = 353312, color = 1, legacyOption = "announce353312count"})
+local warnTitanicInsight			= mod:Warning({type = "target", spellId = 346427, color = 1, noFilter = true, legacyOption = "announce346427target"})
 
-local specWarnPurgedByFire			= mod:NewSpecialWarningYou(346959, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnPurgedByFire			= mod:Warning({type = "you", spellId = 346959, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn346959you"})
 local yellPurgedByFire				= mod:NewYell(346959)
-local specWarnShearingSwings		= mod:NewSpecialWarningDefensive(346116, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnTitanicCrash			= mod:NewSpecialWarningDodge(347094, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnSanitizingCycle		= mod:NewSpecialWarningCount(346766, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnLigtningNova			= mod:NewSpecialWarningInterrupt(358131, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Hard Mode
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(320366, nil, nil, nil, 1, 8)
+local warnShearingSwings		= mod:Warning({type = "defensive", spellId = 346116, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn346116defensive"})
+local warnTitanicCrash			= mod:Warning({type = "dodge", spellId = 347094, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn347094dodge"})
+local warnSanitizingCycle		= mod:Warning({type = "count", spellId = 346766, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn346766count"})
+local warnLigtningNova			= mod:Warning({type = "interrupt", spellId = 358131, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn358131interrupt"})--Hard Mode
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 320366, color = 1, special = true, voiceVersion = 8})
 
 local timerShearingSwingsCD			= mod:NewCDCountTimer(10.1, 346116, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
 local timerTitanicCrashCD			= mod:NewCDCountTimer(23.1, 347094, nil, nil, nil, 3)
@@ -109,8 +109,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 347094 then
 		self.vb.titanicCrashCount = self.vb.titanicCrashCount + 1
-		specWarnTitanicCrash:Show()
-		specWarnTitanicCrash:Play("shockwave")
+		warnTitanicCrash:Show()
+		warnTitanicCrash:Play("shockwave")
 		if timerSanitizingCycleCD:GetRemaining(self.vb.cycleCount+1) >= 23.1 then
 			timerTitanicCrashCD:Start(nil, self.vb.titanicCrashCount+1)
 		end
@@ -122,8 +122,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 346766 and self:AntiSpam(3, 1) then
 		self.vb.cycleCount = self.vb.cycleCount + 1
-		specWarnSanitizingCycle:Show(self.vb.cycleCount)
-		specWarnSanitizingCycle:Play("specialsoon")
+		warnSanitizingCycle:Show(self.vb.cycleCount)
+		warnSanitizingCycle:Play("specialsoon")
 		timerShearingSwingsCD:Stop()
 		timerTitanicCrashCD:Stop()
 		timerPurgedbyFireCD:Stop()
@@ -132,8 +132,8 @@ function mod:SPELL_CAST_START(args)
 		timerPurifyingBurstCD:Stop()
 	elseif spellId == 358131 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnLigtningNova:Show(args.sourceName)
-			specWarnLigtningNova:Play("kickcast")
+			warnLigtningNova:Show(args.sourceName)
+			warnLigtningNova:Play("kickcast")
 		end
 	elseif spellId == 353312 then
 		self.vb.burstCount = self.vb.burstCount + 1
@@ -149,8 +149,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 346116 then
 		self.vb.swingsCount = self.vb.swingsCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnShearingSwings:Show()
-			specWarnShearingSwings:Play("defensive")
+			warnShearingSwings:Show()
+			warnShearingSwings:Play("defensive")
 		end
 		if timerSanitizingCycleCD:GetRemaining(self.vb.cycleCount+1) >= 10.9 then
 			timerShearingSwingsCD:Start(nil, self.vb.swingsCount+1)
@@ -203,8 +203,8 @@ end
 --"<20.85 04:58:21> [CHAT_MSG_RAID_BOSS_WHISPER] %s получает новую цель.#Защитная турель титанов###Хаосхантер##0#0##0#46#nil#0#false#false#false#false", -- [241]
 --"<20.85 04:58:21> [RAID_BOSS_WHISPER] %s получает новую цель.#Защитная турель титанов#3#true", -- [242]
 function mod:RAID_BOSS_WHISPER()
-	specWarnPurgedByFire:Show()
-	specWarnPurgedByFire:Play("targetyou")
+	warnPurgedByFire:Show()
+	warnPurgedByFire:Play("targetyou")
 	yellPurgedByFire:Yell()
 end
 

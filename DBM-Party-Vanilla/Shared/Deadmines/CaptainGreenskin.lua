@@ -29,7 +29,7 @@ else
 	)
 
 	--TODO, consider a cleave timer if not cast too often
-	local warningPoisonedHarpoon		= mod:NewTargetNoFilterAnnounce(5208, 2, nil, "RemovePoison")
+	local warningPoisonedHarpoon		= mod:Warning({type = "target", spellId = 5208, color = 1, optionDefault = "RemovePoison", noFilter = true, legacyOption = "announce5208target"})
 
 	local timerPoisonedHarpoonCD		= mod:NewAITimer(30, 5208, nil, "RemovePoison", nil, 5, nil, DBM_COMMON_L.POISON_ICON)
 

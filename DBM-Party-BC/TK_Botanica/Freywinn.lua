@@ -23,19 +23,19 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 34752"
 )
 
-local specWarnFreezingTouch	= mod:NewSpecialWarningDispel(34752, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnAdds			= mod:NewSpecialWarningAdds(34557, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+local warnFreezingTouch	= mod:Warning({type = "dispel", spellId = 34752, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn34752dispel"})
+local warnAdds			= mod:Warning({type = "adds", spellId = 34557, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn34557adds"})
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 34557 then --Summon Frayer Protector
-		specWarnAdds:Show()
-		specWarnAdds:Play("killmob")
+		warnAdds:Show()
+		warnAdds:Play("killmob")
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 34752 then
-		specWarnFreezingTouch:Show(args.destName)
-		specWarnFreezingTouch:Play("dispelboss")
+		warnFreezingTouch:Show(args.destName)
+		warnFreezingTouch:Play("dispelboss")
 	end
 end

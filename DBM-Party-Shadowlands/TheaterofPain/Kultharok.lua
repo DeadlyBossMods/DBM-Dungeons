@@ -23,16 +23,18 @@ mod:RegisterEventsInCombat(
  or (ability.id = 473540) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnWellofDarkness			= mod:NewTargetNoFilterAnnounce(473540, 3, nil, "Healer|RemoveMagic")
+--Regular Warnings
+local warnWellofDarkness			= mod:Warning({type = "target", spellId = 473540, color = 2, optionDefault = "Healer|RemoveMagic", noFilter = true, legacyOption = "announce473540target"})
 
-local specWarnDrawSoul				= mod:NewSpecialWarningMoveTo(474298, nil, nil, nil, 1, 2, nil, nil, "gather")--Want to run away from boss to spawn it further away
+--Special Warnings
+local warnDrawSoul				= mod:Warning({type = "moveto", spellId = 474298, color = 1, special = true, voiceVersion = 2, voice = "gather", legacyOption = "SpecWarn474298moveto"})--Want to run away from boss to spawn it further away
 local yellDrawSoul					= mod:NewYell(474298)
-local specWarnWellofDarkness		= mod:NewSpecialWarningMoveAway(473540, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnWellofDarknessMoveAway		= mod:Warning({type = "moveaway", spellId = 473540, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn473540moveaway"})
 local yellWellofDarkness			= mod:NewYell(473540)
-local specWarnDeathSpiral			= mod:NewSpecialWarningDodgeCount(1216474, nil, nil, nil, 2, 2, 4, nil, "watchstep")
-local specWarnNecroticEruption		= mod:NewSpecialWarningCount(474087, nil, nil, nil, 1, 15, nil, nil, "frontal")
-local specWarnFeastoftheDamned		= mod:NewSpecialWarningCount(473513, nil, nil, nil, 2, 2, nil, nil, "aesoon")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnDeathSpiral			= mod:Warning({type = "dodgecount", spellId = 1216474, color = 2, special = true, voiceVersion = 2, difficulty = 4, voice = "watchstep", legacyOption = "SpecWarn1216474dodgecount"})
+local warnNecroticEruption		= mod:Warning({type = "count", spellId = 474087, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn474087count"})
+local warnFeastoftheDamned		= mod:Warning({type = "count", spellId = 473513, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn473513count"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerDrawSoulCD				= mod:NewVarCountTimer("v53.4-57.1", 474298, nil, nil, nil, 3, nil, DBM_COMMON_L.DAMAGE_ICON, nil, 1, 5)
 local timerWellofDarknessCD			= mod:NewCDCountTimer(23.1, 473540, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)--23.1 except when delayed by other stuff
@@ -107,24 +109,24 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 1215787 then
 		self.vb.spiralCount = self.vb.spiralCount + 1
-		specWarnDeathSpiral:Show(self.vb.spiralCount)
-		specWarnDeathSpiral:Play("watchstep")
+		warnDeathSpiral:Show(self.vb.spiralCount)
+		warnDeathSpiral:Play("watchstep")
 		--"Death Spiral-1215787-npc:162309-00004BDA78 = pull:6.0, 30.4, 54.6, 55.8",
 		timerDeathSpiralCD:Start((self.vb.spiralCount == 1) and 27.9 or "v53.4-57.1", self.vb.spiralCount+1)
 		updateAllTimers(self, 2.4)
 	elseif spellId == 474087 then
 		self.vb.necroticEruption = self.vb.necroticEruption + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnNecroticEruption:Show(self.vb.necroticEruption)
-			specWarnNecroticEruption:Play("frontal")
+			warnNecroticEruption:Show(self.vb.necroticEruption)
+			warnNecroticEruption:Play("frontal")
 		end
 		--Necrotic Eruption-474087-npc:162309-00004BDA78 = pull:17.0, 30.4, 22.0, 32.7, 22.2",
 		local timer = self.vb.necroticEruption == 1 and 30.4 or (self.vb.necroticEruption % 2 == 0) and 22.0 or 32.7
 		timerNecroticEruptionCD:Start(timer, self.vb.necroticEruption+1)
 	elseif spellId == 473513 then
 		self.vb.feastCount = self.vb.feastCount + 1
-		specWarnFeastoftheDamned:Show(self.vb.feastCount)
-		specWarnFeastoftheDamned:Play("aesoon")
+		warnFeastoftheDamned:Show(self.vb.feastCount)
+		warnFeastoftheDamned:Play("aesoon")
 		timerFeastoftheDamnedCD:Start(nil, self.vb.feastCount+1)
 	elseif spellId == 474298 then
 		self.vb.drawCount = self.vb.drawCount + 1
@@ -146,14 +148,14 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 474298 then
 		if args:IsPlayer() then
-			specWarnDrawSoul:Show(DBM_COMMON_L.ALLIES)
-			specWarnDrawSoul:Play("gather")
+			warnDrawSoul:Show(DBM_COMMON_L.ALLIES)
+			warnDrawSoul:Play("gather")
 			yellDrawSoul:Yell()
 		end
 	elseif spellId == 1223804 then
 		if args:IsPlayer() then
-			specWarnWellofDarkness:Show()
-			specWarnWellofDarkness:Play("scatter")
+			warnWellofDarknessMoveAway:Show()
+			warnWellofDarknessMoveAway:Play("scatter")
 			yellWellofDarkness:Yell()
 		else
 			warnWellofDarkness:CombinedShow(0.3, args.destName)
@@ -164,8 +166,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

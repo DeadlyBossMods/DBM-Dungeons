@@ -31,14 +31,16 @@ mod:RegisterEventsInCombat(
  or (ability.id = 198446 or ability.id = 198079) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnHatefulGaze				= mod:NewTargetNoFilterAnnounce(198079, 4)
+--Regular Warnings
+local warnHatefulGaze				= mod:Warning({type = "target", spellId = 198079, color = 3, noFilter = true, legacyOption = "announce198079target"})
 
-local specWarnStomp					= mod:NewSpecialWarningCount(198073, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnHatefulGaze			= mod:NewSpecialWarningDefensive(198079, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnStomp					= mod:Warning({type = "count", spellId = 198073, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn198073count"})
+local warnHatefulGazeDefensive			= mod:Warning({type = "defensive", spellId = 198079, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn198079defensive"})
 local yellHatefulGaze				= mod:NewYell(198079)
-local specWarnBrutalHaymakerSoon	= mod:NewSpecialWarningSoon(198245, "Tank|Healer", nil, nil, 1, 2, nil, nil, "energyhigh")--Face fuck soon
-local specWarnBrutalHaymaker		= mod:NewSpecialWarningDefensive(198245, nil, nil, nil, 3, 2, nil, nil, "defensive")--Incoming face fuck
-local specWarnFelVomit				= mod:NewSpecialWarningMoveAway(198446, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnBrutalHaymakerSoon	= mod:Warning({type = "soon", spellId = 198245, color = 1, special = true, optionDefault = "Tank|Healer", voiceVersion = 2, voice = "energyhigh", legacyOption = "SpecWarn198245soon"})--Face fuck soon
+local warnBrutalHaymaker		= mod:Warning({type = "defensive", spellId = 198245, color = 3, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn198245defensive"})--Incoming face fuck
+local warnFelVomit				= mod:Warning({type = "moveaway", spellId = 198446, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn198446moveaway"})
 local yellFelVomit					= mod:NewYell(198446)
 
 local timerStompCD					= mod:NewCDCountTimer(21.8, 198073, nil, nil, nil, 2)--Next timers but delayed by other casts (changed from 17 to 23 in DF)
@@ -74,14 +76,14 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 198073 then
 		self.vb.stompCount = self.vb.stompCount + 1
-		specWarnStomp:Show(self.vb.stompCount)
-		specWarnStomp:Play("carefly")
+		warnStomp:Show(self.vb.stompCount)
+		warnStomp:Play("carefly")
 		timerStompCD:Start(nil, self.vb.stompCount+1)
 	elseif spellId == 198245 and not superWarned then--fallback, only 0.7 seconds warning vs 1.2 if power 100 works, but better than naught.
 		superWarned = true
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnBrutalHaymaker:Show()
-			specWarnBrutalHaymaker:Play("defensive")
+			warnBrutalHaymaker:Show()
+			warnBrutalHaymaker:Play("defensive")
 		end
 	end
 end
@@ -98,8 +100,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 198079 then
 		if args:IsPlayer() then
-			specWarnHatefulGaze:Show()
-			specWarnHatefulGaze:Play("targetyou")
+			warnHatefulGazeDefensive:Show()
+			warnHatefulGazeDefensive:Play("targetyou")
 			yellHatefulGaze:Yell()
 		else
 			warnHatefulGaze:Show(args.destName)
@@ -109,8 +111,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 198446 then
 		if args:IsPlayer() then
-			specWarnFelVomit:Show()
-			specWarnFelVomit:Play("scatter")
+			warnFelVomit:Show()
+			warnFelVomit:Play("scatter")
 			yellFelVomit:Yell()
 		end
 	end
@@ -130,16 +132,16 @@ do
 		local power = UnitPower(uId)
 		if power >= 85 and not warnedSoon then
 			warnedSoon = true
-			specWarnBrutalHaymakerSoon:Show()
-			specWarnBrutalHaymakerSoon:Play("energyhigh")
+			warnBrutalHaymakerSoon:Show()
+			warnBrutalHaymakerSoon:Play("energyhigh")
 		elseif power < 50 and warnedSoon then
 			warnedSoon = false
 			superWarned = false
 		elseif power == 100 and not superWarned then--Doing here is about 0.5 seconds faster than SPELL_CAST_START, when it works.
 			superWarned = true
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnBrutalHaymaker:Show()
-				specWarnBrutalHaymaker:Play("defensive")
+				warnBrutalHaymaker:Show()
+				warnBrutalHaymaker:Play("defensive")
 			end
 		end
 	end

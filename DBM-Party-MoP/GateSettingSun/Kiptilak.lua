@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnSabotage				= mod:NewTargetAnnounce(107268, 4)
---local warnThrowExplosive		= mod:NewSpellAnnounce(102569, 3)--Doesn't show in chat/combat log, need transcriptor log
---local warnWorldinFlame		= mod:NewSpellAnnounce(101591, 4)--^, triggered at 66% and 33% boss health.
+--Regular Warnings
+local warnSabotage				= mod:Warning({type = "target", spellId = 107268, color = 3, legacyOption = "announce107268target"})
+--local warnThrowExplosive		= mod:Warning({type = "spell", spellId = 102569, color = 2})--Doesn't show in chat/combat log, need transcriptor log
+--local warnWorldinFlame		= mod:Warning({type = "spell", spellId = 101591, color = 3})--^, triggered at 66% and 33% boss health.
 
-local specWarnSabotage			= mod:NewSpecialWarningYou(107268, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSabotageYou			= mod:Warning({type = "you", spellId = 107268, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn107268you"})
 
 local timerSabotage				= mod:NewTargetTimer(5, 107268, nil, nil, nil, 5)
 local timerSabotageCD			= mod:NewNextTimer(12, 107268, nil, nil, nil, 3)
@@ -43,8 +45,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, 8)
 		end
 		if args:IsPlayer() then
-			specWarnSabotage:Show()
-			specWarnSabotage:Play("targetyou")
+			warnSabotageYou:Show()
+			warnSabotageYou:Play("targetyou")
 		else
 			warnSabotage:Show(args.destName)
 		end

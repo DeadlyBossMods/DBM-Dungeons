@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 43648"
 )
 
-local warnStormSoon		= mod:NewSoonAnnounce(43648, 5, 3)
-local warnPlucked		= mod:NewTargetNoFilterAnnounce(97318, 3)
+local warnStormSoon		= mod:Warning({type = "soon", spellId = 43648, color = 0, icon = 3, legacyOption = "announce43648soon"})
+--Regular Warnings
+local warnPlucked		= mod:Warning({type = "target", spellId = 97318, color = 2, noFilter = true, legacyOption = "announce97318target"})
 
-local specWarnStorm		= mod:NewSpecialWarningMoveTo(43648, nil, nil, nil, 2, 1, nil, nil, "gather")
+--Special Warnings
+local warnStorm		= mod:Warning({type = "moveto", spellId = 43648, color = 2, special = true, voiceVersion = 1, voice = "gather", legacyOption = "SpecWarn43648moveto"})
 
 local timerStorm		= mod:NewCastTimer(8, 43648, nil, nil, nil, 2)
 local timerStormCD		= mod:NewCDTimer(55, 43648, nil, nil, nil, 3)
@@ -50,8 +52,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 43648 then
-		specWarnStorm:Show(args.destName)
-		specWarnStorm:Play("gather")
+		warnStorm:Show(args.destName)
+		warnStorm:Play("gather")
 		timerStorm:Start()
 		warnStormSoon:Schedule(50)
 		timerStormCD:Start()

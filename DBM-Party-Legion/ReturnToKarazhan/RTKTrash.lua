@@ -20,23 +20,25 @@ mod:RegisterEvents(
 	"CHAT_MSG_MONSTER_EMOTE"
 )
 
-local warnVolatileCharge			= mod:NewSpellAnnounce(227925, 2)
+--Regular Warnings
+local warnVolatileCharge			= mod:Warning({type = "spell", spellId = 227925, color = 1, legacyOption = "announce227925spell"})
 
-local specWarnSoulLeech				= mod:NewSpecialWarningInterrupt(228255, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTerrifyingWail		= mod:NewSpecialWarningInterrupt(228239, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnPoetrySlam			= mod:NewSpecialWarningInterrupt(227917, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBansheeWail			= mod:NewSpecialWarningInterrupt(228625, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHealingTouch			= mod:NewSpecialWarningInterrupt(228606, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnConsumeMagic			= mod:NewSpecialWarningInterrupt(229714, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnFinalCurtain			= mod:NewSpecialWarningDodge(227925, "Melee", nil, nil, 1, 2, nil, nil, "runout")
-local specWarnVolatileCharge		= mod:NewSpecialWarningMoveAway(228331, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnSoulLeech				= mod:Warning({type = "interrupt", spellId = 228255, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228255interrupt"})
+local warnTerrifyingWail		= mod:Warning({type = "interrupt", spellId = 228239, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228239interrupt"})
+local warnPoetrySlam			= mod:Warning({type = "interrupt", spellId = 227917, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227917interrupt"})
+local warnBansheeWail			= mod:Warning({type = "interrupt", spellId = 228625, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228625interrupt"})
+local warnHealingTouch			= mod:Warning({type = "interrupt", spellId = 228606, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn228606interrupt"})
+local warnConsumeMagic			= mod:Warning({type = "interrupt", spellId = 229714, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn229714interrupt"})
+local warnFinalCurtain			= mod:Warning({type = "dodge", spellId = 227925, color = 1, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn227925dodge"})
+local warnVolatileChargeMoveAway		= mod:Warning({type = "moveaway", spellId = 228331, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn228331moveaway"})
 local yellVolatileCharge			= mod:NewYell(228331)
-local specWarnBurningBrand			= mod:NewSpecialWarningMoveAway(228610, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnBurningBrand			= mod:Warning({type = "moveaway", spellId = 228610, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn228610moveaway"})
 local yellBurningBrand				= mod:NewYell(228610)
---local specWarnLeechLife				= mod:NewSpecialWarningDispel(228606, "RemoveMagic", nil, 2, 1, 2)
-local specWarnCurseofDoom			= mod:NewSpecialWarningDispel(229716, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnRoyalty				= mod:NewSpecialWarningSwitch(229489, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnFlashlight			= mod:NewSpecialWarningLookAway(227966, nil, nil, nil, 1, 2, nil, nil, "turnaway")
+--local warnLeechLife				= mod:Warning({type = "dispel", spellId = 228606, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn228606dispel2"})
+local warnCurseofDoom			= mod:Warning({type = "dispel", spellId = 229716, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn229716dispel2"})
+local warnRoyalty				= mod:Warning({type = "switch", spellId = 229489, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn229489switch"})
+local warnFlashlight			= mod:Warning({type = "lookaway", spellId = 227966, color = 1, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn227966lookaway"})
 
 local timerAchieve					= mod:NewBuffActiveTimer(480, 229074)
 
@@ -46,29 +48,29 @@ function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 228255 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSoulLeech:Show(args.sourceName)
-		specWarnSoulLeech:Play("kickcast")
+		warnSoulLeech:Show(args.sourceName)
+		warnSoulLeech:Play("kickcast")
 	elseif spellId == 228239 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnTerrifyingWail:Show(args.sourceName)
-		specWarnTerrifyingWail:Play("kickcast")
+		warnTerrifyingWail:Show(args.sourceName)
+		warnTerrifyingWail:Play("kickcast")
 	elseif spellId == 227917 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnPoetrySlam:Show(args.sourceName)
-		specWarnPoetrySlam:Play("kickcast")
+		warnPoetrySlam:Show(args.sourceName)
+		warnPoetrySlam:Play("kickcast")
 	elseif spellId == 228625 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBansheeWail:Show(args.sourceName)
-		specWarnBansheeWail:Play("kickcast")
+		warnBansheeWail:Show(args.sourceName)
+		warnBansheeWail:Play("kickcast")
 	elseif spellId == 228606 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHealingTouch:Show(args.sourceName)
-		specWarnHealingTouch:Play("kickcast")
+		warnHealingTouch:Show(args.sourceName)
+		warnHealingTouch:Play("kickcast")
 	elseif spellId == 229714 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnConsumeMagic:Show(args.destName)
-		specWarnConsumeMagic:Play("kickcast")
+		warnConsumeMagic:Show(args.destName)
+		warnConsumeMagic:Play("kickcast")
 	elseif spellId == 227925 and self:AntiSpam(3, 6) then
-		specWarnFinalCurtain:Show()
-		specWarnFinalCurtain:Play("runout")
+		warnFinalCurtain:Show()
+		warnFinalCurtain:Play("runout")
 	elseif spellId == 227966 and self:AntiSpam(3, 2) then
-		specWarnFlashlight:Show(args.sourceName)
-		specWarnFlashlight:Play("turnaway")
+		warnFlashlight:Show(args.sourceName)
+		warnFlashlight:Play("turnaway")
 	end
 end
 
@@ -78,22 +80,22 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 228331 then
 		warnVolatileCharge:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnVolatileCharge:Show()
-			specWarnVolatileCharge:Play("runout")
+			warnVolatileChargeMoveAway:Show()
+			warnVolatileChargeMoveAway:Play("runout")
 			yellVolatileCharge:Yell()
 		end
 	elseif spellId == 228610 then
 		if args:IsPlayer() then
-			specWarnBurningBrand:Show()
-			specWarnBurningBrand:Play("runout")
+			warnBurningBrand:Show()
+			warnBurningBrand:Play("runout")
 			yellBurningBrand:Yell()
 		end
 --	elseif spellId == 229706 then
---		specWarnLeechLife:Show(args.destName)
---		specWarnLeechLife:Play("dispelnow")
+--		warnLeechLife:Show(args.destName)
+--		warnLeechLife:Play("dispelnow")
 	elseif spellId == 229716 then
-		specWarnCurseofDoom:Show(args.destName)
-		specWarnCurseofDoom:Play("dispelnow")
+		warnCurseofDoom:Show(args.destName)
+		warnCurseofDoom:Play("dispelnow")
 	elseif spellId == 229074 and self:AntiSpam(3, 8) then
 		local uId = DBM:GetRaidUnitId(args.destName, true)
 		local _, _, _, _, _, expires = DBM:UnitBuff(uId, args.spellName)
@@ -111,8 +113,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 229489 then
-		specWarnRoyalty:Show()
-		specWarnRoyalty:Play("targetchange")
+		warnRoyalty:Show()
+		warnRoyalty:Play("targetchange")
 	end
 end
 

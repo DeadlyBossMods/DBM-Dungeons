@@ -17,11 +17,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_INTERRUPT"
 )
 
-local warnResin				= mod:NewTargetNoFilterAnnounce(121447, 4)
+--Regular Warnings
+local warnResin				= mod:Warning({type = "target", spellId = 121447, color = 3, noFilter = true, legacyOption = "announce121447target"})
 
-local specWarnGustingWinds	= mod:NewSpecialWarningSpell(121282, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnResin			= mod:NewSpecialWarningYou(121447, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnCausticPitch	= mod:NewSpecialWarningMove(121443, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnGustingWinds	= mod:Warning({type = "spell", spellId = 121282, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn121282spell"})
+local warnResinYou			= mod:Warning({type = "you", spellId = 121447, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn121447you"})
+local warnCausticPitch	= mod:Warning({type = "move", spellId = 121443, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn121443move"})
 
 local timerResinCD			= mod:NewCDTimer(20, 121447, nil, nil, nil, 3)--20-25 sec variation
 
@@ -35,19 +37,19 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 121447 then
 		if args:IsPlayer() then
-			specWarnResin:Show()
-			specWarnResin:Play("targetyou")
+			warnResinYou:Show()
+			warnResinYou:Play("targetyou")
 		else
 			warnResin:Show(args.destName)
 		end
 	elseif args.spellId == 121443 and args:IsPlayer() then
-		specWarnCausticPitch:Show()
-		specWarnCausticPitch:Play("watchfeet")
+		warnCausticPitch:Show()
+		warnCausticPitch:Play("watchfeet")
 	elseif args.spellId == 121282 and not self.vb.windsActive then
 		self.vb.windsActive = true
 		timerResinCD:Cancel()
-		specWarnGustingWinds:Show()
-		specWarnGustingWinds:Play("phasechange")
+		warnGustingWinds:Show()
+		warnGustingWinds:Play("phasechange")
 	end
 end
 

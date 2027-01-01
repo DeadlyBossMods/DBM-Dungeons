@@ -18,10 +18,10 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 59304"
 )
 
-local warnFistsFlame		= mod:NewSpellAnnounce(87859, 3, nil, "Tank|Healer")
-local warnFistsFrost		= mod:NewSpellAnnounce(87861, 3, nil, "Tank|Healer")
-local warnArcanePower		= mod:NewSpellAnnounce(88009, 3)
-local warnSpiritStrike		= mod:NewSpellAnnounce(59304, 3)
+local warnFistsFlame		= mod:Warning({type = "spell", spellId = 87859, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce87859spell"})
+local warnFistsFrost		= mod:Warning({type = "spell", spellId = 87861, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce87861spell"})
+local warnArcanePower		= mod:Warning({type = "spell", spellId = 88009, color = 2, legacyOption = "announce88009spell"})
+local warnSpiritStrike		= mod:Warning({type = "spell", spellId = 59304, color = 2, legacyOption = "announce59304spell"})
 
 local timerFistsFlame		= mod:NewBuffActiveTimer(10, 87859, nil, "Tank|Healer", nil, 5)
 local timerFistsFrost		= mod:NewBuffActiveTimer(10, 87861, nil, "Tank|Healer", nil, 5)

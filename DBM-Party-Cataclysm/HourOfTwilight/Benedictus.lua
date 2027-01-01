@@ -23,16 +23,18 @@ mod:RegisterEvents(
 	"CHAT_MSG_MONSTER_SAY"
 )
 
-local warnRighteousShear		= mod:NewTargetNoFilterAnnounce(103151, 2, nil, "Healer", 2)
-local warnPurifyingLight		= mod:NewSpellAnnounce(103565, 3)
-local prewarnPhase2				= mod:NewPrePhaseAnnounce(2, 2)
-local warnTwilightShear			= mod:NewTargetNoFilterAnnounce(103363, 2, nil, "Healer", 2)
-local warnCorruptingTwilight	= mod:NewSpellAnnounce(103767, 3)
+--Regular Warnings
+local warnRighteousShear		= mod:Warning({type = "target", spellId = 103151, color = 1, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce103151target2"})
+local warnPurifyingLight		= mod:Warning({type = "spell", spellId = 103565, color = 2, legacyOption = "announce103565spell"})
+local prewarnPhase2				= mod:Warning({type = "prestage", spellId = 2, color = 1, legacyOption = "announce2prestage"})
+local warnTwilightShear			= mod:Warning({type = "target", spellId = 103363, color = 1, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce103363target2"})
+local warnCorruptingTwilight	= mod:Warning({type = "spell", spellId = 103767, color = 2, legacyOption = "announce103767spell"})
 
-local specwarnPurified			= mod:NewSpecialWarningMove(103653, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specwarnWaveVirtue		= mod:NewSpecialWarningMoveTo(103678, nil, nil, nil, 2, nil, nil, nil, "findshelter")
-local specwarnTwilight			= mod:NewSpecialWarningMove(103775, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specwarnWaveTwilight		= mod:NewSpecialWarningMoveTo(103780, nil, nil, nil, 2, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnPurified			= mod:Warning({type = "move", spellId = 103653, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn103653move"})
+local warnWaveVirtue		= mod:Warning({type = "moveto", spellId = 103678, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn103678moveto"})
+local warnTwilight			= mod:Warning({type = "move", spellId = 103775, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn103775move"})
+local warnWaveTwilight		= mod:Warning({type = "moveto", spellId = 103780, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn103780moveto"})
 
 local timerCombatStart			= mod:NewCombatTimer(51.5)
 local timerWaveVirtueCD			= mod:NewNextTimer(30, 103678, nil, nil, nil, 2)--Will he do it more then once? if you are terrible and take > 30 sec to push him?
@@ -52,15 +54,15 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif args.spellId == 103565 then
 		warnPurifyingLight:Show()
 	elseif args:IsSpellID(103677, 103680, 103681) then--Spellids are locationsal. So figure out which one is switch could announce wave direction?
-		specwarnWaveVirtue:Show(waterShellName)
-		specwarnWaveVirtue:Play("findshelter")
+		warnWaveVirtue:Show(waterShellName)
+		warnWaveVirtue:Play("findshelter")
 	elseif args.spellId == 103363 then
 		warnTwilightShear:Show(args.destName)
 	elseif args.spellId == 103767 then
 		warnCorruptingTwilight:Show()
 	elseif args:IsSpellID(103782, 103783, 103784) then--Same as virtue
-		specwarnWaveTwilight:Show(waterShellName)
-		specwarnWaveTwilight:Play("findshelter")
+		warnWaveTwilight:Show(waterShellName)
+		warnWaveTwilight:Play("findshelter")
 	end
 end
 
@@ -73,11 +75,11 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 103653 and destGUID == UnitGUID("player") and self:AntiSpam(5) then
-		specwarnPurified:Show()
-		specwarnPurified:Play("watchfeet")
+		warnPurified:Show()
+		warnPurified:Play("watchfeet")
 	elseif spellId == 103775 and destGUID == UnitGUID("player") and self:AntiSpam(5) then
-		specwarnTwilight:Show()
-		specwarnTwilight:Play("watchfeet")
+		warnTwilight:Show()
+		warnTwilight:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

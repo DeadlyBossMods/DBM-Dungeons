@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 93857"
 )
 
-local warnVeilShadow	= mod:NewSpellAnnounce(93956, 3)
-local warnWorgenSpirit	= mod:NewSpellAnnounce(93857, 3)
+local warnVeilShadow	= mod:Warning({type = "spell", spellId = 93956, color = 2, legacyOption = "announce93956spell"})
+local warnWorgenSpirit	= mod:Warning({type = "spell", spellId = 93857, color = 2, legacyOption = "announce93857spell"})
 
 local timerVeilShadow	= mod:NewBuffFadesTimer(8, 93956, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
 

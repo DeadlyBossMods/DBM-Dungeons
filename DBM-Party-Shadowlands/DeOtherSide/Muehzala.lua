@@ -30,19 +30,19 @@ mod:RegisterEventsInCombat(
  or type = "death" and target.id = 168326
 --]]
 --Stage 1: The Master of Death
-local warnCosmicArtifice			= mod:NewTargetAnnounce(325725, 3)
-local warnShatterReality			= mod:NewCastAnnounce(326171, 4)
+local warnCosmicArtifice			= mod:Warning({type = "target", spellId = 325725, color = 2, legacyOption = "announce325725target"})
+local warnShatterReality			= mod:Warning({type = "cast", spellId = 326171, color = 3, legacyOption = "announce326171cast"})
 --Stage 2: Shattered Reality
---local warnAddsRemaining				= mod:NewAddsLeftAnnounce(-22186, 2, 264049)--A nice shackle icon
+--local warnAddsRemaining				= mod:Warning({type = "addsleft", spellId = -22186, color = 1, icon = 264049, legacyOption = "announce-22186addsleft"})--A nice shackle icon
 
 --Stage 1: The Master of Death
-local specWarnMasterofDeath			= mod:NewSpecialWarningDodge(325258, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnCosmicArtifice		= mod:NewSpecialWarningMoveAway(325725, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnMasterofDeath			= mod:Warning({type = "dodge", spellId = 325258, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn325258dodge"})
+local warnCosmicArtificeMoveAway		= mod:Warning({type = "moveaway", spellId = 325725, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn325725moveaway"})
 local yellCosmicArtifice			= mod:NewYell(325725)
 local yellCosmicArtificeFades		= mod:NewShortFadesYell(325725)
-local specWarnSoulcrusher			= mod:NewSpecialWarningDefensive(327646, nil, nil, nil, 2, 2, nil, nil, "defensive")
-local specWarnShatterReality		= mod:NewSpecialWarningMoveTo(326171, nil, nil, nil, 3, 2, nil, nil, "findshelter")
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnSoulcrusher			= mod:Warning({type = "defensive", spellId = 327646, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn327646defensive"})
+local warnShatterRealityMoveTo		= mod:Warning({type = "moveto", spellId = 326171, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn326171moveto"})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 --Stage 2: Shattered Reality
 
 --Stage 1: The Master of Death
@@ -72,14 +72,14 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 325258 then
-		specWarnMasterofDeath:Show()
-		specWarnMasterofDeath:Play("shockwave")
+		warnMasterofDeath:Show()
+		warnMasterofDeath:Play("shockwave")
 		timerMasterofDeathCD:Start()
 	elseif spellId == 327646 then
 		self.vb.soulCount = self.vb.soulCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSoulcrusher:Show()
-			specWarnSoulcrusher:Play("defensive")
+			warnSoulcrusher:Show()
+			warnSoulcrusher:Play("defensive")
 		end
 		if self.vb.soulCount % 2 == 0 then
 			timerSoulcrusherCD:Start(10, self.vb.soulCount+1)
@@ -92,8 +92,8 @@ function mod:SPELL_CAST_START(args)
 		timerSoulcrusherCD:Stop()
 		warnShatterReality:Show()
 		timerShatterReality:Start()
-		specWarnShatterReality:Schedule(4, deathGate)
-		specWarnShatterReality:ScheduleVoice(4, "findshelter")
+		warnShatterRealityMoveTo:Schedule(4, deathGate)
+		warnShatterRealityMoveTo:ScheduleVoice(4, "findshelter")
 	end
 end
 
@@ -119,8 +119,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 325725 then
 		if args:IsPlayer() then
-			specWarnCosmicArtifice:Show()
-			specWarnCosmicArtifice:Play("runout")
+			warnCosmicArtificeMoveAway:Show()
+			warnCosmicArtificeMoveAway:Play("runout")
 			yellCosmicArtifice:Yell()
 			yellCosmicArtificeFades:Countdown(spellId)
 		else
@@ -161,8 +161,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

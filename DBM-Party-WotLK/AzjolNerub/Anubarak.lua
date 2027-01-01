@@ -16,7 +16,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 53472 59433"
 )
 
-local warningPound		= mod:NewSpellAnnounce(53472, 3)
+local warningPound		= mod:Warning({type = "spell", spellId = 53472, color = 2, legacyOption = "announce53472spell"})
 
 local timerAchieve		= mod:NewAchievementTimer(240, 1860)
 

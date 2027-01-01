@@ -21,9 +21,9 @@ if DBM:IsRestricted() then
 	--Custom Aura Sounds
 --	mod:AddAuraSoundOption(433740, true, 433740, 1)
 
-	local specWarnSavagePeck					= mod:NewSpecialWarningCount(376997, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnDeafeningScreech				= mod:NewSpecialWarningCount(377004, nil, nil, nil, 2, 2, nil, nil, "scatter")
-	local specWarnOverpoweringGust				= mod:NewSpecialWarningCount(377034, nil, nil, nil, 2, 15, nil, nil, "frontal")
+	local warnSavagePeck					= mod:Warning({type = "count", spellId = 376997, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn376997count"})
+	local warnDeafeningScreech				= mod:Warning({type = "count", spellId = 377004, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn377004count"})
+	local warnOverpoweringGust				= mod:Warning({type = "count", spellId = 377034, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn377034count"})
 
 	local timerSavagePeckCD						= mod:NewCDCountTimer(13.6, 376997, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerDeafeningScreechCD				= mod:NewCDCountTimer(22.7, 377004, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
@@ -40,10 +40,10 @@ if DBM:IsRestricted() then
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnSavagePeck:SetAlert(278, "defensive", 2)
+				warnSavagePeck:SetAlert(278, "defensive", 2)
 			end
-			specWarnDeafeningScreech:SetAlert(279, self:IsSpellCaster() and "stopcast" or "aesoon", 2)
-			specWarnOverpoweringGust:SetAlert(280, "frontal", 15)
+			warnDeafeningScreech:SetAlert(279, self:IsSpellCaster() and "stopcast" or "aesoon", 2)
+			warnOverpoweringGust:SetAlert(280, "frontal", 15)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -117,20 +117,20 @@ if DBM:IsRestricted() then
 				if eventType and eventCount then
 					if eventType == "peck" then
 						if self:IsTanking("player", "boss1", nil, true) then
-							specWarnSavagePeck:Show(eventCount)
-							specWarnSavagePeck:Play("defensive")
+							warnSavagePeck:Show(eventCount)
+							warnSavagePeck:Play("defensive")
 						end
 					elseif eventType == "screech" then
-						specWarnDeafeningScreech:Show(eventCount)
+						warnDeafeningScreech:Show(eventCount)
 						if self:IsSpellCaster() then
-							specWarnDeafeningScreech:Play("stopcast")
-							specWarnDeafeningScreech:ScheduleVoice(1, "scatter")
+							warnDeafeningScreech:Play("stopcast")
+							warnDeafeningScreech:ScheduleVoice(1, "scatter")
 						else
-							specWarnDeafeningScreech:Play("scatter")
+							warnDeafeningScreech:Play("scatter")
 						end
 					elseif eventType == "gust" then
-						specWarnOverpoweringGust:Show(eventCount)
-						specWarnOverpoweringGust:Play("frontal")
+						warnOverpoweringGust:Show(eventCount)
+						warnOverpoweringGust:Play("frontal")
 					end
 				end
 			elseif eventState == 3 then
@@ -154,13 +154,15 @@ else
 	 or ability.id = 181089
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnPlayBall								= mod:NewSpellAnnounce(377182, 2, nil, nil, nil, nil, nil, 2)
+	--Regular Warnings
+	local warnPlayBall								= mod:Warning({type = "spell", spellId = 377182, color = 1, voiceVersion = 2, legacyOption = "announce377182spell"})
 
-	local specWarnFirestorm							= mod:NewSpecialWarningDodge(376448, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnOverpoweringGust					= mod:NewSpecialWarningDodge(377034, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+	--Special Warnings
+	local warnFirestorm							= mod:Warning({type = "dodge", spellId = 376448, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn376448dodge"})
+	local warnOverpoweringGust					= mod:Warning({type = "dodge", spellId = 377034, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn377034dodge"})
 	local yellOverpoweringGust						= mod:NewYell(377034)
-	local specWarnDeafeningScreech					= mod:NewSpecialWarningMoveAwayCount(377004, nil, nil, nil, 2, 2, nil, nil, "scatter")
-	local specWarnSavagePeck						= mod:NewSpecialWarningDefensive(376997, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	local warnDeafeningScreech					= mod:Warning({type = "moveawaycount", spellId = 377004, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn377004moveawaycount"})
+	local warnSavagePeck						= mod:Warning({type = "defensive", spellId = 376997, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn376997defensive"})
 
 	local timerFirestorm							= mod:NewBuffActiveTimer(12, 376448, nil, nil, nil, 1)
 	local timerOverpoweringGustCD					= mod:NewCDTimer(28.2, 377034, nil, nil, nil, 3)
@@ -190,24 +192,24 @@ else
 		local spellId = args.spellId
 		if spellId == 377034 then
 			self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "GustTarget", 0.1, 8, true)
-			specWarnOverpoweringGust:Show()
-			specWarnOverpoweringGust:Play("shockwave")
+			warnOverpoweringGust:Show()
+			warnOverpoweringGust:Play("shockwave")
 			timerOverpoweringGustCD:Start()
 		elseif spellId == 377004 then
 			self.vb.ScreechCount = self.vb.ScreechCount + 1
-			specWarnDeafeningScreech:Show(self.vb.ScreechCount)
+			warnDeafeningScreech:Show(self.vb.ScreechCount)
 			if self:IsSpellCaster() then
-				specWarnDeafeningScreech:Play("stopcast")
-				specWarnDeafeningScreech:ScheduleVoice(1, "scatter")
+				warnDeafeningScreech:Play("stopcast")
+				warnDeafeningScreech:ScheduleVoice(1, "scatter")
 			else
-				specWarnDeafeningScreech:Play("scatter")
+				warnDeafeningScreech:Play("scatter")
 			end
 			timerDeafeningScreechCD:Start(nil, self.vb.ScreechCount+1)
 		elseif spellId == 376997 then
 			timerSavagePeckCD:Start()
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnSavagePeck:Show()
-				specWarnSavagePeck:Play("defensive")
+				warnSavagePeck:Show()
+				warnSavagePeck:Play("defensive")
 			end
 		end
 	end
@@ -215,8 +217,8 @@ else
 	function mod:SPELL_CAST_SUCCESS(args)
 		local spellId = args.spellId
 		if spellId == 376781 then
-			specWarnFirestorm:Show()
-			specWarnFirestorm:Play("watchstep")
+			warnFirestorm:Show()
+			warnFirestorm:Play("watchstep")
 		end
 	end
 

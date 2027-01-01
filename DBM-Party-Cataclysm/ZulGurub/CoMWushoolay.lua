@@ -15,11 +15,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 96710"
 )
 
-local warnRush			= mod:NewTargetNoFilterAnnounce(96697, 3)
-local warnRod			= mod:NewCastAnnounce(96698, 4)
+--Regular Warnings
+local warnRush			= mod:Warning({type = "target", spellId = 96697, color = 2, noFilter = true, legacyOption = "announce96697target"})
+local warnRod			= mod:Warning({type = "cast", spellId = 96698, color = 3, legacyOption = "announce96698cast"})
 
-local specWarnRush		= mod:NewSpecialWarningYou(96697, nil, nil, nil, 1, 2, nil, nil, "targetyou")--Assumed target scanning even works here, if it doesn't mod will be broken.
-local specWarnCloud		= mod:NewSpecialWarningMove(96710, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnRushYou		= mod:Warning({type = "you", spellId = 96697, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn96697you"})--Assumed target scanning even works here, if it doesn't mod will be broken.
+local warnCloud		= mod:Warning({type = "move", spellId = 96710, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn96710move"})
 
 local timerRushCD		= mod:NewNextTimer(25, 96697, nil, nil, nil, 3)
 
@@ -31,8 +33,8 @@ function mod:LightingRushTarget()
 	local targetname = self:GetBossTarget(52286)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnRush:Show()
-		specWarnRush:Play("targetyou")
+		warnRushYou:Show()
+		warnRushYou:Play("targetyou")
 	else
 		warnRush:Show(targetname)
 	end
@@ -49,7 +51,7 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 96710 and args:IsPlayer() then
-		specWarnCloud:Show()
-		specWarnCloud:Play("watchfeet")
+		warnCloud:Show()
+		warnCloud:Play("watchfeet")
 	end
 end

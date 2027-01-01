@@ -18,31 +18,31 @@ mod:RegisterEvents(
 
 --All warnings/recommendations drycoded from https://www.wowhead.com/guides/de-other-side-shadowlands-dungeon-strategy-guide
 --Notable Ring Trash
-local warnUndyingRage					= mod:NewTargetNoFilterAnnounce(333227, 4, nil, "Tank|Healer")
-local warnEnragedMask					= mod:NewSpellAnnounce(342869, 2)
+local warnUndyingRage					= mod:Warning({type = "target", spellId = 333227, color = 3, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce333227target"})
+local warnEnragedMask					= mod:Warning({type = "spell", spellId = 342869, color = 1, legacyOption = "announce342869spell"})
 
 --General
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnGTFOPlaceholder			= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 --Notable Ring Trash
-local specWarnEruptingDarkness			= mod:NewSpecialWarningDodge(334051, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnRage						= mod:NewSpecialWarningSpell(333787, "Healer", nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnUndyingRage				= mod:NewSpecialWarningDispel(333227, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
+local warnEruptingDarkness			= mod:Warning({type = "dodge", spellId = 334051, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn334051dodge"})
+local warnRage						= mod:Warning({type = "spell", spellId = 333787, color = 2, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn333787spell"})
+local warnUndyingRageDispel				= mod:Warning({type = "dispel", spellId = 333227, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn333227dispel"})
 --Notable Hakkar Trash
-local specWarnBladestorm				= mod:NewSpecialWarningRun(332671, "Melee", nil, nil, 2, 2, nil, nil, "justrun")
-local specWarnRenew						= mod:NewSpecialWarningInterrupt(332666, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRenewDispel				= mod:NewSpecialWarningDispel(332666, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnHeal						= mod:NewSpecialWarningInterrupt(332706, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHealingwave				= mod:NewSpecialWarningInterrupt(332612, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnBladestorm				= mod:Warning({type = "run", spellId = 332671, color = 2, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn332671run"})
+local warnRenew						= mod:Warning({type = "interrupt", spellId = 332666, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn332666interrupt"})
+local warnRenewDispel				= mod:Warning({type = "dispel", spellId = 332666, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn332666dispel"})
+local warnHeal						= mod:Warning({type = "interrupt", spellId = 332706, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn332706interrupt"})
+local warnHealingwave				= mod:Warning({type = "interrupt", spellId = 332612, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn332612interrupt"})
 --Notable The Manastorms Trash
-local specWarnHaywire					= mod:NewSpecialWarningMoveTo(331927, nil, nil, nil, 2, 2, nil, nil, "findshelter")
-local specWarnSpinningUp				= mod:NewSpecialWarningRun(332156, "Melee", nil, nil, 2, 2, nil, nil, "justrun")
-local specWarnSelfCleaningCycle			= mod:NewSpecialWarningInterrupt(332084, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnHaywire					= mod:Warning({type = "moveto", spellId = 331927, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn331927moveto"})
+local warnSpinningUp				= mod:Warning({type = "run", spellId = 332156, color = 2, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn332156run"})
+local warnSelfCleaningCycle			= mod:Warning({type = "interrupt", spellId = 332084, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn332084interrupt"})
 --Notable Dealer Xy'exa Trash
-local specWarnSporificShimmerdust		= mod:NewSpecialWarningJump(334493, nil, nil, nil, 1, 6, nil, nil, "keepjump")
-local specWarnWailingGrief				= mod:NewSpecialWarningSpell(340026, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
+local warnSporificShimmerdust		= mod:Warning({type = "jump", spellId = 334493, color = 1, special = true, voiceVersion = 6, voice = "keepjump", legacyOption = "SpecWarn334493jump"})
+local warnWailingGrief				= mod:Warning({type = "spell", spellId = 340026, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn340026spell"})
 --Unknown
-local specWarnDarkLotus					= mod:NewSpecialWarningDodge(328740, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(333250, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnDarkLotus					= mod:Warning({type = "dodge", spellId = 328740, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn328740dodge"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 333250, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn333250gtfo"})
 
 --Antispam IDs for this mod: 1 run away, 2 dodge, 3 dispel, 4 incoming damage, 5 you/role, 6 generalized, 7 GTFO
 
@@ -50,37 +50,37 @@ function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 334051 and self:AntiSpam(3, 2) then
-		specWarnEruptingDarkness:Show()
-		specWarnEruptingDarkness:Play("shockwave")
+		warnEruptingDarkness:Show()
+		warnEruptingDarkness:Play("shockwave")
 	elseif spellId == 342869 and self:AntiSpam(3, 6) then
 		warnEnragedMask:Show()
 	elseif spellId == 333787 and self:AntiSpam(5, 5) then
-		specWarnRage:Show()
-		specWarnRage:Play("aesoon")
+		warnRage:Show()
+		warnRage:Play("aesoon")
 	elseif spellId == 332671 and self:AntiSpam(5, 1) then
-		specWarnBladestorm:Show()
-		specWarnBladestorm:Play("justrun")
+		warnBladestorm:Show()
+		warnBladestorm:Play("justrun")
 	elseif spellId == 332666 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRenew:Show(args.sourceName)
-		specWarnRenew:Play("kickcast")
+		warnRenew:Show(args.sourceName)
+		warnRenew:Play("kickcast")
 	elseif spellId == 332706 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHeal:Show(args.sourceName)
-		specWarnHeal:Play("kickcast")
+		warnHeal:Show(args.sourceName)
+		warnHeal:Play("kickcast")
 	elseif spellId == 332612 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHealingwave:Show(args.sourceName)
-		specWarnHealingwave:Play("kickcast")
+		warnHealingwave:Show(args.sourceName)
+		warnHealingwave:Play("kickcast")
 	elseif spellId == 332084 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSelfCleaningCycle:Show(args.sourceName)
-		specWarnSelfCleaningCycle:Play("kickcast")
+		warnSelfCleaningCycle:Show(args.sourceName)
+		warnSelfCleaningCycle:Play("kickcast")
 	elseif spellId == 331927 and self:AntiSpam(4, 2) then
-		specWarnHaywire:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnHaywire:Play("findshelter")
+		warnHaywire:Show(DBM_COMMON_L.BREAK_LOS)
+		warnHaywire:Play("findshelter")
 	elseif spellId == 332156 and self:AntiSpam(5, 1) then
-		specWarnSpinningUp:Show()
-		specWarnSpinningUp:Play("justrun")
+		warnSpinningUp:Show()
+		warnSpinningUp:Play("justrun")
 	elseif spellId == 340026 then
-		specWarnWailingGrief:Show()
-		specWarnWailingGrief:Play("fearsoon")
+		warnWailingGrief:Show()
+		warnWailingGrief:Play("fearsoon")
 	end
 end
 
@@ -89,8 +89,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 328740 and self:AntiSpam(3, 2) then
 		--Using success because it can be interrupted, so we don't want to warn to dodge it unless it's NOT interupted
-		specWarnDarkLotus:Show()
-		specWarnDarkLotus:Play("watchstep")
+		warnDarkLotus:Show()
+		warnDarkLotus:Play("watchstep")
 	end
 end
 
@@ -98,20 +98,20 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 333227 and self:AntiSpam(3, 5) then
-		if self.Options.SpecWarn333227dispel then
-			specWarnUndyingRage:Show(args.destName)
-			specWarnUndyingRage:Play("enrage")
+		if (warnUndyingRageDispel.option and self.Options[warnUndyingRageDispel.option]) then
+			warnUndyingRageDispel:Show(args.destName)
+			warnUndyingRageDispel:Play("enrage")
 		else
 			warnUndyingRage:Show(args.destName)
 		end
 	elseif spellId == 332666 and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnRenewDispel:Show(args.destName)
-		specWarnRenewDispel:Play("helpdispel")
+		warnRenewDispel:Show(args.destName)
+		warnRenewDispel:Play("helpdispel")
 	elseif spellId == 334493 and args:IsPlayer() then
-		specWarnSporificShimmerdust:Show()
-		specWarnSporificShimmerdust:Play("keepjump")
+		warnSporificShimmerdust:Show()
+		warnSporificShimmerdust:Play("keepjump")
 	elseif spellId == 333250 and args:IsPlayer() and self:AntiSpam(3, 7) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end

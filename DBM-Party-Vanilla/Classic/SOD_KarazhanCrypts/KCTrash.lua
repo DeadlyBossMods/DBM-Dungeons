@@ -38,7 +38,7 @@ else
 
 
 	-- Can't use the "block" here because it's not yet in Core. Maybe time to merge.
-	local specWarnGTFO	= mod:NewSpecialWarningGTFO(1222939, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO	= mod:Warning({type = "gtfo", spellId = 1222939, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn1222939gtfo"})
 
 	function mod:IsEasyDungeon()
 		return false -- Only loaded on SoD where this Dungeon is certainly not easy
@@ -46,16 +46,16 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if (spellId == 17742 or spellId == 1222939) and destGUID == UnitGUID("player") and self:AntiSpam(3.5, "gtfo") then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpellID(17742, 1222939) and args:IsPlayer() and self:AntiSpam(3.5, "gtfo") then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 end

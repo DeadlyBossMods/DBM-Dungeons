@@ -18,10 +18,12 @@ mod:RegisterCombat("combat")
 DBM:RegisterAltSpellName(1237091, 12021)--Bloodthirsty Gaze --> Fixate
 DBM:RegisterAltSpellName(1236746, 28405)--Verdant Stomp --> Knockback
 DBM:RegisterAltSpellName(1236709, DBM_COMMON_L.ROOTS)--Thorncaller Roar --> Roots
-local warnBloodthirstyGaze						= mod:NewCountAnnounce(1237091, 2)
+--Regular Warnings
+local warnBloodthirstyGaze						= mod:Warning({type = "count", spellId = 1237091, color = 1, legacyOption = "announce1237091count"})
 
-local specWarnVerdantStomp						= mod:NewSpecialWarningCount(1236746, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnThorncallerRoar					= mod:NewSpecialWarningCount(1236709, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnVerdantStomp						= mod:Warning({type = "count", spellId = 1236746, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1236746count"})
+local warnThorncallerRoar					= mod:Warning({type = "count", spellId = 1236709, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1236709count"})
 
 local timerVerdantStompCD						= mod:NewCDCountTimer(20.5, 1236746, nil, nil, nil, 2)
 local timerThorncallerRoarCD					= mod:NewCDCountTimer(20.5, 1236709, nil, nil, nil, 2)
@@ -52,8 +54,8 @@ end
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnVerdantStomp:SetAlert(178, "carefly", 2, 2)
-		specWarnThorncallerRoar:SetAlert(179, "watchstep", 2, 2)
+		warnVerdantStomp:SetAlert(178, "carefly", 2, 2)
+		warnThorncallerRoar:SetAlert(179, "watchstep", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerVerdantStompCD:SetTimeline(178, onlyColor)
@@ -130,11 +132,11 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "verdantStomp" then
-					specWarnVerdantStomp:Show(eventCount)
-					specWarnVerdantStomp:Play("carefly")
+					warnVerdantStomp:Show(eventCount)
+					warnVerdantStomp:Play("carefly")
 				elseif eventType == "thorncallerRoar" then
-					specWarnThorncallerRoar:Show(eventCount)
-					specWarnThorncallerRoar:Play("watchstep")
+					warnThorncallerRoar:Show(eventCount)
+					warnThorncallerRoar:Play("watchstep")
 				elseif eventType == "bloodthirstyGaze" then
 					warnBloodthirstyGaze:Show(eventCount)
 				end

@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local specWarnSymbioticShield			= mod:NewSpecialWarningSwitch(345441, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnVolatileBurst				= mod:NewSpecialWarningSwitch(345680, nil, nil, nil, 1, 2, nil, nil, "killmob")
+local warnSymbioticShield			= mod:Warning({type = "switch", spellId = 345441, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn345441switch"})
+local warnVolatileBurst				= mod:Warning({type = "switch", spellId = 345680, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn345680switch"})
 
 local timerSymbioticShieldCD			= mod:NewCDTimer(41.4, 345441, nil, nil, nil, 1)
 local timerNewFaerieCD					= mod:NewCDTimer(30.3, 345685, nil, nil, nil, 1)--Bursting Faerie, basically volatile burst CD
@@ -37,16 +37,16 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 345680 then
-		specWarnVolatileBurst:Show()
-		specWarnVolatileBurst:Play("killmob")
+		warnVolatileBurst:Show()
+		warnVolatileBurst:Play("killmob")
 	end
 end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 345441 then
-		specWarnSymbioticShield:Show()
-		specWarnSymbioticShield:Play("killmob")
+		warnSymbioticShield:Show()
+		warnSymbioticShield:Play("killmob")
 		timerSymbioticShieldCD:Start()
 	end
 end

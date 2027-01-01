@@ -18,12 +18,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 66043 67534 67594"
 )
 
-local warnHealingWave		= mod:NewSpellAnnounce(67528, 2)
-local warnPolymorph			= mod:NewTargetNoFilterAnnounce(66043, 2)
+--Regular Warnings
+local warnHealingWave		= mod:Warning({type = "spell", spellId = 67528, color = 1, legacyOption = "announce67528spell"})
+local warnPolymorph			= mod:Warning({type = "target", spellId = 66043, color = 1, noFilter = true, legacyOption = "announce66043target"})
 
-local specWarnPoison		= mod:NewSpecialWarningMove(67594, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnHaste			= mod:NewSpecialWarningDispel(66045, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnHex			= mod:NewSpecialWarningDispel(67534, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnPoison		= mod:Warning({type = "move", spellId = 67594, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn67594move"})
+local warnHaste			= mod:Warning({type = "dispel", spellId = 66045, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn66045dispel"})
+local warnHex			= mod:Warning({type = "dispel", spellId = 67534, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn67534dispel"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 67528 then								-- Healing Wave
@@ -33,8 +35,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 66045 and not args:IsDestTypePlayer() then-- Haste
-		specWarnHaste:Show(args.destName)
-		specWarnHaste:Play("dispelboss")
+		warnHaste:Show(args.destName)
+		warnHaste:Play("dispelboss")
 	end
 end
 
@@ -42,11 +44,11 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 66043 then								-- Polymorph on <x>
 		warnPolymorph:Show(args.destName)
 	elseif args.spellId == 67534 and self:CheckDispelFilter("curse") then							-- Hex of Mending on <x>
-		specWarnHex:Show(args.destName)
-		specWarnHex:Play("helpdispel")
+		warnHex:Show(args.destName)
+		warnHex:Play("helpdispel")
 	elseif args.spellId == 67594 and args:IsPlayer() then		-- Standing in Poison Bottle.
-		specWarnPoison:Show()
-		specWarnPoison:Play("watchfeet")
+		warnPoison:Show()
+		warnPoison:Play("watchfeet")
 	end
 end
 

@@ -13,9 +13,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 48920 48873 48878"
 )
 
-local warningSlash	= mod:NewSpellAnnounce(48873, 3)
-local warningBite	= mod:NewTargetNoFilterAnnounce(48920, 2, nil, "Healer")
-local warningFear	= mod:NewSpellAnnounce(22686, 1)
+local warningSlash	= mod:Warning({type = "spell", spellId = 48873, color = 2, legacyOption = "announce48873spell"})
+local warningBite	= mod:Warning({type = "target", spellId = 48920, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce48920target"})
+local warningFear	= mod:Warning({type = "spell", spellId = 22686, color = 0, legacyOption = "announce22686spell"})
 
 local timerFearCD	= mod:NewCDTimer(15, 22686, nil, nil, nil, 2)  -- cooldown ??
 local timerSlashCD	= mod:NewCDTimer(18, 48873, nil, "Tank|Healer", nil, 5)

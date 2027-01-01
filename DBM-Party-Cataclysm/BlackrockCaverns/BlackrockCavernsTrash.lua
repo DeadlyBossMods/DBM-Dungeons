@@ -22,11 +22,13 @@ mod:RegisterEvents(
 
 --]]
 
-local warnShadowPrison							= mod:NewTargetNoFilterAnnounce(76686, 3, nil, "Healer")
+--Regular Warnings
+local warnShadowPrison							= mod:Warning({type = "target", spellId = 76686, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce76686target"})
 
-local specWarnShadowPrison						= mod:NewSpecialWarningStopMove(76686, nil, nil, nil, 1, 2, nil, nil, "stopmove")--You warning not move away, because some strategies involve actually baiting charge into melee instead of out
+--Special Warnings
+local warnShadowPrisonStopMove						= mod:Warning({type = "stopmove", spellId = 76686, color = 1, special = true, voiceVersion = 2, voice = "stopmove", legacyOption = "SpecWarn76686stopmove"})--You warning not move away, because some strategies involve actually baiting charge into melee instead of out
 --local yellnViciousAmbush						= mod:NewYell(388984)
---local specWarnMonotonousLecture					= mod:NewSpecialWarningInterrupt(388392, "HasInterrupt", nil, nil, 1, 2)
+--local warnMonotonousLecture					= mod:Warning({type = "interrupt", spellId = 388392, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn388392interrupt"})
 
 --local playerName = UnitName("player")
 
@@ -54,8 +56,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 76686 then
 		if args:IsPlayer() then
-			specWarnShadowPrison:Show()
-			specWarnShadowPrison:Play("stopmove")
+			warnShadowPrisonStopMove:Show()
+			warnShadowPrisonStopMove:Play("stopmove")
 		else
 			warnShadowPrison:Show(args.destName)
 		end

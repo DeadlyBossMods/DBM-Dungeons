@@ -16,10 +16,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe taunt special warnings for classic version when it matters more.
-local warnNoxiousBreath			= mod:NewStackAnnounce(243401, 2, nil, "Tank")
+--Regular Warnings
+local warnNoxiousBreath			= mod:Warning({type = "stack", spellId = 243401, color = 1, optionDefault = "Tank", legacyOption = "announce243401stack"})
 
-local specWarnSleepingFog		= mod:NewSpecialWarningDodge(243399, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShadowBoltWhirl	= mod:NewSpecialWarningDodge(243468, nil, nil, nil, 2, 2, nil, nil, "watchorb")
+--Special Warnings
+local warnSleepingFog		= mod:Warning({type = "dodge", spellId = 243399, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn243399dodge"})
+local warnShadowBoltWhirl	= mod:Warning({type = "dodge", spellId = 243468, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn243468dodge"})
 
 local timerNoxiousBreathCD		= mod:NewCDTimer(18.3, 243401, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Iffy
 local timerSleepingFogCD		= mod:NewCDTimer(16.8, 243399, nil, nil, nil, 3)
@@ -38,16 +40,16 @@ function mod:SPELL_CAST_START(args)
 	if args.spellId == 243401 then
 		timerNoxiousBreathCD:Start()
 	elseif args.spellId == 243468 and self:AntiSpam(5, 1) then
-		specWarnShadowBoltWhirl:Show()
-		specWarnShadowBoltWhirl:Play("watchorb")
+		warnShadowBoltWhirl:Show()
+		warnShadowBoltWhirl:Play("watchorb")
 		--timerShadowBoltWhirlCD:Start()
 	end
 end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 243399 then
-		specWarnSleepingFog:Show()
-		specWarnSleepingFog:Play("watchstep")
+		warnSleepingFog:Show()
+		warnSleepingFog:Play("watchstep")
 		timerSleepingFogCD:Start()
 	end
 end

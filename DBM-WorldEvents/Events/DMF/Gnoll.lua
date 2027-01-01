@@ -20,12 +20,14 @@ else
 end
 mod.noStatistics = true
 
-local warnGameOverQuest			= mod:NewAnnounce("warnGameOverQuest", 2, 101612, nil, false)
-local warnGameOverNoQuest		= mod:NewAnnounce("warnGameOverNoQuest", 2, 101612, nil, false)
+local warnGameOverQuest			= mod:Warning({type = "text", text = "warnGameOverQuest", color = 1, icon = 101612, optionName = false})
+local warnGameOverNoQuest		= mod:Warning({type = "text", text = "warnGameOverNoQuest", color = 1, icon = 101612, optionName = false})
 mod:AddBoolOption("warnGameOver", true, "announce")
-local warnGnoll					= mod:NewAnnounce("warnGnoll", 2, nil, false)
+--Regular Warnings
+local warnGnoll					= mod:Warning({type = "text", text = "warnGnoll", color = 1, optionDefault = false})
 
-local specWarnHogger			= mod:NewSpecialWarning("specWarnHogger")
+--Special Warnings
+local warnHogger				= mod:Warning({type = "text", text = "specWarnHogger", color = 1, special = true})
 
 local timerGame					= mod:NewBuffActiveTimer(60, 101612, nil, nil, nil, 5, nil, nil, nil, 1, 5)
 
@@ -82,7 +84,7 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 	if spellId == 102044 then--Hogger
 		gameMaxPoints = gameMaxPoints + 3
 		if self:AntiSpam(2, 1) then
-			specWarnHogger:Show()
+			warnHogger:Show()
 		end
 	elseif spellId == 102036 then--Gnoll
 		gameMaxPoints = gameMaxPoints + 1

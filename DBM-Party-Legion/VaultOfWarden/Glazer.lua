@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe voice for mirrors to bounce beam back into boss? But how do you say this short
-local warnGaze						= mod:NewSpellAnnounce(194942, 2)
+--Regular Warnings
+local warnGaze						= mod:Warning({type = "spell", spellId = 194942, color = 1, legacyOption = "announce194942spell"})
 
-local specWarnFocused				= mod:NewSpecialWarningSpell(194289, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnGazeGTFO				= mod:NewSpecialWarningGTFO(194945, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnFocused				= mod:Warning({type = "spell", spellId = 194289, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn194289spell"})
+local warnGazeGTFO				= mod:Warning({type = "gtfo", spellId = 194945, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn194945gtfo"})
 
 local timerGazeCD					= mod:NewCDTimer(15.8, 194942, nil, nil, nil, 3)
 
@@ -32,8 +34,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 193443 then--194289 backup if energize stops working.
 		timerGazeCD:Stop()
-		specWarnFocused:Show()
-		specWarnFocused:Play("specialsoon")
+		warnFocused:Show()
+		warnFocused:Play("specialsoon")
 	elseif spellId == 194942 then
 		warnGaze:Show()
 		timerGazeCD:Start()
@@ -42,8 +44,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 194945 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnGazeGTFO:Show()
-		specWarnGazeGTFO:Play("watchfeet")
+		warnGazeGTFO:Show()
+		warnGazeGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

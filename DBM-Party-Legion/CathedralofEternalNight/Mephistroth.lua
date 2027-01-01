@@ -22,14 +22,16 @@ mod:RegisterEventsInCombat(
 --TODO, phases for mephisto
 --TODO, announce who grabs shield on mephisto
 --TODO, announce circles spawning on ground (watch step) on mephisto
-local warnDarkSolitude				= mod:NewSpellAnnounce(234817, 2)--Can't target scan so general announce
-local warnShadowFade				= mod:NewSpellAnnounce(233206, 2)
-local warnShadowFadeEnded			= mod:NewEndAnnounce(233206, 2)
-local warnDemonicUpheaval			= mod:NewTargetAnnounce(233963, 3)
-local warnShadowAdd					= mod:NewSpellAnnounce(-14965, 2, 233206)
+--Regular Warnings
+local warnDarkSolitude				= mod:Warning({type = "spell", spellId = 234817, color = 1, legacyOption = "announce234817spell"})--Can't target scan so general announce
+local warnShadowFade				= mod:Warning({type = "spell", spellId = 233206, color = 1, legacyOption = "announce233206spell"})
+local warnShadowFadeEnded			= mod:Warning({type = "ends", spellId = 233206, color = 1, legacyOption = "announce233206ends"})
+local warnDemonicUpheaval			= mod:Warning({type = "target", spellId = 233963, color = 2, legacyOption = "announce233963target"})
+local warnShadowAdd					= mod:Warning({type = "spell", spellId = -14965, color = 1, icon = 233206, legacyOption = "announce-14965spell"})
 
-local specWarnCarrionSwarm			= mod:NewSpecialWarningSpell(233155, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnDemonicUpheaval		= mod:NewSpecialWarningMoveAway(233963, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnCarrionSwarm			= mod:Warning({type = "spell", spellId = 233155, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn233155spell"})
+local warnDemonicUpheavalMoveAway		= mod:Warning({type = "moveaway", spellId = 233963, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn233963moveaway"})
 local yellDemonicUpheaval			= mod:NewYell(233963)
 
 local timerDarkSolitudeCD			= mod:NewCDTimer(8.5, 234817, nil, nil, nil, 3)
@@ -60,8 +62,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 233155 then
-		specWarnCarrionSwarm:Show()
-		specWarnCarrionSwarm:Play("shockwave")
+		warnCarrionSwarm:Show()
+		warnCarrionSwarm:Play("shockwave")
 		timerCarrionSwarmCD:Start()
 	elseif spellId == 233206 then--Shadow Fade
 		warnShadowFade:Show()
@@ -103,8 +105,8 @@ function mod:UNIT_AURA_UNFILTERED(uId)
 		demonicUpheavalTable[name] = true
 		warnDemonicUpheaval:CombinedShow(0.5, name)--Multiple targets in mythic
 		if UnitIsUnit(uId, "player") then
-			specWarnDemonicUpheaval:Show()
-			specWarnDemonicUpheaval:Play("runout")
+			warnDemonicUpheavalMoveAway:Show()
+			warnDemonicUpheavalMoveAway:Play("runout")
 			yellDemonicUpheaval:Yell()
 		end
 	end

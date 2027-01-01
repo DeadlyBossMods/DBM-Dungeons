@@ -36,18 +36,20 @@ or ability.id = 422122 and type = "cast"
  or ability.id = 181113 and type = "cast"
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
-local warnNewCandle							= mod:NewTargetNoFilterAnnounce(423693, 3)
-local warnFixateOver						= mod:NewFadesAnnounce(423693, 1)
-local warnCharge							= mod:NewTargetAnnounce(422122, 2)
+--Regular Warnings
+local warnNewCandle							= mod:Warning({type = "target", spellId = 423693, color = 2, noFilter = true, legacyOption = "announce423693target"})
+local warnFixateOver						= mod:Warning({type = "fades", spellId = 423693, color = 0, legacyOption = "announce423693fades"})
+local warnCharge							= mod:Warning({type = "target", spellId = 422122, color = 1, legacyOption = "announce422122target"})
 
-local specWarnRecklessCharge				= mod:NewSpecialWarningYouCount(422122, nil, nil, nil, 2, 2, nil, nil, "runout")
+--Special Warnings
+local warnRecklessCharge				= mod:Warning({type = "youcount", spellId = 422122, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn422122youcount"})
 local yellCharge							= mod:NewShortYell(422122)
 local yellChargeFades						= mod:NewShortFadesYell(422122)
-local specWarnRockBuster					= mod:NewSpecialWarningDefensive(422245, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnCandle						= mod:NewSpecialWarningYou(423693, nil, nil, nil, 1, 2, nil, nil, "justrun")
+local warnRockBuster					= mod:Warning({type = "defensive", spellId = 422245, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn422245defensive"})
+local warnCandle						= mod:Warning({type = "you", spellId = 423693, color = 1, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn423693you"})
 local yellCandle							= mod:NewShortYell(423693, nil, false)
-local specWarnUnderhandedTactic				= mod:NewSpecialWarningSwitchCount(428268, "Dps", nil, nil, 1, 2, nil, nil, "targetchange")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+local warnUnderhandedTactic				= mod:Warning({type = "switchcount", spellId = 428268, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn428268switchcount"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerUnderhandedTacticCD				= mod:NewCDCountTimer(80, 428268, nil, nil, nil, 1, nil, DBM_COMMON_L.MYTHIC_ICON)
 local timerRecklessChargeCD					= mod:NewVarCountTimer("v35.2-36.2", 422122, nil, nil, nil, 3)--Can sometimes skip casts
@@ -82,8 +84,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 422245 then
 		self.vb.busterCount = self.vb.busterCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnRockBuster:Show()
-			specWarnRockBuster:Play("defensive")
+			warnRockBuster:Show()
+			warnRockBuster:Play("defensive")
 		end
 		timerRockBusterCD:Start()
 	end
@@ -94,8 +96,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 422122 then
 		self.vb.chargeCount = self.vb.chargeCount + 1
-		specWarnRecklessCharge:Show(self.vb.chargeCount)
-		specWarnRecklessCharge:Play("chargemove")
+		warnRecklessCharge:Show(self.vb.chargeCount)
+		warnRecklessCharge:Play("chargemove")
 		timerRecklessChargeCD:Start()
 	end
 end
@@ -129,8 +131,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -139,8 +141,8 @@ mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 	if msg:find("spell:428268") then
 		self.vb.tacticsCount = self.vb.tacticsCount + 1
-		specWarnUnderhandedTactic:Show(self.vb.tacticsCount)
-		specWarnUnderhandedTactic:Play("targetchange")
+		warnUnderhandedTactic:Show(self.vb.tacticsCount)
+		warnUnderhandedTactic:Play("targetchange")
 		--The alternation of 48 and 32 results in old 80 timing combined
 		if self.vb.tacticsCount % 2 == 0 then
 			timerUnderhandedTacticCD:Start(48, self.vb.tacticsCount+1)
@@ -153,8 +155,8 @@ mod.CHAT_MSG_RAID_WARNING = mod.CHAT_MSG_RAID_BOSS_EMOTE
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:423693") then
-		specWarnCandle:Show()
-		specWarnCandle:Play("justrun")
+		warnCandle:Show()
+		warnCandle:Play("justrun")
 		yellCandle:Yell()
 	end
 end
@@ -171,8 +173,8 @@ do
 	function mod:ChargeTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") and self:AntiSpam(5, 5) then
-			specWarnRecklessCharge:Show(self.vb.chargeCount)
-			specWarnRecklessCharge:Play("runout")
+			warnRecklessCharge:Show(self.vb.chargeCount)
+			warnRecklessCharge:Play("runout")
 			yellCharge:Yell()
 			yellChargeFades:Countdown(4.9)--Just subtracking .1 outright
 		else

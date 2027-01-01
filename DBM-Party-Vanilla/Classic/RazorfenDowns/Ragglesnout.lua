@@ -22,9 +22,11 @@ else
 		"SPELL_AURA_APPLIED 7645"
 	)
 
-	local warningDominateMind			= mod:NewTargetNoFilterAnnounce(7645, 2)
+	--Regular Warnings
+	local warningDominateMind			= mod:Warning({type = "target", spellId = 7645, color = 1, noFilter = true, legacyOption = "announce7645target"})
 
-	local specWarnHeal					= mod:NewSpecialWarningInterrupt(12039, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnHeal					= mod:Warning({type = "interrupt", spellId = 12039, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12039interrupt"})
 
 	local timerHealCD					= mod:NewAITimer(180, 12039, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerDominateMindCD			= mod:NewAITimer(180, 7645, nil, nil, nil, 3)
@@ -38,8 +40,8 @@ else
 		if args:IsSpell(12039) and args:IsSrcTypeHostile() then
 			timerHealCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHeal:Show(args.sourceName)
-				specWarnHeal:Play("kickcast")
+				warnHeal:Show(args.sourceName)
+				warnHeal:Play("kickcast")
 			end
 		elseif args:IsSpell(7645) then
 			timerDominateMindCD:Start()

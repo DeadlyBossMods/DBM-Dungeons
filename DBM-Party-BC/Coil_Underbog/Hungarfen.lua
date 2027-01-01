@@ -22,7 +22,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 31673"
 )
 
-local warnFoulSpores  = mod:NewSpellAnnounce(31673, 2)--Iffy, this may not work. Dry-coded off wowhead.
+local warnFoulSpores  = mod:Warning({type = "spell", spellId = 31673, color = 1, legacyOption = "announce31673spell"})--Iffy, this may not work. Dry-coded off wowhead.
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 31673 then

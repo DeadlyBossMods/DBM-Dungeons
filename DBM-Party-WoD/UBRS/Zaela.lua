@@ -15,12 +15,14 @@ mod:RegisterEventsInCombat(
 	"UNIT_TARGETABLE_CHANGED"
 )
 
-local warnDestructiveSmite		= mod:NewSpellAnnounce(155673, 4, nil, "Tank")
-local warnReboundingBlade		= mod:NewSpellAnnounce(155705, 2, nil, false)--More for completion than anything.
-local warnBlackIronCyclone		= mod:NewTargetAnnounce(155721, 3)
+--Regular Warnings
+local warnDestructiveSmite		= mod:Warning({type = "spell", spellId = 155673, color = 3, optionDefault = "Tank", legacyOption = "announce155673spell"})
+local warnReboundingBlade		= mod:Warning({type = "spell", spellId = 155705, color = 1, optionDefault = false, legacyOption = "announce155705spell"})--More for completion than anything.
+local warnBlackIronCyclone		= mod:Warning({type = "target", spellId = 155721, color = 2, legacyOption = "announce155721target"})
 
-local specWarnBlackIronCyclone	= mod:NewSpecialWarningRun(155721, nil, nil, 2, 4, 2, nil, nil, "runaway")
-local specWarnZaela				= mod:NewSpecialWarningSwitch(-10312, nil, nil, 4, 1, 2, nil, nil, "phasechange")
+--Special Warnings
+local warnBlackIronCycloneRun	= mod:Warning({type = "run", spellId = 155721, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn155721run2"})
+local warnZaela				= mod:Warning({type = "switch", spellId = -10312, color = 1, special = true, optionVersion = 4, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn-10312switch4"})
 
 local timerDestructiveSmiteCD	= mod:NewNextTimer(15.5, 155673, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, 2, 4)
 local timerReboundingBladeCD	= mod:NewNextTimer(10.5, 155705, nil, false)
@@ -44,8 +46,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 155721 then
 		timerBlackIronCycloneCD:Start()
 		if args:IsPlayer() then
-			specWarnBlackIronCyclone:Show()
-			specWarnBlackIronCyclone:Play("runaway")
+			warnBlackIronCycloneRun:Show()
+			warnBlackIronCycloneRun:Play("runaway")
 		else
 			warnBlackIronCyclone:Show(args.destName)
 		end
@@ -61,12 +63,12 @@ end
 
 function mod:UNIT_TARGETABLE_CHANGED()
 	if UnitExists("boss1") then--Returning from air phase
-		specWarnZaela:Show()
+		warnZaela:Show()
 		timerBlackIronCycloneCD:Start(10)
-		specWarnZaela:Play("phasechange")
+		warnZaela:Play("phasechange")
 	else--Leaving for air phase, may need to delay by a sec or so if boss1 still exists.
 		timerZaelaReturns:Start()
 		timerBlackIronCycloneCD:Cancel()
-		specWarnZaela:Play("phasechange")
+		warnZaela:Play("phasechange")
 	end
 end

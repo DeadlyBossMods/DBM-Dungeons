@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 102472 102173"
 )
 
-local warnGuidance		= mod:NewSpellAnnounce(102472, 3)
-local warnGuidanceStack	= mod:NewCountAnnounce(102472, 2, nil, false)
+--Regular Warnings
+local warnGuidance		= mod:Warning({type = "spell", spellId = 102472, color = 2, legacyOption = "announce102472spell"})
+local warnGuidanceStack	= mod:Warning({type = "count", spellId = 102472, color = 1, optionDefault = false, legacyOption = "announce102472count"})
 
-local specwarnStardust	= mod:NewSpecialWarningInterrupt(102173, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnStardust	= mod:Warning({type = "interrupt", spellId = 102173, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn102173interrupt"})
 
 local timerGuidance		= mod:NewCDTimer(8.4, 102472)--Iffy, and might be worth removing
 
@@ -36,7 +38,7 @@ function mod:SPELL_CAST_START(args)
 		warnGuidance:Show()
 		timerGuidance:Start()
 	elseif args.spellId == 102173 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specwarnStardust:Show(args.sourceName)
-		specwarnStardust:Play("kickcast")
+		warnStardust:Show(args.sourceName)
+		warnStardust:Play("kickcast")
 	end
 end

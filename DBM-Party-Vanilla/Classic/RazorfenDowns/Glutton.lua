@@ -22,7 +22,7 @@ else
 	)
 
 	--TODO, add Disease Cloud when data is known
-	local warningEnrage					= mod:NewSpellAnnounce(12795, 2)
+	local warningEnrage					= mod:Warning({type = "spell", spellId = 12795, color = 1, legacyOption = "announce12795spell"})
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(12795) and args:IsSrcTypeHostile() then

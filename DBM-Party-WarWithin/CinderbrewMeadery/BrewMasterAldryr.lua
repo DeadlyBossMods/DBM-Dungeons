@@ -30,15 +30,17 @@ mod:RegisterEventsInCombat(
  or ability.id = 442525
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnHappyHour							= mod:NewSpellAnnounce(442525, 3)
-local warnHappyHourOver						= mod:NewEndAnnounce(442525, 2)
-local warnThrowCinderbrew					= mod:NewCountAnnounce(432179, 2)
+--Regular Warnings
+local warnHappyHour							= mod:Warning({type = "spell", spellId = 442525, color = 2, legacyOption = "announce442525spell"})
+local warnHappyHourOver						= mod:Warning({type = "ends", spellId = 442525, color = 1, legacyOption = "announce442525ends"})
+local warnThrowCinderbrew					= mod:Warning({type = "count", spellId = 432179, color = 1, legacyOption = "announce432179count"})
 
-local specWarnThrowCinderBrew				= mod:NewSpecialWarningYou(432179, nil, nil, nil, 1, 17, nil, nil, "debuffyou")
-local specWarnBlazingBelch					= mod:NewSpecialWarningDodgeCount(432198, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnKegSmash						= mod:NewSpecialWarningCount(432229, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnBrawl							= mod:NewSpecialWarningDodge(445180, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(432196, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnThrowCinderBrew				= mod:Warning({type = "you", spellId = 432179, color = 1, special = true, voiceVersion = 17, voice = "debuffyou", legacyOption = "SpecWarn432179you"})
+local warnBlazingBelch					= mod:Warning({type = "dodgecount", spellId = 432198, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn432198dodgecount"})
+local warnKegSmash						= mod:Warning({type = "count", spellId = 432229, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn432229count"})
+local warnBrawl							= mod:Warning({type = "dodge", spellId = 445180, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn445180dodge"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 432196, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn432196gtfo"})
 
 local timerBlazingBelchCD					= mod:NewCDCountTimer(23, 432198, nil, nil, nil, 3)
 local timerThrowCinderbrewCD				= mod:NewCDCountTimer(17.8, 432179, nil, nil, nil, 3)
@@ -80,8 +82,8 @@ function mod:SPELL_CAST_START(args)
 		timerKegSmashCD:Stop()
 	elseif spellId == 432198 then
 		self.vb.belchCount = self.vb.belchCount + 1
-		specWarnBlazingBelch:Show(self.vb.belchCount)
-		specWarnBlazingBelch:Play("breathsoon")
+		warnBlazingBelch:Show(self.vb.belchCount)
+		warnBlazingBelch:Play("breathsoon")
 		timerBlazingBelchCD:Start(nil, self.vb.belchCount+1)
 	elseif spellId == 432179 then
 		self.vb.cinderbrewCount = self.vb.cinderbrewCount + 1
@@ -90,8 +92,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 432229 then
 		self.vb.kegCount  = self.vb.kegCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnKegSmash:Show(self.vb.kegCount)
-			specWarnKegSmash:Play("carefly")
+			warnKegSmash:Show(self.vb.kegCount)
+			warnKegSmash:Play("carefly")
 		end
 		timerKegSmashCD:Start(nil, self.vb.kegCount+1)
 	end
@@ -104,8 +106,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			DBM.Nameplate:Show(true, args.destGUID, spellId)
 		end
 	elseif spellId == 432182 and args:IsPlayer() then
-		specWarnThrowCinderBrew:Show()
-		specWarnThrowCinderBrew:Play("debuffyou")
+		warnThrowCinderBrew:Show()
+		warnThrowCinderBrew:Play("debuffyou")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -118,8 +120,8 @@ function mod:SPELL_AURA_REMOVED(args)
 		self.vb.kegCount = 0
 		warnHappyHourOver:Show()
 		if self:IsMythic() then
-			specWarnBrawl:Show()
-			specWarnBrawl:Play("watchstep")
+			warnBrawl:Show()
+			warnBrawl:Play("watchstep")
 		end
 		timerKegSmashCD:Start(8.4, 1)
 		timerThrowCinderbrewCD:Start(13.2, 1)
@@ -133,8 +135,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 432196 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

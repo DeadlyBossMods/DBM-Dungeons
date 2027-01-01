@@ -18,7 +18,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 57055"
 )
 
-local warningMini	= mod:NewSpellAnnounce(57055, 3)
+local warningMini	= mod:Warning({type = "spell", spellId = 57055, color = 2, legacyOption = "announce57055spell"})
 
 local timerMiniCD	= mod:NewCDTimer(30, 57055, nil, nil, nil, 2)
 

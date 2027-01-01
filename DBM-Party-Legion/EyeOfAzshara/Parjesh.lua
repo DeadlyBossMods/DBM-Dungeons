@@ -17,13 +17,15 @@ mod:RegisterEventsInCombat(
 
 --Notes: Boss always casts 191900 (Crashing wave) few seconds before impaling spear. It doesn't really need it's own warning
 --TODO, interrupt warnings for adds maybe.
-local warnImpalingSpear				= mod:NewTargetNoFilterAnnounce(192094, 4)
+--Regular Warnings
+local warnImpalingSpear				= mod:Warning({type = "target", spellId = 192094, color = 3, noFilter = true, legacyOption = "announce192094target"})
 
-local specWarnReinforcements		= mod:NewSpecialWarningSwitch(192072, "Tank", nil, nil, 1, 2, nil, nil, "bigmobsoon")
-local specWarnCrashingwave			= mod:NewSpecialWarningDodge(191900, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnImpalingSpear			= mod:NewSpecialWarningMoveTo(192094, nil, nil, nil, 3, 8, nil, nil, "behindmob")
+--Special Warnings
+local warnReinforcements		= mod:Warning({type = "switch", spellId = 192072, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "bigmobsoon", legacyOption = "SpecWarn192072switch"})
+local warnCrashingwave			= mod:Warning({type = "dodge", spellId = 191900, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn191900dodge"})
+local warnImpalingSpearMoveTo			= mod:Warning({type = "moveto", spellId = 192094, color = 3, special = true, voiceVersion = 8, voice = "behindmob", legacyOption = "SpecWarn192094moveto"})
 local yellImpalingSpear				= mod:NewYell(192094)
-local specWarnRestoration			= mod:NewSpecialWarningInterrupt(197502, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnRestoration			= mod:Warning({type = "interrupt", spellId = 197502, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn197502interrupt"})
 
 local timerHatecoilCD				= mod:NewCDTimer(28, 192072, nil, nil, nil, 1)--Review more for sequence
 local timerSpearCD					= mod:NewCDTimer(28, 192094, nil, nil, nil, 3)
@@ -41,9 +43,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 192094 then
 		timerSpearCD:Start()
 		if args:IsPlayer() then
-			specWarnImpalingSpear:Show(DBM_COMMON_L.ADDS)
+			warnImpalingSpearMoveTo:Show(DBM_COMMON_L.ADDS)
 			yellImpalingSpear:Yell()
-			specWarnImpalingSpear:Play("behindmob")
+			warnImpalingSpearMoveTo:Play("behindmob")
 		else
 			warnImpalingSpear:Show(args.destName)
 		end
@@ -53,28 +55,28 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 192073 and self:IsNormal() then--Caster mob
-		specWarnReinforcements:Show()
-		specWarnReinforcements:Play("bigmobsoon")
+		warnReinforcements:Show()
+		warnReinforcements:Play("bigmobsoon")
 		if self.vb.firstReinforcement == 0 then
 			self.vb.firstReinforcement = 2
 		end
 		timerHatecoilCD:Start(self.vb.firstReinforcement == 2 and 20 or 32)
 	elseif spellId == 192072 and self:IsNormal() then--Melee mob
-		specWarnReinforcements:Show()
-		specWarnReinforcements:Play("bigmobsoon")
+		warnReinforcements:Show()
+		warnReinforcements:Play("bigmobsoon")
 		if self.vb.firstReinforcement == 0 then
 			self.vb.firstReinforcement = 1
 		end
 		timerHatecoilCD:Start(self.vb.firstReinforcement == 1 and 20 or 32)
 	elseif spellId == 196563 then--Both of them (heroic+)
-		specWarnReinforcements:Show()
-		specWarnReinforcements:Play("bigmobsoon")
+		warnReinforcements:Show()
+		warnReinforcements:Play("bigmobsoon")
 		timerHatecoilCD:Start()
 	elseif spellId == 197502 then
-		specWarnRestoration:Show(args.sourceName)
-		specWarnRestoration:Play("kickcast")
+		warnRestoration:Show(args.sourceName)
+		warnRestoration:Play("kickcast")
 	elseif spellId == 191900 then
-		specWarnCrashingwave:Show()
-		specWarnCrashingwave:Play("chargemove")
+		warnCrashingwave:Show()
+		warnCrashingwave:Play("chargemove")
 	end
 end

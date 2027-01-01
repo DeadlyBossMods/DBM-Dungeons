@@ -16,10 +16,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 100686 101348"
 )
 
-local warnCalling		= mod:NewSpellAnnounce(100686, 4)
-local warnSacrifice		= mod:NewSpellAnnounce(101348, 2, nil, false)
+--Regular Warnings
+local warnCalling		= mod:Warning({type = "spell", spellId = 100686, color = 3, legacyOption = "announce100686spell"})
+local warnSacrifice		= mod:Warning({type = "spell", spellId = 101348, color = 1, optionDefault = false, legacyOption = "announce101348spell"})
 
-local specWarnShriek	= mod:NewSpecialWarningDispel(101412, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnShriek	= mod:Warning({type = "dispel", spellId = 101412, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn101412dispel2"})
 
 local timerCalling		= mod:NewNextTimer(40, 100686, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)	-- guessed she can do it more than once
 local timerSacrifice	= mod:NewNextTimer(30, 101348, nil, nil, nil, 3)
@@ -30,8 +32,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 101412 and self:CheckDispelFilter("magic") then
-		specWarnShriek:Show(args.destName)
-		specWarnShriek:Play("helpdispel")
+		warnShriek:Show(args.destName)
+		warnShriek:Play("helpdispel")
 	end
 end
 

@@ -27,10 +27,12 @@ mod:RegisterEvents(
 	"GOSSIP_SHOW"
 )
 
-local warnSubmerged				= mod:NewSpellAnnounce(37751, 2, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp")
-local warnEmerged				= mod:NewAnnounce("Emerged", 2, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp")
+--Regular Warnings
+local warnSubmerged				= mod:Warning({type = "spell", spellId = 37751, color = 1, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp", legacyOption = "announce37751spell"})
+local warnEmerged				= mod:Warning({type = "text", text = "Emerged", color = 1, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp"})
 
-local specWarnAttack 			= mod:NewSpecialWarning("specWarnAttack", nil, nil, nil, 1, 2, nil, nil, nil, nil, "changetarget")
+--Special Warnings
+local warnAttack 				= mod:Warning({type = "text", text = "specWarnAttack", color = 1, special = true, voiceVersion = 2, voice = "changetarget"})
 
 local timerEmerge				= mod:NewTimer(33.5, "EmergeTimer", "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp", nil, nil, 6)
 local timerSubmerge				= mod:NewTimer(92, "SubmergeTimer", "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp", nil, nil, 6)--Variable, 92-96
@@ -54,8 +56,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	if args.spellId == 45954 and self:IsInCombat() then -- Ahunes Shield
 		warnSubmerged:Show()
 		timerEmerge:Start()
-		specWarnAttack:Show()
-		specWarnAttack:Play("changetarget")
+		warnAttack:Show()
+		warnAttack:Play("changetarget")
 	end
 end
 
@@ -68,8 +70,8 @@ function mod:UNIT_TARGETABLE_CHANGED(uId)
 		if not UnitCanAttack("player", uId) then
 			warnSubmerged:Show()
 			timerEmerge:Start()
-			specWarnAttack:Show()
-			specWarnAttack:Play("changetarget")
+			warnAttack:Show()
+			warnAttack:Play("changetarget")
 		else
 			if self:AntiSpam(4, 1) then
 				warnEmerged:Show()

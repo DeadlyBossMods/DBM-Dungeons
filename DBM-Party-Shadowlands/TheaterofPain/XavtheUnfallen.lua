@@ -24,17 +24,19 @@ ability.id = 320644 and type = "begincast"
  or (ability.id = 317231 or ability.id = 320729 or ability.id = 339415) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnCrushingSlam				= mod:NewCountAnnounce(317231, 4)
-local warnMassiveCleave				= mod:NewCountAnnounce(320729, 4)
-local warnDeafeningCrash			= mod:NewCountAnnounce(339415, 4)
-local warnBloodandGlory				= mod:NewTargetNoFilterAnnounce(320102, 2)
+--Regular Warnings
+local warnCrushingSlam				= mod:Warning({type = "count", spellId = 317231, color = 3, legacyOption = "announce317231count"})
+local warnMassiveCleave				= mod:Warning({type = "count", spellId = 320729, color = 3, legacyOption = "announce320729count"})
+local warnDeafeningCrash			= mod:Warning({type = "count", spellId = 339415, color = 3, legacyOption = "announce339415count"})
+local warnBloodandGlory				= mod:Warning({type = "target", spellId = 320102, color = 1, noFilter = true, legacyOption = "announce320102target"})
 
-local specWarnBrutalCombo			= mod:NewSpecialWarningDefensive(320644, nil, nil, nil, 2, 2, nil, nil, "defensive")
-local specWarnMightofMaldraxxus		= mod:NewSpecialWarningDodge(320050, nil, nil, nil, 3, 2, nil, nil, "watchstep")
-local specWarnDeafeningCrash		= mod:NewSpecialWarningCast(339415, false, nil, nil, 1, 2, 4, nil, "stopcast")
-local specWarnBloodandGlory			= mod:NewSpecialWarningYou(320102, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnOppressiveBanner		= mod:NewSpecialWarningSwitch(331618, nil, nil, nil, 1, 2, nil, nil, "attacktotem")
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnBrutalCombo			= mod:Warning({type = "defensive", spellId = 320644, color = 2, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn320644defensive"})
+local warnMightofMaldraxxus		= mod:Warning({type = "dodge", spellId = 320050, color = 3, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn320050dodge"})
+local warnDeafeningCrashCast		= mod:Warning({type = "stopcast", spellId = 339415, color = 1, special = true, optionDefault = false, voiceVersion = 2, difficulty = 4, voice = "stopcast", legacyOption = "SpecWarn339415cast"})
+local warnBloodandGloryYou			= mod:Warning({type = "you", spellId = 320102, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn320102you"})
+local warnOppressiveBanner		= mod:Warning({type = "switch", spellId = 331618, color = 1, special = true, voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn331618switch"})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerBrutalComboCD			= mod:NewVarCountTimer(15.8, 320644, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Sequenced timer
 local timerMightofMaldraxxusCD		= mod:NewVarCountTimer(15.8, 320050, nil, nil, nil, 6, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -64,8 +66,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 320644 then
 		self.vb.brutalComboCount = self.vb.brutalComboCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnBrutalCombo:Show()
-			specWarnBrutalCombo:Play("defensive")
+			warnBrutalCombo:Show()
+			warnBrutalCombo:Play("defensive")
 		end
 		timerBrutalComboCD:Start("v15.8-35.2", self.vb.brutalComboCount+1)
 	elseif spellId == 317231 then
@@ -76,9 +78,9 @@ function mod:SPELL_CAST_START(args)
 		warnMassiveCleave:Show(self.vb.MightCount)
 	elseif spellId == 339415 then
 		self.vb.MightCount = self.vb.MightCount + 1
-		if self.Options.SpecWarn339415cast then
-			specWarnDeafeningCrash:Show()
-			specWarnDeafeningCrash:Play("stopcast")
+		if (warnDeafeningCrashCast.option and self.Options[warnDeafeningCrashCast.option]) then
+			warnDeafeningCrashCast:Show()
+			warnDeafeningCrashCast:Play("stopcast")
 		else
 			warnDeafeningCrash:Show(self.vb.MightCount)
 		end
@@ -90,8 +92,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 320050 then
 		self.vb.MightCount = 0
 		self.vb.MightCastCount = self.vb.MightCastCount + 1
-		specWarnMightofMaldraxxus:Show()
-		specWarnMightofMaldraxxus:Play("watchstep")
+		warnMightofMaldraxxus:Show()
+		warnMightofMaldraxxus:Play("watchstep")
 		--"Might of Maldraxxus-320050-npc:162329-000074872F = pull:17.0, 35.1, 30.4, 35.2",
 		--"Might of Maldraxxus-320050-npc:162329-0000734A7E = pull:16.9, 40.1, 30.3, 35.3",
 		timerMightofMaldraxxusCD:Start("v30.4-40.1", self.vb.MightCastCount+1)--maybe also change to "v30.4-35.2"
@@ -101,8 +103,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerBloodandGloryCD:Start("v65.6-70.4", self.vb.bloodCount+1)
 	elseif spellId == 331618 then
 		self.vb.bannerCount = self.vb.bannerCount + 1
-		specWarnOppressiveBanner:Show()
-		specWarnOppressiveBanner:Play("attacktotem")--Technically banner, but better than "kill mob"
+		warnOppressiveBanner:Show()
+		warnOppressiveBanner:Play("attacktotem")--Technically banner, but better than "kill mob"
 		--"Oppressive Banner-331618-npc:162329-000074872F = pull:10.9, 30.3, 30.3, 30.4, 35.2",
 		--"Oppressive Banner-331618-npc:162329-0000734A7E = pull:10.8, 30.4, 35.2, 30.4, 35.2",
 		timerOppressiveBannerCD:Start("v30.4-35.2", self.vb.bannerCount+1)
@@ -119,8 +121,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 320102 then
 		warnBloodandGlory:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnBloodandGlory:Show()
-			specWarnBloodandGlory:Play("targetyou")
+			warnBloodandGloryYou:Show()
+			warnBloodandGloryYou:Play("targetyou")
 		end
 	end
 end
@@ -128,8 +130,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

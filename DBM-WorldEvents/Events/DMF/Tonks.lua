@@ -19,14 +19,14 @@ else
 end
 mod.noStatistics = true
 
-local specWarnMarked			= mod:NewSpecialWarningRun(102341, nil, nil, 2, 4, 2, nil, nil, "justrun")
+local warnMarked			= mod:Warning({type = "run", spellId = 102341, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn102341run2"})
 
 local timerGame					= mod:NewBuffActiveTimer(60, 102178, nil, nil, nil, 5, nil, nil, nil, 1, 5)
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 102341 and UnitGUID("pet") == args.destGUID and self:AntiSpam() then
-		specWarnMarked:Show()
-		specWarnMarked:Play("justrun")
+		warnMarked:Show()
+		warnMarked:Play("justrun")
 	end
 end
 

@@ -19,10 +19,10 @@ DBM:RegisterAltSpellName(1246372, DBM_COMMON_L.ADDS)--Awaken Lightbloom --> Adds
 DBM:RegisterAltSpellName(1253690, DBM_COMMON_L.TANK .. " " .. DBM_COMMON_L.LINE)--Lightbeam --> Tank Line
 DBM:RegisterAltSpellName(1246858, DBM_COMMON_L.ORB .. " " .. DBM_COMMON_L.GROUPSOAKS)--Lightbloom's Essence --> Orb Soaks
 DBM:RegisterAltSpellName(1247685, DBM_COMMON_L.TANKBUSTER)--Thornspike --> Tank Buster
-local specWarnAwakenLightbloom				= mod:NewSpecialWarningCount(1246372, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
-local specWarnThornspike					= mod:NewSpecialWarningDefensive(1247685, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnLightbloomsEssence			= mod:NewSpecialWarningCount(1246858, nil, nil, nil, 2, 2, nil, nil, "catchballs")
-local specWarnLightbeam						= mod:NewSpecialWarningBlizzYou(1253690, nil, nil, nil, 2, 19, nil, nil, "beamyou")
+local warnAwakenLightbloom				= mod:Warning({type = "count", spellId = 1246372, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1246372count"})
+local warnThornspike					= mod:Warning({type = "defensive", spellId = 1247685, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1247685defensive"})
+local warnLightbloomsEssence			= mod:Warning({type = "count", spellId = 1246858, color = 2, special = true, voiceVersion = 2, voice = "catchballs", legacyOption = "SpecWarn1246858count"})
+local warnLightbeam						= mod:Warning({type = "blizzyou", spellId = 1253690, color = 2, special = true, voiceVersion = 19, voice = "beamyou", legacyOption = "SpecWarn1253690blizzyou"})
 
 local timerAwakenLightbloomCD				= mod:NewCDCountTimer(20.5, 1246372, nil, nil, nil, 1)
 local timerThornspikeCD						= mod:NewCDCountTimer(20.5, 1247685, nil, "Tank", nil, 5)
@@ -45,12 +45,12 @@ local nextFiftyTimer = 1
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnAwakenLightbloom:SetAlert(189, "mobsoon", 2, 3)
+		warnAwakenLightbloom:SetAlert(189, "mobsoon", 2, 3)
 		if self:IsTank() then
-			specWarnThornspike:SetAlert(190, "defensive", 1, 2)
+			warnThornspike:SetAlert(190, "defensive", 1, 2)
 		end
-		specWarnLightbloomsEssence:SetAlert(192, "catchballs", 12, 3)
-		specWarnLightbeam:SetAlert(191, "beamyou", 19, 2, 0)
+		warnLightbloomsEssence:SetAlert(192, "catchballs", 12, 3)
+		warnLightbeam:SetAlert(191, "beamyou", 19, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerAwakenLightbloomCD:SetTimeline(189, onlyColor)
@@ -134,18 +134,18 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "awakenLightbloom" then
-					specWarnAwakenLightbloom:Show(eventCount)
-					specWarnAwakenLightbloom:Play("mobsoon")
+					warnAwakenLightbloom:Show(eventCount)
+					warnAwakenLightbloom:Play("mobsoon")
 				elseif eventType == "thornspike" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnThornspike:Show()
-						specWarnThornspike:Play("defensive")
+						warnThornspike:Show()
+						warnThornspike:Play("defensive")
 					end
 				elseif eventType == "lightbeam" then
-					specWarnLightbeam:Show(eventCount, "beamyou")
+					warnLightbeam:Show(eventCount, "beamyou")
 				elseif eventType == "lightbloomsEssence" then
-					specWarnLightbloomsEssence:Show(eventCount)
-					specWarnLightbloomsEssence:Play("catchballs")
+					warnLightbloomsEssence:Show(eventCount)
+					warnLightbloomsEssence:Play("catchballs")
 				end
 			end
 		elseif eventState == 1 or eventState == 3 then

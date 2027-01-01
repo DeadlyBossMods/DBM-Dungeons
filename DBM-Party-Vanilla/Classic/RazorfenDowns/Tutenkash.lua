@@ -22,8 +22,8 @@ else
 		"SPELL_AURA_APPLIED 12255"
 	)
 
-	local warningCurseofTut				= mod:NewTargetNoFilterAnnounce(12255, 2, nil, "RemoveCurse")
-	local warningWebSpray				= mod:NewSpellAnnounce(12252, 2)
+	local warningCurseofTut				= mod:Warning({type = "target", spellId = 12255, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce12255target"})
+	local warningWebSpray				= mod:Warning({type = "spell", spellId = 12252, color = 1, legacyOption = "announce12252spell"})
 
 	local timerCurseofTutCD				= mod:NewAITimer(180, 12255, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 	local timerWebSprayCD				= mod:NewAITimer(180, 12252, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)

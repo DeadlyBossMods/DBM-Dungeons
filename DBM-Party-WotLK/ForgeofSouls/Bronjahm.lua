@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH boss1"
 )
 
-local warnSoulstormSoon		= mod:NewSoonAnnounce(68872, 2)
-local warnCorruptSoul		= mod:NewTargetNoFilterAnnounce(68839, 4)
+--Regular Warnings
+local warnSoulstormSoon		= mod:Warning({type = "soon", spellId = 68872, color = 1, legacyOption = "announce68872soon"})
+local warnCorruptSoul		= mod:Warning({type = "target", spellId = 68839, color = 3, noFilter = true, legacyOption = "announce68839target"})
 
-local specwarnSoulstorm		= mod:NewSpecialWarningSpell(68872, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specwarnCorruptedSoul	= mod:NewSpecialWarningMoveTo(68839, nil, nil, nil, 1, 7, nil, nil, "runtoedge")
+--Special Warnings
+local warnSoulstorm		= mod:Warning({type = "spell", spellId = 68872, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn68872spell"})
+local warnCorruptedSoul	= mod:Warning({type = "moveto", spellId = 68839, color = 1, special = true, voiceVersion = 7, voice = "runtoedge", legacyOption = "SpecWarn68839moveto"})
 
 local timerSoulstormCast	= mod:NewCastTimer(4, 68872, nil, nil, nil, 2)
 
@@ -35,8 +37,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 68872 then							-- Soulstorm
-		specwarnSoulstorm:Show()
-		specwarnSoulstorm:Play("aesoon")
+		warnSoulstorm:Show()
+		warnSoulstorm:Play("aesoon")
 		timerSoulstormCast:Start()
 	end
 end
@@ -44,8 +46,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 68839 then							-- Corrupt Soul
 		if args:IsPlayer() then
-			specwarnCorruptedSoul:Show(DBM_COMMON_L.EDGE)
-			specwarnCorruptedSoul:Play("runtoedge")
+			warnCorruptedSoul:Show(DBM_COMMON_L.EDGE)
+			warnCorruptedSoul:Play("runtoedge")
 		else
 			warnCorruptSoul:Show(args.destName)
 		end

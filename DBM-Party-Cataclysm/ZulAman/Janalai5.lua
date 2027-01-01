@@ -17,14 +17,15 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warnFlameCast			= mod:NewSpellAnnounce(43140, 2)
-local warnAddsSoon			= mod:NewSoonAnnounce(43962, 3)
-local warnHatchAll			= mod:NewSpellAnnounce(43144, 4)
+--Regular Warnings
+local warnFlameCast			= mod:Warning({type = "spell", spellId = 43140, color = 1, legacyOption = "announce43140spell"})
+local warnAddsSoon			= mod:Warning({type = "soon", spellId = 43962, color = 2, legacyOption = "announce43962soon"})
 
-local specWarnFlameBreath	= mod:NewSpecialWarningMove(97497, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnAdds			= mod:NewSpecialWarningSpell(43962, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnBomb			= mod:NewSpecialWarningDodge(42630, nil, nil, nil, 2, nil, nil, nil, "watchstep")
-local specWarnHatchAll		= mod:NewSpecialWarningSpell(43144, "Tank", nil, nil, 1, 2, nil, nil, "mobsoon")
+--Special Warnings
+local warnFlameBreath	= mod:Warning({type = "move", spellId = 97497, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn97497move"})
+local warnAdds			= mod:Warning({type = "spell", spellId = 43962, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn43962spell"})
+local warnBomb			= mod:Warning({type = "dodge", spellId = 42630, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn42630dodge"})
+local warnHatchAll			= mod:Warning({type = "spell", spellId = 43144, color = 1, special = true, voiceVersion = 2, voice = "mobsoon"})
 
 local timerBomb				= mod:NewCastTimer(12, 42630, nil, nil, nil, 3)
 local timerBombCD			= mod:NewNextTimer(30, 42630, nil, nil, nil, 3)
@@ -40,8 +41,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 97497 and args:IsPlayer() and self:AntiSpam() then
-		specWarnFlameBreath:Show()
-		specWarnFlameBreath:Play("runaway")
+		warnFlameBreath:Show()
+		warnFlameBreath:Play("runaway")
 	end
 end
 
@@ -53,22 +54,17 @@ end
 
 function mod:CHAT_MSG_MONSTER_YELL(msg)
 	if msg == L.YellAdds or msg:find(L.YellAdds) then
-		specWarnAdds:Show()
-		specWarnAdds:Play("mobsoon")
+		warnAdds:Show()
+		warnAdds:Play("mobsoon")
 		warnAddsSoon:Schedule(60)
 		timerAdds:Start()
 	elseif msg == L.YellBomb or msg:find(L.YellBomb) then
-		specWarnBomb:Show()
-		specWarnBomb:Play("watchstep")
+		warnBomb:Show()
+		warnBomb:Play("watchstep")
 		timerBomb:Start()
 		timerBombCD:Start()
 	elseif msg == L.YellHatchAll or msg:find(L.YellHatchAll) then
 		warnHatchAll:Show()
-		if self.Options.SpecWarn43144spell then
-			specWarnHatchAll:Show()
-			specWarnHatchAll:Play("mobsoon")
-		else
-			warnHatchAll:Show()
-		end
+		warnHatchAll:Play("mobsoon")
 	end
 end

@@ -19,11 +19,11 @@ DBM:RegisterAltSpellName(474478, DBM_COMMON_L.AOEDAMAGE)--Killing Spree --> AOE 
 DBM:RegisterAltSpellName(1222795, DBM_COMMON_L.TANKBUSTER)--Envenom --> Tank Buster
 DBM:RegisterAltSpellName(1218347, DBM_COMMON_L.LINES)--Murder in a Row --> Lines
 --DBM:RegisterAltSpellName(1214357, DBM_COMMON_L.BOMB)--Fire Bomb --> Bomb
-local specWarnSameDayDelivery				= mod:NewSpecialWarningCount(474765, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnKillingSpree					= mod:NewSpecialWarningCount(474478, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnEnvenom						= mod:NewSpecialWarningCount(1222795, "Tank", nil, nil, 2, 3, nil, nil, "defensive")
-local specWarnMurderinaRow					= mod:NewSpecialWarningCount(1218347, nil, nil, nil, 2, 4, nil, nil, "breaklos")
-local specWarnFireBomb						= mod:NewSpecialWarningBlizzYou(1214357, nil, nil, nil, 2, 12, nil, nil, "bombyou")
+local warnSameDayDelivery				= mod:Warning({type = "count", spellId = 474765, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn474765count"})
+local warnKillingSpree					= mod:Warning({type = "count", spellId = 474478, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn474478count"})
+local warnEnvenom						= mod:Warning({type = "count", spellId = 1222795, color = 2, special = true, optionDefault = "Tank", voiceVersion = 3, voice = "defensive", legacyOption = "SpecWarn1222795count"})
+local warnMurderinaRow					= mod:Warning({type = "count", spellId = 1218347, color = 2, special = true, voiceVersion = 4, voice = "breaklos", legacyOption = "SpecWarn1218347count"})
+local warnFireBomb						= mod:Warning({type = "blizzyou", spellId = 1214357, color = 2, special = true, voiceVersion = 12, voice = "bombyou", legacyOption = "SpecWarn1214357blizzyou"})
 
 local timerFireBombCD						= mod:NewCDCountTimer(20.5, 1214357, nil, nil, nil, 3)
 local timerSameDayDeliveryCD				= mod:NewCDCountTimer(20.5, 474765, nil, nil, nil, 3)
@@ -46,13 +46,13 @@ local badStateDetected = false
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnSameDayDelivery:SetAlert(124, "watchstep", 2, 2)
-		specWarnKillingSpree:SetAlert(127, "aesoon", 2, 2)
+		warnSameDayDelivery:SetAlert(124, "watchstep", 2, 2)
+		warnKillingSpree:SetAlert(127, "aesoon", 2, 2)
 		if self:IsTank() then
-			specWarnEnvenom:SetAlert(193, "defensive", 2, 3)
+			warnEnvenom:SetAlert(193, "defensive", 2, 3)
 		end
-		specWarnMurderinaRow:SetAlert(125, "breaklos", 2, 4)
-		specWarnFireBomb:SetAlert(123, "bombyou", 12, 2, 0)
+		warnMurderinaRow:SetAlert(125, "breaklos", 2, 4)
+		warnFireBomb:SetAlert(123, "bombyou", 12, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerFireBombCD:SetTimeline(123, onlyColor)
@@ -125,21 +125,21 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "killingSpree" then
-					specWarnKillingSpree:Show(eventCount)
-					specWarnKillingSpree:Play("aesoon")
+					warnKillingSpree:Show(eventCount)
+					warnKillingSpree:Play("aesoon")
 				elseif eventType == "sameDayDelivery" then
-					specWarnSameDayDelivery:Show(eventCount)
-					specWarnSameDayDelivery:Play("watchstep")
+					warnSameDayDelivery:Show(eventCount)
+					warnSameDayDelivery:Play("watchstep")
 				elseif eventType == "envenom" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnEnvenom:Show(eventCount)
-						specWarnEnvenom:Play("defensive")
+						warnEnvenom:Show(eventCount)
+						warnEnvenom:Play("defensive")
 					end
 				elseif eventType == "murderinaRow" then
-					specWarnMurderinaRow:Show(eventCount)
-					specWarnMurderinaRow:Play("breaklos")
+					warnMurderinaRow:Show(eventCount)
+					warnMurderinaRow:Play("breaklos")
 				elseif eventType == "fireBomb" then
-					specWarnFireBomb:Show(eventCount, "bombyou")
+					warnFireBomb:Show(eventCount, "bombyou")
 				end
 			end
 		elseif eventState == 3 then

@@ -30,13 +30,15 @@ ability.id = 260508 and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
 --TODO, maybe readd stack counting instead of relying on blizzards emote for moving boss into fire
-local warnBurningBush				= mod:NewSpellAnnounce(260541, 4)
+--Regular Warnings
+local warnBurningBush				= mod:Warning({type = "spell", spellId = 260541, color = 3, legacyOption = "announce260541spell"})
 
-local specWarnCrush					= mod:NewSpecialWarningDefensive(260508, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnThorns				= mod:NewSpecialWarningSwitchCount(267907, "Dps", nil, nil, 1, 2, nil, nil, "targetchange")
+--Special Warnings
+local warnCrush					= mod:Warning({type = "defensive", spellId = 260508, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn260508defensive"})
+local warnThorns				= mod:Warning({type = "switchcount", spellId = 267907, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn267907switchcount"})
 local yellThorns					= mod:NewYell(267907)
-local specWarnSoulHarvest			= mod:NewSpecialWarningMoveTo(260512, "Tank", nil, nil, 3, 2, nil, nil, "moveboss")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(260569, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnSoulHarvest			= mod:Warning({type = "moveto", spellId = 260512, color = 3, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn260512moveto"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 260569, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn260569gtfo"})
 
 --Timers subject to delays if boss gets stunned by fire
 local timerCrushCD					= mod:NewCDCountTimer(15, 260508, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--15 after last cast FINISHES
@@ -60,8 +62,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 260508 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnCrush:Show()
-			specWarnCrush:Play("defensive")
+			warnCrush:Show()
+			warnCrush:Play("defensive")
 		end
 	end
 end
@@ -92,20 +94,20 @@ function mod:SPELL_AURA_APPLIED(args)
 		if args:IsPlayer() then
 			yellThorns:Yell()
 		else
-			specWarnThorns:Show(self.vb.thornsCount+1)--+1 because event is lagged behind timer event
-			specWarnThorns:Play("targetchange")
+			warnThorns:Show(self.vb.thornsCount+1)--+1 because event is lagged behind timer event
+			warnThorns:Play("targetchange")
 		end
 	elseif spellId == 260541 then
 		warnBurningBush:Show()
 	elseif spellId == 260569 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("260512") then
-		specWarnSoulHarvest:Show(wildfire)
-		specWarnSoulHarvest:Play("moveboss")
+		warnSoulHarvest:Show(wildfire)
+		warnSoulHarvest:Play("moveboss")
 	end
 end

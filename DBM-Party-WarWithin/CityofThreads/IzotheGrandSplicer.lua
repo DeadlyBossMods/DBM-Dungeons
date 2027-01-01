@@ -26,15 +26,17 @@ mod:RegisterEventsInCombat(
 (ability.id = 439401 or ability.id = 439341 or ability.id = 437700 or ability.id = 438860 or ability.id = 439646) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
---local warnShiftingAnomalies				= mod:NewCountAnnounce(439401, 3)--For movements
+--Regular Warnings
+--local warnShiftingAnomalies				= mod:Warning({type = "count", spellId = 439401, color = 2})--For movements
 
-local specWarnShiftingAnomalies				= mod:NewSpecialWarningDodgeCount(439401, nil, nil, nil, 2, 2, nil, nil, "watchorb")--Only on Spawn
-local specWarnSplice						= mod:NewSpecialWarningCount(439341, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnTremorSlam					= mod:NewSpecialWarningRunCount(437700, nil, nil, nil, 2, 2, nil, nil, "runout")
-local specWarnUmbralWeave					= mod:NewSpecialWarningCount(438860, nil, nil, nil, 2, 2, nil, nil, "gather")
-local specWarnProcessofElimination			= mod:NewSpecialWarningDefensive(439646, nil, nil, nil, 1, 2, nil, nil, "defensive")
+--Special Warnings
+local warnShiftingAnomaliesDodgeCount				= mod:Warning({type = "dodgecount", spellId = 439401, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn439401dodgecount"})--Only on Spawn
+local warnSplice						= mod:Warning({type = "count", spellId = 439341, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn439341count"})
+local warnTremorSlam					= mod:Warning({type = "runcount", spellId = 437700, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn437700runcount"})
+local warnUmbralWeave					= mod:Warning({type = "count", spellId = 438860, color = 2, special = true, voiceVersion = 2, voice = "gather", legacyOption = "SpecWarn438860count"})
+local warnProcessofElimination			= mod:Warning({type = "defensive", spellId = 439646, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn439646defensive"})
 local yellProcessofElimination				= mod:NewYell(439646)
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerShiftingAnomaliesCD				= mod:NewNextCountTimer(60, 439401, nil, nil, nil, 3)--Spawns AND movements
 local timerSpliceCD							= mod:NewNextCountTimer(20, 439341, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
@@ -81,16 +83,16 @@ function mod:SPELL_CAST_START(args)
 		self.vb.shiftCount = self.vb.shiftCount + 1
 		self.vb.shiftMoveCount = 1
 		---@diagnostic disable-next-line: param-type-mismatch
-		specWarnShiftingAnomalies:Show(self.vb.shiftCount.. "-" .. self.vb.shiftMoveCount)
-		specWarnShiftingAnomalies:Play("watchorb")
+		warnShiftingAnomaliesDodgeCount:Show(self.vb.shiftCount.. "-" .. self.vb.shiftMoveCount)
+		warnShiftingAnomaliesDodgeCount:Play("watchorb")
 		--Sequence resets, including umbral and tremor being randomly selected as first spell
 		timerUmbralWeaveCD:Start(12, self.vb.weaveCount+1)
 		timerTremorSlamCD:Start(12, self.vb.tremorCount+1)
 		timerShiftingAnomaliesCD:Start(9, self.vb.shiftCount .."-".. 2)
 	elseif spellId == 439341 then
 		self.vb.spliceCount = self.vb.spliceCount + 1
-		specWarnSplice:Show(self.vb.spliceCount)
-		specWarnSplice:Play("aesoon")
+		warnSplice:Show(self.vb.spliceCount)
+		warnSplice:Play("aesoon")
 		--Technically this timer can also just be restarted from shifting anomalies, but it works fine this way too
 		timerSpliceCD:Start(self.vb.spliceCount == 2 and 38 or 22, self.vb.spliceCount+1)
 	elseif spellId == 437700 then
@@ -100,8 +102,8 @@ function mod:SPELL_CAST_START(args)
 			timerUmbralWeaveCD:Start(22, self.vb.weaveCount+1)
 		end
 		self.vb.tremorCount = self.vb.tremorCount + 1
-		specWarnTremorSlam:Show(self.vb.tremorCount)
-		specWarnTremorSlam:Play("runout")
+		warnTremorSlam:Show(self.vb.tremorCount)
+		warnTremorSlam:Play("runout")
 		--Timer not handled here anymore. Initial timers for both abilities started in anomalies
 		--Then timer for 2nd ability is started on cast of first ability above
 --		timerTremorSlamCD:Start(nil, self.vb.tremorCount+1)
@@ -112,8 +114,8 @@ function mod:SPELL_CAST_START(args)
 			timerTremorSlamCD:Start(22, self.vb.tremorCount+1)
 		end
 		self.vb.weaveCount = self.vb.weaveCount + 1
-		specWarnUmbralWeave:Show(self.vb.weaveCount)
-		specWarnUmbralWeave:Play("gather")--Change sound if it's wrong to stackup for this, but stacking seems smart for aoe
+		warnUmbralWeave:Show(self.vb.weaveCount)
+		warnUmbralWeave:Play("gather")--Change sound if it's wrong to stackup for this, but stacking seems smart for aoe
 		--Timer not handled here anymore. Initial timers for both abilities started in anomalies
 		--Then timer for 2nd ability is started on cast of first ability above
 --		timerUmbralWeaveCD:Start(nil, self.vb.weaveCount+1)
@@ -121,8 +123,8 @@ function mod:SPELL_CAST_START(args)
 		self.vb.processCount = self.vb.processCount + 1
 		timerProcessofEliminationCD:Start(nil, self.vb.processCount+1)
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnProcessofElimination:Show()
-			specWarnProcessofElimination:Play("defensive")
+			warnProcessofElimination:Show()
+			warnProcessofElimination:Play("defensive")
 			yellProcessofElimination:Yell()
 		end
 	end
@@ -141,8 +143,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -163,8 +165,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 		--"Shifting Anomalies-439501-npc:216658-000000ABE1 = pull:13.0, 13.0, 10.0, 12.0, 25.0, 13.0, 10.0, 12.0, 25.0, 13.0, 10.0, 12.0",
 		self.vb.shiftMoveCount = self.vb.shiftMoveCount + 1
 		---@diagnostic disable-next-line: param-type-mismatch
-		specWarnShiftingAnomalies:Show(self.vb.shiftCount.. "-" .. self.vb.shiftMoveCount)
-		specWarnShiftingAnomalies:Play("watchorb")
+		warnShiftingAnomaliesDodgeCount:Show(self.vb.shiftCount.. "-" .. self.vb.shiftMoveCount)
+		warnShiftingAnomaliesDodgeCount:Play("watchorb")
 		if self.vb.shiftMoveCount == 2 then
 			timerShiftingAnomaliesCD:Start(13, self.vb.shiftCount .."-".. 3)
 		elseif self.vb.shiftMoveCount == 3 then

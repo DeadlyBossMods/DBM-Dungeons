@@ -34,49 +34,49 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 165111) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 165111)
 --]]
---local warnOvergrowth					= mod:NewTargetAnnounce(322486, 4)
---local warnFuriousThrashing				= mod:NewSpellAnnounce(324909, 3)--No CD timer because no one has ever seen it cast twice in a row
---local warnTripleBite					= mod:NewStackAnnounce(340288, 2, nil, "Tank|Healer|RemovePoison")
---local warnCrushingLeap					= mod:NewSpellAnnounce(340305, 3)--Change to target warning if target scan debug checks out
---local warnVolatileAcid					= mod:NewTargetAnnounce(325418, 3)
---local warnHarvestEssence				= mod:NewCastAnnounce(322938, 4, 6)--High Prio off internet
---local warnNourishtheForest				= mod:NewCastAnnounce(324914, 4)--High Prio off internet
-----local warnBuckingRampage				= mod:NewSpellAnnounce(331743, 3, nil, "Melee")--Annoying spell that can do a lot of burst damage to melee that's not interruptable
---local warnMistveilTear					= mod:NewTargetNoFilterAnnounce(325021, 3, nil, "Tank|Healer|RemoveBleed")
---local warnExpel							= mod:NewTargetAnnounce(463248, 3)
+--local warnOvergrowth					= mod:Warning({type = "target", spellId = 322486, color = 3, legacyOption = "announce322486target"})
+--local warnFuriousThrashing				= mod:Warning({type = "spell", spellId = 324909, color = 2, legacyOption = "announce324909spell"})--No CD timer because no one has ever seen it cast twice in a row
+--local warnTripleBite					= mod:Warning({type = "stack", spellId = 340288, color = 1, optionDefault = "Tank|Healer|RemovePoison", legacyOption = "announce340288stack"})
+--local warnCrushingLeap					= mod:Warning({type = "spell", spellId = 340305, color = 2, legacyOption = "announce340305spell"})--Change to target warning if target scan debug checks out
+--local warnVolatileAcid					= mod:Warning({type = "target", spellId = 325418, color = 2, legacyOption = "announce325418target"})
+--local warnHarvestEssence				= mod:Warning({type = "cast", spellId = 322938, color = 3, castTime = 6, legacyOption = "announce322938cast"})--High Prio off internet
+--local warnNourishtheForest				= mod:Warning({type = "cast", spellId = 324914, color = 3, legacyOption = "announce324914cast"})--High Prio off internet
+----local warnBuckingRampage				= mod:Warning({type = "spell", spellId = 331743, color = 2, optionDefault = "Melee", legacyOption = "announce331743spell"})--Annoying spell that can do a lot of burst damage to melee that's not interruptable
+--local warnMistveilTear					= mod:Warning({type = "target", spellId = 325021, color = 2, optionDefault = "Tank|Healer|RemoveBleed", noFilter = true, legacyOption = "announce325021target"})
+--local warnExpel							= mod:Warning({type = "target", spellId = 463248, color = 2, legacyOption = "announce463248target"})
 --
 ----General
-----local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
---local specWarnAcidNova					= mod:NewSpecialWarningSpell(460092, nil, nil, nil, 2, 2)
---local specWarnBrambleBurst				= mod:NewSpecialWarningDodge(324923, nil, nil, nil, 2, 2)
-----local specWarnSpearFlurry				= mod:NewSpecialWarningDodge(331718, nil, nil, nil, 2, 15)--Retired for now.
---local specWarnPoisonousSecretions		= mod:NewSpecialWarningDodge(340304, nil, nil, nil, 2, 2)
---local specWarnTongueLashing				= mod:NewSpecialWarningDodge(340300, nil, nil, nil, 2, 2)
---local specWarnRadiantBreath				= mod:NewSpecialWarningDodge(340160, nil, nil, nil, 2, 2)
---local specWarnPoisonousDischarge		= mod:NewSpecialWarningDodge(340279, nil, nil, nil, 2, 2)
---local specWarnBewilderingPollen			= mod:NewSpecialWarningDodge(321968, nil, nil, nil, 1, 15)
---local specWarnExpel						= mod:NewSpecialWarningYou(463248, nil, nil, nil, 2, 2)
---local specWarnAcidGlobule				= mod:NewSpecialWarningDodge(326021, nil, nil, nil, 2, 2)
---local specWarnOvergrowth				= mod:NewSpecialWarningMoveTo(322486, nil, nil, nil, 1, 11)
---local specWarnShredArmor				= mod:NewSpecialWarningDefensive(340208, nil, nil, nil, 1, 2)
---local specWarnAnimaSlash				= mod:NewSpecialWarningDefensive(463217, nil, nil, nil, 1, 2)
---local specWarnSoulSplit					= mod:NewSpecialWarningDispel(322557, "RemoveMagic", nil, nil, 1, 2)
---local specWarnNourishtheForestDispel	= mod:NewSpecialWarningDispel(324914, "MagicDispeller", nil, nil, 1, 2)
---local specWarnBramblethornCoatDispel	= mod:NewSpecialWarningDispel(324776, "MagicDispeller", nil, nil, 1, 2)
---local specWarnStimulateResistanceDispel	= mod:NewSpecialWarningDispel(326046, "MagicDispeller", nil, nil, 1, 2)
---local specWarnBloodlettingDispel		= mod:NewSpecialWarningDispel(323043, "RemoveBleed", nil, nil, 1, 2)
---local specWarnPoolOfRadiance			= mod:NewSpecialWarningMove(340189, nil, nil, nil, 1, 10)
---local specWarnMistWard					= mod:NewSpecialWarningMove(463256, nil, nil, nil, 1, 10)
---local specWarnVolatileAcid				= mod:NewSpecialWarningMoveAway(325418, nil, nil, nil, 1, 2)
+----local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
+--local warnAcidNova					= mod:Warning({type = "spell", spellId = 460092, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn460092spell"})
+--local warnBrambleBurst				= mod:Warning({type = "dodge", spellId = 324923, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn324923dodge"})
+----local warnSpearFlurry				= mod:Warning({type = "dodge", spellId = 331718, color = 2, special = true, voiceVersion = 15, legacyOption = "SpecWarn331718dodge"})--Retired for now.
+--local warnPoisonousSecretions		= mod:Warning({type = "dodge", spellId = 340304, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn340304dodge"})
+--local warnTongueLashing				= mod:Warning({type = "dodge", spellId = 340300, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn340300dodge"})
+--local warnRadiantBreath				= mod:Warning({type = "dodge", spellId = 340160, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn340160dodge"})
+--local warnPoisonousDischarge		= mod:Warning({type = "dodge", spellId = 340279, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn340279dodge"})
+--local warnBewilderingPollen			= mod:Warning({type = "dodge", spellId = 321968, color = 1, special = true, voiceVersion = 15, legacyOption = "SpecWarn321968dodge"})
+--local warnExpelYou						= mod:Warning({type = "you", spellId = 463248, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn463248you"})
+--local warnAcidGlobule				= mod:Warning({type = "dodge", spellId = 326021, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn326021dodge"})
+--local warnOvergrowthMoveTo				= mod:Warning({type = "moveto", spellId = 322486, color = 1, special = true, voiceVersion = 11, legacyOption = "SpecWarn322486moveto"})
+--local warnShredArmor				= mod:Warning({type = "defensive", spellId = 340208, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn340208defensive"})
+--local warnAnimaSlash				= mod:Warning({type = "defensive", spellId = 463217, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn463217defensive"})
+--local warnSoulSplit					= mod:Warning({type = "dispel", spellId = 322557, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn322557dispel"})
+--local warnNourishtheForestDispel	= mod:Warning({type = "dispel", spellId = 324914, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn324914dispel"})
+--local warnBramblethornCoatDispel	= mod:Warning({type = "dispel", spellId = 324776, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn324776dispel"})
+--local warnStimulateResistanceDispel	= mod:Warning({type = "dispel", spellId = 326046, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn326046dispel"})
+--local warnBloodlettingDispel		= mod:Warning({type = "dispel", spellId = 323043, color = 1, special = true, optionDefault = "RemoveBleed", voiceVersion = 2, legacyOption = "SpecWarn323043dispel"})
+--local warnPoolOfRadiance			= mod:Warning({type = "move", spellId = 340189, color = 1, special = true, voiceVersion = 10, legacyOption = "SpecWarn340189move"})
+--local warnMistWard					= mod:Warning({type = "move", spellId = 463256, color = 1, special = true, voiceVersion = 10, legacyOption = "SpecWarn463256move"})
+--local warnVolatileAcidMoveAway				= mod:Warning({type = "moveaway", spellId = 325418, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn325418moveaway"})
 --local yellVolatileAcid					= mod:NewShortYell(325418)
---local specWarnAnimaInjection			= mod:NewSpecialWarningMoveAway(325224, nil, nil, nil, 1, 2)
+--local warnAnimaInjection			= mod:Warning({type = "moveaway", spellId = 325224, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn325224moveaway"})
 --local yellAnimaInjection				= mod:NewShortYell(325224)
 --local yellAnimaInjectionFades			= mod:NewShortFadesYell(325224)
---local specWarnHarvestEssence			= mod:NewSpecialWarningInterrupt(322938, "HasInterrupt", nil, nil, 1, 2)--High Prio Interrupt
---local specWarnNourishtheForest			= mod:NewSpecialWarningInterrupt(324914, "HasInterrupt", nil, nil, 1, 2)--High Prio Interrupt
---local specWarnBramblethornCoat			= mod:NewSpecialWarningInterrupt(324776, "HasInterrupt", nil, nil, 1, 2)
---local specWarnStimulateResistance		= mod:NewSpecialWarningInterrupt(326046, "HasInterrupt", nil, nil, 1, 2)
---local specWarnStimulateRegeneration		= mod:NewSpecialWarningInterrupt(340544, "HasInterrupt", nil, nil, 1, 2)
+--local warnHarvestEssenceInterrupt			= mod:Warning({type = "interrupt", spellId = 322938, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn322938interrupt"})--High Prio Interrupt
+--local warnNourishtheForestInterrupt			= mod:Warning({type = "interrupt", spellId = 324914, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn324914interrupt"})--High Prio Interrupt
+--local warnBramblethornCoat			= mod:Warning({type = "interrupt", spellId = 324776, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn324776interrupt"})
+--local warnStimulateResistance		= mod:Warning({type = "interrupt", spellId = 326046, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn326046interrupt"})
+--local warnStimulateRegeneration		= mod:Warning({type = "interrupt", spellId = 340544, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn340544interrupt"})
 --
 ----Cooldowns only show Recast time after successful interrupt or cast finish
 ----This means stunned/CCed mobs will not show recast timers since abilities do not go on cooldown
@@ -126,9 +126,9 @@ function mod:ExpelTarget(targetname, _, unituid)
 	if not targetname or (unituid and UnitIsDead(unituid)) then return end
 	DBM:Debug("Crushing Leap on "..targetname)
 	if targetname == UnitName("player") then
-		specWarnExpel:Show()
-		specWarnExpel:Play("targetyou")
-		specWarnExpel:ScheduleVoice(1.5, "carefly")
+		warnExpelYou:Show()
+		warnExpelYou:Play("targetyou")
+		warnExpelYou:ScheduleVoice(1.5, "carefly")
 	else
 		warnExpel:Show(targetname)
 	end
@@ -142,8 +142,8 @@ function mod:VolatileAcid(targetname, _, unituid)
 	if not targetname or (unituid and UnitIsDead(unituid)) then return end
 	if self:AntiSpam(3, targetname) then
 		if targetname == UnitName("player") then
-			specWarnVolatileAcid:Show()
-			specWarnVolatileAcid:Play("range5")
+			warnVolatileAcidMoveAway:Show()
+			warnVolatileAcidMoveAway:Play("range5")
 			yellVolatileAcid:Yell()
 		else
 			warnVolatileAcid:Show(targetname)
@@ -159,78 +159,78 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 321968 and self:AntiSpam(3, 2) then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnBewilderingPollen:Show()
-			specWarnBewilderingPollen:Play("frontal")
+			warnBewilderingPollen:Show()
+			warnBewilderingPollen:Play("frontal")
 		end
 	elseif spellId == 324909 and self:AntiSpam(3, 4) then
 		warnFuriousThrashing:Show()
 	elseif spellId == 324923 and self:AntiSpam(3, 2) then
-		specWarnBrambleBurst:Show()
-		specWarnBrambleBurst:Play("watchfeet")
+		warnBrambleBurst:Show()
+		warnBrambleBurst:Play("watchfeet")
 	elseif spellId == 324914 then
-		if self.Options.SpecWarn324914interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnNourishtheForest:Show(args.sourceName)
-			specWarnNourishtheForest:Play("kickcast")
+		if (warnNourishtheForestInterrupt.option and self.Options[warnNourishtheForestInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnNourishtheForestInterrupt:Show(args.sourceName)
+			warnNourishtheForestInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnNourishtheForest:Show()
 		end
 	elseif spellId == 324776 and self:CheckInterruptFilter(args.sourceGUID, false, true) and self:AntiSpam(2, 5) then
-		specWarnBramblethornCoat:Show(args.sourceName)
-		specWarnBramblethornCoat:Play("kickcast")
+		warnBramblethornCoat:Show(args.sourceName)
+		warnBramblethornCoat:Play("kickcast")
 	elseif spellId == 326046 and self:CheckInterruptFilter(args.sourceGUID, false, true) and self:AntiSpam(2, 5) then
-		specWarnStimulateResistance:Show(args.sourceName)
-		specWarnStimulateResistance:Play("kickcast")
+		warnStimulateResistance:Show(args.sourceName)
+		warnStimulateResistance:Play("kickcast")
 	elseif spellId == 340305 then
 		warnCrushingLeap:Show()
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "CrushingLeap", 0.1, 4)
 	elseif spellId == 340304 and self:AntiSpam(3, 2) then
-		specWarnPoisonousSecretions:Show()
-		specWarnPoisonousSecretions:Play("watchstep")
+		warnPoisonousSecretions:Show()
+		warnPoisonousSecretions:Play("watchstep")
 	elseif spellId == 340300 and self:AntiSpam(3, 2) then
-		specWarnTongueLashing:Show()
-		specWarnTongueLashing:Play("frontal")
+		warnTongueLashing:Show()
+		warnTongueLashing:Play("frontal")
 	elseif spellId == 340160 and self:AntiSpam(3, 2) then
-		specWarnRadiantBreath:Show()
-		specWarnRadiantBreath:Play("breathsoon")
+		warnRadiantBreath:Show()
+		warnRadiantBreath:Play("breathsoon")
 
 	elseif spellId == 340189 then--No Antispam, not to be throttled against other types
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnPoolOfRadiance:Show()
-			specWarnPoolOfRadiance:Play("mobout")
+			warnPoolOfRadiance:Show()
+			warnPoolOfRadiance:Play("mobout")
 		end
 	elseif spellId == 463256 then--No Antispam, not to be throttled against other types
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnMistWard:Show()
-			specWarnMistWard:Play("mobout")
+			warnMistWard:Show()
+			warnMistWard:Play("mobout")
 		end
 --	elseif spellId == 325418 then
 --		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "VolatileAcid", 0.1, 4)
 --	elseif spellId == 331718 and self:AntiSpam(3, 2) then
---		specWarnSpearFlurry:Show()
---		specWarnSpearFlurry:Play("frontal")
+--		warnSpearFlurry:Show()
+--		warnSpearFlurry:Play("frontal")
 --	elseif spellId == 331743 then
 --		warnBuckingRampage:Show()
 	elseif spellId == 460092 then
 		if self:AntiSpam(3, 4) then
-			specWarnAcidNova:Show()
-			specWarnAcidNova:Play("aesoon")
+			warnAcidNova:Show()
+			warnAcidNova:Play("aesoon")
 		end
 	elseif spellId == 463248 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "ExpelTarget", 0.1, 6)
 	elseif spellId == 340208 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnShredArmor:Show()
-			specWarnShredArmor:Play("defensive")
+			warnShredArmor:Show()
+			warnShredArmor:Play("defensive")
 		end
 	elseif spellId == 326021 then
 		if self:AntiSpam(3, 2) then
-			specWarnAcidGlobule:Show()
-			specWarnAcidGlobule:Play("watchstep")
+			warnAcidGlobule:Show()
+			warnAcidGlobule:Play("watchstep")
 		end
 	elseif spellId == 463217 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnAnimaSlash:Show()
-			specWarnAnimaSlash:Play("defensive")
+			warnAnimaSlash:Show()
+			warnAnimaSlash:Play("defensive")
 		end
 	end
 end
@@ -243,8 +243,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerVolatileAcidCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, args.destName) then--Backup, in case no one in party was targetting mob casting Volatile Acid (ie target scanning would fail)
 			if args:IsPlayer() then
-				specWarnVolatileAcid:Show()
-				specWarnVolatileAcid:Play("range5")
+				warnVolatileAcidMoveAway:Show()
+				warnVolatileAcidMoveAway:Play("range5")
 				yellVolatileAcid:Yell()
 			else
 				warnVolatileAcid:Show(args.destName)
@@ -253,14 +253,14 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 340544 then
 		timerStimulateRegenerationCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnStimulateRegeneration:Show(args.sourceName)
-			specWarnStimulateRegeneration:Play("kickcast")
+			warnStimulateRegeneration:Show(args.sourceName)
+			warnStimulateRegeneration:Play("kickcast")
 		end
 	elseif spellId == 322938 then
 		timerHarvestEssenceCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn322938interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHarvestEssence:Show(args.sourceName)
-			specWarnHarvestEssence:Play("kickcast")
+		if (warnHarvestEssenceInterrupt.option and self.Options[warnHarvestEssenceInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHarvestEssenceInterrupt:Show(args.sourceName)
+			warnHarvestEssenceInterrupt:Play("kickcast")
 		else
 			warnHarvestEssence:Show()
 		end
@@ -271,8 +271,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 340279 then
 		timerPoisonousDischargeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnPoisonousDischarge:Show()
-			specWarnPoisonousDischarge:Play("watchstep")
+			warnPoisonousDischarge:Show()
+			warnPoisonousDischarge:Play("watchstep")
 		end
 	elseif spellId == 321968 then
 		timerBewilderingPollenCD:Start(nil, args.sourceGUID)
@@ -333,31 +333,31 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 322557 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-		specWarnSoulSplit:Show(args.destName)
-		specWarnSoulSplit:Play("helpdispel")
+		warnSoulSplit:Show(args.destName)
+		warnSoulSplit:Play("helpdispel")
 	elseif spellId == 325224 then
 		if args:IsPlayer() then
-			specWarnAnimaInjection:Show()
-			specWarnAnimaInjection:Play("runout")
+			warnAnimaInjection:Show()
+			warnAnimaInjection:Play("runout")
 			yellAnimaInjection:Yell()
 			yellAnimaInjectionFades:Countdown(spellId)
 		end
 	elseif spellId == 322486 then
 		if args:IsPlayer() then
-			specWarnOvergrowth:Show(DBM_COMMON_L.TANK)
-			specWarnOvergrowth:Play("movemelee")
+			warnOvergrowthMoveTo:Show(DBM_COMMON_L.TANK)
+			warnOvergrowthMoveTo:Play("movemelee")
 		else
 			warnOvergrowth:Show(args.destName)
 		end
 	elseif spellId == 322557 and self:IsValidWarning(args.destGUID) and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnNourishtheForestDispel:Show(args.destName)
-		specWarnNourishtheForestDispel:Play("helpdispel")
+		warnNourishtheForestDispel:Show(args.destName)
+		warnNourishtheForestDispel:Play("helpdispel")
 	elseif spellId == 324776 and self:IsValidWarning(args.destGUID) and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnBramblethornCoatDispel:Show(args.destName)
-		specWarnBramblethornCoatDispel:Play("helpdispel")
+		warnBramblethornCoatDispel:Show(args.destName)
+		warnBramblethornCoatDispel:Play("helpdispel")
 	elseif spellId == 326046 and self:IsValidWarning(args.destGUID) and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnStimulateResistanceDispel:Show(args.destName)
-		specWarnStimulateResistanceDispel:Play("helpdispel")
+		warnStimulateResistanceDispel:Show(args.destName)
+		warnStimulateResistanceDispel:Play("helpdispel")
 	elseif spellId == 340288 and args:IsDestTypePlayer() then
 		local amount = args.amount or 1
 		if amount % 2 == 0 then
@@ -366,8 +366,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 325021 then
 		warnMistveilTear:Show(args.destName)
 	elseif spellId == 323043 and args:IsDestTypePlayer() and self:CheckDispelFilter("bleed") then
-		specWarnBloodlettingDispel:Show(args.destName)
-		specWarnBloodlettingDispel:Play("helpdispel")
+		warnBloodlettingDispel:Show(args.destName)
+		warnBloodlettingDispel:Play("helpdispel")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

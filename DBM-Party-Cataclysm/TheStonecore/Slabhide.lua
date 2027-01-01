@@ -12,10 +12,10 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnCrystallineFracture	= mod:NewSpecialWarningCount(1324993, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnEruptingRoar		= mod:NewSpecialWarningCount(1324990, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnWingsOfRuin			= mod:NewSpecialWarningCount(1326268, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnStoneBreath			= mod:NewSpecialWarningCount(1329822, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnCrystallineFracture	= mod:Warning({type = "count", spellId = 1324993, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnEruptingRoar		= mod:Warning({type = "count", spellId = 1324990, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnWingsOfRuin			= mod:Warning({type = "count", spellId = 1326268, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnStoneBreath			= mod:Warning({type = "count", spellId = 1329822, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerCrystallineFractureCD	= mod:NewCDCountTimer(20.5, 1324993, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -34,10 +34,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnCrystallineFracture:SetAlert(1104, "placeholder", 2, 2)
-			--specWarnEruptingRoar:SetAlert({1105, 1106}, "placeholder", 2, 2)
-			--specWarnWingsOfRuin:SetAlert(1164, "placeholder", 2, 2)
-			--specWarnStoneBreath:SetAlert(1226, "placeholder", 2, 2)
+			--warnCrystallineFracture:SetAlert(1104, "placeholder", 2, 2)
+			--warnEruptingRoar:SetAlert({1105, 1106}, "placeholder", 2, 2)
+			--warnWingsOfRuin:SetAlert(1164, "placeholder", 2, 2)
+			--warnStoneBreath:SetAlert(1226, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -94,12 +94,14 @@ else
 		"UNIT_SPELLCAST_SUCCEEDED boss1"
 	)
 
-	local warnGroundphase		= mod:NewAnnounce("WarnGroundphase", 2, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp")
-	local warnAirphase			= mod:NewAnnounce("WarnAirphase", 2, "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp")
-	local warnFissure			= mod:NewSpellAnnounce(80803, 3)
+	--Regular Warnings
+	local warnGroundphase		= mod:Warning({type = "text", text = "WarnGroundphase", color = 1, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendBurrow.blp"})
+	local warnAirphase			= mod:Warning({type = "text", text = "WarnAirphase", color = 1, icon = "Interface\\AddOns\\DBM-Core\\textures\\CryptFiendUnBurrow.blp"})
+	local warnFissure			= mod:Warning({type = "spell", spellId = 80803, color = 2, legacyOption = "announce80803spell"})
 
-	local specWarnEruption 		= mod:NewSpecialWarningMove(80801, nil, nil, nil, 1, 2, nil, nil, "runaway")
-	local specWarnCrystalStorm 	= mod:NewSpecialWarning("specWarnCrystalStorm", nil, nil, nil, 2, 2, nil, nil, nil, nil, "findshelter")
+	--Special Warnings
+	local warnEruption 		= mod:Warning({type = "move", spellId = 80801, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn80801move"})
+	local warnCrystalStorm 		= mod:Warning({type = "text", text = "specWarnCrystalStorm", color = 2, special = true, voiceVersion = 2, voice = "findshelter"})
 
 	local timerFissureCD		= mod:NewCDTimer(6.2, 80803, nil, nil, nil, 3)
 	local timerCrystalStorm		= mod:NewBuffActiveTimer(8.5, 92265, nil, nil, nil, 2)
@@ -138,16 +140,16 @@ else
 
 	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if (spellId == 80800 or spellId == 80801) and destGUID == UnitGUID("player") and self:AntiSpam() then
-			specWarnEruption:Show()
-			specWarnEruption:Play("runaway")
+			warnEruption:Show()
+			warnEruption:Play("runaway")
 		end
 	end
 	mod.SPELL_MISSED = mod.SPELL_DAMAGE
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 92265 then
-			specWarnCrystalStorm:Show()
-			specWarnCrystalStorm:Play("findshelter")
+			warnCrystalStorm:Show()
+			warnCrystalStorm:Play("findshelter")
 		end
 	end
 

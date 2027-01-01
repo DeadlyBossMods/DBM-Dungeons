@@ -14,59 +14,59 @@ mod:RegisterEvents(
 	"SPELL_AURA_APPLIED 258153 265889 258133 259188"
 )
 
---local warnRiotShield				= mod:NewSpellAnnounce(258317, 4)
+--local warnRiotShield				= mod:Warning({type = "spell", spellId = 258317, color = 3})
 
 --local yellArrowBarrage				= mod:NewYell(200343)
-local specWarnLockdown				= mod:NewSpecialWarningDodge(259711, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRighteousFlames		= mod:NewSpecialWarningDodge(258917, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRiotShieldMove		= mod:NewSpecialWarningMove(258317, nil, nil, nil, 1, 2, nil, nil, "moveboss")--Because it has a hard tank check, option default on for all
-local specWarnHeavilyArmed			= mod:NewSpecialWarningRun(259188, "Tank", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnDebilitatingShout		= mod:NewSpecialWarningInterrupt(258128, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWateryDomeKick		= mod:NewSpecialWarningInterrupt(258153, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHandcuff				= mod:NewSpecialWarningInterrupt(258313, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBlaze					= mod:NewSpecialWarningInterrupt(258869, "Tank", nil, nil, 1, 2, nil, nil, "kickcast")--Tank should hit this one
-local specWarnFuselighter			= mod:NewSpecialWarningInterrupt(258634, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Everyone else hit this one
-local specWarnInnerFlames			= mod:NewSpecialWarningInterrupt(258935, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWateryDome			= mod:NewSpecialWarningDispel(258153, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnDarkStep				= mod:NewSpecialWarningDispel(258133, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnTorchStrike			= mod:NewSpecialWarningDispel(265889, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnRiotShield			= mod:NewSpecialWarningReflect(258317, "CasterDps", nil, nil, 1, 2, nil, nil, "stopattack")
+local warnLockdown				= mod:Warning({type = "dodge", spellId = 259711, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn259711dodge"})
+local warnRighteousFlames		= mod:Warning({type = "dodge", spellId = 258917, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn258917dodge"})
+local warnRiotShieldMove		= mod:Warning({type = "move", spellId = 258317, color = 1, special = true, voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn258317move"})--Because it has a hard tank check, option default on for all
+local warnHeavilyArmed			= mod:Warning({type = "run", spellId = 259188, color = 4, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn259188run"})
+local warnDebilitatingShout		= mod:Warning({type = "interrupt", spellId = 258128, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258128interrupt"})
+local warnWateryDomeKick		= mod:Warning({type = "interrupt", spellId = 258153, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258153interrupt"})
+local warnHandcuff				= mod:Warning({type = "interrupt", spellId = 258313, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258313interrupt"})
+local warnBlaze					= mod:Warning({type = "interrupt", spellId = 258869, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258869interrupt"})--Tank should hit this one
+local warnFuselighter			= mod:Warning({type = "interrupt", spellId = 258634, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258634interrupt"})--Everyone else hit this one
+local warnInnerFlames			= mod:Warning({type = "interrupt", spellId = 258935, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn258935interrupt"})
+local warnWateryDome			= mod:Warning({type = "dispel", spellId = 258153, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn258153dispel"})
+local warnDarkStep				= mod:Warning({type = "dispel", spellId = 258133, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn258133dispel"})
+local warnTorchStrike			= mod:Warning({type = "dispel", spellId = 265889, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn265889dispel2"})
+local warnRiotShieldReflect			= mod:Warning({type = "reflect", spellId = 258317, color = 1, special = true, optionDefault = "CasterDps", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn258317reflect"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 259711 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 6) then
-		specWarnLockdown:Show()
-		specWarnLockdown:Play("watchstep")
+		warnLockdown:Show()
+		warnLockdown:Play("watchstep")
 	elseif spellId == 258917 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 6) then
-		specWarnRighteousFlames:Show()
-		specWarnRighteousFlames:Play("watchstep")
+		warnRighteousFlames:Show()
+		warnRighteousFlames:Play("watchstep")
 	elseif spellId == 258128 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDebilitatingShout:Show(args.sourceName)
-		specWarnDebilitatingShout:Play("kickcast")
+		warnDebilitatingShout:Show(args.sourceName)
+		warnDebilitatingShout:Play("kickcast")
 	elseif spellId == 258153 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnWateryDomeKick:Show(args.sourceName)
-		specWarnWateryDomeKick:Play("kickcast")
+		warnWateryDomeKick:Show(args.sourceName)
+		warnWateryDomeKick:Play("kickcast")
 	elseif spellId == 258317 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(5, 3) then
 		if self:IsTank() then
-			specWarnRiotShieldMove:Show()
-			specWarnRiotShieldMove:Play("moveboss")
+			warnRiotShieldMove:Show()
+			warnRiotShieldMove:Play("moveboss")
 		else
-			specWarnRiotShield:Show(args.sourceName)
-			specWarnRiotShield:Play("stopattack")
+			warnRiotShieldReflect:Show(args.sourceName)
+			warnRiotShieldReflect:Play("stopattack")
 		end
 	elseif spellId == 258153 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHandcuff:Show(args.sourceName)
-		specWarnHandcuff:Play("kickcast")
+		warnHandcuff:Show(args.sourceName)
+		warnHandcuff:Play("kickcast")
 	elseif spellId == 258634 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnFuselighter:Show(args.sourceName)
-		specWarnFuselighter:Play("kickcast")
+		warnFuselighter:Show(args.sourceName)
+		warnFuselighter:Play("kickcast")
 	elseif spellId == 258869 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBlaze:Show(args.sourceName)
-		specWarnBlaze:Play("kickcast")
+		warnBlaze:Show(args.sourceName)
+		warnBlaze:Play("kickcast")
 	elseif spellId == 258935 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnInnerFlames:Show(args.sourceName)
-		specWarnInnerFlames:Play("kickcast")
+		warnInnerFlames:Show(args.sourceName)
+		warnInnerFlames:Play("kickcast")
 	end
 end
 
@@ -74,16 +74,16 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 258153 and not args:IsDestTypePlayer() and self:AntiSpam(5, 1) then
-		specWarnWateryDome:Show(args.destName)
-		specWarnWateryDome:Play("helpdispel")
+		warnWateryDome:Show(args.destName)
+		warnWateryDome:Play("helpdispel")
 	elseif spellId == 258133 and not args:IsDestTypePlayer() and self:AntiSpam(5, 1) then
-		specWarnDarkStep:Show(args.destName)
-		specWarnDarkStep:Play("helpdispel")
+		warnDarkStep:Show(args.destName)
+		warnDarkStep:Play("helpdispel")
 	elseif spellId == 265889 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(5, 2) then
-		specWarnTorchStrike:Show(args.destName)
-		specWarnTorchStrike:Play("helpdispel")
+		warnTorchStrike:Show(args.destName)
+		warnTorchStrike:Play("helpdispel")
 	elseif spellId == 259188 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(5, 4) then
-		specWarnHeavilyArmed:Show()
-		specWarnHeavilyArmed:Play("justrun")
+		warnHeavilyArmed:Show()
+		warnHeavilyArmed:Play("justrun")
 	end
 end

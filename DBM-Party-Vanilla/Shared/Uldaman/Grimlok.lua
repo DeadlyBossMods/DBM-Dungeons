@@ -23,12 +23,14 @@ else
 		"SPELL_AURA_APPLIED 6742 9906 3636"
 	)
 
-	local warningBloodlust				= mod:NewTargetNoFilterAnnounce(6742, 3)
-	local warningReflection				= mod:NewTargetNoFilterAnnounce(9906, 4)
-	local warningCrystallineSlumber		= mod:NewTargetNoFilterAnnounce(3636, 4, nil, "RemoveMagic")
+	--Regular Warnings
+	local warningBloodlust				= mod:Warning({type = "target", spellId = 6742, color = 2, noFilter = true, legacyOption = "announce6742target"})
+	local warningReflection				= mod:Warning({type = "target", spellId = 9906, color = 3, noFilter = true, legacyOption = "announce9906target"})
+	local warningCrystallineSlumber		= mod:Warning({type = "target", spellId = 3636, color = 3, optionDefault = "RemoveMagic", noFilter = true, legacyOption = "announce3636target"})
 
-	local specWarnChainBolt				= mod:NewSpecialWarningInterrupt(8292, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnLightningBolt			= mod:NewSpecialWarningInterrupt(12167, false, nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnChainBolt				= mod:Warning({type = "interrupt", spellId = 8292, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn8292interrupt"})
+	local warnLightningBolt			= mod:Warning({type = "interrupt", spellId = 12167, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12167interrupt"})
 
 	local timerChainBoltCD				= mod:NewAITimer(180, 8292, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerLightningBoltCD			= mod:NewAITimer(180, 12167, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -44,14 +46,14 @@ else
 		if args:IsSpell(8292) and args:IsSrcTypeHostile() then
 			timerChainBoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainBolt:Show(args.sourceName)
-				specWarnChainBolt:Play("kickcast")
+				warnChainBolt:Show(args.sourceName)
+				warnChainBolt:Play("kickcast")
 			end
 		elseif args:IsSpell(12167) and args:IsSrcTypeHostile() then
 			timerLightningBoltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnLightningBolt:Show(args.sourceName)
-				specWarnLightningBolt:Play("kickcast")
+				warnLightningBolt:Show(args.sourceName)
+				warnLightningBolt:Play("kickcast")
 			end
 		end
 	end

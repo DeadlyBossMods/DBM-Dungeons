@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 32346"
 )
 
-local warningSoul		= mod:NewTargetAnnounce(32346, 2)
-local warningAvatar		= mod:NewSpellAnnounce(32424, 3)
+local warningSoul		= mod:Warning({type = "target", spellId = 32346, color = 1, legacyOption = "announce32346target"})
+local warningAvatar		= mod:Warning({type = "spell", spellId = 32424, color = 2, legacyOption = "announce32424spell"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 32424 then

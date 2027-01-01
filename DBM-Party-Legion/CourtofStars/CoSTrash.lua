@@ -43,37 +43,37 @@ end
  or ability.id = 211464 or ability.id = 209404 or ability.id = 209495 or ability.id = 209378 or ability.id = 397892 or ability.id = 397897
  or ability.id = 212784 or ability.id = 211473) and type = "begincast"
 --]]
---local warnAvailableItems			= mod:NewAnnounce("warnAvailableItems", 1)
---local warnImpendingDoom				= mod:NewTargetAnnounce(397907, 2)
---local warnSoundAlarm				= mod:NewCastAnnounce(210261, 4)
---local warnSubdue					= mod:NewCastAnnounce(212773, 3)
---local warnCrushingLeap				= mod:NewCastAnnounce(397897, 3)
---local warnEyeStorm					= mod:NewCastAnnounce(212784, 4)
---local warnShadowSlash				= mod:NewCastAnnounce(211473, 4, nil, nil, "Tank|Healer")
---local warnHypnosisBat				= mod:NewTargetNoFilterAnnounce(373552, 3)
+--local warnAvailableItems			= mod:Warning({type = "text", text = "warnAvailableItems", color = 0})
+--local warnImpendingDoom				= mod:Warning({type = "target", spellId = 397907, color = 1, legacyOption = "announce397907target"})
+--local warnSoundAlarm				= mod:Warning({type = "cast", spellId = 210261, color = 3, legacyOption = "announce210261cast"})
+--local warnSubdue					= mod:Warning({type = "cast", spellId = 212773, color = 2, legacyOption = "announce212773cast"})
+--local warnCrushingLeap				= mod:Warning({type = "cast", spellId = 397897, color = 2, legacyOption = "announce397897cast"})
+--local warnEyeStorm					= mod:Warning({type = "cast", spellId = 212784, color = 3, legacyOption = "announce212784cast"})
+--local warnShadowSlash				= mod:Warning({type = "cast", spellId = 211473, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce211473cast"})
+--local warnHypnosisBat				= mod:Warning({type = "target", spellId = 373552, color = 2, noFilter = true, legacyOption = "announce373552target"})
 --
---local specWarnFortificationDispel	= mod:NewSpecialWarningDispel(209033, "MagicDispeller", nil, nil, 1, 2)
---local specWarnQuellingStrike		= mod:NewSpecialWarningDodge(209027, "Melee", nil, 2, 1, 2)
---local specWarnChargedBlast			= mod:NewSpecialWarningDodge(212031, "Tank", nil, nil, 1, 2)
---local specWarnChargedSmash			= mod:NewSpecialWarningDodge(209495, "Melee", nil, 2, 1, 2)
---local specWarnShockwave				= mod:NewSpecialWarningDodge(207979, nil, nil, nil, 2, 2)
---local specWarnSubdue				= mod:NewSpecialWarningInterrupt(212773, "HasInterrupt", nil, nil, 1, 2)
---local specWarnFortification			= mod:NewSpecialWarningInterrupt(209033, false, nil, nil, 1, 2)--Opt in. There are still higher prio interrupts in most packs with guards and this can be dispelled after the fact
---local specWarnDrainMagic			= mod:NewSpecialWarningInterrupt(209485, "HasInterrupt", nil, nil, 1, 2)
---local specWarnNightfallOrb			= mod:NewSpecialWarningInterrupt(209410, "HasInterrupt", nil, nil, 1, 2)
---local specWarnSuppress				= mod:NewSpecialWarningInterrupt(209413, "HasInterrupt", nil, nil, 1, 2)
---local specWarnBewitch				= mod:NewSpecialWarningInterrupt(211470, "HasInterrupt", nil, nil, 1, 2)
---local specWarnChargingStation		= mod:NewSpecialWarningInterrupt(225100, "HasInterrupt", nil, nil, 1, 2)
---local specWarnSearingGlare			= mod:NewSpecialWarningInterrupt(211299, "HasInterrupt", nil, nil, 1, 2)
---local specWarnDisintegrationBeam	= mod:NewSpecialWarningInterrupt(207980, "HasInterrupt", nil, nil, 1, 2)
---local specWarnFelDetonation			= mod:NewSpecialWarningMoveTo(211464, nil, nil, nil, 2, 13)
---local specWarnSealMagic				= mod:NewSpecialWarningRun(209404, false, nil, 2, 4, 2)
---local specWarnWhirlingBlades		= mod:NewSpecialWarningRun(209378, "Melee", nil, nil, 4, 2)
---local specWarnScreamofPain			= mod:NewSpecialWarningCast(397892, "SpellCaster", nil, nil, 1, 2)
---local specWarnImpendingDoom			= mod:NewSpecialWarningMoveAway(397907, nil, nil, nil, 1, 2)
+--local warnFortificationDispel	= mod:Warning({type = "dispel", spellId = 209033, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn209033dispel"})
+--local warnQuellingStrike		= mod:Warning({type = "dodge", spellId = 209027, color = 1, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn209027dodge2"})
+--local warnChargedBlast			= mod:Warning({type = "dodge", spellId = 212031, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, legacyOption = "SpecWarn212031dodge"})
+--local warnChargedSmash			= mod:Warning({type = "dodge", spellId = 209495, color = 1, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn209495dodge2"})
+--local warnShockwave				= mod:Warning({type = "dodge", spellId = 207979, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn207979dodge"})
+--local warnSubdueInterrupt				= mod:Warning({type = "interrupt", spellId = 212773, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn212773interrupt"})
+--local warnFortification			= mod:Warning({type = "interrupt", spellId = 209033, color = 1, special = true, optionDefault = false, voiceVersion = 2, legacyOption = "SpecWarn209033interrupt"})--Opt in. There are still higher prio interrupts in most packs with guards and this can be dispelled after the fact
+--local warnDrainMagic			= mod:Warning({type = "interrupt", spellId = 209485, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn209485interrupt"})
+--local warnNightfallOrb			= mod:Warning({type = "interrupt", spellId = 209410, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn209410interrupt"})
+--local warnSuppress				= mod:Warning({type = "interrupt", spellId = 209413, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn209413interrupt"})
+--local warnBewitch				= mod:Warning({type = "interrupt", spellId = 211470, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn211470interrupt"})
+--local warnChargingStation		= mod:Warning({type = "interrupt", spellId = 225100, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn225100interrupt"})
+--local warnSearingGlare			= mod:Warning({type = "interrupt", spellId = 211299, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn211299interrupt"})
+--local warnDisintegrationBeam	= mod:Warning({type = "interrupt", spellId = 207980, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn207980interrupt"})
+--local warnFelDetonation			= mod:Warning({type = "moveto", spellId = 211464, color = 2, special = true, voiceVersion = 13, legacyOption = "SpecWarn211464moveto"})
+--local warnSealMagic				= mod:Warning({type = "run", spellId = 209404, color = 4, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn209404run2"})
+--local warnWhirlingBlades		= mod:Warning({type = "run", spellId = 209378, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, legacyOption = "SpecWarn209378run"})
+--local warnScreamofPain			= mod:Warning({type = "stopcast", spellId = 397892, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, legacyOption = "SpecWarn397892cast"})
+--local warnImpendingDoomMoveAway			= mod:Warning({type = "moveaway", spellId = 397907, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn397907moveaway"})
 --local yellImpendingDoom				= mod:NewYell(397907)
 --local yellImpendingDoomFades		= mod:NewShortFadesYell(397907)
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(209512, nil, nil, nil, 1, 8)
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 209512, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn209512gtfo"})
 --
 --local timerQuellingStrikeCD			= mod:NewCDNPTimer(12, 209027, nil, "Tank", nil, 3, nil, DBM_COMMON_L.TANK_ICON)--Mostly for tank to be aware of mob positioning before CD comes off
 --local timerFortificationCD			= mod:NewCDNPTimer(18.1, 209033, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -108,90 +108,90 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 209027 then
 		timerQuellingStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnQuellingStrike:Show()
-			specWarnQuellingStrike:Play("shockwave")
+			warnQuellingStrike:Show()
+			warnQuellingStrike:Play("shockwave")
 		end
 	elseif spellId == 212031 and self:AntiSpam(3, 2) then
-		specWarnChargedBlast:Show()
-		specWarnChargedBlast:Play("shockwave")
+		warnChargedBlast:Show()
+		warnChargedBlast:Play("shockwave")
 	elseif spellId == 207979 then
 		timerShockwaveCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnShockwave:Show()
-			specWarnShockwave:Play("shockwave")
+			warnShockwave:Show()
+			warnShockwave:Play("shockwave")
 		end
 	elseif spellId == 209033 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFortification:Show(args.sourceName)
-			specWarnFortification:Play("kickcast")
+			warnFortification:Show(args.sourceName)
+			warnFortification:Play("kickcast")
 		end
 	elseif spellId == 209485 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDrainMagic:Show(args.sourceName)
-		specWarnDrainMagic:Play("kickcast")
+		warnDrainMagic:Show(args.sourceName)
+		warnDrainMagic:Play("kickcast")
 	elseif spellId == 209410 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnNightfallOrb:Show(args.sourceName)
-		specWarnNightfallOrb:Play("kickcast")
+		warnNightfallOrb:Show(args.sourceName)
+		warnNightfallOrb:Play("kickcast")
 	elseif spellId == 209413 then
 		timerSuppressCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSuppress:Show(args.sourceName)
-			specWarnSuppress:Play("kickcast")
+			warnSuppress:Show(args.sourceName)
+			warnSuppress:Play("kickcast")
 		end
 	elseif spellId == 211470 then
 		timerBewitchCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBewitch:Show(args.sourceName)
-			specWarnBewitch:Play("kickcast")
+			warnBewitch:Show(args.sourceName)
+			warnBewitch:Play("kickcast")
 		end
 	elseif spellId == 225100 then
 		timerChargingStationCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnChargingStation:Show(args.sourceName)
-			specWarnChargingStation:Play("kickcast")
+			warnChargingStation:Show(args.sourceName)
+			warnChargingStation:Play("kickcast")
 		end
 	elseif spellId == 211299 then
 		timerSearingGlareCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSearingGlare:Show(args.sourceName)
-			specWarnSearingGlare:Play("kickcast")
+			warnSearingGlare:Show(args.sourceName)
+			warnSearingGlare:Play("kickcast")
 		end
 	elseif spellId == 207980 then
 		timerDisintegrationBeamCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDisintegrationBeam:Show(args.sourceName)
-			specWarnDisintegrationBeam:Play("kickcast")
+			warnDisintegrationBeam:Show(args.sourceName)
+			warnDisintegrationBeam:Play("kickcast")
 		end
 	elseif spellId == 212773 then
-		if self.Options.SpecWarn212773interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSubdue:Show(args.sourceName)
-			specWarnSubdue:Play("kickcast")
+		if (warnSubdueInterrupt.option and self.Options[warnSubdueInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSubdueInterrupt:Show(args.sourceName)
+			warnSubdueInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 5) then
 			warnSubdue:Show()
 		end
 	elseif spellId == 211464 then
 		timerFelDetonationCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnFelDetonation:Show(DBM_COMMON_L.BREAK_LOS)
-			specWarnFelDetonation:Play("breaklos")
+			warnFelDetonation:Show(DBM_COMMON_L.BREAK_LOS)
+			warnFelDetonation:Play("breaklos")
 		end
 	elseif spellId == 209404 then
 		timerSealMagicCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnSealMagic:Show()
-			specWarnSealMagic:Play("runout")
+			warnSealMagic:Show()
+			warnSealMagic:Play("runout")
 		end
 	elseif spellId == 209495 then
-		specWarnChargedSmash:Show()
-		specWarnChargedSmash:Play("watchstep")
+		warnChargedSmash:Show()
+		warnChargedSmash:Play("watchstep")
 	elseif spellId == 209378 then
 		timerWhirlingBladesCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnWhirlingBlades:Show()
-			specWarnWhirlingBlades:Play("runout")
+			warnWhirlingBlades:Show()
+			warnWhirlingBlades:Play("runout")
 		end
 	elseif spellId == 397892 then
-		specWarnScreamofPain:Show()
-		specWarnScreamofPain:Play("stopcast")
+		warnScreamofPain:Show()
+		warnScreamofPain:Play("stopcast")
 		timerScreamofPainCD:Start(nil, args.sourceGUID)
 	elseif spellId == 397897 then
 		timerCrushingLeapCD:Start(nil, args.sourceGUID)
@@ -225,16 +225,16 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 209033 and not args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnFortificationDispel:Show(args.destName)
-		specWarnFortificationDispel:Play("dispelnow")
+		warnFortificationDispel:Show(args.destName)
+		warnFortificationDispel:Play("dispelnow")
 	elseif spellId == 209512 and args:IsPlayer() and self:AntiSpam(3, 7) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 397907 then
 		warnImpendingDoom:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnImpendingDoom:Show()
-			specWarnImpendingDoom:Play("scatter")
+			warnImpendingDoomMoveAway:Show()
+			warnImpendingDoomMoveAway:Play("scatter")
 			yellImpendingDoom:Yell()
 			yellImpendingDoomFades:Countdown(spellId)
 		end

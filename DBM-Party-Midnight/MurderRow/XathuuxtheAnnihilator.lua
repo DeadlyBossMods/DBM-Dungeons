@@ -18,9 +18,9 @@ mod:RegisterCombat("combat")
 --NOTE, https://www.wowhead.com/ptr/spell=1295452/infernal-crush has an ID of 752 for the targeted circles
 DBM:RegisterAltSpellName(473898, DBM_COMMON_L.TANKBUSTER)--Legion Strike --> Tank Buster
 DBM:RegisterAltSpellName(474197, DBM_COMMON_L.AOEDAMAGE)--Demonic Rage --> AOE Damage
-local specWarnLegionStrike					= mod:NewSpecialWarningCount(473898, "Tank", nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDemonicRage					= mod:NewSpecialWarningCount(474197, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnAxeToss						= mod:NewSpecialWarningBlizzYou(1214637, nil, nil, nil, 1, 2, nil, nil, "targetyou")--Unverified: personal ENCOUNTER_WARNING not seen in the logger's pulls
+local warnLegionStrike					= mod:Warning({type = "count", spellId = 473898, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn473898count"})
+local warnDemonicRage					= mod:Warning({type = "count", spellId = 474197, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn474197count"})
+local warnAxeToss						= mod:Warning({type = "blizzyou", spellId = 1214637, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn1214637blizzyou"})--Unverified: personal ENCOUNTER_WARNING not seen in the logger's pulls
 
 local timerLegionStrikeCD					= mod:NewCDCountTimer(20.5, 473898, nil, nil, nil, 5)
 local timerDemonicRageCD					= mod:NewCDCountTimer(20.5, 474197, nil, nil, nil, 2)
@@ -44,10 +44,10 @@ local count27 = 1
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnLegionStrike:SetAlert(30, "defensive", 2, 2)
+			warnLegionStrike:SetAlert(30, "defensive", 2, 2)
 		end
-		specWarnDemonicRage:SetAlert(32, "aesoon", 2, 2)
-		specWarnAxeToss:SetAlert({31, 559}, "targetyou", 2, 2, 0)
+		warnDemonicRage:SetAlert(32, "aesoon", 2, 2)
+		warnAxeToss:SetAlert({31, 559}, "targetyou", 2, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerLegionStrikeCD:SetTimeline(30, onlyColor)
@@ -129,14 +129,14 @@ do
 			if eventType and eventCount then
 				if eventType == "legionStrike" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnLegionStrike:Show(eventCount)
-						specWarnLegionStrike:Play("defensive")
+						warnLegionStrike:Show(eventCount)
+						warnLegionStrike:Play("defensive")
 					end
 				elseif eventType == "demonicRage" then
-					specWarnDemonicRage:Show(eventCount)
-					specWarnDemonicRage:Play("aesoon")
+					warnDemonicRage:Show(eventCount)
+					warnDemonicRage:Play("aesoon")
 				elseif eventType == "axeToss" then
-					specWarnAxeToss:Show(eventCount, "targetyou")--Unverified: assumes the next personal ENCOUNTER_WARNING belongs to Axe Toss
+					warnAxeToss:Show(eventCount, "targetyou")--Unverified: assumes the next personal ENCOUNTER_WARNING belongs to Axe Toss
 				end
 			end
 		elseif eventState == 1 or eventState == 3 then

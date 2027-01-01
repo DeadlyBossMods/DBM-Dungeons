@@ -32,16 +32,16 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or ability.id = 381770 and type = "begincast"
 --]]
-local warnGraspingVines							= mod:NewSpellAnnounce(376933, 2)
-local warnConsume								= mod:NewTargetNoFilterAnnounce(377222, 4)
-local warnDecaySpray							= mod:NewSpellAnnounce(376811, 2)
---local warnInfectiousSpit						= mod:NewStackAnnounce(377864, 2, nil, "Healer|RemoveDisease")
+local warnGraspingVines							= mod:Warning({type = "spell", spellId = 376933, color = 1, legacyOption = "announce376933spell"})
+local warnConsume								= mod:Warning({type = "target", spellId = 377222, color = 3, noFilter = true, legacyOption = "announce377222target"})
+local warnDecaySpray							= mod:Warning({type = "spell", spellId = 376811, color = 1, legacyOption = "announce376811spell"})
+--local warnInfectiousSpit						= mod:Warning({type = "stack", spellId = 377864, color = 1, optionDefault = "Healer|RemoveDisease", legacyOption = "announce377864stack"})
 
 --local yellInfusedStrikes						= mod:NewShortFadesYell(361966)
-local specWarnGraspingVines						= mod:NewSpecialWarningRun(376933, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnGushingOoze						= mod:NewSpecialWarningInterrupt(381770, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(378054, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnVineWhip							= mod:NewSpecialWarningDefensive(377559, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnGraspingVinesRun						= mod:Warning({type = "run", spellId = 376933, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn376933run"})
+local warnGushingOoze						= mod:Warning({type = "interrupt", spellId = 381770, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn381770interrupt"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 378054, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn378054gtfo"})
+local warnVineWhip							= mod:Warning({type = "defensive", spellId = 377559, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn377559defensive"})
 
 local timerGraspingVinesCD						= mod:NewCDTimer(47.3, 376933, nil, nil, nil, 6)
 local timerConsume								= mod:NewTargetTimer(10, 377222, nil, false, 2, 3, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -74,18 +74,18 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 376811 then
 		self.vb.addIcon = 8
 	elseif spellId == 381770 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnGushingOoze:Show(args.sourceName)
-		specWarnGushingOoze:Play("kickcast")
+		warnGushingOoze:Show(args.sourceName)
+		warnGushingOoze:Play("kickcast")
 	elseif spellId == 377559 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnVineWhip:Show()
-			specWarnVineWhip:Play("defensive")
+			warnVineWhip:Show()
+			warnVineWhip:Play("defensive")
 		end
 		timerVineWhipCD:Start()--16-24 now thanks to worse spell queue than before
 	elseif spellId == 376934 then
 		if DBM:UnitDebuff("player", 383875) then--Partially Digested
-			specWarnGraspingVines:Show()
-			specWarnGraspingVines:Play("justrun")
+			warnGraspingVinesRun:Show()
+			warnGraspingVinesRun:Play("justrun")
 		else
 			warnGraspingVines:Show()
 		end
@@ -148,8 +148,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 378054 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

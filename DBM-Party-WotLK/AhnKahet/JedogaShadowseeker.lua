@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 
 --TODO, GTFO for thundershock shit on ground
 --TODO, switch warning for add
-local warningThundershock	= mod:NewSpellAnnounce(56926, 3)
-local warningCycloneStrike	= mod:NewSpellAnnounce(56855, 3)
+local warningThundershock	= mod:Warning({type = "spell", spellId = 56926, color = 2, legacyOption = "announce56926spell"})
+local warningCycloneStrike	= mod:Warning({type = "spell", spellId = 56855, color = 2, legacyOption = "announce56855spell"})
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args:IsSpellID(56926, 60029) then

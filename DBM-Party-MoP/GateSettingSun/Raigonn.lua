@@ -18,11 +18,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 111668 111728"
 )
 
-local warnHeadbutt				= mod:NewSpellAnnounce(111668, 2)
-local warnScreechingSwarm		= mod:NewTargetNoFilterAnnounce(111600, 4, nil, false)--Can be spam if adds not die.
-local warnBrokenCarapace		= mod:NewSpellAnnounce(107146, 1)--Phase 2
-local warnFixate				= mod:NewTargetNoFilterAnnounce(111723, 4)
-local warnStomp					= mod:NewCountAnnounce(111728, 3)
+local warnHeadbutt				= mod:Warning({type = "spell", spellId = 111668, color = 1, legacyOption = "announce111668spell"})
+local warnScreechingSwarm		= mod:Warning({type = "target", spellId = 111600, color = 3, optionDefault = false, noFilter = true, legacyOption = "announce111600target"})--Can be spam if adds not die.
+local warnBrokenCarapace		= mod:Warning({type = "spell", spellId = 107146, color = 0, legacyOption = "announce107146spell"})--Phase 2
+local warnFixate				= mod:Warning({type = "target", spellId = 111723, color = 3, noFilter = true, legacyOption = "announce111723target"})
+local warnStomp					= mod:Warning({type = "count", spellId = 111728, color = 2, legacyOption = "announce111728count"})
 
 local timerHeadbuttCD			= mod:NewNextTimer(33, 111668, nil, nil, nil, 3)
 local timerScreechingSwarm		= mod:NewTargetTimer(10, 111600, nil, nil, nil, 5)

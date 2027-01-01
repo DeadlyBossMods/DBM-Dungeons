@@ -13,9 +13,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 72422 72426"
 )
 
-local warnFear					= mod:NewSpellAnnounce(72435, 3)
-local warnImpendingDespair		= mod:NewTargetNoFilterAnnounce(72426, 3)
-local warnQuiveringStrike		= mod:NewTargetNoFilterAnnounce(72422, 3)
+local warnFear					= mod:Warning({type = "spell", spellId = 72435, color = 2, legacyOption = "announce72435spell"})
+local warnImpendingDespair		= mod:Warning({type = "target", spellId = 72426, color = 2, noFilter = true, legacyOption = "announce72426target"})
+local warnQuiveringStrike		= mod:Warning({type = "target", spellId = 72422, color = 2, noFilter = true, legacyOption = "announce72422target"})
 
 local timerImpendingDespair		= mod:NewTargetTimer(6, 72426, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerQuiveringStrike		= mod:NewTargetTimer(5, 72422, nil, "Tank", 2, 5, nil, DBM_COMMON_L.TANK_ICON)

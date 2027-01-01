@@ -24,16 +24,18 @@ mod:RegisterEventsInCombat(
  or ability.id = 181089 and type = "applybuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnFreezingSnare			= mod:NewTargetAnnounce(162066, 3)
-local warnMark					= mod:NewTargetNoFilterAnnounce(163447, 3)
+--Regular Warnings
+local warnFreezingSnare			= mod:Warning({type = "target", spellId = 162066, color = 2, legacyOption = "announce162066target"})
+local warnMark					= mod:Warning({type = "target", spellId = 163447, color = 2, noFilter = true, legacyOption = "announce163447target"})
 
-local specWarnFreezingSnare		= mod:NewSpecialWarningYou(162066, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnFreezingSnareYou		= mod:Warning({type = "you", spellId = 162066, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn162066you"})
 local yellFreezingSnare			= mod:NewYell(162066)
-local specWarnDiffusedEnergy	= mod:NewSpecialWarningMove(161588, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnSpinningSpear		= mod:NewSpecialWarningDodge(162058, nil, nil, 3, 2, 2, nil, nil, "shockwave")
-local specWarnMark				= mod:NewSpecialWarningMoveAway(163447, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnDiffusedEnergy	= mod:Warning({type = "move", spellId = 161588, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn161588move"})
+local warnSpinningSpear		= mod:Warning({type = "dodge", spellId = 162058, color = 2, special = true, optionVersion = 3, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn162058dodge3"})
+local warnMarkMoveAway				= mod:Warning({type = "moveaway", spellId = 163447, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn163447moveaway"})
 local yellMark					= mod:NewYell(163447)
-local specWarnThunderousBreath	= mod:NewSpecialWarningDodge(171900, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
+local warnThunderousBreath	= mod:Warning({type = "dodge", spellId = 171900, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn171900dodge"})
 
 local timerFreezingSnareCD		= mod:NewCDTimer(16.6, 162066, nil, nil, nil, 3)
 local timerSpinningSpearCD		= mod:NewCDTimer(17, 162058, nil, "Tank", 2, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -47,9 +49,9 @@ local debuffCheck = DBM:GetSpellName(163447)
 function mod:FreezingSnareTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnFreezingSnare:Show()
+		warnFreezingSnareYou:Show()
 		yellFreezingSnare:Yell()
-		specWarnFreezingSnare:Play("runaway")
+		warnFreezingSnareYou:Play("runaway")
 	else
 		warnFreezingSnare:Show(targetname)
 	end
@@ -68,8 +70,8 @@ function mod:SPELL_CAST_START(args)
 		self:BossTargetScanner(80005, "FreezingSnareTarget", 0.04, 15)
 		timerFreezingSnareCD:Start()
 	elseif spellId == 162058 then
-		specWarnSpinningSpear:Show()
-		specWarnSpinningSpear:Play("shockwave")
+		warnSpinningSpear:Show()
+		warnSpinningSpear:Play("shockwave")
 		timerSpinningSpearCD:Start()
 	end
 end
@@ -79,18 +81,18 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerMark:Start(args.destName)
 		timerMarkCD:Start()
 		if args:IsPlayer() then
-			specWarnMark:Show()
-			specWarnMark:Play("runout")
+			warnMarkMoveAway:Show()
+			warnMarkMoveAway:Play("runout")
 			yellMark:Yell()
 		else
 			warnMark:Show(args.destName)
 		end
 	elseif args.spellId == 161588 and args:IsPlayer() and self:AntiSpam() then
-		specWarnDiffusedEnergy:Show()
-		specWarnDiffusedEnergy:Play("watchfeet")
+		warnDiffusedEnergy:Show()
+		warnDiffusedEnergy:Play("watchfeet")
 	elseif args.spellId == 181089 then--Encounter Event
-		specWarnThunderousBreath:Show()
-		specWarnThunderousBreath:Play("breathsoon")
+		warnThunderousBreath:Show()
+		warnThunderousBreath:Play("breathsoon")
 		timerThunderousBreathCD:Start()
 	end
 end

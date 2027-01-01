@@ -28,12 +28,14 @@ mod:RegisterEvents(
 	"GOSSIP_SHOW"
 )
 
-local warnCausticTar			= mod:NewSpellAnnounce(-6278, 2)--Announce a tar is ready to be used. (may be spammy and turned off by default if it is)
-local warnBombard				= mod:NewSpellAnnounce(120200, 3)
-local warnDashingStrike			= mod:NewSpellAnnounce(120789, 3)
-local warnThousandBlades		= mod:NewSpellAnnounce(120759, 4)
+local warnCausticTar			= mod:Warning({type = "spell", spellId = -6278, color = 1, legacyOption = "announce-6278spell"})--Announce a tar is ready to be used. (may be spammy and turned off by default if it is)
+--Regular Warnings
+local warnBombard				= mod:Warning({type = "spell", spellId = 120200, color = 2, legacyOption = "announce120200spell"})
+local warnDashingStrike			= mod:Warning({type = "spell", spellId = 120789, color = 2, legacyOption = "announce120789spell"})
+local warnThousandBlades		= mod:Warning({type = "spell", spellId = 120759, color = 3, legacyOption = "announce120759spell"})
 
-local specWarnThousandBlades	= mod:NewSpecialWarningRun(120759, "Melee", nil, 2, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnThousandBladesRun	= mod:Warning({type = "run", spellId = 120759, color = 4, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn120759run2"})
 
 --local timerWaveCD				= mod:NewTimer(12, "TimerWave", 69076)--Not wave timers in traditional sense. They are non stop, this is for when he activates certain mob types.
 local timerBombard				= mod:NewBuffActiveTimer(15, 120200, nil, nil, nil, 6)
@@ -51,9 +53,9 @@ mod:AddGossipOption(true, "Encounter")
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 120759 then
 		warnThousandBlades:Show()
-		if self.Options.SpecWarn120759run then
-			specWarnThousandBlades:Show()
-			specWarnThousandBlades:Play("justrun")
+		if warnThousandBladesRun.option and self.Options[warnThousandBladesRun.option] then
+			warnThousandBladesRun:Show()
+			warnThousandBladesRun:Play("justrun")
 		else
 			warnThousandBlades:Show()
 		end

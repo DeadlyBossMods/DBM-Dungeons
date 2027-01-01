@@ -19,15 +19,17 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, verify how soul sever stuff works, i don't remember it completely
-local warnPlagueAges			= mod:NewTargetAnnounce(82622, 3, nil, "Healer", 2)
-local warnLashings				= mod:NewTargetAnnounce(82506, 3, nil, "Tank|Healer", 2)--I think it's tank debuff? review
-local warnRepentance			= mod:NewSpellAnnounce(82320, 2)	-- kind of add phase
-local warnSoulSever				= mod:NewTargetAnnounce(82255, 4)
+--Regular Warnings
+local warnPlagueAges			= mod:Warning({type = "target", spellId = 82622, color = 2, optionDefault = "Healer", optionVersion = 2, legacyOption = "announce82622target2"})
+local warnLashings				= mod:Warning({type = "target", spellId = 82506, color = 2, optionDefault = "Tank|Healer", optionVersion = 2, legacyOption = "announce82506target2"})--I think it's tank debuff? review
+local warnRepentance			= mod:Warning({type = "spell", spellId = 82320, color = 1, legacyOption = "announce82320spell"})	-- kind of add phase
+local warnSoulSever				= mod:Warning({type = "target", spellId = 82255, color = 3, legacyOption = "announce82255target"})
 
-local specWarnHeavenFury		= mod:NewSpecialWarningMove(81942, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnHallowedGround 	= mod:NewSpecialWarningMove(88814, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnSoulSever			= mod:NewSpecialWarningYou(82255, nil, nil, nil, 3, 2, nil, nil, "targetyou")
-local specWarnSoulSeverDps		= mod:NewSpecialWarningSwitch(82255, "Dps", nil, nil, 1, 2, nil, nil, "killmob")
+--Special Warnings
+local warnHeavenFury		= mod:Warning({type = "move", spellId = 81942, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn81942move"})
+local warnHallowedGround 	= mod:Warning({type = "move", spellId = 88814, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn88814move"})
+local warnSoulSeverYou			= mod:Warning({type = "you", spellId = 82255, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn82255you"})
+local warnSoulSeverDps		= mod:Warning({type = "switch", spellId = 82255, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn82255switch"})
 
 local timerPlagueAges			= mod:NewTargetTimer(9, 82622, nil, "Healer", 2, 5)
 local timerLashings				= mod:NewTargetTimer(20, 82506, nil, "Tank|Healer", 2, 5)
@@ -55,19 +57,19 @@ function mod:SPELL_AURA_APPLIED(args)
 		spamSIS = GetTime()
 	elseif spellId == 82255 then
 		if args:IsPlayer() then
-			specWarnSoulSever:Show()
-			specWarnSoulSever:Play("targetyou")
+			warnSoulSeverYou:Show()
+			warnSoulSeverYou:Play("targetyou")
 		else
 			warnSoulSever:Show(args.destName)
 		end
-		specWarnSoulSeverDps:Schedule(4)
-		specWarnSoulSeverDps:ScheduleVoice(4, "killmob")
+		warnSoulSeverDps:Schedule(4)
+		warnSoulSeverDps:ScheduleVoice(4, "killmob")
 		timerSoulSever:Start(args.destName)
 		timerSoulSeverCD:Start()
 	elseif spellId == 88814 and args:IsPlayer() and GetTime() - spamSIS > 5.5 then
 		spamSIS = GetTime()
-		specWarnHallowedGround:Show()
-		specWarnHallowedGround:Play("runaway")
+		warnHallowedGround:Show()
+		warnHallowedGround:Play("runaway")
 	end
 end
 
@@ -83,8 +85,8 @@ end
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 81942 and destGUID == UnitGUID("player") and GetTime() - spamSIS > 3 then
 		spamSIS = GetTime()
-		specWarnHeavenFury:Show()
-		specWarnHeavenFury:Play("runaway")
+		warnHeavenFury:Show()
+		warnHeavenFury:Play("runaway")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

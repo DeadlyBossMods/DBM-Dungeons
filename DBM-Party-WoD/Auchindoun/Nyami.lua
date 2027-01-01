@@ -18,10 +18,10 @@ mod:RegisterEventsInCombat(
 --TODO, soul vessel is probably wrong now.
 --Even on CM, fights too short to get a good soulvessel timer. Still need better logs
 
-local specWarnSWP				= mod:NewSpecialWarningDispel(154477, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnSoulVessel		= mod:NewSpecialWarningSpell(155327, nil, nil, nil, 2, 2, nil, nil, "findshadow")
-local specWarnSoulVesselEnd		= mod:NewSpecialWarningEnd(155327, nil, nil, nil, 1, 2, nil, nil, "safenow")
-local specWarnTornSpirits		= mod:NewSpecialWarningSwitch(153991, "-Healer", nil, nil, 1, 2, nil, nil, "mobsoon")
+local warnSWP				= mod:Warning({type = "dispel", spellId = 154477, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn154477dispel2"})
+local warnSoulVessel		= mod:Warning({type = "spell", spellId = 155327, color = 2, special = true, voiceVersion = 2, voice = "findshadow", legacyOption = "SpecWarn155327spell"})
+local warnSoulVesselEnd		= mod:Warning({type = "ends", spellId = 155327, color = 1, special = true, voiceVersion = 2, voice = "safenow", legacyOption = "SpecWarn155327ends"})
+local warnTornSpirits		= mod:Warning({type = "switch", spellId = 153991, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn153991switch"})
 
 local timerSoulVessel			= mod:NewBuffActiveTimer(11.5, 155327, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
 local timerSoulVesselCD			= mod:NewCDTimer(51.5, 155327, nil, nil, nil, 6)
@@ -33,23 +33,23 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 154477 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnSWP:Show(args.destName)
-		specWarnSWP:Play("dispelnow")
+		warnSWP:Show(args.destName)
+		warnSWP:Play("dispelnow")
 	end
 end
 
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 155327 then
-		specWarnSoulVessel:Show()
-		specWarnSoulVesselEnd:Schedule(11.5)
+		warnSoulVessel:Show()
+		warnSoulVesselEnd:Schedule(11.5)
 		timerSoulVessel:Start()
 		timerTornSpiritsCD:Start()
 		timerSoulVesselCD:Start()
-		specWarnSoulVessel:Play("findshadow")
-		specWarnSoulVesselEnd:ScheduleVoice(11.5, "safenow")
+		warnSoulVessel:Play("findshadow")
+		warnSoulVesselEnd:ScheduleVoice(11.5, "safenow")
 	elseif spellId == 153994 then
-		specWarnTornSpirits:Show()
-		specWarnTornSpirits:Play("mobsoon")
+		warnTornSpirits:Show()
+		warnTornSpirits:Play("mobsoon")
 	end
 end

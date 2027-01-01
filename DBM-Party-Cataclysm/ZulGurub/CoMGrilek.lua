@@ -15,12 +15,14 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_EMOTE"
 )
 
-local warnPursuit				= mod:NewTargetNoFilterAnnounce(96306, 4)
-local warnRupture				= mod:NewTargetNoFilterAnnounce(96619, 3)
+--Regular Warnings
+local warnPursuit				= mod:Warning({type = "target", spellId = 96306, color = 3, noFilter = true, legacyOption = "announce96306target"})
+local warnRupture				= mod:Warning({type = "target", spellId = 96619, color = 2, noFilter = true, legacyOption = "announce96619target"})
 
-local specWarnPursuit			= mod:NewSpecialWarningRun(96306, nil, nil, 2, 4, 2, nil, nil, "justrun")
-local specWarnRupture			= mod:NewSpecialWarningYou(96619, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnRuptureNear		= mod:NewSpecialWarningClose(96619, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnPursuitRun			= mod:Warning({type = "run", spellId = 96306, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn96306run2"})
+local warnRuptureYou			= mod:Warning({type = "you", spellId = 96619, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn96619you"})
+local warnRuptureNear		= mod:Warning({type = "close", spellId = 96619, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn96619close"})
 
 local timerPursuit				= mod:NewBuffActiveTimer(15, 96306, nil, nil, nil, 5)
 local timerPursuitCD			= mod:NewCDTimer(45, 96306, nil, nil, nil, 3)--Assumed, it's a very short fight.
@@ -32,11 +34,11 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 96619 then
 		if args:IsPlayer() then
-			specWarnRupture:Show()
-			specWarnRupture:Play("targetyou")
+			warnRuptureYou:Show()
+			warnRuptureYou:Play("targetyou")
 		elseif self:IsClassic() and self:CheckNearby(10, args.destName) then
-			specWarnRuptureNear:Show(args.destName)
-			specWarnRuptureNear:Play("runaway")
+			warnRuptureNear:Show(args.destName)
+			warnRuptureNear:Play("runaway")
 		else
 			warnRupture:Show(args.destName)
 		end
@@ -51,8 +53,8 @@ function mod:CHAT_MSG_MONSTER_EMOTE(msg, _, _, _, target)
 		timerPursuitCD:Start()
 		if target then
 			if target == UnitName("player") then
-				specWarnPursuit:Show()
-				specWarnPursuit:Play("justrun")
+				warnPursuitRun:Show()
+				warnPursuitRun:Play("justrun")
 			else
 				warnPursuit:Show(target)
 			end

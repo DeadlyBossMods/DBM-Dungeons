@@ -34,15 +34,17 @@ mod:RegisterEventsInCombat(
  or ability.id = 438971 and type = "begincast"
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
-local warnSnackTime							= mod:NewCountAnnounce(438025, 3)
-local warnHoneymarinade						= mod:NewTargetAnnounce(440134, 2)
+--Regular Warnings
+local warnSnackTime							= mod:Warning({type = "count", spellId = 438025, color = 2, legacyOption = "announce438025count"})
+local warnHoneymarinade						= mod:Warning({type = "target", spellId = 440134, color = 1, legacyOption = "announce440134target"})
 
-local specWarnHoneyMarinade					= mod:NewSpecialWarningMoveAway(440134, nil, nil, nil, 1, 2, nil, nil, "scatter")
-local specWarnHoneyGorged					= mod:NewSpecialWarningMove(443983, nil, nil, nil, 1, 2, 4, nil, "moveboss")
+--Special Warnings
+local warnHoneyMarinade					= mod:Warning({type = "moveaway", spellId = 440134, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn440134moveaway"})
+local warnHoneyGorged					= mod:Warning({type = "move", spellId = 443983, color = 1, special = true, voiceVersion = 2, difficulty = 4, voice = "moveboss", legacyOption = "SpecWarn443983move"})
 local yellHoneyMarinade						= mod:NewShortYell(440134)
 local yellHoneyMarinadeFades				= mod:NewShortFadesYell(440134)
-local specWarnFlutteringWing				= mod:NewSpecialWarningCount(439524, nil, nil, nil, 1, 13, nil, nil, "pushbackincoming")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(440141, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnFlutteringWing				= mod:Warning({type = "count", spellId = 439524, color = 1, special = true, voiceVersion = 13, voice = "pushbackincoming", legacyOption = "SpecWarn439524count"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 440141, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn440141gtfo"})
 
 local timerSnackTimeCD						= mod:NewNextCountTimer(33, 438025, nil, nil, nil, 3)--33
 --local timerShreddingStingCD				= mod:NewCDNPTimer(6, 438971, nil, nil, nil, 3, nil, DBM_COMMON_L.BLEED_ICON)--6-7.2 confirmed on normal
@@ -92,8 +94,8 @@ function mod:SPELL_CAST_START(args)
 		timerHoneyMarinadeCD:Start(nil, self.vb.honeyCount+1)
 	elseif spellId == 439524 then
 		self.vb.fluteringCount = self.vb.fluteringCount + 1
-		specWarnFlutteringWing:Show(self.vb.fluteringCount)
-		specWarnFlutteringWing:Play("pushbackincoming")
+		warnFlutteringWing:Show(self.vb.fluteringCount)
+		warnFlutteringWing:Play("pushbackincoming")
 		timerFlutteringWingCD:Start(nil, self.vb.fluteringCount+1)
 	end
 end
@@ -116,8 +118,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 440134 then
 		if args:IsPlayer() then
-			specWarnHoneyMarinade:Show()
-			specWarnHoneyMarinade:Play("scatter")
+			warnHoneyMarinade:Show()
+			warnHoneyMarinade:Play("scatter")
 			yellHoneyMarinade:Yell()
 			yellHoneyMarinadeFades:Countdown(spellId)
 		else
@@ -126,8 +128,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 443983 then
 		if self:IsTanking("player", "boss1", nil, true) then
 			--If tanking boss, you're the tank, you have to move the add
-			specWarnHoneyGorged:Show()
-			specWarnHoneyGorged:Play("moveboss")
+			warnHoneyGorged:Show()
+			warnHoneyGorged:Play("moveboss")
 		end
 		if self.Options.NPOnHoney then
 			DBM.Nameplate:Show(true, args.destGUID, spellId)
@@ -151,8 +153,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 440141 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

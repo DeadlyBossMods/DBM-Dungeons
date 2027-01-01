@@ -31,34 +31,36 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 211341) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 211341)
  --]]
-local warnReinforcements					= mod:NewSpellAnnounce(446615, 2)
-local warnDarkFloes							= mod:NewSpellAnnounce(431304, 2)
-local warnSilkenShell						= mod:NewCastAnnounce(451097, 3)--High prio interrupt
-local warnAbyssalHowl						= mod:NewCastAnnounce(450756, 3)--High prio interrupt
---local warnUmbrelRush						= mod:NewCastAnnounce(431637, 2)
-local warnUmbralBarrier						= mod:NewCastAnnounce(432520, 2, nil, nil, nil, nil, nil, 2)
-local warnPlantArathiBomb					= mod:NewCastAnnounce(451091, 3, 15)
-local warnEnsaringShadows					= mod:NewTargetNoFilterAnnounce(431309, 2, nil, "RemoveCurse")
+local warnReinforcements					= mod:Warning({type = "spell", spellId = 446615, color = 1, legacyOption = "announce446615spell"})
+local warnDarkFloes							= mod:Warning({type = "spell", spellId = 431304, color = 1, legacyOption = "announce431304spell"})
+local warnSilkenShell						= mod:Warning({type = "cast", spellId = 451097, color = 2, legacyOption = "announce451097cast"})--High prio interrupt
+local warnAbyssalHowl						= mod:Warning({type = "cast", spellId = 450756, color = 2, legacyOption = "announce450756cast"})--High prio interrupt
+--local warnUmbrelRush						= mod:Warning({type = "cast", spellId = 431637, color = 1, legacyOption = "announce431637cast"})
+--Regular Warnings
+local warnUmbralBarrier						= mod:Warning({type = "cast", spellId = 432520, color = 1, voiceVersion = 2, legacyOption = "announce432520cast"})
+local warnPlantArathiBomb					= mod:Warning({type = "cast", spellId = 451091, color = 2, castTime = 15, legacyOption = "announce451091cast"})
+local warnEnsaringShadows					= mod:Warning({type = "target", spellId = 431309, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce431309target"})
 
-local specWarnShadowyDecay					= mod:NewSpecialWarningSpell(451102, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnDarkOrb						= mod:NewSpecialWarningSpell(450854, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnBlackEdge						= mod:NewSpecialWarningDodge(431494, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnBlackHail						= mod:NewSpecialWarningDodge(432565, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTerrifyingSlam				= mod:NewSpecialWarningRun(451117, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnTackyNova						= mod:NewSpecialWarningRun(451098, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnTormentingEruption			= mod:NewSpecialWarningMoveAway(431349, "Melee", nil, nil, 4, 2, nil, nil, "scatter")
-local specWarnSygianSeed					= mod:NewSpecialWarningMoveAway(432448, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnShadowyDecay					= mod:Warning({type = "spell", spellId = 451102, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn451102spell"})
+local warnDarkOrb						= mod:Warning({type = "spell", spellId = 450854, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn450854spell"})
+local warnBlackEdge						= mod:Warning({type = "dodge", spellId = 431494, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn431494dodge"})
+local warnBlackHail						= mod:Warning({type = "dodge", spellId = 432565, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn432565dodge"})
+local warnTerrifyingSlam				= mod:Warning({type = "run", spellId = 451117, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn451117run"})
+local warnTackyNova						= mod:Warning({type = "run", spellId = 451098, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn451098run"})
+local warnTormentingEruption			= mod:Warning({type = "moveaway", spellId = 431349, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn431349moveaway"})
+local warnSygianSeed					= mod:Warning({type = "moveaway", spellId = 432448, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn432448moveaway"})
 local yellStygianSeed						= mod:NewShortYell(432448)
 local yellStygianSeedFades					= mod:NewShortFadesYell(432448)
-local specWarnBurstingCacoon				= mod:NewSpecialWarningMoveAway(451107, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnBurstingCacoon				= mod:Warning({type = "moveaway", spellId = 451107, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn451107moveaway"})
 local yellBurstingCacoon					= mod:NewShortYell(451107)
 local yellBurstingCacoonFades				= mod:NewShortFadesYell(451107)
-local specWarnSilkenShell					= mod:NewSpecialWarningInterrupt(451097, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High prio interrupt
-local specWarnTormentingRay					= mod:NewSpecialWarningInterrupt(431364, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High prio?
-local specWarnTormentingBeam				= mod:NewSpecialWarningInterrupt(431333, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High prio
-local specWarnAbyssalHowl					= mod:NewSpecialWarningInterrupt(450756, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High prio
-local specWarnSilkenShellDispel				= mod:NewSpecialWarningDispel(451097, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnTacticiansRageDispel			= mod:NewSpecialWarningDispel(451112, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
+local warnSilkenShellInterrupt					= mod:Warning({type = "interrupt", spellId = 451097, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn451097interrupt"})--High prio interrupt
+local warnTormentingRay					= mod:Warning({type = "interrupt", spellId = 431364, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn431364interrupt"})--High prio?
+local warnTormentingBeam				= mod:Warning({type = "interrupt", spellId = 431333, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn431333interrupt"})--High prio
+local warnAbyssalHowlInterrupt					= mod:Warning({type = "interrupt", spellId = 450756, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn450756interrupt"})--High prio
+local warnSilkenShellDispel				= mod:Warning({type = "dispel", spellId = 451097, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn451097dispel"})
+local warnTacticiansRageDispel			= mod:Warning({type = "dispel", spellId = 451112, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn451112dispel"})
 
 local timerDarkFloesCD						= mod:NewCDNPTimer(20.8, 431304, nil, nil, nil, 1)
 local timerAbyssalBlastCD					= mod:NewCDNPTimer(9.4, 451119, nil, "Tank|Healer", nil, 5)--9.4-23.98 (wildly varient due to lower priority over other abilities)
@@ -101,47 +103,47 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 451102 then
 		if self:AntiSpam(3, 4) then
-			specWarnShadowyDecay:Show()
-			specWarnShadowyDecay:Play("aesoon")
+			warnShadowyDecay:Show()
+			warnShadowyDecay:Play("aesoon")
 		end
 	elseif spellId == 450854 then--Trash Version
 		if self:AntiSpam(2.5, 2) then--Lowered exception since it often overlaps with Black edge, and users then think this warning is broken when it does common warning type aggregation
-			specWarnDarkOrb:Show()
-			specWarnDarkOrb:Play("watchorb")
+			warnDarkOrb:Show()
+			warnDarkOrb:Play("watchorb")
 		end
 	elseif spellId == 451117 then
 		if self:AntiSpam(3, 6) then
-			specWarnTerrifyingSlam:Show()
-			specWarnTerrifyingSlam:Play("justrun")
+			warnTerrifyingSlam:Show()
+			warnTerrifyingSlam:Play("justrun")
 		end
 	elseif spellId == 451097 then
-		if self.Options.SpecWarn451097interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSilkenShell:Show(args.sourceName)
-			specWarnSilkenShell:Play("kickcast")
+		if (warnSilkenShellInterrupt.option and self.Options[warnSilkenShellInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSilkenShellInterrupt:Show(args.sourceName)
+			warnSilkenShellInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnSilkenShell:Show()
 		end
 	elseif spellId == 450756 then
-		if self.Options.SpecWarn450756interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnAbyssalHowl:Show(args.sourceName)
-			specWarnAbyssalHowl:Play("kickcast")
+		if (warnAbyssalHowlInterrupt.option and self.Options[warnAbyssalHowlInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnAbyssalHowlInterrupt:Show(args.sourceName)
+			warnAbyssalHowlInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnAbyssalHowl:Show()
 		end
 	elseif spellId == 431364 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTormentingRay:Show(args.sourceName)
-			specWarnTormentingRay:Play("kickcast")
+			warnTormentingRay:Show(args.sourceName)
+			warnTormentingRay:Play("kickcast")
 		end
 	elseif spellId == 431494 then
 		if self:AntiSpam(3, 2) then
-			specWarnBlackEdge:Show()
-			specWarnBlackEdge:Play("frontal")
+			warnBlackEdge:Show()
+			warnBlackEdge:Play("frontal")
 		end
 	elseif spellId == 432565 then
 		if self:AntiSpam(3, 2) then
-			specWarnBlackHail:Show()
-			specWarnBlackHail:Play("watchstep")
+			warnBlackHail:Show()
+			warnBlackHail:Play("watchstep")
 		end
 	elseif spellId == 432520 then
 		if self:AntiSpam(3, 6) then
@@ -151,8 +153,8 @@ function mod:SPELL_CAST_START(args)
 
 	elseif spellId == 431333 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTormentingBeam:Show(args.sourceName)
-			specWarnTormentingBeam:Play("kickcast")
+			warnTormentingBeam:Show(args.sourceName)
+			warnTormentingBeam:Play("kickcast")
 		end
 --	elseif spellId == 431637 then
 --		if self:AntiSpam(3, 6) then
@@ -164,13 +166,13 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 451098 then
 		if self:AntiSpam(3, 1) then
-			specWarnTackyNova:Show()
-			specWarnTackyNova:Play("justrun")
+			warnTackyNova:Show()
+			warnTackyNova:Play("justrun")
 		end
 	elseif spellId == 431349 then
 		if self:AntiSpam(3, 1) then
-			specWarnTormentingEruption:Show()
-			specWarnTormentingEruption:Play("scatter")
+			warnTormentingEruption:Show()
+			warnTormentingEruption:Play("scatter")
 		end
 	elseif spellId == 446615 and self:AntiSpam(3, 6) then
 		warnReinforcements:Show()
@@ -234,24 +236,24 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 451097 and self:AntiSpam(4, 3) then
-		specWarnSilkenShellDispel:Show(args.destName)
-		specWarnSilkenShellDispel:Play("helpdispel")
+		warnSilkenShellDispel:Show(args.destName)
+		warnSilkenShellDispel:Play("helpdispel")
 	elseif spellId == 451112 and self:AntiSpam(4, 3) then
-		specWarnTacticiansRageDispel:Show(args.destName)
-		specWarnTacticiansRageDispel:Play("enrage")
+		warnTacticiansRageDispel:Show(args.destName)
+		warnTacticiansRageDispel:Play("enrage")
 	elseif spellId == 431309 and self:CheckDispelFilter("curse") then
 		warnEnsaringShadows:CombinedShow(0.3, args.destName)
 	elseif spellId == 432448 then
 		if args:IsPlayer() then
-			specWarnSygianSeed:Show()
-			specWarnSygianSeed:Play("runout")
+			warnSygianSeed:Show()
+			warnSygianSeed:Play("runout")
 			yellStygianSeed:Yell()
 			yellStygianSeedFades:Countdown(spellId)
 		end
 	elseif spellId == 451107 then
 		if args:IsPlayer() then
-			specWarnBurstingCacoon:Show()
-			specWarnBurstingCacoon:Play("runout")
+			warnBurstingCacoon:Show()
+			warnBurstingCacoon:Play("runout")
 			yellBurstingCacoon:Yell()
 			yellBurstingCacoonFades:Countdown(spellId)
 		end

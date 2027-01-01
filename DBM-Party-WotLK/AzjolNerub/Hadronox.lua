@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 53030 59417 53400 59419"
 )
 
-local warningCloud	= mod:NewSpellAnnounce(53400, 3)
-local warningLeech	= mod:NewSpellAnnounce(53030, 1)
+local warningCloud	= mod:Warning({type = "spell", spellId = 53400, color = 2, legacyOption = "announce53400spell"})
+local warningLeech	= mod:Warning({type = "spell", spellId = 53030, color = 0, legacyOption = "announce53030spell"})
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(53030, 59417) then

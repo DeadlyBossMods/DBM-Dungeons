@@ -24,9 +24,11 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local WarnNet			= mod:NewTargetAnnounce(35107, 2)
+--Regular Warnings
+local WarnNet			= mod:Warning({type = "target", spellId = 35107, color = 1, legacyOption = "announce35107target"})
 
-local specWarnSummon	= mod:NewSpecialWarning("warnSummon", "-Healer", nil, nil, 1, 2, nil, nil, nil, nil, "killmob")--(-5999, "killmob")
+--Special Warnings
+local warnSummonSpecial	= mod:Warning({type = "text", text = "warnSummon", color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob"})--(-5999, "killmob")
 
 local timerNet			= mod:NewTargetTimer(6, 35107, nil, nil, nil, 3)
 
@@ -53,7 +55,7 @@ end
 
 function mod:CHAT_MSG_MONSTER_YELL(msg)
 	if msg == L.Mechs then		-- Adds
-		specWarnSummon:Show()
-		specWarnSummon:Play("killmob")
+		warnSummonSpecial:Show()
+		warnSummonSpecial:Play("killmob")
 	end
 end

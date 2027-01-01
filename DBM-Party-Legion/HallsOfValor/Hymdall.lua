@@ -21,12 +21,14 @@ mod:RegisterEventsInCombat(
  or ability.id = 188404 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnBreath					= mod:NewCountAnnounce(188404, 4)
-local warnDancingBlade				= mod:NewCountAnnounce(193235, 3)
-local warnSweep						= mod:NewSpellAnnounce(193092, 2, nil, "Tank")
+--Regular Warnings
+local warnBreath					= mod:Warning({type = "count", spellId = 188404, color = 3, legacyOption = "announce188404count"})
+local warnDancingBlade				= mod:Warning({type = "count", spellId = 193235, color = 2, legacyOption = "announce193235count"})
+local warnSweep						= mod:Warning({type = "spell", spellId = 193092, color = 1, optionDefault = "Tank", legacyOption = "announce193092spell"})
 
-local specWarnHornOfValor			= mod:NewSpecialWarningSpell(191284, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnDancingBlade			= mod:NewSpecialWarningGTFO(193235, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnHornOfValor			= mod:Warning({type = "spell", spellId = 191284, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn191284spell"})
+local warnDancingBladeGTFO			= mod:Warning({type = "gtfo", spellId = 193235, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn193235gtfo"})
 --local yellDancingBlade				= mod:NewYell(193235)
 
 local timerSweepCD					= mod:NewCDTimer(16.9, 193092, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -48,8 +50,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 191284 then
 		self.vb.breathCount = 0
-		specWarnHornOfValor:Show()
-		specWarnHornOfValor:Play("breathsoon")
+		warnHornOfValor:Show()
+		warnHornOfValor:Play("breathsoon")
 		timerBreathCast:Start(8, 1)
 		timerHornCD:Start()
 	elseif spellId == 193235 then
@@ -75,8 +77,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 193234 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnDancingBlade:Show()
-		specWarnDancingBlade:Play("watchfeet")
+		warnDancingBladeGTFO:Show()
+		warnDancingBladeGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

@@ -15,7 +15,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 52721 58849"
 )
 
-local warningSleep	= mod:NewTargetNoFilterAnnounce(52721, 2)
+local warningSleep	= mod:Warning({type = "target", spellId = 52721, color = 1, noFilter = true, legacyOption = "announce52721target"})
 
 local timerSleep	= mod:NewTargetTimer(10, 52721, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerSleepCD	= mod:NewCDTimer(20, 52721, nil, nil, nil, 3)

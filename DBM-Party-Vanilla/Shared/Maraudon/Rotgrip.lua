@@ -22,7 +22,7 @@ else
 	)
 
 	--Puncture too random, and not important enough, so removed. Fatal bite was never seen?
-	local warningFatalBite				= mod:NewSpellAnnounce(16495, 3)
+	local warningFatalBite				= mod:Warning({type = "spell", spellId = 16495, color = 2, legacyOption = "announce16495spell"})
 
 	local timerFatalBiteCD				= mod:NewAITimer(180, 16495, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 

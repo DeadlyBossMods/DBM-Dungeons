@@ -28,29 +28,31 @@ mod:RegisterEvents(
 --TODO, anglebiters have a diff version of wicked bolt? can't really confirm it
 --TODO, ideal warning for Dark Communion
 --TODO, worth warning https://www.wowhead.com/ptr-2/spell=340446/mark-of-envy ?
-local warnHurlGlaive					= mod:NewTargetNoFilterAnnounce(326638, 2)
-local warnMortalStrike					= mod:NewCastAnnounce(1235766, 3, nil, nil, "Tank|Healer")
-local warnDarkCommunion					= mod:NewSpellAnnounce(326794, 2)
-local warnDisperseSins					= mod:NewSpellAnnounce(326847, 3)
-local warnDisplayOfPower				= mod:NewSpellAnnounce(1236614, 2)--activation
+--Regular Warnings
+local warnHurlGlaive					= mod:Warning({type = "target", spellId = 326638, color = 1, noFilter = true, legacyOption = "announce326638target"})
+local warnMortalStrike					= mod:Warning({type = "cast", spellId = 1235766, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce1235766cast"})
+local warnDarkCommunion					= mod:Warning({type = "spell", spellId = 326794, color = 1, legacyOption = "announce326794spell"})
+local warnDisperseSins					= mod:Warning({type = "spell", spellId = 326847, color = 2, legacyOption = "announce326847spell"})
+local warnDisplayOfPower				= mod:Warning({type = "spell", spellId = 1236614, color = 1, legacyOption = "announce1236614spell"})--activation
 
-local specWarnThrash					= mod:NewSpecialWarningSpell(326409, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnSinQuake					= mod:NewSpecialWarningDodge(326441, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDeadlyThrust				= mod:NewSpecialWarningDodge(325523, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")--Removed?
-local specWarnPowerfulSwipe				= mod:NewSpecialWarningDodge(326997, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnTurntoStone				= mod:NewSpecialWarningDodge(1235762, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDisplayOfPower			= mod:NewSpecialWarningMoveAway(1236614, nil, nil, nil, 1, 2, nil, nil, "scatter")--spread alert toward the end of debuff
-local specWarnMarkofObliteration		= mod:NewSpecialWarningMoveAway(325876, nil, nil, nil, 1, 2, nil, nil, "runout")--backup if no dispel
+--Special Warnings
+local warnThrash					= mod:Warning({type = "spell", spellId = 326409, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn326409spell"})
+local warnSinQuake					= mod:Warning({type = "dodge", spellId = 326441, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn326441dodge"})
+local warnDeadlyThrust				= mod:Warning({type = "dodge", spellId = 325523, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn325523dodge"})--Removed?
+local warnPowerfulSwipe				= mod:Warning({type = "dodge", spellId = 326997, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn326997dodge"})
+local warnTurntoStone				= mod:Warning({type = "dodge", spellId = 1235762, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1235762dodge"})
+local warnDisplayOfPowerMoveAway			= mod:Warning({type = "moveaway", spellId = 1236614, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1236614moveaway"})--spread alert toward the end of debuff
+local warnMarkofObliteration		= mod:Warning({type = "moveaway", spellId = 325876, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn325876moveaway"})--backup if no dispel
 local yellMarkofObliterationFades		= mod:NewShortFadesYell(325876)
-local specWarnStoneFist					= mod:NewSpecialWarningDefensive(1237071, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnDisruptingScreech			= mod:NewSpecialWarningCast(1235326, "SpellCaster", nil, nil, 2, 2, nil, nil, "stopcast")
-local specWarnLoyalBeastsInterrupt		= mod:NewSpecialWarningInterrupt(326450, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnCollectSins				= mod:NewSpecialWarningInterrupt(325700, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSiphonLife				= mod:NewSpecialWarningInterrupt(325701, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWickedBolt				= mod:NewSpecialWarningInterrupt(338003, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--No CD, just spammed
-local specWarnLoyalBeasts				= mod:NewSpecialWarningDispel(326450, "RemoveEnrage|Tank", nil, nil, 1, 2, nil, nil, "enrage")--Target because it's hybrid warning
-local specWarnTurnToStoneDispel			= mod:NewSpecialWarningDispel(1235762, "RemoveMagic", nil, nil, 2, 2, nil, nil, "dispelnow")--326607 old version
-local specWarnMarkofObliterationDispel	= mod:NewSpecialWarningDispel(325876, "RemoveMagic", nil, nil, 1, 2, nil, nil, "dispelnow")
+local warnStoneFist					= mod:Warning({type = "defensive", spellId = 1237071, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1237071defensive"})
+local warnDisruptingScreech			= mod:Warning({type = "stopcast", spellId = 1235326, color = 2, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn1235326cast"})
+local warnLoyalBeastsInterrupt		= mod:Warning({type = "interrupt", spellId = 326450, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn326450interrupt"})
+local warnCollectSins				= mod:Warning({type = "interrupt", spellId = 325700, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn325700interrupt"})
+local warnSiphonLife				= mod:Warning({type = "interrupt", spellId = 325701, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn325701interrupt"})
+local warnWickedBolt				= mod:Warning({type = "interrupt", spellId = 338003, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn338003interrupt"})--No CD, just spammed
+local warnLoyalBeasts				= mod:Warning({type = "dispel", spellId = 326450, color = 1, special = true, optionDefault = "RemoveEnrage|Tank", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn326450dispel"})--Target because it's hybrid warning
+local warnTurnToStoneDispel			= mod:Warning({type = "dispel", spellId = 1235762, color = 2, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn1235762dispel"})--326607 old version
+local warnMarkofObliterationDispel	= mod:Warning({type = "dispel", spellId = 325876, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn325876dispel"})
 
 local timerMarkofObliterationCD			= mod:NewCDNPTimer(22.2, 325876, nil, nil, nil, 3)
 local timerLoyalBeastsCD				= mod:NewCDNPTimer(23.7, 326450, nil, nil, nil, 4)
@@ -78,43 +80,43 @@ function mod:SPELL_CAST_START(args)
 		timerThrashCD:Start(nil, args.sourceGUID)
 		timerSinQuakeCD:Start(11, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnThrash:Show()
-			specWarnThrash:Play("aesoon")
+			warnThrash:Show()
+			warnThrash:Play("aesoon")
 		end
 	elseif spellId == 326450 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnLoyalBeastsInterrupt:Show(args.sourceName)
-			specWarnLoyalBeastsInterrupt:Play("kickcast")
+			warnLoyalBeastsInterrupt:Show(args.sourceName)
+			warnLoyalBeastsInterrupt:Play("kickcast")
 		end
 	elseif spellId == 325523 and self:AntiSpam(3, 2) then
-		specWarnDeadlyThrust:Show()
-		specWarnDeadlyThrust:Play("shockwave")
+		warnDeadlyThrust:Show()
+		warnDeadlyThrust:Play("shockwave")
 	elseif spellId == 326441 and self:AntiSpam(3, 2) then
-		specWarnSinQuake:Show()
-		specWarnSinQuake:Play("watchstep")
+		warnSinQuake:Show()
+		warnSinQuake:Play("watchstep")
 	elseif spellId == 325700 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnCollectSins:Show(args.sourceName)
-		specWarnCollectSins:Play("kickcast")
+		warnCollectSins:Show(args.sourceName)
+		warnCollectSins:Play("kickcast")
 	elseif spellId == 338003 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnWickedBolt:Show(args.sourceName)
-		specWarnWickedBolt:Play("kickcast")
+		warnWickedBolt:Show(args.sourceName)
+		warnWickedBolt:Play("kickcast")
 	elseif spellId == 1235762 then
 		timerTurntoStoneCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnTurntoStone:Show()
-			specWarnTurntoStone:Play("watchstep")
+			warnTurntoStone:Show()
+			warnTurntoStone:Play("watchstep")
 		end
 	elseif spellId == 1237071 and self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-		specWarnStoneFist:Show()
-		specWarnStoneFist:Play("carefly")
+		warnStoneFist:Show()
+		warnStoneFist:Play("carefly")
 	elseif spellId == 326997 then
 		if self:AntiSpam(3, 2) then
-			specWarnPowerfulSwipe:Show()
-			specWarnPowerfulSwipe:Play("frontal")
+			warnPowerfulSwipe:Show()
+			warnPowerfulSwipe:Play("frontal")
 		end
 	elseif spellId == 1235326 and self:AntiSpam(3, 6) then
-		specWarnDisruptingScreech:Show()
-		specWarnDisruptingScreech:Play("stopcast")
+		warnDisruptingScreech:Show()
+		warnDisruptingScreech:Play("stopcast")
 	elseif spellId == 1235766 then
 		timerMortalStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
@@ -149,8 +151,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 325701 then
 		timerSiphonLifeCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSiphonLife:Show(args.sourceName)
-			specWarnSiphonLife:Play("kickcast")
+			warnSiphonLife:Show(args.sourceName)
+			warnSiphonLife:Play("kickcast")
 		end
 	elseif spellId == 326638 then
 		timerHurlGlaiveCD:Start(nil, args.sourceGUID)
@@ -174,26 +176,26 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 326450 and self:AntiSpam(3, 3) then
-		specWarnLoyalBeasts:Show(args.destName)
-		specWarnLoyalBeasts:Play("enrage")
+		warnLoyalBeasts:Show(args.destName)
+		warnLoyalBeasts:Play("enrage")
 	elseif spellId == 325876 then
 		if args:IsPlayer() then
-			specWarnMarkofObliteration:Schedule(8)
-			specWarnMarkofObliteration:ScheduleVoice(8, "runout")
+			warnMarkofObliteration:Schedule(8)
+			warnMarkofObliteration:ScheduleVoice(8, "runout")
 			yellMarkofObliterationFades:Countdown(spellId, 4)
 		end
 		if self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnMarkofObliterationDispel:Show(args.destName)
-			specWarnMarkofObliterationDispel:Play("dispelnow")
+			warnMarkofObliterationDispel:Show(args.destName)
+			warnMarkofObliterationDispel:Play("dispelnow")
 		end
 	elseif spellId == 1235762 then
 		if self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnTurnToStoneDispel:Show(args.destName)
-			specWarnTurnToStoneDispel:Play("dispelnow")
+			warnTurnToStoneDispel:Show(args.destName)
+			warnTurnToStoneDispel:Play("dispelnow")
 		end
 	elseif spellId == 1236614 and args:IsPlayer() then
-		specWarnDisplayOfPower:Schedule(12)
-		specWarnDisplayOfPower:ScheduleVoice(12, "scatter")
+		warnDisplayOfPowerMoveAway:Schedule(12)
+		warnDisplayOfPowerMoveAway:ScheduleVoice(12, "scatter")
 	end
 end
 
@@ -205,16 +207,16 @@ function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 325876 then
 		if args:IsPlayer() then
-			specWarnMarkofObliteration:Cancel()
-			specWarnMarkofObliteration:CancelVoice()
+			warnMarkofObliteration:Cancel()
+			warnMarkofObliteration:CancelVoice()
 			yellMarkofObliterationFades:Cancel()
 		end
 	elseif spellId == 1236614 and args:IsPlayer() then
-		specWarnDisplayOfPower:Cancel()
-		specWarnDisplayOfPower:CancelVoice()
+		warnDisplayOfPowerMoveAway:Cancel()
+		warnDisplayOfPowerMoveAway:CancelVoice()
 	--elseif spellId == 326409 then
-	--	specWarnSinQuake:Show()
-	--	specWarnSinQuake:Play("watchstep")
+	--	warnSinQuake:Show()
+	--	warnSinQuake:Play("watchstep")
 	end
 end
 

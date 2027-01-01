@@ -27,12 +27,14 @@ mod:RegisterEventsInCombat(
  or ability.name = "Breath of Corruption" and type = "damage"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnRoar						= mod:NewCountAnnounce(199389, 2)
+--Regular Warnings
+local warnRoar						= mod:Warning({type = "count", spellId = 199389, color = 1, legacyOption = "announce199389count"})
 
-local specWarnDownDraft				= mod:NewSpecialWarningCount(199345, nil, nil, nil, 2, 2, nil, nil, "keepmove")
-local specWarnBreath				= mod:NewSpecialWarningDodgeCount(191325, "Tank", nil, nil, 1, 2, nil, nil, "breathsoon")
+--Special Warnings
+local warnDownDraft				= mod:Warning({type = "count", spellId = 199345, color = 2, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn199345count"})
+local warnBreath				= mod:Warning({type = "dodgecount", spellId = 191325, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn191325dodgecount"})
 --local yellBreath					= mod:NewYell(199332)
-local specWarnFallingRocks			= mod:NewSpecialWarningGTFO(199460, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnFallingRocks			= mod:Warning({type = "gtfo", spellId = 199460, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn199460gtfo"})
 
 local timerBreathCD					= mod:NewCDCountTimer(22, 191325, nil, "Tank", nil, 5)--22/30 alternating? need more logs to confirm
 local timerEarthShakerCD			= mod:NewCDCountTimer(30.3, 199389, nil, nil, nil, 3)--OLD: 21
@@ -59,13 +61,13 @@ function mod:SPELL_CAST_START(args)
 		timerEarthShakerCD:Start(nil, self.vb.earthCount+1)
 	elseif spellId == 199345 then
 		self.vb.draftCount = self.vb.draftCount + 1
-		specWarnDownDraft:Show(self.vb.draftCount)
-		specWarnDownDraft:Play("keepmove")
+		warnDownDraft:Show(self.vb.draftCount)
+		warnDownDraft:Play("keepmove")
 		timerDownDraftCD:Start(nil, self.vb.draftCount+1)
 --	elseif spellId == 191325 then--If they ever enable it in combat log, it'll be this ID
 --		self.vb.breathCount = self.vb.breathCount + 1
---		specWarnBreath:Show(self.vb.breathCount)
---		specWarnBreath:Play("breathsoon")
+--		warnBreath:Show(self.vb.breathCount)
+--		warnBreath:Play("breathsoon")
 --		--"Breath of Corruption-199332-npc:99200-000021BD9C = pull:14.6, 22.0, 30.4", -- [8]
 --		if self.vb.breathCount == 2 then--TODO, longer pulls to find out if it's 30 every other one
 --			timerBreathCD:Start(30, self.vb.breathCount+1)
@@ -77,8 +79,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 199460 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnFallingRocks:Show(spellName)
-		specWarnFallingRocks:Play("watchfeet")
+		warnFallingRocks:Show(spellName)
+		warnFallingRocks:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -93,8 +95,8 @@ mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 199332 then--Target scanning not an option, boss wipes target as seen above
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnBreath:Show(self.vb.breathCount)
-		specWarnBreath:Play("breathsoon")
+		warnBreath:Show(self.vb.breathCount)
+		warnBreath:Play("breathsoon")
 		--"Breath of Corruption-199332-npc:99200-000021BD9C = pull:14.6, 22.0, 30.4", -- [8]
 		if self.vb.breathCount == 2 then--TODO, longer pulls to find out if it's 30 every other one
 			timerBreathCD:Start(30, self.vb.breathCount+1)

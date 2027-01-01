@@ -20,11 +20,13 @@ mod:RegisterEventsInCombat(
 	"RAID_BOSS_EMOTE"
 )
 
-local warnShadowpower       = mod:NewTargetNoFilterAnnounce(35322, 3)
-local WarnJackHammer		= mod:NewSpellAnnounce(39194, 4)
+--Regular Warnings
+local warnShadowpower       = mod:Warning({type = "target", spellId = 35322, color = 2, noFilter = true, legacyOption = "announce35322target"})
+local WarnJackHammer		= mod:Warning({type = "spell", spellId = 39194, color = 3, legacyOption = "announce39194spell"})
 
-local specWarnJackHammer	= mod:NewSpecialWarningRun(39194, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnShadowpower   = mod:NewSpecialWarningDispel(35322, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+--Special Warnings
+local warnJackHammer	= mod:Warning({type = "run", spellId = 39194, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn39194run"})
+local warnShadowpowerDispel = mod:Warning({type = "dispel", spellId = 35322, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn35322dispel"})
 
 local timerShadowpower      = mod:NewBuffActiveTimer(15, 35322, nil, "Tank|MagicDispeller", 2, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerJackhammer       = mod:NewBuffActiveTimer(8, 39194, nil, nil, nil, 2)
@@ -32,9 +34,9 @@ local timerJackhammer       = mod:NewBuffActiveTimer(8, 39194, nil, nil, nil, 2)
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(39193, 35322) and not args:IsDestTypePlayer() then     --Shadow Power
 		timerShadowpower:Start(args.destName)
-		if self.Options.SpecWarn35322dispel then
-			specWarnShadowpower:Show(args.destName)
-			specWarnShadowpower:Play("dispelboss")
+		if warnShadowpowerDispel.option and self.Options[warnShadowpowerDispel.option] then
+			warnShadowpowerDispel:Show(args.destName)
+			warnShadowpowerDispel:Play("dispelboss")
 		else
 			warnShadowpower:Show(args.destName)
 		end
@@ -55,9 +57,9 @@ end
 
 function mod:RAID_BOSS_EMOTE(msg)
 	if msg == L.JackHammer then
-		if self.Options.SpecWarn39194run then
-			specWarnJackHammer:Show()
-			specWarnJackHammer:Play("justrun")
+		if (warnJackHammer.option and self.Options[warnJackHammer.option]) then
+			warnJackHammer:Show()
+			warnJackHammer:Play("justrun")
 		else
 			WarnJackHammer:Show()
 		end

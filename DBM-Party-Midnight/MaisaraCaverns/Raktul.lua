@@ -12,15 +12,17 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
+--Regular Warnings
 local warnCrushSouls
 if DBM:GetTOC() < 120200 then
-	warnCrushSouls = mod:NewCountAnnounce(1252676, 2)
+	warnCrushSouls = mod:Warning({type = "count", spellId = 1252676, color = 1, legacyOption = "announce1252676count"})
 else
-	--warnCrushSouls = mod:NewCountAnnounce(1252676, 2)
+	--warnCrushSouls = mod:Warning({type = "count", spellId = 1252676, color = 1, legacyOption = "announce1252676count"})
 end
 
-local specWarnSpiritbreaker		= mod:NewSpecialWarningCount(1251023, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSoulrendingRoar	= mod:NewSpecialWarningCount(1253788, nil, nil, nil, 2, 2, nil, nil, "phasechange")
+--Special Warnings
+local warnSpiritbreaker		= mod:Warning({type = "count", spellId = 1251023, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1251023count"})
+local warnSoulrendingRoar	= mod:Warning({type = "count", spellId = 1253788, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1253788count"})
 
 local timerSpiritbreakerCD		= mod:NewCDCountTimer(26, 1251023, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerCrushSoulsCD			= mod:NewCDCountTimer(26, 1252676, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -36,9 +38,9 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnSpiritbreaker:SetAlert(156, "defensive", 2)
+			warnSpiritbreaker:SetAlert(156, "defensive", 2)
 		end
-		specWarnSoulrendingRoar:SetAlert(158, "phasechange", 2)
+		warnSoulrendingRoar:SetAlert(158, "phasechange", 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerSpiritbreakerCD:SetTimeline(156, onlyColor)
@@ -132,14 +134,14 @@ else
 				if eventType and eventCount then
 					if eventType == "spiritbreaker" then
 						if self:IsTank() then
-							specWarnSpiritbreaker:Show(eventCount)
-							specWarnSpiritbreaker:Play("defensive")
+							warnSpiritbreaker:Show(eventCount)
+							warnSpiritbreaker:Play("defensive")
 						end
 					elseif eventType == "crushSouls" then
 						warnCrushSouls:Show(eventCount)
 					elseif eventType == "soulrendingRoar" then
-						specWarnSoulrendingRoar:Show(eventCount)
-						specWarnSoulrendingRoar:Play("phasechange")
+						warnSoulrendingRoar:Show(eventCount)
+						warnSoulrendingRoar:Play("phasechange")
 					end
 				end
 			end

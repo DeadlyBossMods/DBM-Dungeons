@@ -21,15 +21,17 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnDeepeningShadows			= mod:NewSpellAnnounce(213583, 4)
-local warnVengeance					= mod:NewSpellAnnounce(205004, 4)
+--Regular Warnings
+local warnDeepeningShadows			= mod:Warning({type = "spell", spellId = 213583, color = 3, legacyOption = "announce213583spell"})
+local warnVengeance					= mod:Warning({type = "spell", spellId = 205004, color = 3, legacyOption = "announce205004spell"})
 
-local specWarnKick					= mod:NewSpecialWarningSpell(197251, "Tank", nil, nil, 3, 2, nil, nil, "carefly")
-local specWarnDeepeningShadows		= mod:NewSpecialWarningMoveTo(213583, nil, nil, nil, 3, 12, nil, nil, "bringlighttoshadow")
-local specWarnHiddenStarted			= mod:NewSpecialWarningSpell(192750, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnHiddenOver			= mod:NewSpecialWarningEnd(192750, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnCreepingDoom			= mod:NewSpecialWarningDodge(197422, nil, nil, nil, 2, 2, nil, nil, "stilldanger")
-local specWarnVengeance				= mod:NewSpecialWarningMoveTo(205004, nil, nil, nil, 3, 12, nil, nil, "bringlighttomob")
+--Special Warnings
+local warnKick					= mod:Warning({type = "spell", spellId = 197251, color = 3, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn197251spell"})
+local warnDeepeningShadowsMoveTo		= mod:Warning({type = "moveto", spellId = 213583, color = 3, special = true, voiceVersion = 12, voice = "bringlighttoshadow", legacyOption = "SpecWarn213583moveto"})
+local warnHiddenStarted			= mod:Warning({type = "spell", spellId = 192750, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn192750spell"})
+local warnHiddenOver			= mod:Warning({type = "ends", spellId = 192750, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn192750ends"})
+local warnCreepingDoom			= mod:Warning({type = "dodge", spellId = 197422, color = 2, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn197422dodge"})
+local warnVengeanceMoveTo				= mod:Warning({type = "moveto", spellId = 205004, color = 3, special = true, voiceVersion = 12, voice = "bringlighttomob", legacyOption = "SpecWarn205004moveto"})
 
 local timerKickCD					= mod:NewCDTimer(16, 197251, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--16-42
 local timerDeepeningShadowsCD		= mod:NewCDTimer(30.5, 213583, nil, nil, nil, 3)
@@ -46,35 +48,35 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 213576 or spellId == 213583 then
 		if ExtraActionBarFrame:IsShown() then--Has light
-			specWarnDeepeningShadows:Show(args.spellName)
-			specWarnDeepeningShadows:Play("bringlighttoshadow")
+			warnDeepeningShadowsMoveTo:Show(args.spellName)
+			warnDeepeningShadowsMoveTo:Play("bringlighttoshadow")
 		else
 			warnDeepeningShadows:Show()
 		end
 		timerDeepeningShadowsCD:Start()
 	elseif spellId == 197251 then
-		specWarnKick:Show()
-		specWarnKick:Play("carefly")
+		warnKick:Show()
+		warnKick:Play("carefly")
 		timerKickCD:Start()
 	elseif spellId == 197422 then--First creeping doom
-		specWarnCreepingDoom:Show()
-		specWarnCreepingDoom:Play("stilldanger")
-		specWarnCreepingDoom:ScheduleVoice(2, "keepmove")
+		warnCreepingDoom:Show()
+		warnCreepingDoom:Play("stilldanger")
+		warnCreepingDoom:ScheduleVoice(2, "keepmove")
 		timerKickCD:Stop()
 		timerDeepeningShadowsCD:Stop()
 		timerCreepingDoom:Start()
 	elseif spellId == 213685 then--Second creeping doom
-		specWarnCreepingDoom:Show()
-		specWarnCreepingDoom:Play("stilldanger")
-		specWarnCreepingDoom:ScheduleVoice(2, "keepmove")
+		warnCreepingDoom:Show()
+		warnCreepingDoom:Play("stilldanger")
+		warnCreepingDoom:ScheduleVoice(2, "keepmove")
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 205004 then
 		if ExtraActionBarFrame:IsShown() then--Has light
-			specWarnVengeance:Show(args.spellName)
-			specWarnVengeance:Play("bringlighttomob")
+			warnVengeanceMoveTo:Show(args.spellName)
+			warnVengeanceMoveTo:Play("bringlighttomob")
 		else
 			warnVengeance:Show()
 		end
@@ -85,8 +87,8 @@ end
 function mod:SPELL_AURA_REMOVED(args)
 	local spellId = args.spellId
 	if spellId == 206567 then
-		specWarnHiddenOver:Show()
-		specWarnHiddenOver:Play("phasechange")
+		warnHiddenOver:Show()
+		warnHiddenOver:Play("phasechange")
 		--timerVengeanceCD:Start(14)
 		timerKickCD:Start(15.5)--15-20
 		timerDeepeningShadowsCD:Start(20)--20-25
@@ -100,8 +102,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 203416 then--Shadowstep. Faster than 206567 applied
 		timerDeepeningShadowsCD:Stop()
 		timerKickCD:Stop()
-		specWarnHiddenStarted:Show()
-		specWarnHiddenStarted:Play("phasechange")
+		warnHiddenStarted:Show()
+		warnHiddenStarted:Play("phasechange")
 	end
 end
 

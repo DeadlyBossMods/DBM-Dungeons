@@ -10,8 +10,8 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnCastigate				= mod:NewSpecialWarningCount(1321786, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnCoalesceManifestation	= mod:NewSpecialWarningCount(1331437, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnCastigate				= mod:Warning({type = "count", spellId = 1321786, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnCoalesceManifestation	= mod:Warning({type = "count", spellId = 1331437, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerCastigateCD				= mod:NewCDCountTimer(20.5, 1321786, nil, nil, nil, 3)
@@ -29,8 +29,8 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnCastigate:SetAlert(1067, "placeholder", 2, 2)
-			--specWarnCoalesceManifestation:SetAlert(1068, "placeholder", 2, 2)
+			--warnCastigate:SetAlert(1067, "placeholder", 2, 2)
+			--warnCoalesceManifestation:SetAlert(1068, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -93,13 +93,15 @@ else
 	ability.id = 322554 and type = "begincast"
 	 or ability.id = 323548 and type = "applydebuff"
 	--]]
-	local warnCastigate					= mod:NewTargetNoFilterAnnounce(322554, 4)
+	--Regular Warnings
+	local warnCastigate					= mod:Warning({type = "target", spellId = 322554, color = 3, noFilter = true, legacyOption = "announce322554target"})
 
-	local specWarnCastigate				= mod:NewSpecialWarningMoveAway(322554, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnCastigateMoveAway				= mod:Warning({type = "moveaway", spellId = 322554, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn322554moveaway"})
 	local yellCastigate					= mod:NewYell(322554)
-	local specWarnCoalesceManifestation	= mod:NewSpecialWarningSwitch(322574, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnSintouchedAnima		= mod:NewSpecialWarningDispel(328494, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-	--local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+	local warnCoalesceManifestation	= mod:Warning({type = "switch", spellId = 322574, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn322574switch"})
+	local warnSintouchedAnima		= mod:Warning({type = "dispel", spellId = 328494, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn328494dispel"})
+	--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 	local timerCastigateCD				= mod:NewNextTimer(20.5, 322554, nil, nil, nil, 3)
 	local timerCoalesceManifestationCD	= mod:NewCDTimer(29.5, 322574, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--30 with a standard variationn of 1
@@ -112,8 +114,8 @@ else
 	function mod:CastigateTarget(targetname, uId, bossuid, scanningTime)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnCastigate:Show()
-			specWarnCastigate:Play("targetyou")
+			warnCastigateMoveAway:Show()
+			warnCastigateMoveAway:Play("targetyou")
 			yellCastigate:Yell()
 		else
 			warnCastigate:Show(targetname)
@@ -148,8 +150,8 @@ else
 		local spellId = args.spellId
 		if spellId == 323548 then
 			self.vb.AddsActive = self.vb.AddsActive + 1
-			specWarnCoalesceManifestation:Show()
-			specWarnCoalesceManifestation:Play("killmob")
+			warnCoalesceManifestation:Show()
+			warnCoalesceManifestation:Play("killmob")
 			timerCoalesceManifestationCD:Start()
 			if self.Options.NPAuraOnEnergy and self.vb.AddsActive == 1 then
 				self:RegisterOnUpdateHandler(function(self)
@@ -191,8 +193,8 @@ else
 				end, 1)
 			end
 		elseif spellId == 328494 and args:IsDestTypePlayer() and self:CheckDispelFilter("curse") then
-			specWarnSintouchedAnima:Show(args.destName)
-			specWarnSintouchedAnima:Play("helpdispel")
+			warnSintouchedAnima:Show(args.destName)
+			warnSintouchedAnima:Play("helpdispel")
 		end
 	end
 
@@ -211,8 +213,8 @@ else
 	--[[
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

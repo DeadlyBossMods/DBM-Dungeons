@@ -22,7 +22,7 @@ if DBM:IsRestricted() then
 	--1. Previous bosses timeline events canceling and next bosses starting should signal advance to next boss
 	--2. Defeated boss now expected to use one special ability with less frequency going forward but they don't fire timeline events
 	--3. Boss order is Kula, Aka'ali, Zanazal.
-	--4. Barrel Through continues to fire ENCOUNTER_WARNING when Aka'ali is defeated, but the timeline event no longer exists, so NewSpecialWarningBlizzTarget is broken. Therefore, when Aka'ali is defeated specWarnBarrelThrough fires its SetFallback
+	--4. Barrel Through continues to fire ENCOUNTER_WARNING when Aka'ali is defeated, but the timeline event no longer exists, so NewSpecialWarningBlizzTarget is broken. Therefore, when Aka'ali is defeated warnBarrelThrough fires its SetFallback
 	--5. Objects are sorted by boss for clear identification of ability ownership.
 
 	DBM:RegisterAltSpellName(267494, DBM_COMMON_L.GROUPSOAK)--Barrel Through --> Group Soak
@@ -33,9 +33,11 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(267060, DBM_COMMON_L.DPSSWAP)--Totems --> Dps Swap
 	--Kula the Butcher
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18261))
-	--local warnSeveringAxe				= mod:NewCountAnnounce(266231, 3, nil, "Healer")
+	--Regular Warnings
+	--local warnSeveringAxe				= mod:Warning({type = "count", spellId = 266231, color = 2, optionDefault = "Healer"})
 
-	local specWarnWhirlingAxes			= mod:NewSpecialWarningDodgeCount(266206, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnWhirlingAxes			= mod:Warning({type = "dodgecount", spellId = 266206, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn266206dodgecount"})
 
 	local timerWhirlingAxesCD			= mod:NewCDCountTimer(30, 266206, nil, nil, nil, 3)
 	local timerSeveringAxeCD			= mod:NewCDCountTimer(30, 266231, nil, nil, nil, 3)
@@ -44,8 +46,8 @@ if DBM:IsRestricted() then
 
 	--Aka'ali the Conqueror
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18264))
-	local specWarnBarrelThrough			= mod:NewSpecialWarningBlizzTarget(267494, nil, nil, nil, 1, 2, nil, nil, "helpsoak")--Caveat, target will get double alerts
-	local specWarnDebilitatingBackhand	= mod:NewSpecialWarningRunCount(266237, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnBarrelThrough			= mod:Warning({type = "blizztarget", spellId = 267494, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn267494blizztarget"})--Caveat, target will get double alerts
+	local warnDebilitatingBackhand	= mod:Warning({type = "runcount", spellId = 266237, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn266237runcount"})
 
 	local timerBarrelThroughCD			= mod:NewCDCountTimer(30, 267494, nil, nil, nil, 3)
 	local timerDebilitatingBackhandCD	= mod:NewCDCountTimer(30, 266237, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
@@ -55,8 +57,8 @@ if DBM:IsRestricted() then
 	--Zanazal the Wise
 	local Zanazal = DBM:EJ_GetSectionInfo(18267)--Also used for Interrupt warning source name
 	mod:AddTimerLine(Zanazal)
-	local specWarnPoisonNova				= mod:NewSpecialWarningInterrupt(267273, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnTotems					= mod:NewSpecialWarningSwitchCount(267060, nil, nil, nil, 1, 2, nil, nil, "changetarget")
+	local warnPoisonNova				= mod:Warning({type = "interrupt", spellId = 267273, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn267273interrupt"})
+	local warnTotems					= mod:Warning({type = "switchcount", spellId = 267060, color = 1, special = true, voiceVersion = 2, voice = "changetarget", legacyOption = "SpecWarn267060switchcount"})
 
 	local timerArcLightningCD				= mod:NewCDCountTimer(30, 1305810, nil, nil, nil, 3)
 	local timerPoisonNovaCD					= mod:NewCDCountTimer(30, 267273, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -78,13 +80,13 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnWhirlingAxes:SetAlert(870, "watchstep", 2)
-			specWarnBarrelThrough:SetAlert(872, "helpsoak", 2, 2, 0)
+			warnWhirlingAxes:SetAlert(870, "watchstep", 2)
+			warnBarrelThrough:SetAlert(872, "helpsoak", 2, 2, 0)
 			if self:IsTank() then
-				specWarnDebilitatingBackhand:SetAlert(873, "carefly", 2)
+				warnDebilitatingBackhand:SetAlert(873, "carefly", 2)
 			end
-			specWarnPoisonNova:SetAlert(875, "kickcast", 2)
-			specWarnTotems:SetAlert(876, "changetarget", 2)
+			warnPoisonNova:SetAlert(875, "kickcast", 2)
+			warnTotems:SetAlert(876, "changetarget", 2)
 		end
 		--If user has DBM bars enabled, only register colors with the Blizzard API.
 		--If bars are disabled, or the timeline is in a bad state, also register countdowns.
@@ -194,21 +196,21 @@ if DBM:IsRestricted() then
 			if eventState == 2 then
 				if eventType and eventCount then
 					if eventType == "whirlingAxes" then
-						specWarnWhirlingAxes:Show(eventCount)
-						specWarnWhirlingAxes:Play("watchstep")
+						warnWhirlingAxes:Show(eventCount)
+						warnWhirlingAxes:Play("watchstep")
 					elseif eventType == "barrelThrough" then
-						specWarnBarrelThrough:Show(eventCount, "helpsoak")
+						warnBarrelThrough:Show(eventCount, "helpsoak")
 					elseif eventType == "debilitatingBackhand" then
 						if self:IsTank() then--can't disambiguate which boss is which at this time
-							specWarnDebilitatingBackhand:Show(eventCount)
-							specWarnDebilitatingBackhand:Play("justrun")
+							warnDebilitatingBackhand:Show(eventCount)
+							warnDebilitatingBackhand:Play("justrun")
 						end
 					elseif eventType == "poisonNova" then
-						specWarnPoisonNova:Show(Zanazal or DBM_COMMON_L.UNKNOWN)
-						specWarnPoisonNova:Play("kickcast")
+						warnPoisonNova:Show(Zanazal or DBM_COMMON_L.UNKNOWN)
+						warnPoisonNova:Play("kickcast")
 					elseif eventType == "totems" then
-						specWarnTotems:Show(eventCount)
-						specWarnTotems:Play("changetarget")
+						warnTotems:Show(eventCount)
+						warnTotems:Play("changetarget")
 					end
 				end
 			elseif eventState == 3 then
@@ -226,7 +228,7 @@ if DBM:IsRestricted() then
 			if stage3BarrelYellArmed then
 				lastStage3YellTime = GetTime()
 				--BlizzTarget expires after strict 0.5 seconds unless the next event is an ENCOUNTER_WARNING.
-				specWarnBarrelThrough:Show(self.vb.barrelThroughCount, "helpsoak", 0.5)
+				warnBarrelThrough:Show(self.vb.barrelThroughCount, "helpsoak", 0.5)
 			end
 		end
 
@@ -260,10 +262,12 @@ else
 	--]]
 	--Kula the Butcher
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18261))
-	local warnSeveringAxe				= mod:NewTargetNoFilterAnnounce(266231, 3, nil, "Healer")
+	--Regular Warnings
+	local warnSeveringAxe				= mod:Warning({type = "target", spellId = 266231, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce266231target"})
 
-	local specWarnWhirlingAxes			= mod:NewSpecialWarningDodge(266206, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnSeveringAxe			= mod:NewSpecialWarningDefensive(266231, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	--Special Warnings
+	local warnWhirlingAxes			= mod:Warning({type = "dodge", spellId = 266206, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn266206dodge"})
+	local warnSeveringAxeDefensive			= mod:Warning({type = "defensive", spellId = 266231, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn266231defensive"})
 
 	local timerWhirlingAxesCD			= mod:NewCDTimer(10.8, 266206, nil, nil, nil, 3)--Used inactive
 	local timerSeveringAxeCD			= mod:NewCDTimer(21.8, 266231, nil, nil, nil, 3)
@@ -271,11 +275,11 @@ else
 	mod:AddSetIconOption("SetIconOnAxe", 266231, false, 0, {2})
 	--Aka'ali the Conqueror
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18264))
-	local specWarnBarrelThrough			= mod:NewSpecialWarningYou(266951, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	local warnBarrelThrough			= mod:Warning({type = "you", spellId = 266951, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn266951you"})
 	local yellBarrelThrough				= mod:NewYell(266951)
 	local yellBarrelThroughFades		= mod:NewShortFadesYell(266951)
-	local specWarnBarrelThroughSoak		= mod:NewSpecialWarningMoveTo(266951, nil, nil, nil, 1, 2, nil, nil, "gathershare")
-	local specWarnDebilitatingBackhand	= mod:NewSpecialWarningRun(266237, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnBarrelThroughSoak		= mod:Warning({type = "moveto", spellId = 266951, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn266951moveto"})
+	local warnDebilitatingBackhand	= mod:Warning({type = "run", spellId = 266237, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn266237run"})
 
 	local timerBarrelThroughCD			= mod:NewCDTimer(23, 266951, nil, nil, nil, 3)--Used inactive
 	local timerDebilitatingBackhandCD	= mod:NewCDTimer(22.8, 266237, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
@@ -283,9 +287,9 @@ else
 	mod:AddSetIconOption("SetIconOnBarrel", 266951, true, 0, {1})
 	--Zanazal the Wise
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18267))
-	local specWarnPoisonNova			= mod:NewSpecialWarningInterrupt(267273, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnTotems				= mod:NewSpecialWarningSwitch(267060, nil, nil, nil, 1, 2, nil, nil, "changetarget")
-	local specWarnEarthwall				= mod:NewSpecialWarningDispel(267256, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+	local warnPoisonNova			= mod:Warning({type = "interrupt", spellId = 267273, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn267273interrupt"})
+	local warnTotems				= mod:Warning({type = "switch", spellId = 267060, color = 1, special = true, voiceVersion = 2, voice = "changetarget", legacyOption = "SpecWarn267060switch"})
+	local warnEarthwall				= mod:Warning({type = "dispel", spellId = 267256, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn267256dispel"})
 
 	local timerPoisonNovaCD				= mod:NewCDTimer(26.7, 267273, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--Used inactive
 	local timerTotemsCD					= mod:NewCDTimer(53.5, 267060, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--Actual timer needs doing
@@ -327,13 +331,13 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 267256 and not self.vb.earthTotemActive and not args:IsDestTypePlayer() then
-			specWarnEarthwall:Show(args.destName)
-			specWarnEarthwall:Play("dispelboss")
+			warnEarthwall:Show(args.destName)
+			warnEarthwall:Play("dispelboss")
 			self.vb.bossName = args.destName
 		elseif spellId == 266231 then
 			if args:IsPlayer() then
-				specWarnSeveringAxe:Show()
-				specWarnSeveringAxe:Play("defensive")
+				warnSeveringAxeDefensive:Show()
+				warnSeveringAxeDefensive:Play("defensive")
 			else
 				warnSeveringAxe:Show(args.destName)
 			end
@@ -357,8 +361,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 266206 then
-			specWarnWhirlingAxes:Show()
-			specWarnWhirlingAxes:Play("watchstep")
+			warnWhirlingAxes:Show()
+			warnWhirlingAxes:Play("watchstep")
 			local cid = self:GetCIDFromGUID(args.sourceGUID)
 			if cid ~= self.vb.bossOne and cid ~= self.vb.bossTwo then
 				timerWhirlingAxesCD:Start()
@@ -370,15 +374,15 @@ else
 			end
 		elseif spellId == 266237 then
 			if self:IsTank() then
-				specWarnDebilitatingBackhand:Show()
-				specWarnDebilitatingBackhand:Play("justrun")
-				--specWarnDebilitatingBackhand:ScheduleVoice(3.5, "justrun")
+				warnDebilitatingBackhand:Show()
+				warnDebilitatingBackhand:Play("justrun")
+				--warnDebilitatingBackhand:ScheduleVoice(3.5, "justrun")
 			end
 			timerDebilitatingBackhandCD:Start()
 		elseif spellId == 267273 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true, true) then
-				specWarnPoisonNova:Show(args.sourceName)
-				specWarnPoisonNova:Play("kickcast")
+				warnPoisonNova:Show(args.sourceName)
+				warnPoisonNova:Play("kickcast")
 			end
 			local cid = self:GetCIDFromGUID(args.sourceGUID)
 			if cid ~= self.vb.bossOne and cid ~= self.vb.bossTwo then
@@ -386,8 +390,8 @@ else
 			end
 		elseif spellId == 267060 then
 			self.vb.earthTotemActive = true
-			specWarnTotems:Show()
-			specWarnTotems:Play("changetarget")
+			warnTotems:Show()
+			warnTotems:Play("changetarget")
 			local cid = self:GetCIDFromGUID(args.sourceGUID)
 			if cid ~= self.vb.bossOne and cid ~= self.vb.bossTwo then
 				timerTotemsCD:Start(53.5)
@@ -407,8 +411,8 @@ else
 		if cid == 135759 then--Earth Totem
 			self.vb.earthTotemActive = false
 			if self.vb.bossName ~= "nil" then
-				specWarnEarthwall:Show(self.vb.bossName)
-				specWarnEarthwall:Play("dispelboss")
+				warnEarthwall:Show(self.vb.bossName)
+				warnEarthwall:Play("dispelboss")
 			end
 		end
 	end
@@ -418,13 +422,13 @@ else
 			local targetname = DBM:GetUnitFullName(target)
 			if targetname then
 				if targetname == UnitName("player") then
-					specWarnBarrelThrough:Show()
-					specWarnBarrelThrough:Play("targetyou")
+					warnBarrelThrough:Show()
+					warnBarrelThrough:Play("targetyou")
 					yellBarrelThrough:Yell()
 					yellBarrelThroughFades:Countdown(8)
 				else
-					specWarnBarrelThroughSoak:Show(targetname)
-					specWarnBarrelThroughSoak:Play("gathershare")
+					warnBarrelThroughSoak:Show(targetname)
+					warnBarrelThroughSoak:Play("gathershare")
 				end
 				if self.Options.SetIconOnBarrel then
 					self:SetIcon(targetname, 1, 8)

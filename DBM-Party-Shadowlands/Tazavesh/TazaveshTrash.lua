@@ -29,67 +29,69 @@ mod:RegisterEvents(
 --]]
 --TODO improve or clarify proxy strike warning?
 --TODO, Veteran Sparkcaster spells (people don't pull this mob in logs I've searched)
-local warnHardLightBaton					= mod:NewTargetNoFilterAnnounce(355888, 3, nil, "Tank|MagicDispeller")--(S3 Valid)
-local warnHyperlightBomb					= mod:NewTargetAnnounce(357029, 3)
-local warnRadiantPulse						= mod:NewSpellAnnounce(356548, 2)--(S3 Valid)
-local warnChronolightEnhancer				= mod:NewCastAnnounce(357229, 3, nil, nil, "Tank|Healer")
-local warnSuperSaison						= mod:NewCastAnnounce(356133, 3, nil, nil, "Tank|RemoveEnrage")--(S3 Valid)
-local warnProxyStrike						= mod:NewCastAnnounce(352796, 3, nil, nil, "Tank|Healer")--(S3 Valid)
-local warnPierce							= mod:NewCastAnnounce(1240912, 3, nil, nil, "Tank|Healer")--(S3 Valid)
-local warnLetterOpener						= mod:NewCastAnnounce(347716, 3, nil, nil, "Tank|Healer")--(S3 Valid)
-local warnOpenCage							= mod:NewCastAnnounce(347721, 4, nil, nil, nil, nil, nil, 3)--( S3 Valid)
-local warnPhalanxField						= mod:NewSpellAnnounce(355640, 3)--(S3 Valid)
-local warnForceMultiplier					= mod:NewCastAnnounce(1244443, 4, nil, nil, nil, nil, nil, 3)--(S3 Valid)
-local warnQuickblade						= mod:NewSpellAnnounce(355830, 3)--(S3 Valid)
-local warnQuellingStrike					= mod:NewSpellAnnounce(355637, 3)--(S3 Valid)
-local warnSwordToss							= mod:NewSpellAnnounce(368661, 3)--(S3 Valid)
-local warnUnstableRift						= mod:NewCastAnnounce(357260, 2)
-local warnCryofMrrggllrrgg					= mod:NewCastAnnounce(355057, 2)
+--Regular Warnings
+local warnHardLightBaton					= mod:Warning({type = "target", spellId = 355888, color = 2, optionDefault = "Tank|MagicDispeller", noFilter = true, legacyOption = "announce355888target"})--(S3 Valid)
+local warnHyperlightBomb					= mod:Warning({type = "target", spellId = 357029, color = 2, legacyOption = "announce357029target"})
+local warnRadiantPulse						= mod:Warning({type = "spell", spellId = 356548, color = 1, legacyOption = "announce356548spell"})--(S3 Valid)
+local warnChronolightEnhancer				= mod:Warning({type = "cast", spellId = 357229, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce357229cast"})
+local warnSuperSaison						= mod:Warning({type = "cast", spellId = 356133, color = 2, optionDefault = "Tank|RemoveEnrage", legacyOption = "announce356133cast"})--(S3 Valid)
+local warnProxyStrike						= mod:Warning({type = "cast", spellId = 352796, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce352796cast"})--(S3 Valid)
+local warnPierce							= mod:Warning({type = "cast", spellId = 1240912, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce1240912cast"})--(S3 Valid)
+local warnLetterOpener						= mod:Warning({type = "cast", spellId = 347716, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce347716cast"})--(S3 Valid)
+local warnOpenCage							= mod:Warning({type = "cast", spellId = 347721, color = 3, voiceVersion = 3, legacyOption = "announce347721cast"})--( S3 Valid)
+local warnPhalanxField						= mod:Warning({type = "spell", spellId = 355640, color = 2, voiceVersion = 3, legacyOption = "announce355640spell"})--(S3 Valid)
+local warnForceMultiplier					= mod:Warning({type = "cast", spellId = 1244443, color = 3, voiceVersion = 3, legacyOption = "announce1244443cast"})--(S3 Valid)
+local warnQuickblade						= mod:Warning({type = "spell", spellId = 355830, color = 2, legacyOption = "announce355830spell"})--(S3 Valid)
+local warnQuellingStrike					= mod:Warning({type = "spell", spellId = 355637, color = 2, legacyOption = "announce355637spell"})--(S3 Valid)
+local warnSwordToss							= mod:Warning({type = "spell", spellId = 368661, color = 2, legacyOption = "announce368661spell"})--(S3 Valid)
+local warnUnstableRift						= mod:Warning({type = "cast", spellId = 357260, color = 1, legacyOption = "announce357260cast"})
+local warnCryofMrrggllrrgg					= mod:Warning({type = "cast", spellId = 355057, color = 1, legacyOption = "announce355057cast"})
 
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(355581, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnTidalStomp					= mod:NewSpecialWarningSpell(355429, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 355581, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn355581gtfo"})
+local warnTidalStomp					= mod:Warning({type = "spell", spellId = 355429, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355429spell"})
 local yellQuickblade						= mod:NewShortYell(355830)
-local specWarnDisruptionGrenade				= mod:NewSpecialWarningDodge(355900, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnRiftBlasts					= mod:NewSpecialWarningDodge(352390, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnLightshardRetreat				= mod:NewSpecialWarningDodge(357197, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnDriftingStar					= mod:NewSpecialWarningDodge(357226, nil, nil, nil, 2, 2, nil, nil, "watchorb")--(S3 Valid, "watchorb")
-local specWarnVolatilePufferfish			= mod:NewSpecialWarningDodge(355234, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnBoulderThrow					= mod:NewSpecialWarningDodge(355464, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCrackle						= mod:NewSpecialWarningDodge(355577, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnTidalBurst					= mod:NewSpecialWarningDodge(1244650, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnBeamSplicer					= mod:NewSpecialWarningDodge(356001, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnFrenziedChargeAvoid			= mod:NewSpecialWarningDodge(357512, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnShockMines					= mod:NewSpecialWarningDodge(355473, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnWildThrash					= mod:NewSpecialWarningDodge(357508, nil, nil, nil, 2, 2, nil, nil, "watchstep")--(S3 Valid, "watchstep")
-local specWarnLavaBreath					= mod:NewSpecialWarningDodge(356404, nil, nil, nil, 2, 15, nil, nil, "frontal")--(S3 Valid, "frontal")
-local specWarnEnergizedSlam					= mod:NewSpecialWarningMoveAway(1240821, nil, nil, nil, 2, 2, nil, nil, "runout")--(S3 Valid, "runout", "scatter")
-local specWarnChronolightEnhancer			= mod:NewSpecialWarningRun(357229, false, nil, nil, 4, 2, nil, nil, "justrun")--(S3 Valid, "justrun")
-local specWarnChargedPulse					= mod:NewSpecialWarningRun(355584, nil, nil, nil, 4, 2, nil, nil, "justrun")--(S3 Valid, "justrun")
-local specWarnHyperlightBomb				= mod:NewSpecialWarningMoveAway(357029, nil, nil, nil, 1, 2, nil, nil, "runout")--(S3 Valid, "runout")
+local warnDisruptionGrenade				= mod:Warning({type = "dodge", spellId = 355900, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355900dodge"})--(S3 Valid, "watchstep")
+local warnRiftBlasts					= mod:Warning({type = "dodge", spellId = 352390, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn352390dodge"})
+local warnLightshardRetreat				= mod:Warning({type = "dodge", spellId = 357197, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn357197dodge"})--(S3 Valid, "watchstep")
+local warnDriftingStar					= mod:Warning({type = "dodge", spellId = 357226, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn357226dodge"})--(S3 Valid, "watchorb")
+local warnVolatilePufferfish			= mod:Warning({type = "dodge", spellId = 355234, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355234dodge"})--(S3 Valid, "watchstep")
+local warnBoulderThrow					= mod:Warning({type = "dodge", spellId = 355464, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355464dodge"})
+local warnCrackle						= mod:Warning({type = "dodge", spellId = 355577, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355577dodge"})--(S3 Valid, "watchstep")
+local warnTidalBurst					= mod:Warning({type = "dodge", spellId = 1244650, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1244650dodge"})--(S3 Valid, "watchstep")
+local warnBeamSplicer					= mod:Warning({type = "dodge", spellId = 356001, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn356001dodge"})--(S3 Valid, "watchstep")
+local warnFrenziedChargeAvoid			= mod:Warning({type = "dodge", spellId = 357512, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn357512dodge"})
+local warnShockMines					= mod:Warning({type = "dodge", spellId = 355473, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn355473dodge"})--(S3 Valid, "watchstep")
+local warnWildThrash					= mod:Warning({type = "dodge", spellId = 357508, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn357508dodge"})--(S3 Valid, "watchstep")
+local warnLavaBreath					= mod:Warning({type = "dodge", spellId = 356404, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn356404dodge"})--(S3 Valid, "frontal")
+local warnEnergizedSlam					= mod:Warning({type = "moveaway", spellId = 1240821, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn1240821moveaway"})--(S3 Valid, "runout", "scatter")
+local warnChronolightEnhancerRun			= mod:Warning({type = "run", spellId = 357229, color = 4, special = true, optionDefault = false, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn357229run"})--(S3 Valid, "justrun")
+local warnChargedPulse					= mod:Warning({type = "run", spellId = 355584, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn355584run"})--(S3 Valid, "justrun")
+local warnHyperlightBombMoveAway				= mod:Warning({type = "moveaway", spellId = 357029, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn357029moveaway"})--(S3 Valid, "runout")
 local yellHyperlightBomb					= mod:NewShortYell(357029)
 local yellHyperlightBombFades				= mod:NewShortFadesYell(357029)
-local specWarnLethalForce					= mod:NewSpecialWarningYou(355480, nil, nil, nil, 1, 2, nil, nil, "lineyou")--(S3 Valid, "lineyou")
-local specWarnFrenziedCharge				= mod:NewSpecialWarningYou(357512, nil, nil, nil, 1, 17, nil, nil, "lineyou")
+local warnLethalForce					= mod:Warning({type = "you", spellId = 355480, color = 1, special = true, voiceVersion = 2, voice = "lineyou", legacyOption = "SpecWarn355480you"})--(S3 Valid, "lineyou")
+local warnFrenziedCharge				= mod:Warning({type = "you", spellId = 357512, color = 1, special = true, voiceVersion = 17, voice = "lineyou", legacyOption = "SpecWarn357512you"})
 local yellFrenziedCharge					= mod:NewShortYell(357512)
-local specWarnInvigoratingFishStick			= mod:NewSpecialWarningSwitch(355132, "-Healer", nil, nil, 1, 2, nil, nil, "attacktotem")--(S3 Valid, "attacktotem")
-local specWarnWanderingPulsar				= mod:NewSpecialWarningSwitch(357238, "-Healer", nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnShellcrackerDefensive			= mod:NewSpecialWarningDefensive(355048, nil, nil, nil, 1, 2, nil, nil, "defensive")--(S3 Valid, "defensive")
-local specWarnHyperlightBackhand			= mod:NewSpecialWarningDefensive(356967, nil, nil, nil, 1, 2, nil, nil, "carefly")--(S3 Valid, "carefly")
-local specWarnPowerKick						= mod:NewSpecialWarningDefensive(355477, nil, nil, nil, 1, 2, nil, nil, "carefly")
-local specWarnSparkBurn						= mod:NewSpecialWarningInterrupt(355930, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHardLightBarrier				= mod:NewSpecialWarningInterrupt(355934, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--(S3 Valid, "kickcast")
-local specWarnHyperlightBolt				= mod:NewSpecialWarningInterrupt(354297, false, nil, 2, 1, 2, nil, nil, "kickcast")--Spammy if interrupt off CD (S3 Valid, "kickcast")
-local specWarnSpamFilter					= mod:NewSpecialWarningInterrupt(347775, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnJunkMail						= mod:NewSpecialWarningInterrupt(347903, false, nil, nil, 1, 2, nil, nil, "kickcast")--spammed, off just in case
-local specWarnCryofMrrggllrrgg				= mod:NewSpecialWarningInterrupt(355057, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--(S3 Valid, "kickcast")
-local specWarnWaterbolt						= mod:NewSpecialWarningInterrupt(355225, false, nil, nil, 1, 2, nil, nil, "kickcast")--(S3 Valid, "kickcast")
-local specWarnUnstableRift					= mod:NewSpecialWarningInterrupt(357260, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnAncientDread					= mod:NewSpecialWarningInterrupt(356407, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBrackishBolt					= mod:NewSpecialWarningInterrupt(356843, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--(S3 Valid, "kickcast")
-local specWarnEmpGlyphofRestraint			= mod:NewSpecialWarningInterrupt(356537, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--(S3 Valid, "kickcast")
-local specWarnGlyphofRestraint				= mod:NewSpecialWarningDispel(355915, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")--(S3 Valid, "helpdispel")
-local specWarnRefractionShield				= mod:NewSpecialWarningDispel(355980, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")--(S3 Valid, "helpdispel")
-local specWarnAncientDreadDispel			= mod:NewSpecialWarningDispel(356407, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
+local warnInvigoratingFishStick			= mod:Warning({type = "switch", spellId = 355132, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn355132switch"})--(S3 Valid, "attacktotem")
+local warnWanderingPulsar				= mod:Warning({type = "switch", spellId = 357238, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn357238switch"})
+local warnShellcrackerDefensive			= mod:Warning({type = "defensive", spellId = 355048, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn355048defensive"})--(S3 Valid, "defensive")
+local warnHyperlightBackhand			= mod:Warning({type = "defensive", spellId = 356967, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn356967defensive"})--(S3 Valid, "carefly")
+local warnPowerKick						= mod:Warning({type = "defensive", spellId = 355477, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn355477defensive"})
+local warnSparkBurn						= mod:Warning({type = "interrupt", spellId = 355930, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn355930interrupt"})
+local warnHardLightBarrier				= mod:Warning({type = "interrupt", spellId = 355934, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn355934interrupt"})--(S3 Valid, "kickcast")
+local warnHyperlightBolt				= mod:Warning({type = "interrupt", spellId = 354297, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn354297interrupt2"})--Spammy if interrupt off CD (S3 Valid, "kickcast")
+local warnSpamFilter					= mod:Warning({type = "interrupt", spellId = 347775, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn347775interrupt"})
+local warnJunkMail						= mod:Warning({type = "interrupt", spellId = 347903, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn347903interrupt"})--spammed, off just in case
+local warnCryofMrrggllrrggInterrupt				= mod:Warning({type = "interrupt", spellId = 355057, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn355057interrupt"})--(S3 Valid, "kickcast")
+local warnWaterbolt						= mod:Warning({type = "interrupt", spellId = 355225, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn355225interrupt"})--(S3 Valid, "kickcast")
+local warnUnstableRiftInterrupt					= mod:Warning({type = "interrupt", spellId = 357260, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn357260interrupt"})
+local warnAncientDread					= mod:Warning({type = "interrupt", spellId = 356407, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn356407interrupt"})
+local warnBrackishBolt					= mod:Warning({type = "interrupt", spellId = 356843, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn356843interrupt"})--(S3 Valid, "kickcast")
+local warnEmpGlyphofRestraint			= mod:Warning({type = "interrupt", spellId = 356537, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn356537interrupt"})--(S3 Valid, "kickcast")
+local warnGlyphofRestraint				= mod:Warning({type = "dispel", spellId = 355915, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn355915dispel"})--(S3 Valid, "helpdispel")
+local warnRefractionShield				= mod:Warning({type = "dispel", spellId = 355980, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn355980dispel"})--(S3 Valid, "helpdispel")
+local warnAncientDreadDispel			= mod:Warning({type = "dispel", spellId = 356407, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn356407dispel"})
 
 local timerVolatilePufferfishCD				= mod:NewCDNPTimer(14.1, 355234, nil, nil, nil, 3)
 local timerShellcrackerCD					= mod:NewCDNPTimer(14.3, 355048, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--15.8 minus cast time
@@ -138,8 +140,8 @@ local timerAncientDreadCD					= mod:NewCDNPTimer(29.1, 356407, nil, nil, nil, 4,
 
 local function checkEnergySlam(self)
 	if DBM:UnitDebuff("player", 1240820) then
-		specWarnEnergizedSlam:Show()
-		specWarnEnergizedSlam:Play("runout")
+		warnEnergizedSlam:Show()
+		warnEnergizedSlam:Play("runout")
 	end
 end
 
@@ -147,12 +149,12 @@ function mod:FrenziedChargeTarget(targetname, uId)
 	if not targetname then return end
 	if self:AntiSpam(3, targetname) then
 		if targetname == UnitName("player") then
-			specWarnFrenziedCharge:Show()
-			specWarnFrenziedCharge:Play("lineyou")
+			warnFrenziedCharge:Show()
+			warnFrenziedCharge:Play("lineyou")
 			yellFrenziedCharge:Yell()
 		else
-			specWarnFrenziedChargeAvoid:Show()
-			specWarnFrenziedChargeAvoid:Play("chargemove")
+			warnFrenziedChargeAvoid:Show()
+			warnFrenziedChargeAvoid:Play("chargemove")
 		end
 	end
 end
@@ -170,95 +172,95 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 352390 then
 		timerRiftBlastsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRiftBlasts:Show()
-			specWarnRiftBlasts:Play("watchstep")
+			warnRiftBlasts:Show()
+			warnRiftBlasts:Play("watchstep")
 		end
 	elseif spellId == 357226 then
 		timerDriftingStarCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnDriftingStar:Show()
-			specWarnDriftingStar:Play("watchorb")
+			warnDriftingStar:Show()
+			warnDriftingStar:Play("watchorb")
 		end
 	elseif (spellId == 353836 or spellId == 354297 or spellId == 357196) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHyperlightBolt:Show(args.sourceName)
-		specWarnHyperlightBolt:Play("kickcast")
+		warnHyperlightBolt:Show(args.sourceName)
+		warnHyperlightBolt:Play("kickcast")
 	elseif spellId == 355930 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSparkBurn:Show(args.sourceName)
-		specWarnSparkBurn:Play("kickcast")
+		warnSparkBurn:Show(args.sourceName)
+		warnSparkBurn:Play("kickcast")
 	elseif spellId == 355934 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHardLightBarrier:Show(args.sourceName)
-		specWarnHardLightBarrier:Play("kickcast")
+		warnHardLightBarrier:Show(args.sourceName)
+		warnHardLightBarrier:Play("kickcast")
 	elseif spellId == 347775 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSpamFilter:Show(args.sourceName)
-		specWarnSpamFilter:Play("kickcast")
+		warnSpamFilter:Show(args.sourceName)
+		warnSpamFilter:Play("kickcast")
 	elseif spellId == 347903 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnJunkMail:Show(args.sourceName)
-		specWarnJunkMail:Play("kickcast")
+		warnJunkMail:Show(args.sourceName)
+		warnJunkMail:Play("kickcast")
 	elseif spellId == 355057 then
-		if self.Options.SpecWarn355057interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCryofMrrggllrrgg:Show(args.sourceName)
-			specWarnCryofMrrggllrrgg:Play("kickcast")
+		if (warnCryofMrrggllrrggInterrupt.option and self.Options[warnCryofMrrggllrrggInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCryofMrrggllrrggInterrupt:Show(args.sourceName)
+			warnCryofMrrggllrrggInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnCryofMrrggllrrgg:Show()
 		end
 	elseif spellId == 355225 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnWaterbolt:Show(args.sourceName)
-		specWarnWaterbolt:Play("kickcast")
+		warnWaterbolt:Show(args.sourceName)
+		warnWaterbolt:Play("kickcast")
 	elseif spellId == 357260 then
-		if self.Options.SpecWarn357260interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnUnstableRift:Show(args.sourceName)
-			specWarnUnstableRift:Play("kickcast")
+		if (warnUnstableRiftInterrupt.option and self.Options[warnUnstableRiftInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnUnstableRiftInterrupt:Show(args.sourceName)
+			warnUnstableRiftInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnUnstableRift:Show()
 		end
 	elseif spellId == 356407 then
 		timerAncientDreadCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnAncientDread:Show(args.sourceName)
-			specWarnAncientDread:Play("kickcast")
+			warnAncientDread:Show(args.sourceName)
+			warnAncientDread:Play("kickcast")
 		end
 	elseif spellId == 356404 then
 		timerLavaBreathCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnLavaBreath:Show()
-			specWarnLavaBreath:Play("frontal")
+			warnLavaBreath:Show()
+			warnLavaBreath:Play("frontal")
 		end
 	elseif spellId == 356843 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBrackishBolt:Show(args.sourceName)
-		specWarnBrackishBolt:Play("kickcast")
+		warnBrackishBolt:Show(args.sourceName)
+		warnBrackishBolt:Play("kickcast")
 	elseif spellId == 356001 then
 		timerBeamSplicerCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBeamSplicer:Show()
-			specWarnBeamSplicer:Play("watchstep")
+			warnBeamSplicer:Show()
+			warnBeamSplicer:Play("watchstep")
 		end
 	elseif spellId == 357229 then
 		warnChronolightEnhancer:Show()
 	elseif spellId == 355584 then
 		timerChargedPulseCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnChargedPulse:Show()
-			specWarnChargedPulse:Play("justrun")
+			warnChargedPulse:Show()
+			warnChargedPulse:Play("justrun")
 		end
 	elseif spellId == 355048 and self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-		specWarnShellcrackerDefensive:Show()
-		specWarnShellcrackerDefensive:Play("defensive")
+		warnShellcrackerDefensive:Show()
+		warnShellcrackerDefensive:Play("defensive")
 	elseif spellId == 355464 then
 		if self:AntiSpam(3, 2) then
-			specWarnBoulderThrow:Show()
-			specWarnBoulderThrow:Play("watchstep")
+			warnBoulderThrow:Show()
+			warnBoulderThrow:Play("watchstep")
 		end
 		timerBoulderThrowCD:Start(nil, args.sourceGUID)
 	elseif spellId == 355429 then
 		if self:AntiSpam(3, 4) then
-			specWarnTidalStomp:Show()
-			specWarnTidalStomp:Play("watchstep")
+			warnTidalStomp:Show()
+			warnTidalStomp:Play("watchstep")
 		end
 		timerTidalStompCD:Start(nil, args.sourceGUID)
 	elseif spellId == 355577 then
 		if self:AntiSpam(3, 2) then
-			specWarnCrackle:Show()
-			specWarnCrackle:Play("watchstep")
+			warnCrackle:Show()
+			warnCrackle:Play("watchstep")
 		end
 		timerCrackleCD:Start(nil, args.sourceGUID)
 	elseif spellId == 356133 then
@@ -268,8 +270,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 357238 then
 		timerWanderingPulsarCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnWanderingPulsar:Show()
-			specWarnWanderingPulsar:Play("targetchange")
+			warnWanderingPulsar:Show()
+			warnWanderingPulsar:Play("targetchange")
 		end
 	elseif spellId == 352796 then
 		if self:AntiSpam(3, 5) then
@@ -280,8 +282,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 356537 then
 		timerEmpGlyphofRestraintCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnEmpGlyphofRestraint:Show(args.sourceName)
-			specWarnEmpGlyphofRestraint:Play("kickcast")
+			warnEmpGlyphofRestraint:Show(args.sourceName)
+			warnEmpGlyphofRestraint:Play("kickcast")
 		end
 	elseif spellId == 355830 then
 		timerQuickbladeCD:Start(nil, args.sourceGUID)
@@ -293,8 +295,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 356967 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnHyperlightBackhand:Show()
-			specWarnHyperlightBackhand:Play("carefly")
+			warnHyperlightBackhand:Show()
+			warnHyperlightBackhand:Play("carefly")
 		end
 	elseif spellId == 1240821 then
 		timerEnergizedSlamCD:Start(nil, args.sourceGUID)
@@ -302,8 +304,8 @@ function mod:SPELL_CAST_START(args)
 		self:Unschedule(checkEnergySlam)
 		self:Schedule(0.5, checkEnergySlam, self)
 		--if self:AntiSpam(3, 2) then
-		--	specWarnEnergizedSlam:Show()
-		--	specWarnEnergizedSlam:Play("scatter")
+		--	warnEnergizedSlam:Show()
+		--	warnEnergizedSlam:Play("scatter")
 		--end
 	elseif spellId == 1240912 then
 		timerPierceCD:Start(nil, args.sourceGUID)
@@ -323,8 +325,8 @@ function mod:SPELL_CAST_START(args)
 			timerPowerKickCD:Start(timer, args.sourceGUID)
 		end
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnPowerKick:Show()
-			specWarnPowerKick:Play("carefly")
+			warnPowerKick:Show()
+			warnPowerKick:Play("carefly")
 		end
 	elseif spellId == 1244443 then
 		timerForceMultiplierCD:Start(nil, args.sourceGUID)
@@ -335,8 +337,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 355473 then
 		timerShockMinesCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnShockMines:Show()
-			specWarnShockMines:Play("watchstep")
+			warnShockMines:Show()
+			warnShockMines:Play("watchstep")
 		end
 	elseif spellId == 355479 then
 		timerLethalForceCD:Start(nil, args.sourceGUID)
@@ -345,8 +347,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 357508 then
 		timerWildThrashCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnWildThrash:Show()
-			specWarnWildThrash:Play("watchstep")
+			warnWildThrash:Show()
+			warnWildThrash:Play("watchstep")
 		end
 	end
 end
@@ -358,8 +360,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 355234 then
 		timerVolatilePufferfishCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnVolatilePufferfish:Show()
-			specWarnVolatilePufferfish:Play("watchstep")
+			warnVolatilePufferfish:Show()
+			warnVolatilePufferfish:Play("watchstep")
 		end
 	elseif spellId == 355048 then
 		timerShellcrackerCD:Start(nil, args.sourceGUID)
@@ -368,8 +370,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 355132 then
 		timerInvigoratingFishStickCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnInvigoratingFishStick:Show()
-			specWarnInvigoratingFishStick:Play("attacktotem")
+			warnInvigoratingFishStick:Show()
+			warnInvigoratingFishStick:Play("attacktotem")
 		end
 	elseif spellId == 356133 then
 		timerSuperSaisonCD:Start(nil, args.sourceGUID)
@@ -385,8 +387,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 355900 then
 		timerDisruptionGrenadeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnDisruptionGrenade:Show()
-			specWarnDisruptionGrenade:Play("watchstep")
+			warnDisruptionGrenade:Show()
+			warnDisruptionGrenade:Play("watchstep")
 		end
 	elseif spellId == 355915 then
 		timerGlyphofRestraintCD:Start(nil, args.sourceGUID)
@@ -397,8 +399,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 357197 then
 		timerLightshardRetreatCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnLightshardRetreat:Show()
-			specWarnLightshardRetreat:Play("watchstep")
+			warnLightshardRetreat:Show()
+			warnLightshardRetreat:Play("watchstep")
 		end
 	elseif spellId == 357229 then
 		timerChronolightEnhancerCD:Start(nil, args.sourceGUID)
@@ -442,32 +444,32 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 355888 then
 		warnHardLightBaton:Show(args.destName)
 	elseif spellId == 355915 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") and self:AntiSpam(3, 5) then
-		specWarnGlyphofRestraint:Show(args.destName)
-		specWarnGlyphofRestraint:Play("helpdispel")
+		warnGlyphofRestraint:Show(args.destName)
+		warnGlyphofRestraint:Play("helpdispel")
 	elseif spellId == 355980 and not args:IsDestTypePlayer() and self:AntiSpam(3, 5) then
-		specWarnRefractionShield:Show(args.destName)
-		specWarnRefractionShield:Play("helpdispel")
+		warnRefractionShield:Show(args.destName)
+		warnRefractionShield:Play("helpdispel")
 	elseif spellId == 356407 and args:IsDestTypePlayer() and self:CheckDispelFilter("curse") and self:AntiSpam(3, 5) then
-		specWarnAncientDreadDispel:Show(args.destName)
-		specWarnAncientDreadDispel:Play("helpdispel")
+		warnAncientDreadDispel:Show(args.destName)
+		warnAncientDreadDispel:Play("helpdispel")
 	elseif spellId == 357229 and self:AntiSpam(3, 1) then
-		specWarnChronolightEnhancer:Show()
-		specWarnChronolightEnhancer:Play("justrun")
+		warnChronolightEnhancerRun:Show()
+		warnChronolightEnhancerRun:Play("justrun")
 	elseif spellId == 357029 then
 		if args:IsPlayer() then
-			specWarnHyperlightBomb:Show()
-			specWarnHyperlightBomb:Play("runout")
+			warnHyperlightBombMoveAway:Show()
+			warnHyperlightBombMoveAway:Play("runout")
 			yellHyperlightBomb:Yell()
 			yellHyperlightBombFades:Countdown(spellId)
 		else
 			warnHyperlightBomb:Show(args.destName)
 		end
 	elseif spellId == 355581 and args:IsPlayer() then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 355480 and args:IsPlayer() then
-		specWarnLethalForce:Show()
-		specWarnLethalForce:Play("lineyou")
+		warnLethalForce:Show()
+		warnLethalForce:Play("lineyou")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -645,8 +647,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED_UNFILTERED(uId, castGUID, spellId)
 	if spellId == 1244650 and self:AntiSpam(3, castGUID) then
 		local guid = UnitGUID(uId)
 		if self:AntiSpam(3, 2) then
-			specWarnTidalBurst:Show()
-			specWarnTidalBurst:Play("watchstep")
+			warnTidalBurst:Show()
+			warnTidalBurst:Play("watchstep")
 		end
 		timerTidalBurstCD:Start(nil, guid)
 	end

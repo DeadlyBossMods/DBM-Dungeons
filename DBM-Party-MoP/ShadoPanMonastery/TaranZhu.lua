@@ -18,12 +18,14 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnRingofMalice		= mod:NewSpellAnnounce(131521, 3)
-local warnHazeofHate		= mod:NewTargetAnnounce(107087, 4)
+--Regular Warnings
+local warnRingofMalice		= mod:Warning({type = "spell", spellId = 131521, color = 2, legacyOption = "announce131521spell"})
+local warnHazeofHate		= mod:Warning({type = "target", spellId = 107087, color = 3, legacyOption = "announce107087target"})
 
-local specWarnGrippingHatred= mod:NewSpecialWarningSwitch(-5817, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnHazeofHate	= mod:NewSpecialWarningYou(107087, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnRisingHate	= mod:NewSpecialWarningInterrupt(107356, "-Healer", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnGrippingHatred= mod:Warning({type = "switch", spellId = -5817, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-5817switch"})
+local warnHazeofHateYou	= mod:Warning({type = "you", spellId = 107087, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn107087you"})
+local warnRisingHate	= mod:Warning({type = "interrupt", spellId = 107356, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn107356interrupt"})
 
 local timerRingofMalice		= mod:NewBuffActiveTimer(15, 131521, nil, nil, nil, 2)
 local timerGrippingHatredCD	= mod:NewNextTimer(45.5, 115002, nil, nil, nil, 1)
@@ -51,21 +53,21 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerRingofMalice:Start()
 	elseif args.spellId == 107087 then
 		if args:IsPlayer() then
-			specWarnHazeofHate:Show()
-			specWarnHazeofHate:Play("targetyou")--lazy voice, forgot to get one added for "use extra action button"
+			warnHazeofHateYou:Show()
+			warnHazeofHateYou:Play("targetyou")--lazy voice, forgot to get one added for "use extra action button"
 		else
 			warnHazeofHate:Show(args.destName)
 		end
 	elseif args.spellId == 107356 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRisingHate:Show(args.destName)
-		specWarnRisingHate:Play("kickcast")
+		warnRisingHate:Show(args.destName)
+		warnRisingHate:Play("kickcast")
 	end
 end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 115002 and self:AntiSpam(5, 2) then
-		specWarnGrippingHatred:Show()
-		specWarnGrippingHatred:Play("killmob")
+		warnGrippingHatred:Show()
+		warnGrippingHatred:Play("killmob")
 		timerGrippingHatredCD:Start()
 	end
 end

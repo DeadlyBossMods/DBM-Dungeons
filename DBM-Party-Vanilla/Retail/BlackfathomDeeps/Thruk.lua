@@ -13,7 +13,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 149913"
 )
 
-local specWarnFillet			= mod:NewSpecialWarningRun(149955, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
+local warnFillet			= mod:Warning({type = "run", spellId = 149955, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn149955run"})
 
 local timerFilletCD				= mod:NewAITimer(180, 149955, nil, nil, nil, 2)
 
@@ -25,8 +25,8 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 149913 then
 		if not DBM:UnitDebuff("player", 149910) then
-			specWarnFillet:Show()
-			specWarnFillet:Play("justrun")
+			warnFillet:Show()
+			warnFillet:Play("justrun")
 		end
 		timerFilletCD:Start()
 	end

@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 52611"
 )
 
-local warningEnfeeble	= mod:NewTargetNoFilterAnnounce(43650, 2)
-local warningSummon		= mod:NewSpellAnnounce(52611, 3)
+local warningEnfeeble	= mod:Warning({type = "target", spellId = 43650, color = 1, noFilter = true, legacyOption = "announce43650target"})
+local warningSummon		= mod:Warning({type = "spell", spellId = 52611, color = 2, legacyOption = "announce52611spell"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 43650 then

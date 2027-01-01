@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_REMOVED 16805"
 	)
 
-	local warnConflagration		= mod:NewTargetNoFilterAnnounce(16805, 2)
+	local warnConflagration		= mod:Warning({type = "target", spellId = 16805, color = 1, noFilter = true, legacyOption = "announce16805target"})
 
 	local timerConflagration	= mod:NewTargetTimer(10, 16805, nil, nil, nil, 3)
 

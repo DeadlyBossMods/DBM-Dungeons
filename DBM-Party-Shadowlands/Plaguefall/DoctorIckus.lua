@@ -30,21 +30,21 @@ mod:RegisterEventsInCombat(
 (ability.id = 329110 or ability.id = 332617 or ability.id = 321406) and type = "begincast"
  or ability.id = 329217 and type = "cast"
 --]]
-local warnSlimeInjection			= mod:NewStackAnnounce(329110, 2, nil, "Tank|Healer")
-local warnSlimeLunge				= mod:NewCountAnnounce(329217, 3)
+local warnSlimeInjection			= mod:Warning({type = "stack", spellId = 329110, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce329110stack"})
+local warnSlimeLunge				= mod:Warning({type = "count", spellId = 329217, color = 2, legacyOption = "announce329217count"})
 --Oozes
-local warnCorrosiveGunk				= mod:NewTargetAnnounce(319070, 3)
-local warnWitheringFilth			= mod:NewTargetNoFilterAnnounce(322410, 3, nil, "RemoveMagic", 2)--Not special warning, because it's not as urgent to remove as tank debuff (same dispel type)
+local warnCorrosiveGunk				= mod:Warning({type = "target", spellId = 319070, color = 2, legacyOption = "announce319070target"})
+local warnWitheringFilth			= mod:Warning({type = "target", spellId = 322410, color = 2, optionDefault = "RemoveMagic", optionVersion = 2, noFilter = true, legacyOption = "announce322410target2"})--Not special warning, because it's not as urgent to remove as tank debuff (same dispel type)
 
 --General
-local specWarnSlimeLunge			= mod:NewSpecialWarningSpell(329217, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnSlimeInjection		= mod:NewSpecialWarningDispel(329110, "RemoveMagic", nil, 3, 1, 2, nil, nil, "helpdispel")
---local specWarnSlitheringOoze		= mod:NewSpecialWarningMoveTo(334579, nil, nil, nil, 1, 2)
-local specWarnVirulentExplosion		= mod:NewSpecialWarningSpell(321406, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Change to MoveTo warning for Congealed Bile?
-local specWarnPestilenceSurge		= mod:NewSpecialWarningSwitch(332617, "Dps", nil, nil, 1, 2, nil, nil, "killmob")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(322356, nil, nil, nil, 1, 8)
+local warnSlimeLungeSpell			= mod:Warning({type = "spell", spellId = 329217, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn329217spell"})
+local warnSlimeInjectionDispel		= mod:Warning({type = "dispel", spellId = 329110, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 3, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn329110dispel3"})
+--local warnSlitheringOoze		= mod:Warning({type = "moveto", spellId = 334579, color = 1, special = true, voiceVersion = 2})
+local warnVirulentExplosion		= mod:Warning({type = "spell", spellId = 321406, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn321406spell"})--Change to MoveTo warning for Congealed Bile?
+local warnPestilenceSurge		= mod:Warning({type = "switch", spellId = 332617, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn332617switch"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 322356, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn322356gtfo"})
 --Ooze
-local specWarnCorrosiveGunk			= mod:NewSpecialWarningDispel(319070, "RemoveDisease", nil, nil, 1, 2)
+local warnCorrosiveGunkDispel			= mod:Warning({type = "dispel", spellId = 319070, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, legacyOption = "SpecWarn319070dispel"})
 
 local timerSlimeLungeCD				= mod:NewCDTimer(37.4, 329217, nil, nil, nil, 3)
 local timerSlimeInjectionCD			= mod:NewCDTimer(17, 329110, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--usually massively delayed by slime lunge
@@ -76,12 +76,12 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 329110 then
 		timerSlimeInjectionCD:Start()
 	elseif spellId == 332617 then
-		specWarnPestilenceSurge:Show()
-		specWarnPestilenceSurge:Play("killmob")
+		warnPestilenceSurge:Show()
+		warnPestilenceSurge:Play("killmob")
 --		timerPestilenceSurgeCD:Start()
 	elseif spellId == 321406 then
-		specWarnVirulentExplosion:Show()
-		specWarnVirulentExplosion:Play("aesoon")
+		warnVirulentExplosion:Show()
+		warnVirulentExplosion:Play("aesoon")
 --		timerVirulentExplosion:Start()
 	end
 end
@@ -92,8 +92,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		self.vb.lungeCount = self.vb.lungeCount + 1
 		--Comes in sets of 3, special warn for sequence beginning but general announce lunge 2 and 3
 		if self.vb.lungeCount == 1 then
-			specWarnSlimeLunge:Show()
-			specWarnSlimeLunge:Play("watchstep")
+			warnSlimeLungeSpell:Show()
+			warnSlimeLungeSpell:Play("watchstep")
 			timerSlimeLungeCD:Start(37.6)
 		else
 			warnSlimeLunge:Show(self.vb.lungeCount)
@@ -107,16 +107,16 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 322410 and self:CheckDispelFilter("magic") then
 		warnWitheringFilth:CombinedShow(0.3, args.destName)
 	elseif spellId == 319070 then
-		if self.Options.SpecWarn319070dispel and self:CheckDispelFilter("disease") then
-			specWarnCorrosiveGunk:Show(args.destName)
-			specWarnCorrosiveGunk:Play(args.destName)
+		if (warnCorrosiveGunkDispel.option and self.Options[warnCorrosiveGunkDispel.option]) and self:CheckDispelFilter("disease") then
+			warnCorrosiveGunkDispel:Show(args.destName)
+			warnCorrosiveGunkDispel:Play(args.destName)
 		else
 			warnCorrosiveGunk:Show(args.destName)
 		end
 	elseif spellId == 329110 then
-		if self.Options.SpecWarn329110dispel then
-			specWarnSlimeInjection:Show(args.destName)
-			specWarnSlimeInjection:Play("helpdispel")
+		if warnSlimeInjectionDispel.option and self.Options[warnSlimeInjectionDispel.option] then
+			warnSlimeInjectionDispel:Show(args.destName)
+			warnSlimeInjectionDispel:Play("helpdispel")
 		else
 			warnSlimeInjection:Show(args.destName, args.amount or 1)
 		end
@@ -144,15 +144,15 @@ function mod:SPELL_AURA_REMOVED(args)
 --			DBM.Nameplate:Hide(true, args.destGUID, spellId)
 --		end
 --	elseif spellId == 329110 then
---		specWarnSlitheringOoze:Show()
---		specWarnSlitheringOoze:Play("")
+--		warnSlitheringOoze:Show()
+--		warnSlitheringOoze:Play("")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 322356 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

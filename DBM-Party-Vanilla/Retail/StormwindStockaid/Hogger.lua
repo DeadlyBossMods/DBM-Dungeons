@@ -13,9 +13,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 86620"
 )
 
---local warningSoul	= mod:NewTargetAnnounce(32346, 2)
+--Regular Warnings
+--local warningSoul	= mod:Warning({type = "target", spellId = 32346, color = 1, legacyOption = "announce32346target"})
 
-local specWarnMaddeningCall			= mod:NewSpecialWarningInterrupt(86620, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnMaddeningCall			= mod:Warning({type = "interrupt", spellId = 86620, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn86620interrupt"})
 
 local timerMaddeningCallCD			= mod:NewAITimer(180, 86620, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 
@@ -27,8 +29,8 @@ function mod:SPELL_CAST_START(args)
 	if args.spellId == 86620 then
 		timerMaddeningCallCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMaddeningCall:Show(args.sourceName)
-			specWarnMaddeningCall:Play("kickcast")
+			warnMaddeningCall:Show(args.sourceName)
+			warnMaddeningCall:Play("kickcast")
 		end
 	end
 end

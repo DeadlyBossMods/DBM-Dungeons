@@ -23,9 +23,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 35759 39006"
 )
 
-local warnKnockaway			= mod:NewSpellAnnounce(36512, 2, nil, nil, nil, nil, nil, 2)
+--Regular Warnings
+local warnKnockaway			= mod:Warning({type = "spell", spellId = 36512, color = 1, voiceVersion = 2, legacyOption = "announce36512spell"})
 
-local specwarnFelFireShock	= mod:NewSpecialWarningDispel(35759, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
+--Special Warnings
+local warnFelFireShock	= mod:Warning({type = "dispel", spellId = 35759, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn35759dispel2"})
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 36512 then
@@ -36,7 +38,7 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(35759, 39006) and self:CheckDispelFilter("magic") then
-		specwarnFelFireShock:Show(args.destName)
-		specwarnFelFireShock:Play("dispelnow")
+		warnFelFireShock:Show(args.destName)
+		warnFelFireShock:Play("dispelnow")
 	end
 end

@@ -27,16 +27,18 @@ mod:RegisterEventsInCombat(
 --NOTE, target scan for lava spray is veru slow, so only used for yell and target announce, everyone will get shockwave warning right away.
 --NOTE: Magma Lob is cast by EACH tentacle, it's downgraded to normal warning by default and timer disabled because it gets spammy later fight
 
-local warnMagmaLob								= mod:NewSpellAnnounce(375068, 3)
-local warnVolatileMutation						= mod:NewCountAnnounce(374365, 3)
-local warnLavaSpray								= mod:NewTargetNoFilterAnnounce(375251, 3)
+--Regular Warnings
+local warnMagmaLob								= mod:Warning({type = "spell", spellId = 375068, color = 2, legacyOption = "announce375068spell"})
+local warnVolatileMutation						= mod:Warning({type = "count", spellId = 374365, color = 2, legacyOption = "announce374365count"})
+local warnLavaSpray								= mod:Warning({type = "target", spellId = 375251, color = 2, noFilter = true, legacyOption = "announce375251target"})
 
-local specWarnMagmaLob							= mod:NewSpecialWarningDodge(375068, false, nil, 2, 2, 2, nil, nil, "watchstep")
-local specWarnLavaSpray							= mod:NewSpecialWarningDodge(375251, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+--Special Warnings
+local warnMagmaLobDodge							= mod:Warning({type = "dodge", spellId = 375068, color = 2, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn375068dodge2"})
+local warnLavaSprayDodge							= mod:Warning({type = "dodge", spellId = 375251, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn375251dodge"})
 local yellLavaSpray								= mod:NewYell(375251)
-local specWarnBlazingCharge						= mod:NewSpecialWarningDodge(375436, nil, nil, nil, 2, 2, nil, nil, "chargemove")
+local warnBlazingCharge						= mod:Warning({type = "dodge", spellId = 375436, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn375436dodge"})
 local yellBlazingCharge							= mod:NewYell(375436)
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(375204, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 375204, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn375204gtfo"})
 
 local timerRP									= mod:NewRPTimer(9.9)
 local timerVolatileMutationCD					= mod:NewCDCountTimer(27.9, 374365, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)--Can get spell queued behind other abilities
@@ -69,9 +71,9 @@ function mod:SPELL_CAST_START(args)
 		warnVolatileMutation:Show(self.vb.mutationCount)
 		timerVolatileMutationCD:Start(nil, self.vb.mutationCount+1)
 	elseif spellId == 375068 then
-		if self.Options.SpecWarn375068dodge then
-			specWarnMagmaLob:Show()
-			specWarnMagmaLob:Play("watchstep")
+		if warnMagmaLobDodge.option and self.Options[warnMagmaLobDodge.option] then
+			warnMagmaLobDodge:Show()
+			warnMagmaLobDodge:Play("watchstep")
 		else
 			warnMagmaLob:Show()
 		end
@@ -79,8 +81,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 375251 then
 		self:BossUnitTargetScanner("boss1", "LavaSprayTarget", 2.4, true)--Allow tank true
 --		self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "LavaSprayTarget", 0.2, 12, true)
-		specWarnLavaSpray:Show()
-		specWarnLavaSpray:Play("shockwave")
+		warnLavaSprayDodge:Show()
+		warnLavaSprayDodge:Play("shockwave")
 		timerLavaSrayCD:Start()
 --	elseif spellId == 375439 then--Backup Trigger for Blazing Charge
 
@@ -90,8 +92,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 375436 then--Blazing Charge trigger with target information (Although pretty sure it's always on the tank)
-		specWarnBlazingCharge:Show()
-		specWarnBlazingCharge:Play("chargemove")
+		warnBlazingCharge:Show()
+		warnBlazingCharge:Play("chargemove")
 		timerBlazingChargeCD:Start()
 		if args:IsPlayer() then
 			yellBlazingCharge:Yell()
@@ -101,8 +103,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 375204 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

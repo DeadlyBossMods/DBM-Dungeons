@@ -18,12 +18,14 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, verify/fix SPELL_ENERGIZE 267310
-local warnTentacleSlam				= mod:NewCastAnnounce(267385, 2)
+--Regular Warnings
+local warnTentacleSlam				= mod:Warning({type = "cast", spellId = 267385, color = 1, legacyOption = "announce267385cast"})
 
-local specWarnYawningGate			= mod:NewSpecialWarningRun(269399, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnCalltheAbyss			= mod:NewSpecialWarningMove(267299, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnGrasp					= mod:NewSpecialWarningSpell(267360, nil, nil, nil, 2, 2, nil, nil, "phasechange")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnYawningGate			= mod:Warning({type = "run", spellId = 269399, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn269399run"})
+local warnCalltheAbyss			= mod:Warning({type = "move", spellId = 267299, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn267299move"})
+local warnGrasp					= mod:Warning({type = "spell", spellId = 267360, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn267360spell"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerYawningGateCD			= mod:NewCDTimer(21, 269399, nil, nil, nil, 3)
 local timerCalltheAbyssCD			= mod:NewNextTimer(90, 267299, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -52,18 +54,18 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 269399 then
-		specWarnYawningGate:Show()
-		specWarnYawningGate:Play("justrun")
+		warnYawningGate:Show()
+		warnYawningGate:Play("justrun")
 		timerYawningGateCD:Start()
 	elseif spellId == 267299 then
-		specWarnCalltheAbyss:Show()
-		specWarnCalltheAbyss:Play("moveboss")
+		warnCalltheAbyss:Show()
+		warnCalltheAbyss:Play("moveboss")
 		timerCalltheAbyssCD:Start()
 	elseif spellId == 267385 and self:AntiSpam(1.5, 2) then
 		warnTentacleSlam:Show()
 	elseif spellId == 267360 then
-		specWarnGrasp:Show()
-		specWarnGrasp:Play("phasechange")
+		warnGrasp:Show()
+		warnGrasp:Play("phasechange")
 		timerYawningGateCD:Stop()
 		timerCalltheAbyssCD:Stop()
 	end

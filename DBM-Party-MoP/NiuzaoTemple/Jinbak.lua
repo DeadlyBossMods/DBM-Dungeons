@@ -19,9 +19,9 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local specWarnSapResidue	= mod:NewSpecialWarningStack(119941, nil, 6, nil, nil, 1, 8, nil, nil, "stackhigh")
-local specWarnDetonate		= mod:NewSpecialWarningSpell(120001, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnGlob			= mod:NewSpecialWarningSwitch(-6494, "-Healer", nil, nil, 2, 2, nil, nil, "killmob")
+local warnSapResidue	= mod:Warning({type = "stackyou", spellId = 119941, color = 1, special = true, stacks = 6, voiceVersion = 8, voice = "stackhigh", legacyOption = "SpecWarn119941stack"})
+local warnDetonate		= mod:Warning({type = "spell", spellId = 120001, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn120001spell"})
+local warnGlob			= mod:Warning({type = "switch", spellId = -6494, color = 2, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-6494switch"})
 
 local timerDetonateCD		= mod:NewNextTimer(45.5, 120001, nil, nil, nil, 2)
 local timerDetonate			= mod:NewCastTimer(5, 120001, nil, nil, nil, 5)
@@ -36,8 +36,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 119941 and args:IsPlayer() then
 		timerSapResidue:Start()
 		if (args.amount or 1) >= 6 and self:AntiSpam(3, 1) then
-			specWarnSapResidue:Show(args.amount)
-			specWarnSapResidue:Play("stackhigh")
+			warnSapResidue:Show(args.amount)
+			warnSapResidue:Play("stackhigh")
 		end
 	end
 end
@@ -45,8 +45,8 @@ mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 120001 then
-		specWarnDetonate:Show()
-		specWarnDetonate:Play("aesoon")
+		warnDetonate:Show()
+		warnDetonate:Play("aesoon")
 		timerDetonate:Start()
 		timerDetonateCD:Start()
 	end
@@ -54,7 +54,7 @@ end
 
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 119990 then
-		specWarnGlob:Show()
-		specWarnGlob:Play("killmob")
+		warnGlob:Show()
+		warnGlob:Play("killmob")
 	end
 end

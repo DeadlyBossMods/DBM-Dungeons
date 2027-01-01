@@ -33,53 +33,53 @@ mod:RegisterEvents(
 --TODO, add Boneshatter Shield CD timer https://www.wowhead.com/beta/spell=343470/boneshatter-shield when a log is found that has a recast
 --TODO, add Frost Bolt Volley CD timer https://www.wowhead.com/beta/spell=328667/frost-bolt-volley if Brittlebone Mages even still use it (163126)
 --https://www.wowhead.com/guides/necrotic-wake-shadowlands-dungeon-strategy-guide
-local warnClingingDarkness					= mod:NewTargetNoFilterAnnounce(323347, 3, nil, "Healer|RemoveMagic")
-local warnSharedAgony						= mod:NewCastAnnounce(327401, 3)
-local warnShatter							= mod:NewCastAnnounce(324394, 4, nil, nil, "Tank|Healer")
-local warnMutilate							= mod:NewCastAnnounce(338456, 3, nil, nil, "Tank|Healer")
-local warnTenderize							= mod:NewStackAnnounce(338357, 2, nil, "Tank|Healer")
-local warnThrowCleaver						= mod:NewTargetNoFilterAnnounce(323496, 2, nil, "Tank", nil, nil, nil, 2)
-local warnBoneMend							= mod:NewCastAnnounce(335143, 4)--High Prio off interrupt
-local warnRepairFlesh						= mod:NewCastAnnounce(327130, 4)--High Prio off interrupt
-local warnFinalBargain						= mod:NewCastAnnounce(320822, 4, nil, nil, nil, nil, nil, 2)
-local warnSharedAgonyTargets				= mod:NewTargetAnnounce(327401, 4)
-local warnSpewDisease						= mod:NewTargetNoFilterAnnounce(333479, 2)
-local warnMorbidFixation					= mod:NewTargetNoFilterAnnounce(338606, 2)
-local warnGrimFate							= mod:NewTargetAnnounce(327396, 2)
-local warnAnimateDead						= mod:NewSpellAnnounce(321780, 2)
-local warnWrathOfZolramus					= mod:NewSpellAnnounce(322756, 2)
+local warnClingingDarkness					= mod:Warning({type = "target", spellId = 323347, color = 2, optionDefault = "Healer|RemoveMagic", noFilter = true, legacyOption = "announce323347target"})
+local warnSharedAgony						= mod:Warning({type = "cast", spellId = 327401, color = 2, legacyOption = "announce327401cast"})
+local warnShatter							= mod:Warning({type = "cast", spellId = 324394, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce324394cast"})
+local warnMutilate							= mod:Warning({type = "cast", spellId = 338456, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce338456cast"})
+local warnTenderize							= mod:Warning({type = "stack", spellId = 338357, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce338357stack"})
+local warnThrowCleaver						= mod:Warning({type = "target", spellId = 323496, color = 1, optionDefault = "Tank", noFilter = true, voiceVersion = 2, legacyOption = "announce323496target"})
+local warnBoneMend							= mod:Warning({type = "cast", spellId = 335143, color = 3, legacyOption = "announce335143cast"})--High Prio off interrupt
+local warnRepairFlesh						= mod:Warning({type = "cast", spellId = 327130, color = 3, legacyOption = "announce327130cast"})--High Prio off interrupt
+local warnFinalBargain						= mod:Warning({type = "cast", spellId = 320822, color = 3, voiceVersion = 2, legacyOption = "announce320822cast"})
+local warnSharedAgonyTargets				= mod:Warning({type = "target", spellId = 327401, color = 3, legacyOption = "announce327401target"})
+local warnSpewDisease						= mod:Warning({type = "target", spellId = 333479, color = 1, noFilter = true, legacyOption = "announce333479target"})
+local warnMorbidFixation					= mod:Warning({type = "target", spellId = 338606, color = 1, noFilter = true, legacyOption = "announce338606target"})
+local warnGrimFate							= mod:Warning({type = "target", spellId = 327396, color = 1, legacyOption = "announce327396target"})
+local warnAnimateDead						= mod:Warning({type = "spell", spellId = 321780, color = 1, legacyOption = "announce321780spell"})
+local warnWrathOfZolramus					= mod:Warning({type = "spell", spellId = 322756, color = 1, legacyOption = "announce322756spell"})
 
 --General
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
-local specWarnBoneflay						= mod:NewSpecialWarningDefensive(321807, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSpineCrush					= mod:NewSpecialWarningRun(327240, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnGutSlice						= mod:NewSpecialWarningDodge(333477, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnDeathBurst					= mod:NewSpecialWarningDodge(345623, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShadowWell					= mod:NewSpecialWarningDodge(320571, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFrigidSpikes					= mod:NewSpecialWarningDodge(324387, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGruesomeCleave				= mod:NewSpecialWarningDodge(324323, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnSharedAgony					= mod:NewSpecialWarningMoveAway(327401, nil, nil, nil, 1, 11, nil, nil, "lineapart")
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
+local warnBoneflay						= mod:Warning({type = "defensive", spellId = 321807, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn321807defensive"})
+local warnSpineCrush					= mod:Warning({type = "run", spellId = 327240, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn327240run"})
+local warnGutSlice						= mod:Warning({type = "dodge", spellId = 333477, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn333477dodge"})
+local warnDeathBurst					= mod:Warning({type = "dodge", spellId = 345623, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn345623dodge"})
+local warnShadowWell					= mod:Warning({type = "dodge", spellId = 320571, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn320571dodge"})
+local warnFrigidSpikes					= mod:Warning({type = "dodge", spellId = 324387, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn324387dodge"})
+local warnGruesomeCleave				= mod:Warning({type = "dodge", spellId = 324323, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn324323dodge"})
+local warnSharedAgonyMoveAway					= mod:Warning({type = "moveaway", spellId = 327401, color = 1, special = true, voiceVersion = 11, voice = "lineapart", legacyOption = "SpecWarn327401moveaway"})
 local yellSharedAgony						= mod:NewYell(327401)
-local specWarnReapingWinds					= mod:NewSpecialWarningRun(324372, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnReapingWinds					= mod:Warning({type = "run", spellId = 324372, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn324372run"})
 local yellThrowCleaver						= mod:NewYell(323496)
-local specWarnSpewDisease					= mod:NewSpecialWarningYou(333479, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnSpewDiseaseYou					= mod:Warning({type = "you", spellId = 333479, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn333479you"})
 local yellSpewDisease						= mod:NewYell(333479)
-local specWarnMorbidFixation				= mod:NewSpecialWarningRun(338606, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnGrimFate						= mod:NewSpecialWarningMoveAway(327396, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnMorbidFixationRun				= mod:Warning({type = "run", spellId = 338606, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn338606run"})
+local warnGrimFateMoveAway						= mod:Warning({type = "moveaway", spellId = 327396, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn327396moveaway"})
 local yellGrimFate							= mod:NewYell(327396)
 local yellGrimFateFades						= mod:NewShortFadesYell(327396)
-local specWarnGoresplatterDispel			= mod:NewSpecialWarningDispel(338353, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnClingingDarkness				= mod:NewSpecialWarningDispel(323347, false, nil, nil, 1, 2, nil, nil, "helpdispel")--Opt it for now, since dispel timing is less black and white
-local specWarnDarkShroud					= mod:NewSpecialWarningDispel(335141, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnBoneFlayDispel				= mod:NewSpecialWarningDispel(321807, "RemoveBleed", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnDrainFluids					= mod:NewSpecialWarningInterrupt(334748, nil, nil, nil, 1, 2, nil, nil, "kickcast")--Feedback be damned, it's too important not to kick, if it's spammy, maybe you shouldn't sit on your interrupt CD.
-local specWarnNecroticBolt					= mod:NewSpecialWarningInterrupt(320462, false, nil, nil, 1, 2, nil, nil, "kickcast")--Pretty much spam cast, so lower priority over other spells. Also excluded frome expression, it has no cooldown
-local specWarnRaspingScream					= mod:NewSpecialWarningInterrupt(324293, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGoresplatter					= mod:NewSpecialWarningInterrupt(338353, false, nil, nil, 1, 2, nil, nil, "kickcast")--Off by default since enemy has two casts and this is lower priority one
-local specWarnFrostBoltVolley				= mod:NewSpecialWarningInterrupt(328667, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBoneMend						= mod:NewSpecialWarningInterrupt(335143, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnRepairFlesh					= mod:NewSpecialWarningInterrupt(327130, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio
-local specWarnBoneshatterShield				= mod:NewSpecialWarningSwitchCustom(343470, "Dps", nil, nil, 1, 2, nil, nil, "attackshield")
+local warnGoresplatterDispel			= mod:Warning({type = "dispel", spellId = 338353, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn338353dispel"})
+local warnClingingDarknessDispel				= mod:Warning({type = "dispel", spellId = 323347, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn323347dispel"})--Opt it for now, since dispel timing is less black and white
+local warnDarkShroud					= mod:Warning({type = "dispel", spellId = 335141, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn335141dispel"})
+local warnBoneFlayDispel				= mod:Warning({type = "dispel", spellId = 321807, color = 1, special = true, optionDefault = "RemoveBleed", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn321807dispel"})
+local warnDrainFluids					= mod:Warning({type = "interrupt", spellId = 334748, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn334748interrupt"})--Feedback be damned, it's too important not to kick, if it's spammy, maybe you shouldn't sit on your interrupt CD.
+local warnNecroticBolt					= mod:Warning({type = "interrupt", spellId = 320462, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn320462interrupt"})--Pretty much spam cast, so lower priority over other spells. Also excluded frome expression, it has no cooldown
+local warnRaspingScream					= mod:Warning({type = "interrupt", spellId = 324293, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn324293interrupt"})
+local warnGoresplatter					= mod:Warning({type = "interrupt", spellId = 338353, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn338353interrupt"})--Off by default since enemy has two casts and this is lower priority one
+local warnFrostBoltVolley				= mod:Warning({type = "interrupt", spellId = 328667, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328667interrupt"})
+local warnBoneMendInterrupt						= mod:Warning({type = "interrupt", spellId = 335143, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn335143interrupt"})--High Prio
+local warnRepairFleshInterrupt					= mod:Warning({type = "interrupt", spellId = 327130, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn327130interrupt"})--High Prio
+local warnBoneshatterShield				= mod:Warning({type = "switchcustom", spellId = 343470, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn343470switchcustom"})
 
 local timerBoneflayCD						= mod:NewCDNPTimer(15, 321807, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerMorbidFixation					= mod:NewTargetTimer(8, 338606, nil, nil, nil, 5)
@@ -121,8 +121,8 @@ function mod:FixateTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 1) then
-			specWarnMorbidFixation:Show()
-			specWarnMorbidFixation:Play("justrun")
+			warnMorbidFixationRun:Show()
+			warnMorbidFixationRun:Play("justrun")
 		end
 	else
 		warnMorbidFixation:Show(targetname)
@@ -133,8 +133,8 @@ function mod:SpewTarget(targetname, uId)
 	if not targetname then return end
 	if self:AntiSpam(3, targetname) then
 		if targetname == UnitName("player") then
-			specWarnSpewDisease:Show()
-			specWarnSpewDisease:Play("targetyou")
+			warnSpewDiseaseYou:Show()
+			warnSpewDiseaseYou:Play("targetyou")
 			yellSpewDisease:Yell()
 		else
 			warnSpewDisease:Show(targetname)
@@ -146,32 +146,32 @@ function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 324293 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRaspingScream:Show(args.sourceName)
-		specWarnRaspingScream:Play("kickcast")
+		warnRaspingScream:Show(args.sourceName)
+		warnRaspingScream:Play("kickcast")
 	elseif spellId == 334748 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDrainFluids:Show(args.sourceName)
-		specWarnDrainFluids:Play("kickcast")
+		warnDrainFluids:Show(args.sourceName)
+		warnDrainFluids:Play("kickcast")
 	elseif spellId == 320462 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnNecroticBolt:Show(args.sourceName)
-		specWarnNecroticBolt:Play("kickcast")
+		warnNecroticBolt:Show(args.sourceName)
+		warnNecroticBolt:Play("kickcast")
 	elseif spellId == 338353 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnGoresplatter:Show(args.sourceName)
-		specWarnGoresplatter:Play("kickcast")
+		warnGoresplatter:Show(args.sourceName)
+		warnGoresplatter:Play("kickcast")
 	elseif spellId == 328667 and args:GetSrcCreatureID() ~= 164414 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then--Filter boss version, to avoid double alerts
-			specWarnFrostBoltVolley:Show(args.sourceName)
-			specWarnFrostBoltVolley:Play("kickcast")
+			warnFrostBoltVolley:Show(args.sourceName)
+			warnFrostBoltVolley:Play("kickcast")
 		end
 	elseif spellId == 327240 then
 		timerSpineCrush:Stop(args.sourceGUID)
 		timerSpineCrush:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnSpineCrush:Show()
-			specWarnSpineCrush:Play("justrun")
+			warnSpineCrush:Show()
+			warnSpineCrush:Play("justrun")
 		end
 	elseif spellId == 333477 and self:AntiSpam(3, 2) then
-		specWarnGutSlice:Show()
-		specWarnGutSlice:Play("frontal")
+		warnGutSlice:Show()
+		warnGutSlice:Play("frontal")
 	elseif spellId == 327399 and self:AntiSpam(3, 6) then
 		warnSharedAgony:Show()
 	elseif spellId == 323496 and self:AntiSpam(3, 6) then
@@ -182,16 +182,16 @@ function mod:SPELL_CAST_START(args)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "FixateTarget", 0.1, 6)
 	elseif spellId == 345623 then
 		if self:AntiSpam(3, 2) then
-			specWarnDeathBurst:Show()
-			specWarnDeathBurst:Play("watchstep")
+			warnDeathBurst:Show()
+			warnDeathBurst:Play("watchstep")
 		end
 	elseif spellId == 322756 and self:AntiSpam(3, 6) then
 		warnWrathOfZolramus:Show()
 	elseif spellId == 335143 then
 
-		if self.Options.SpecWarn335143interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBoneMend:Show(args.sourceName)
-			specWarnBoneMend:Play("kickcast")
+		if (warnBoneMendInterrupt.option and self.Options[warnBoneMendInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBoneMendInterrupt:Show(args.sourceName)
+			warnBoneMendInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBoneMend:Show()
 		end
@@ -208,18 +208,18 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 324387 then
 		if self:AntiSpam(3, 2) then
-			specWarnFrigidSpikes:Show()
-			specWarnFrigidSpikes:Play("watchstep")
+			warnFrigidSpikes:Show()
+			warnFrigidSpikes:Play("watchstep")
 		end
 	elseif spellId == 324323 then
 		if self:AntiSpam(3, 2) then
-			specWarnGruesomeCleave:Show()
-			specWarnGruesomeCleave:Play("frontal")
+			warnGruesomeCleave:Show()
+			warnGruesomeCleave:Play("frontal")
 		end
 	elseif spellId == 321807 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnBoneflay:Show()
-			specWarnBoneflay:Play("defensive")
+			warnBoneflay:Show()
+			warnBoneflay:Play("defensive")
 		end
 	end
 end
@@ -237,8 +237,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 320571 then
 		timerShadowWellCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnShadowWell:Show()
-			specWarnShadowWell:Play("watchstep")
+			warnShadowWell:Show()
+			warnShadowWell:Play("watchstep")
 		end
 	elseif spellId == 324323 then
 		timerGruesomeCleaveCD:Start(11.1, args.sourceGUID)
@@ -246,17 +246,17 @@ function mod:SPELL_CAST_SUCCESS(args)
 		warnAnimateDead:Show()
 		timerAnimatedDeadCD:Start(29.1, args.sourceGUID)
 	elseif spellId == 343470 then
-		specWarnBoneshatterShield:Show(args.sourceName)
-		specWarnBoneshatterShield:Play("attackshield")
+		warnBoneshatterShield:Show(args.sourceName)
+		warnBoneshatterShield:Play("attackshield")
 		timerBoneshatterShieldCD:Start(nil, args.sourceGUID)
 	elseif spellId == 324372 then
-		specWarnReapingWinds:Show()
-		specWarnReapingWinds:Play("justrun")
+		warnReapingWinds:Show()
+		warnReapingWinds:Play("justrun")
 	elseif spellId == 327130 then
 		timerRepairFleshCD:Start(14.3, args.sourceGUID)
-		if self.Options.SpecWarn327130interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRepairFlesh:Show(args.sourceName)
-			specWarnRepairFlesh:Play("kickcast")
+		if (warnRepairFleshInterrupt.option and self.Options[warnRepairFleshInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRepairFleshInterrupt:Show(args.sourceName)
+			warnRepairFleshInterrupt:Play("kickcast")
 		else
 			warnRepairFlesh:Show()
 		end
@@ -323,23 +323,23 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 327401 then
 		warnSharedAgonyTargets:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnSharedAgony:Show()
-			specWarnSharedAgony:Play("lineapart")
+			warnSharedAgonyMoveAway:Show()
+			warnSharedAgonyMoveAway:Play("lineapart")
 			yellSharedAgony:Yell()
 		end
 	elseif spellId == 323347 and args:IsDestTypePlayer() and self:AntiSpam(3, 5) then
-		if self.Options.SpecWarn323347dispel and  self:CheckDispelFilter("magic") then
-			specWarnClingingDarkness:Show(args.destName)
-			specWarnClingingDarkness:Play("helpdispel")
+		if (warnClingingDarknessDispel.option and self.Options[warnClingingDarknessDispel.option]) and  self:CheckDispelFilter("magic") then
+			warnClingingDarknessDispel:Show(args.destName)
+			warnClingingDarknessDispel:Play("helpdispel")
 		else
 			warnClingingDarkness:Show(args.destName)
 		end
 	elseif spellId == 335141 and args:IsDestTypeHostile() then--Not filtered with self:AntiSpam(3, 5) for now
-		specWarnDarkShroud:Show(args.destName)
-		specWarnDarkShroud:Play("dispelboss")
+		warnDarkShroud:Show(args.destName)
+		warnDarkShroud:Play("dispelboss")
 	elseif spellId == 338353 and args:IsDestTypePlayer() and self:CheckDispelFilter("disease") and self:AntiSpam(3, 5) then
-		specWarnGoresplatterDispel:Show(args.destName)
-		specWarnGoresplatterDispel:Play("helpdispel")
+		warnGoresplatterDispel:Show(args.destName)
+		warnGoresplatterDispel:Play("helpdispel")
 	elseif spellId == 338357 and args:IsDestTypePlayer() then
 		local amount = args.amount or 1
 		if amount >= 2 then
@@ -348,14 +348,14 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 338606 then
 		timerMorbidFixation:Start(args.destName)
 		if args:IsPlayer() and self:AntiSpam(4, 1) then
-			specWarnMorbidFixation:Show()
-			specWarnMorbidFixation:Play("justrun")
+			warnMorbidFixationRun:Show()
+			warnMorbidFixationRun:Play("justrun")
 		end
 	elseif spellId == 327396 then
 		warnGrimFate:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnGrimFate:Show()
-			specWarnGrimFate:Play("runout")
+			warnGrimFateMoveAway:Show()
+			warnGrimFateMoveAway:Play("runout")
 			yellGrimFate:Yell()
 			yellGrimFateFades:Countdown(spellId)
 		end
@@ -367,8 +367,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			warnThrowCleaver:Play("helpsoak")
 		end
 	elseif spellId == 321807 and args:IsDestTypePlayer() and self:CheckDispelFilter("bleed") then
-		specWarnBoneFlayDispel:Show(args.destName)
-		specWarnBoneFlayDispel:Play("helpdispel")
+		warnBoneFlayDispel:Show(args.destName)
+		warnBoneFlayDispel:Play("helpdispel")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

@@ -12,33 +12,35 @@ mod:RegisterEvents(
 	"SPELL_CAST_START 157173 157797 154527 154623 160312"
 )
 
-local warnVoidShell					= mod:NewSpellAnnounce(160312, 3)
+--Regular Warnings
+local warnVoidShell					= mod:Warning({type = "spell", spellId = 160312, color = 2, legacyOption = "announce160312spell"})
 
-local specWarnBendWill				= mod:NewSpecialWarningInterrupt(154527, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnVoidShell				= mod:NewSpecialWarningDispel(160312, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnVoidMending			= mod:NewSpecialWarningInterrupt(154623, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnFelStomp				= mod:NewSpecialWarningDodge(157173, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnArbitersHammer		= mod:NewSpecialWarningInterrupt(157797, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnBendWill				= mod:Warning({type = "interrupt", spellId = 154527, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn154527interrupt2"})
+local warnVoidShellDispel				= mod:Warning({type = "dispel", spellId = 160312, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn160312dispel"})
+local warnVoidMending			= mod:Warning({type = "interrupt", spellId = 154623, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn154623interrupt2"})
+local warnFelStomp				= mod:Warning({type = "dodge", spellId = 157173, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn157173dodge"})
+local warnArbitersHammer		= mod:Warning({type = "interrupt", spellId = 157797, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn157797interrupt2"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled or self:IsDifficulty("normal5") or self:IsTrivial() then return end
 	local spellId = args.spellId
 	if spellId == 157173 then
-		specWarnFelStomp:Show()
-		specWarnFelStomp:Play("shockwave")
+		warnFelStomp:Show()
+		warnFelStomp:Play("shockwave")
 	elseif spellId == 157797 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnArbitersHammer:Show(args.sourceName)
-		specWarnArbitersHammer:Play("kickcast")
+		warnArbitersHammer:Show(args.sourceName)
+		warnArbitersHammer:Play("kickcast")
 	elseif spellId == 154527 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnBendWill:Show(args.sourceName)
-		specWarnBendWill:Play("kickcast")
+		warnBendWill:Show(args.sourceName)
+		warnBendWill:Play("kickcast")
 	elseif spellId == 154623 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnVoidMending:Show(args.sourceName)
-		specWarnVoidMending:Play("kickcast")
+		warnVoidMending:Show(args.sourceName)
+		warnVoidMending:Play("kickcast")
 	elseif spellId == 160312 then
-		if self.Options.SpecWarn160312dispel then
-			specWarnVoidShell:Schedule(2, SPELL_TARGET_TYPE13_DESC)--"enemies"
-			specWarnVoidShell:ScheduleVoice(2, "helpdispel")
+		if (warnVoidShellDispel.option and self.Options[warnVoidShellDispel.option]) then
+			warnVoidShellDispel:Schedule(2, SPELL_TARGET_TYPE13_DESC)--"enemies"
+			warnVoidShellDispel:ScheduleVoice(2, "helpdispel")
 		else
 			warnVoidShell:Schedule(2)
 		end

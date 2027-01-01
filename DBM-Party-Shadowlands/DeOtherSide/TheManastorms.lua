@@ -36,19 +36,21 @@ DBM:RegisterAltSpellName(320141, 226243)--Doom -> Doom
 DBM:RegisterAltSpellName(323877, 182908)--Mega Drill -> Laser
 DBM:RegisterAltSpellName(321061, 45255)--Aerial Rocket Chicken -> Rocket Chicken
 --General
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerPhaseCD						= mod:NewStageTimer(30)
 --Stage One: Millhouse's Magics
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(22026))
-local warnSummonPowerCrystal			= mod:NewSpellAnnounce(320787, 3)
-local warnThrowBuzzSaw					= mod:NewSpellAnnounce(320168, 3, nil, false)
-local warnBleeding						= mod:NewStackAnnounce(320147, 2, nil, "Tank|Healer")
+--Regular Warnings
+local warnSummonPowerCrystal			= mod:Warning({type = "spell", spellId = 320787, color = 2, legacyOption = "announce320787spell"})
+local warnThrowBuzzSaw					= mod:Warning({type = "spell", spellId = 320168, color = 2, optionDefault = false, legacyOption = "announce320168spell"})
+local warnBleeding						= mod:Warning({type = "stack", spellId = 320147, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce320147stack"})
 
-local specWarnDoom						= mod:NewSpecialWarningSpell(320141, nil, nil, nil, 2, 2, 4, nil, "aesoon")--Mythic only
-local specWarnFrostbolt					= mod:NewSpecialWarningInterruptCount(320008, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
-local specWarnBleeding					= mod:NewSpecialWarningStack(320147, nil, 12, nil, nil, 1, 6, nil, nil, "stackhigh")
-local specWarnLaser						= mod:NewSpecialWarningMoveTo(323877, nil, nil, nil, 2, 8, 4, nil, "behindboss")--Mythic only
+--Special Warnings
+local warnDoom						= mod:Warning({type = "spell", spellId = 320141, color = 2, special = true, voiceVersion = 2, difficulty = 4, voice = "aesoon", legacyOption = "SpecWarn320141spell"})--Mythic only
+local warnFrostbolt					= mod:Warning({type = "interruptcount", spellId = 320008, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn320008interruptcount"})
+local warnBleedingStack					= mod:Warning({type = "stackyou", spellId = 320147, color = 1, special = true, stacks = 12, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn320147stack"})
+local warnLaser						= mod:Warning({type = "moveto", spellId = 323877, color = 2, special = true, voiceVersion = 8, difficulty = 4, voice = "behindboss", legacyOption = "SpecWarn323877moveto"})--Mythic only
 local yellLaser							= mod:NewYell(323877)
 
 local timerSummonPowerCrystalCD			= mod:NewCDTimer(7.4, 320787, nil, nil, nil, 5)--Usually 8 (sometimes a cast is skipped if it perfectly lines up with a laser, do to this variation
@@ -58,10 +60,12 @@ local timerLaserCD						= mod:NewNextCountTimer(15, 323877, nil, nil, nil, 2, ni
 mod:AddInfoFrameOption(320786, true)
 --Stage Two: Millificent's Gadgets
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(21798))
---local warnMechanicalBombSquirrel		= mod:NewSpellAnnounce(320825, 3)--Spammed
+--Regular Warnings
+--local warnMechanicalBombSquirrel		= mod:Warning({type = "spell", spellId = 320825, color = 2})--Spammed
 
-local specWarnAerialRocketChicken		= mod:NewSpecialWarningDefensive(321061, nil, nil, nil, 2, 2, 4, nil, "defensive")--Mythic only
-local specWarnShadowfury				= mod:NewSpecialWarningMoveTo(320132, nil, nil, nil, 2, 8, 4, nil, "behindboss")--Mythic only
+--Special Warnings
+local warnAerialRocketChicken		= mod:Warning({type = "defensive", spellId = 321061, color = 2, special = true, voiceVersion = 2, difficulty = 4, voice = "defensive", legacyOption = "SpecWarn321061defensive"})--Mythic only
+local warnShadowfury				= mod:Warning({type = "moveto", spellId = 320132, color = 2, special = true, voiceVersion = 8, difficulty = 4, voice = "behindboss", legacyOption = "SpecWarn320132moveto"})--Mythic only
 
 --local timerMechanicalBombSquirrelCD	= mod:NewCDTimer(13, 320825, nil, nil, nil, 3)
 local timerExperimentalSquirrelBombCD	= mod:NewCDTimer(7.9, 320823, nil, nil, nil, 5)
@@ -101,24 +105,24 @@ function mod:SPELL_CAST_START(args)
 		self.vb.interruptCount = self.vb.interruptCount + 1
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
 			local count = self.vb.interruptCount
-			specWarnFrostbolt:Show(args.sourceName, count)
+			warnFrostbolt:Show(args.sourceName, count)
 			if count == 1 then
-				specWarnFrostbolt:Play("kick1r")
+				warnFrostbolt:Play("kick1r")
 			elseif count == 2 then
-				specWarnFrostbolt:Play("kick2r")
+				warnFrostbolt:Play("kick2r")
 			elseif count == 3 then
-				specWarnFrostbolt:Play("kick3r")
+				warnFrostbolt:Play("kick3r")
 			elseif count == 4 then
-				specWarnFrostbolt:Play("kick4r")
+				warnFrostbolt:Play("kick4r")
 			elseif count == 5 then
-				specWarnFrostbolt:Play("kick5r")
+				warnFrostbolt:Play("kick5r")
 			else
-				specWarnFrostbolt:Play("kickcast")
+				warnFrostbolt:Play("kickcast")
 			end
 		end
 	elseif spellId == 320141 then
-		specWarnDoom:Show()
-		specWarnDoom:Play("aesoon")
+		warnDoom:Show()
+		warnDoom:Play("aesoon")
 --		timerDoomCD:Start()--Not cast more than once per rotation
 	elseif spellId == 320168 then
 		warnThrowBuzzSaw:Show()
@@ -126,13 +130,13 @@ function mod:SPELL_CAST_START(args)
 --		warnMechanicalBombSquirrel:Show()
 --		timerMechanicalBombSquirrelCD:Start()
 	elseif spellId == 321061 then
-		specWarnAerialRocketChicken:Show()
-		specWarnAerialRocketChicken:Play("defensive")
+		warnAerialRocketChicken:Show()
+		warnAerialRocketChicken:Play("defensive")
 --		timerAerialRocketChickenCD:Start()--Not cast more than once per rotation
 	elseif spellId == 320132 then
 		self.vb.furyCount = self.vb.furyCount + 1
-		specWarnShadowfury:Show(millificent)
-		specWarnShadowfury:Play("behindboss")
+		warnShadowfury:Show(millificent)
+		warnShadowfury:Play("behindboss")
 		local timer = self.vb.furyCount == 1 and 15 or self.vb.furyCount == 2 and 11 or 8--8 is guessed, since these timers were nerfed to match milhouse
 		timerShadowfuryCD:Start(timer, self.vb.furyCount+1)
 	elseif spellId == 320823 then
@@ -165,16 +169,16 @@ function mod:SPELL_AURA_APPLIED(args)
 		local amount = args.amount or 1
 		if amount >= 12 then--Guesswork
 			if args:IsPlayer() then
-				specWarnBleeding:Show(amount)
-				specWarnBleeding:Play("stackhigh")
+				warnBleedingStack:Show(amount)
+				warnBleedingStack:Play("stackhigh")
 			else
 				warnBleeding:Show(args.destName, amount)
 			end
 		end
 	elseif spellId == 323877 then
 		if args:IsPlayer() then
-			specWarnLaser:Show(millHouse)
-			specWarnLaser:Play("behindboss")
+			warnLaser:Show(millHouse)
+			warnLaser:Play("behindboss")
 		end
 	elseif spellId == 342905 then--Millhouse activating
 		self.vb.activeBoss = 1
@@ -234,8 +238,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

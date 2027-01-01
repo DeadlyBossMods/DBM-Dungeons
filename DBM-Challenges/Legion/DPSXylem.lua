@@ -14,15 +14,17 @@ mod:SetWipeTime(30)--Prevent intermission to stage 2 causing mod to think it wip
 mod:SetReCombatTime(20, 5)--Basically killing of recombat restriction. mage tower lets you spam retry, we want the mod to let you
 
 if DBM:IsRestricted() then
-	--local warnFrostPhase				= mod:NewSpellAnnounce(242394, 2)
-	--local warnArcanePhase				= mod:NewSpellAnnounce(242386, 2)
+	--Regular Warnings
+	--local warnFrostPhase				= mod:Warning({type = "spell", spellId = 242394, color = 1})
+	--local warnArcanePhase				= mod:Warning({type = "spell", spellId = 242386, color = 1})
 
-	--local specWarnRazorIce			= mod:NewSpecialWarningDodge(232661, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-	--local specWarnArcaneAnnihilation	= mod:NewSpecialWarningInterrupt(234728, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	--local specWarnShadowBarrage		= mod:NewSpecialWarningDodge(231443, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-	--local specWarnDrawPower			= mod:NewSpecialWarningInterrupt(231522, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	--local specWarnSeeds				= mod:NewSpecialWarningRun(233248, nil, nil, nil, 4, 2, nil, nil, "runout")
-	--local specWarnGTFO				= mod:NewSpecialWarningGTFO(232672, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	--local warnRazorIce			= mod:Warning({type = "dodge", spellId = 232661, color = 1, special = true, voiceVersion = 2, voice = "watchstep"})
+	--local warnArcaneAnnihilation	= mod:Warning({type = "interrupt", spellId = 234728, color = 1, special = true, voiceVersion = 2, voice = "kickcast"})
+	--local warnShadowBarrage		= mod:Warning({type = "dodge", spellId = 231443, color = 2, special = true, voiceVersion = 2, voice = "watchorb"})
+	--local warnDrawPower			= mod:Warning({type = "interrupt", spellId = 231522, color = 1, special = true, voiceVersion = 2, voice = "kickcast"})
+	--local warnSeeds				= mod:Warning({type = "run", spellId = 233248, color = 4, special = true, voiceVersion = 2, voice = "runout"})
+	--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 232672, color = 1, special = true, voiceVersion = 8, voice = "watchfeet"})
 
 	--local timerRazorIceCD				= mod:NewCDCountTimer(0, 232661, nil, nil, nil, 3)
 	--local timerArcaneAnnihilationCD	= mod:NewCDCountTimer(0, 234728, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -34,11 +36,11 @@ if DBM:IsRestricted() then
 	local badStateDetected = false
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnRazorIce:SetAlert(0, "watchstep", 2)
-			--specWarnArcaneAnnihilation:SetAlert(0, "kickcast", 2)
-			--specWarnShadowBarrage:SetAlert(0, "watchorb", 2)
-			--specWarnDrawPower:SetAlert(0, "kickcast", 2)
-			--specWarnSeeds:SetAlert(0, "runout", 2)
+			--warnRazorIce:SetAlert(0, "watchstep", 2)
+			--warnArcaneAnnihilation:SetAlert(0, "kickcast", 2)
+			--warnShadowBarrage:SetAlert(0, "watchorb", 2)
+			--warnDrawPower:SetAlert(0, "kickcast", 2)
+			--warnSeeds:SetAlert(0, "runout", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--timerRazorIceCD:SetTimeline(0, onlyColor)
@@ -91,20 +93,20 @@ else
 	--Notes:
 	--TODO, more timer work/data.
 	--Frost Phase
-	local warnFrostPhase				= mod:NewSpellAnnounce(242394, 2)
+	local warnFrostPhase				= mod:Warning({type = "spell", spellId = 242394, color = 1, legacyOption = "announce242394spell"})
 	--Arcane Phase
-	local warnArcanePhase				= mod:NewSpellAnnounce(242386, 2)
+	local warnArcanePhase				= mod:Warning({type = "spell", spellId = 242386, color = 1, legacyOption = "announce242386spell"})
 
 	--Frost Phase
-	local specWarnRazorIce				= mod:NewSpecialWarningDodge(232661, nil, nil, nil, 1, 2, nil, nil, "watchstep")
+	local warnRazorIce				= mod:Warning({type = "dodge", spellId = 232661, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn232661dodge"})
 	--Transition
-	local specWarnArcaneAnnihilation	= mod:NewSpecialWarningInterrupt(234728, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnArcaneAnnihilation	= mod:Warning({type = "interrupt", spellId = 234728, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn234728interrupt"})
 	--Arcane Phase
-	local specWarnShadowBarrage			= mod:NewSpecialWarningDodge(231443, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-	local specWarnDrawPower				= mod:NewSpecialWarningInterrupt(231522, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnShadowBarrage			= mod:Warning({type = "dodge", spellId = 231443, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn231443dodge"})
+	local warnDrawPower				= mod:Warning({type = "interrupt", spellId = 231522, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn231522interrupt"})
 	--Phase 2
-	local specWarnSeeds					= mod:NewSpecialWarningRun(233248, nil, nil, nil, 4, 2, nil, nil, "runout")
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(232672, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnSeeds					= mod:Warning({type = "run", spellId = 233248, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn233248run"})
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 232672, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn232672gtfo"})
 
 	--Frost Phase
 	local timerRazorIceCD				= mod:NewCDTimer(25.5, 232661, nil, nil, nil, 3)--25.5-38.9 (other casts can delay it a lot)
@@ -130,8 +132,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 234728 then
-			specWarnArcaneAnnihilation:Show(args.sourceName)
-			specWarnArcaneAnnihilation:Play("kickcast")
+			warnArcaneAnnihilation:Show(args.sourceName)
+			warnArcaneAnnihilation:Play("kickcast")
 			timerArcaneAnnihilation:Start()
 		end
 	end
@@ -139,12 +141,12 @@ else
 	function mod:SPELL_CAST_SUCCESS(args)
 		local spellId = args.spellId
 		if spellId == 232661 then
-			specWarnRazorIce:Show()
-			specWarnRazorIce:Play("watchstep")
+			warnRazorIce:Show()
+			warnRazorIce:Play("watchstep")
 			timerRazorIceCD:Start()
 		elseif spellId == 231522 then
-			specWarnDrawPower:Show(args.sourceName)
-			specWarnDrawPower:Play("kickcast")
+			warnDrawPower:Show(args.sourceName)
+			warnDrawPower:Play("kickcast")
 			timerDrawPowerCD:Start()
 		end
 	end
@@ -152,12 +154,12 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 231443 then
-			specWarnShadowBarrage:Show()
-			specWarnShadowBarrage:Play("watchorb")
+			warnShadowBarrage:Show()
+			warnShadowBarrage:Play("watchorb")
 			timerShadowBarrageCD:Start()
 		elseif spellId == 233248 and args:IsPlayer() then
-			specWarnSeeds:Show()
-			specWarnSeeds:Play("runout")
+			warnSeeds:Show()
+			warnSeeds:Play("runout")
 			timerDarknessWithin:Start()
 			timerSeedsCD:Start()
 		end
@@ -165,8 +167,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 232672 and destGUID == UnitGUID("player") and not self:AntiSpam(2, 1) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

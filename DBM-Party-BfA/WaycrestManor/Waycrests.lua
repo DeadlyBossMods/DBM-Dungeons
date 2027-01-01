@@ -31,14 +31,16 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (target.id = 131527 or target.id = 131545) and type = "death"
 --]]
-local warnVirulentPathogen			= mod:NewTargetAnnounce(261440, 2)
-local warnVitalityTransfer			= mod:NewCountAnnounce(261446, 2)
+--Regular Warnings
+local warnVirulentPathogen			= mod:Warning({type = "target", spellId = 261440, color = 1, legacyOption = "announce261440target"})
+local warnVitalityTransfer			= mod:Warning({type = "count", spellId = 261446, color = 1, legacyOption = "announce261446count"})
 
-local specWarnDiscordantCadenza		= mod:NewSpecialWarningDodgeCount(268306, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnVirulentPathogen		= mod:NewSpecialWarningMoveAway(261440, nil, nil, nil, 1, 2, nil, nil, "scatter")
+--Special Warnings
+local warnDiscordantCadenza		= mod:Warning({type = "dodgecount", spellId = 268306, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn268306dodgecount"})
+local warnVirulentPathogenMoveAway		= mod:Warning({type = "moveaway", spellId = 261440, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn261440moveaway"})
 local yellVirulentPathogen			= mod:NewShortYell(261440)
 local yellVirulentPathogenFades		= mod:NewShortFadesYell(261440)
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerWastingStrikeCD			= mod:NewCDCountTimer(16, 261438, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, 2, 3)--16.5-17.1
 local timerVirulentPathogenCD		= mod:NewCDCountTimer(15.4, 261440, nil, nil, nil, 3, nil, DBM_COMMON_L.DISEASE_ICON)--15.4-17
@@ -80,8 +82,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 268306 and self:AntiSpam(6, 1) then--Antispam in case she interrupts cast to cast transfer, then casts it a second time
-		specWarnDiscordantCadenza:Show(self.vb.discordCount+1)
-		specWarnDiscordantCadenza:Play("watchstep")
+		warnDiscordantCadenza:Show(self.vb.discordCount+1)
+		warnDiscordantCadenza:Play("watchstep")
 	elseif spellId == 261440 then
 		self.vb.virulentCount = self.vb.virulentCount + 1
 		timerVirulentPathogenCD:Start(15.7, self.vb.virulentCount+1, args.sourceGUID)
@@ -117,8 +119,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 261440 then
 		warnVirulentPathogen:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnVirulentPathogen:Show()
-			specWarnVirulentPathogen:Play("scatter")
+			warnVirulentPathogenMoveAway:Show()
+			warnVirulentPathogenMoveAway:Play("scatter")
 			yellVirulentPathogen:Yell()
 			yellVirulentPathogenFades:Countdown(spellId)
 		end

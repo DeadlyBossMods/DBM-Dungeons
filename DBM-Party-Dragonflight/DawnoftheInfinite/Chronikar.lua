@@ -29,15 +29,17 @@ mod:RegisterEventsInCombat(
 DBM:RegisterAltSpellName(413142, 47482)--Eon Shatter -> Leap
 DBM:RegisterAltSpellName(403486, DBM_COMMON_L.GROUPSOAKS)--Eon Residue -> Group Soaks
 DBM:RegisterAltSpellName(401421, DBM_COMMON_L.POOLS)--Sand Stomp -> Pools
-local warnEonShatter						= mod:NewCountAnnounce(413142, 3)--Second and Third Jump
-local warnChronoShear						= mod:NewFadesAnnounce(413013, 1, nil, "Healer|Tank")
+--Regular Warnings
+local warnEonShatter						= mod:Warning({type = "count", spellId = 413142, color = 2, legacyOption = "announce413142count"})--Second and Third Jump
+local warnChronoShear						= mod:Warning({type = "fades", spellId = 413013, color = 0, optionDefault = "Healer|Tank", legacyOption = "announce413013fades"})
 
-local specWarnEonShatter					= mod:NewSpecialWarningDodgeCount(413142, nil, nil, nil, 2, 2, nil, nil, "watchstep")--Warn on initial casts
+--Special Warnings
+local warnEonShatterDodgeCount					= mod:Warning({type = "dodgecount", spellId = 413142, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn413142dodgecount"})--Warn on initial casts
 local yellEonShatter						= mod:NewYell(413142, 47482)
 local yellEonShatterFades					= mod:NewShortFadesYell(413142)
-local specWarnChronoShear					= mod:NewSpecialWarningDefensive(413013, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSandStomp						= mod:NewSpecialWarningMoveAwayCount(401421, nil, nil, nil, 2, 2, nil, nil, "scatter")
---local specWarnGTFO							= mod:NewSpecialWarningGTFO(407147, nil, nil, nil, 1, 8)
+local warnChronoShearDefensive					= mod:Warning({type = "defensive", spellId = 413013, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn413013defensive"})
+local warnSandStomp						= mod:Warning({type = "moveawaycount", spellId = 401421, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn401421moveawaycount"})
+--local warnGTFO							= mod:Warning({type = "gtfo", spellId = 407147, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn407147gtfo"})
 
 local timerEonShatterCD						= mod:NewCDTimer(19.4, 413142, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
 local timerEonResidue						= mod:NewCastCountTimer("d7.5", 403486, nil, nil, nil, 5, nil, DBM_COMMON_L.MYTHIC_ICON)
@@ -73,8 +75,8 @@ function mod:SPELL_CAST_START(args)
 		end
 		if self.vb.shatterCount == 1 then
 			---@diagnostic disable-next-line: param-type-mismatch
-			specWarnEonShatter:Show(self.vb.shatterSet.." - "..self.vb.shatterCount)
-			specWarnEonShatter:Play("watchstep")
+			warnEonShatterDodgeCount:Show(self.vb.shatterSet.." - "..self.vb.shatterCount)
+			warnEonShatterDodgeCount:Play("watchstep")
 		else--Cast 2
 			---@diagnostic disable-next-line: param-type-mismatch
 			warnEonShatter:Show(self.vb.shatterSet.." - "..self.vb.shatterCount)
@@ -85,14 +87,14 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 413013 then
 		self.vb.shearCount = self.vb.shearCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnChronoShear:Show()
-			specWarnChronoShear:Play("defensive")
+			warnChronoShearDefensive:Show()
+			warnChronoShearDefensive:Play("defensive")
 		end
 		timerChronoShearCD:Start(47, self.vb.shearCount+1)
 	elseif spellId == 401421 then
 		self.vb.stompCount = self.vb.stompCount + 1
-		specWarnSandStomp:Show(self.vb.stompCount)
-		specWarnSandStomp:Play("scatter")
+		warnSandStomp:Show(self.vb.stompCount)
+		warnSandStomp:Play("scatter")
 		if self.vb.stompCount % 2 == 0 then
 			timerSandStompCD:Start(17, self.vb.stompCount+1)--17-18.6
 		else--Eon Shatter causes delay
@@ -126,8 +128,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

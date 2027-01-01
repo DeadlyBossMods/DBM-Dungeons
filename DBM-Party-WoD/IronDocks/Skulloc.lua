@@ -12,11 +12,11 @@ mod:SetEncounterID(1754)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnFocusedFire	= mod:NewSpecialWarningCount(1322510, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnIronSiegeBomb	= mod:NewSpecialWarningCount(1324696, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
-	--local specWarnRive			= mod:NewSpecialWarningCount(1322566, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnCannonBarrage	= mod:NewSpecialWarningCount(168927, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnCrushingSlam	= mod:NewSpecialWarningCount(1327396, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnFocusedFire	= mod:Warning({type = "count", spellId = 1322510, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnIronSiegeBomb	= mod:Warning({type = "count", spellId = 1324696, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Mythic only
+	--local warnRive			= mod:Warning({type = "count", spellId = 1322566, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnCannonBarrage	= mod:Warning({type = "count", spellId = 168927, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnCrushingSlam	= mod:Warning({type = "count", spellId = 1327396, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerFocusedFireCD		= mod:NewCDCountTimer(20.5, 1322510, nil, nil, nil, 3)
@@ -37,11 +37,11 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnFocusedFire:SetAlert(1096, "placeholder", 2, 2)
-			--specWarnIronSiegeBomb:SetAlert(1097, "placeholder", 2, 2)
-			--specWarnRive:SetAlert(1098, "placeholder", 2, 2)
-			--specWarnCannonBarrage:SetAlert(1099, "placeholder", 2, 2)
-			--specWarnCrushingSlam:SetAlert(1138, "placeholder", 2, 2)
+			--warnFocusedFire:SetAlert(1096, "placeholder", 2, 2)
+			--warnIronSiegeBomb:SetAlert(1097, "placeholder", 2, 2)
+			--warnRive:SetAlert(1098, "placeholder", 2, 2)
+			--warnCannonBarrage:SetAlert(1099, "placeholder", 2, 2)
+			--warnCrushingSlam:SetAlert(1138, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -105,14 +105,16 @@ else
 	 or ability.id = 181089
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnRapidFire			= mod:NewTargetNoFilterAnnounce(168398, 3)
-	local warnBackdraft			= mod:NewCastAnnounce(169129, 4)
-	local warnCannonBarrageEnd	= mod:NewEndAnnounce(168929, 1)
+	--Regular Warnings
+	local warnRapidFire			= mod:Warning({type = "target", spellId = 168398, color = 2, noFilter = true, legacyOption = "announce168398target"})
+	local warnBackdraft			= mod:Warning({type = "cast", spellId = 169129, color = 3, legacyOption = "announce169129cast"})
+	local warnCannonBarrageEnd	= mod:Warning({type = "ends", spellId = 168929, color = 0, legacyOption = "announce168929ends"})
 
-	local specWarnRapidFire		= mod:NewSpecialWarningMoveAway(168398, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnRapidFireMoveAway		= mod:Warning({type = "moveaway", spellId = 168398, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn168398moveaway"})
 	local yellRapidFire			= mod:NewYell(168398)
-	local specWarnGronSmash		= mod:NewSpecialWarningSpell(168227, nil, nil, nil, 2, 2, nil, nil, "carefly")
-	local specWarnCannonBarrage	= mod:NewSpecialWarningSpell(168929, nil, nil, nil, 3, 2, nil, nil, "findshelter")--Use the one time cast trigger instead of drycode when relogging
+	local warnGronSmash		= mod:Warning({type = "spell", spellId = 168227, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn168227spell"})
+	local warnCannonBarrage	= mod:Warning({type = "spell", spellId = 168929, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn168929spell"})--Use the one time cast trigger instead of drycode when relogging
 
 	local timerRapidFireCD		= mod:NewCDTimer(11.5, 168398, nil, nil, nil, 3)
 	local timerRapidFire		= mod:NewTargetTimer(5, 168398, nil, "-Tank", nil, 5)
@@ -130,8 +132,8 @@ else
 			timerRapidFire:Start(args.destName)
 			timerRapidFireCD:Start()
 			if args:IsPlayer() then
-				specWarnRapidFire:Show()
-				specWarnRapidFire:Play("runout")
+				warnRapidFireMoveAway:Show()
+				warnRapidFireMoveAway:Play("runout")
 				yellRapidFire:Yell()
 			else
 				warnRapidFire:Show(args.destName)
@@ -148,15 +150,15 @@ else
 		local spellId = args.spellId
 		if spellId == 168227 then
 			timerRapidFireCD:Stop()
-			specWarnGronSmash:Show()
-			specWarnGronSmash:Play("carefly")
+			warnGronSmash:Show()
+			warnGronSmash:Play("carefly")
 			if self:IsHard() then
 				timerBackdraftCD:Start(13.3)
 			end
 			self.vb.smashActive = true
 		elseif spellId == 168929 then
-			specWarnCannonBarrage:Show()
-			specWarnCannonBarrage:Play("findshelter")
+			warnCannonBarrage:Show()
+			warnCannonBarrage:Play("findshelter")
 		elseif spellId == 169129 then
 			warnBackdraft:Show()
 			if self.vb.smashActive then--Only start timer if smash active, sometimes it can go off on transition but it won't be cast again

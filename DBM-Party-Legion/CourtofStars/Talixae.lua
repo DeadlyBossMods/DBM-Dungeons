@@ -22,10 +22,12 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --NOTE: Sub boss abilities are in trash module since they are often pulled out and not done with boss
-local warnWitheringSoul				= mod:NewSpellAnnounce(208165, 2)
-local warnBurningIntensity			= mod:NewSpellAnnounce(207906, 3)
+--Regular Warnings
+local warnWitheringSoul				= mod:Warning({type = "spell", spellId = 208165, color = 1, legacyOption = "announce208165spell"})
+local warnBurningIntensity			= mod:Warning({type = "spell", spellId = 207906, color = 2, legacyOption = "announce207906spell"})
 
-local specWarnInfernalEruption		= mod:NewSpecialWarningDodge(207881, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnInfernalEruption		= mod:Warning({type = "dodge", spellId = 207881, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn207881dodge"})
 
 local timerWitheringSoulCD			= mod:NewCDTimer(14.5, 208165, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 local timerInfernalEruptionCD		= mod:NewCDTimer(20.1, 207881, nil, nil, nil, 2)
@@ -43,8 +45,8 @@ function mod:SPELL_CAST_START(args)
 		warnWitheringSoul:Show()
 		timerWitheringSoulCD:Start(self:IsMythicPlus() and 14.5 or 13.3)
 	elseif spellId == 207881 then
-		specWarnInfernalEruption:Show()
-		specWarnInfernalEruption:Play("watchstep")
+		warnInfernalEruption:Show()
+		warnInfernalEruption:Play("watchstep")
 		timerInfernalEruptionCD:Start()
 	elseif spellId == 207906 then
 		warnBurningIntensity:Show()

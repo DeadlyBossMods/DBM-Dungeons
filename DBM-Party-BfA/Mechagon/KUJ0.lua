@@ -23,14 +23,16 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --TODO, can't see a way to detect Robo waste drops, schedule a timer loop?
-local warnAirDrop					= mod:NewCountAnnounce(291930, 2)
-local warnExplosiveLeap				= mod:NewTargetNoFilterAnnounce(291972, 3)
-local warnBlazingChomp				= mod:NewStackAnnounce(294929, 2, nil, "Tank|Healer")
+--Regular Warnings
+local warnAirDrop					= mod:Warning({type = "count", spellId = 291930, color = 1, legacyOption = "announce291930count"})
+local warnExplosiveLeap				= mod:Warning({type = "target", spellId = 291972, color = 2, noFilter = true, legacyOption = "announce291972target"})
+local warnBlazingChomp				= mod:Warning({type = "stack", spellId = 294929, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce294929stack"})
 
-local specWarnExplosiveLeap			= mod:NewSpecialWarningMoveAway(291972, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnExplosiveLeapMoveAway			= mod:Warning({type = "moveaway", spellId = 291972, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn291972moveaway"})
 local yellExplosiveLeap				= mod:NewYell(291972)
-local specWarnVentingFlames			= mod:NewSpecialWarningMoveTo(291946, nil, nil, nil, 3, 2, nil, nil, "findshelter")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+local warnVentingFlames			= mod:Warning({type = "moveto", spellId = 291946, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn291946moveto"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerAurDropCD				= mod:NewNextCountTimer(32.7, 291930, nil, nil, nil, 3)
 local timerExplosiveLeapCD			= mod:NewNextCountTimer(34, 291972, nil, nil, nil, 3)
@@ -57,8 +59,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 291946 then
 		self.vb.flamesCount = self.vb.flamesCount + 1
-		specWarnVentingFlames:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnVentingFlames:Play("findshelter")
+		warnVentingFlames:Show(DBM_COMMON_L.BREAK_LOS)
+		warnVentingFlames:Play("findshelter")
 		--15.5, 33.9, 34.0, 34.0"
 		timerVentingFlamesCD:Start(nil, self.vb.flamesCount+1)
 	elseif spellId == 291973 then
@@ -90,8 +92,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 291972 then
 		warnExplosiveLeap:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnExplosiveLeap:Show()
-			specWarnExplosiveLeap:Play("runout")
+			warnExplosiveLeapMoveAway:Show()
+			warnExplosiveLeapMoveAway:Play("runout")
 			yellExplosiveLeap:Yell()
 		end
 	elseif spellId == 294929 then

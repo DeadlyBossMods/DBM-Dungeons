@@ -29,14 +29,16 @@ ability.id = 255577 and type = "begincast"
  or ability.id = 259209
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnTransfusion				= mod:NewCountAnnounce(255577, 1)
-local warnMoltenGold				= mod:NewCountAnnounce(255582, 3)
+--Regular Warnings
+local warnTransfusion				= mod:Warning({type = "count", spellId = 255577, color = 0, legacyOption = "announce255577count"})
+local warnMoltenGold				= mod:Warning({type = "count", spellId = 255582, color = 2, legacyOption = "announce255582count"})
 
-local specWarnTransfusion			= mod:NewSpecialWarningMoveTo(255577, nil, nil, nil, 3, 2, nil, nil, "takedamage")
-local specWarnClaws					= mod:NewSpecialWarningDefensive(255579, "Tank", nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnClawsDispel			= mod:NewSpecialWarningDispel(255579, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnSpiritofGold			= mod:NewSpecialWarningSwitchCount(259205, "Dps", nil, nil, 1, 2, 3, nil, "killmob")
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(277072, nil, nil, nil, 1, 8)--Unclear, it seems from logs once you step in it, you don't lose debuff moving out of it
+--Special Warnings
+local warnTransfusionMoveTo			= mod:Warning({type = "moveto", spellId = 255577, color = 3, special = true, voiceVersion = 2, voice = "takedamage", legacyOption = "SpecWarn255577moveto"})
+local warnClaws					= mod:Warning({type = "defensive", spellId = 255579, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn255579defensive"})
+local warnClawsDispel			= mod:Warning({type = "dispel", spellId = 255579, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn255579dispel"})
+local warnSpiritofGold			= mod:Warning({type = "switchcount", spellId = 259205, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, difficulty = 3, voice = "killmob", legacyOption = "SpecWarn259205switchcount"})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 277072, color = 1, special = true, voiceVersion = 8})--Unclear, it seems from logs once you step in it, you don't lose debuff moving out of it
 
 local timerTransfusionCD			= mod:NewCDCountTimer(34, 255577, nil, nil, nil, 5)
 local timerGildedClawsCD			= mod:NewCDCountTimer(34, 255579, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -77,8 +79,8 @@ function mod:SPELL_CAST_START(args)
 		end
 		--Not dead, and do not have tainted blood or do have it but it'll expire for transfusion does.
 		if not UnitIsDeadOrGhost("player") and (not remaining or remaining and remaining < 9) then
-			specWarnTransfusion:Show(taintedBlood)
-			specWarnTransfusion:Play("takedamage")
+			warnTransfusionMoveTo:Show(taintedBlood)
+			warnTransfusionMoveTo:Play("takedamage")
 		else--Already good to go, just a positive warning
 			warnTransfusion:Show(self.vb.transCount)
 		end
@@ -92,9 +94,9 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 255579 then
 		self.vb.clawsCount = self.vb.clawsCount + 1
-		if not self.Options.SpecWarn255579dispel then
-			specWarnClaws:Show()
-			specWarnClaws:Play("defensive")
+		if not (warnClawsDispel.option and self.Options[warnClawsDispel.option]) then
+			warnClaws:Show()
+			warnClaws:Play("defensive")
 		end
 		timerGildedClawsCD:Start(nil, self.vb.clawsCount+1)
 	elseif spellId == 255591 then
@@ -108,8 +110,8 @@ function mod:SPELL_SUMMON(args)
 	local spellId = args.spellId
 	if spellId == 259209 then
 		self.vb.spiritCount = self.vb.spiritCount + 1
-		specWarnSpiritofGold:Show(self.vb.spiritCount)
-		specWarnSpiritofGold:Play("killmob")
+		warnSpiritofGold:Show(self.vb.spiritCount)
+		warnSpiritofGold:Play("killmob")
 		timerSpiritofGoldCD:Start(nil, self.vb.spiritCount+1)
 		if self.Options.SetIconOnSpirit then
 			self:ScanForMobs(args.destGUID, 2, 8, 1, nil, 12, "SetIconOnSpirit")
@@ -120,10 +122,10 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 255579 and not args:IsDestTypePlayer() then
-		specWarnClawsDispel:Show(args.destName)
-		specWarnClawsDispel:Play("dispelboss")
+		warnClawsDispel:Show(args.destName)
+		warnClawsDispel:Play("dispelboss")
 --	elseif spellId == 277072 and args:IsPlayer() and self:AntiSpam(3, 1) then
---		specWarnGTFO:Show(args.spellName)
---		specWarnGTFO:Play("watchfeet")
+--		warnGTFO:Show(args.spellName)
+--		warnGTFO:Play("watchfeet")
 	end
 end

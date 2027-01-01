@@ -29,31 +29,33 @@ ability.id = 469818 and (type = "begincast" or type = "cast")
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 231197) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 231197)
 --]]
---local warnHorrifyingshrill					= mod:NewCastAnnounce(434802, 4)--High Prio Off interrupt
-local warnWarpBlood							= mod:NewSpellAnnounce(465827, 3)
-local warnRapidReconstruction				= mod:NewSpellAnnounce(465408, 2)--Cast by Venture Co Architect when construction platform is destoryed
-local warnJettisonkelp						= mod:NewSpellAnnounce(471736, 4, nil, nil, nil, nil, nil, 2)
-local warnWindUp							= mod:NewSpellAnnounce(465120, 3)
+--local warnHorrifyingshrill					= mod:Warning({type = "cast", spellId = 434802, color = 3, legacyOption = "announce434802cast"})--High Prio Off interrupt
+--Regular Warnings
+local warnWarpBlood							= mod:Warning({type = "spell", spellId = 465827, color = 2, legacyOption = "announce465827spell"})
+local warnRapidReconstruction				= mod:Warning({type = "spell", spellId = 465408, color = 1, legacyOption = "announce465408spell"})--Cast by Venture Co Architect when construction platform is destoryed
+local warnJettisonkelp						= mod:Warning({type = "spell", spellId = 471736, color = 3, voiceVersion = 2, legacyOption = "announce471736spell"})
+local warnWindUp							= mod:Warning({type = "spell", spellId = 465120, color = 2, legacyOption = "announce465120spell"})
 
-local specWarnZepBarrage					= mod:NewSpecialWarningDodge(1213704, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFlamethrower					= mod:NewSpecialWarningDodge(465754, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnShreddation					= mod:NewSpecialWarningDodge(474337, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRPGG							= mod:NewSpecialWarningDodge(1216039, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnSurpriseInspection			= mod:NewSpecialWarningDodge(465682, nil, nil, nil, 2, 15, nil, nil, "frontal")
---local specWarnBubbleBurp					= mod:NewSpecialWarningDodge(469818, nil, nil, nil, 2, 2)--Bubbles got retired (for now, jr is lurking so these may return next time?)
---local specWarnSplishSplash				= mod:NewSpecialWarningDodge(1217496, nil, nil, nil, 2, 15)--Bubbles got retired (for now, jr is lurking so these may return next time?)
-local specwarnPlantSeaBombs					= mod:NewSpecialWarningDodge(468726, nil, nil, nil, 2, 2, nil, nil, "watchstep")--Not enough data to add timers
-local specWarnSparkslam						= mod:NewSpecialWarningDefensive(465666, nil, nil, nil, 1, 2, nil, nil, "defensive")
---local specWarnBackwash					= mod:NewSpecialWarningSpell(469721, nil, nil, nil, 2, 2)--Bubbles got retired (for now, jr is lurking so these may return next time?)
-local specWarnSurveyingBeamFailure			= mod:NewSpecialWarningRun(462771, nil, nil, nil, 4, 2, nil, nil, "laserrun")
+--Special Warnings
+local warnZepBarrage					= mod:Warning({type = "dodge", spellId = 1213704, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1213704dodge"})
+local warnFlamethrower					= mod:Warning({type = "dodge", spellId = 465754, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn465754dodge"})
+local warnShreddation					= mod:Warning({type = "dodge", spellId = 474337, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn474337dodge"})
+local warnRPGG							= mod:Warning({type = "dodge", spellId = 1216039, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1216039dodge"})
+local warnSurpriseInspection			= mod:Warning({type = "dodge", spellId = 465682, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn465682dodge"})
+--local warnBubbleBurp					= mod:Warning({type = "dodge", spellId = 469818, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn469818dodge"})--Bubbles got retired (for now, jr is lurking so these may return next time?)
+--local warnSplishSplash				= mod:Warning({type = "dodge", spellId = 1217496, color = 2, special = true, voiceVersion = 15, legacyOption = "SpecWarn1217496dodge"})--Bubbles got retired (for now, jr is lurking so these may return next time?)
+local warnPlantSeaBombs					= mod:Warning({type = "dodge", spellId = 468726, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn468726dodge"})--Not enough data to add timers
+local warnSparkslam						= mod:Warning({type = "defensive", spellId = 465666, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn465666defensive"})
+--local warnBackwash					= mod:Warning({type = "spell", spellId = 469721, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn469721spell"})--Bubbles got retired (for now, jr is lurking so these may return next time?)
+local warnSurveyingBeamFailure			= mod:Warning({type = "run", spellId = 462771, color = 4, special = true, voiceVersion = 2, voice = "laserrun", legacyOption = "SpecWarn462771run"})
 --local yellChainLightning					= mod:NewYell(387127)
-local specWarnOverchargeDispel				= mod:NewSpecialWarningDispel(469799, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnBloodthirstyCackle			= mod:NewSpecialWarningDispel(463058, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnBloodthirstyCackleKick		= mod:NewSpecialWarningInterrupt(463058, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSurveyingBeam					= mod:NewSpecialWarningInterrupt(462771, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTrickShot						= mod:NewSpecialWarningInterrupt(1214468, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRestorativeAlgae				= mod:NewSpecialWarningInterrupt(471733, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnHarpoon						= mod:NewSpecialWarningInterrupt(468631, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnOverchargeDispel				= mod:Warning({type = "dispel", spellId = 469799, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn469799dispel"})
+local warnBloodthirstyCackle			= mod:Warning({type = "dispel", spellId = 463058, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn463058dispel"})
+local warnBloodthirstyCackleKick		= mod:Warning({type = "interrupt", spellId = 463058, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn463058interrupt"})
+local warnSurveyingBeam					= mod:Warning({type = "interrupt", spellId = 462771, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn462771interrupt"})
+local warnTrickShot						= mod:Warning({type = "interrupt", spellId = 1214468, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1214468interrupt"})
+local warnRestorativeAlgae				= mod:Warning({type = "interrupt", spellId = 471733, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn471733interrupt"})
+local warnHarpoon						= mod:Warning({type = "interrupt", spellId = 468631, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn468631interrupt"})
 
 local timerFlamethrowerCD					= mod:NewCDNPTimer(25.5, 465754, nil, nil, nil, 3)--(might also be 18-25 if it lives long enough?)
 local timerShreddationCD					= mod:NewCDNPTimer(18.2, 474337, nil, nil, nil, 3)--18.2-25.4 (delayed by flamethrower most likely
@@ -98,67 +100,67 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 465754 then
 		timerFlamethrowerCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnFlamethrower:Show()
-			specWarnFlamethrower:Play("frontal")
+			warnFlamethrower:Show()
+			warnFlamethrower:Play("frontal")
 		end
 	elseif spellId == 474337 then
 		timerShreddationCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnShreddation:Show()
-			specWarnShreddation:Play("watchstep")
+			warnShreddation:Show()
+			warnShreddation:Play("watchstep")
 		end
 	elseif spellId == 1216039 then
 		if self:AntiSpam(3, 2) then
-			specWarnRPGG:Show()
-			specWarnRPGG:Play("watchstep")
+			warnRPGG:Show()
+			warnRPGG:Play("watchstep")
 		end
 	elseif spellId == 465682 then
 		if self:AntiSpam(3, 2) then
-			specWarnSurpriseInspection:Show()
-			specWarnSurpriseInspection:Play("frontal")
+			warnSurpriseInspection:Show()
+			warnSurpriseInspection:Play("frontal")
 		end
 	elseif spellId == 462771 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSurveyingBeam:Show(args.sourceName)
-			specWarnSurveyingBeam:Play("kickcast")
+			warnSurveyingBeam:Show(args.sourceName)
+			warnSurveyingBeam:Play("kickcast")
 		end
 	elseif spellId == 463058 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBloodthirstyCackleKick:Show(args.sourceName)
-			specWarnBloodthirstyCackleKick:Play("kickcast")
+			warnBloodthirstyCackleKick:Show(args.sourceName)
+			warnBloodthirstyCackleKick:Play("kickcast")
 		end
 	elseif spellId == 1214468 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTrickShot:Show(args.sourceName)
-			specWarnTrickShot:Play("kickcast")
+			warnTrickShot:Show(args.sourceName)
+			warnTrickShot:Play("kickcast")
 		end
 	elseif spellId == 468631 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHarpoon:Show(args.sourceName)
-			specWarnHarpoon:Play("kickcast")
+			warnHarpoon:Show(args.sourceName)
+			warnHarpoon:Play("kickcast")
 		end
 	elseif spellId == 471733 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRestorativeAlgae:Show(args.sourceName)
-			specWarnRestorativeAlgae:Play("kickcast")
+			warnRestorativeAlgae:Show(args.sourceName)
+			warnRestorativeAlgae:Play("kickcast")
 		end
 --	elseif spellId == 469818 then
 --		timerBubbleBurpCD:Start(nil, args.sourceGUID)
 --		if self:AntiSpam(3, 2) then
---			specWarnBubbleBurp:Show()
---			specWarnBubbleBurp:Play("watchstep")
+--			warnBubbleBurp:Show()
+--			warnBubbleBurp:Play("watchstep")
 --		end
 --	elseif spellId == 1217496 then
 --		timerSplishSplashCD:Start(nil, args.sourceGUID)
 --		if self:AntiSpam(3, 2) then
---			specWarnSplishSplash:Show()
---			specWarnSplishSplash:Play("frontal")
+--			warnSplishSplash:Show()
+--			warnSplishSplash:Play("frontal")
 --		end
 --	elseif spellId == 469721 then
 --		timerBackwashCD:Start(nil, args.sourceGUID)
 --		if self:AntiSpam(3, 4) then
---			specWarnBackwash:Show()
---			specWarnBackwash:Play("aesoon")
+--			warnBackwash:Show()
+--			warnBackwash:Play("aesoon")
 --		end
 	elseif spellId == 465827 then
 		timerWarpBloodCD:Start(nil, args.sourceGUID)
@@ -168,8 +170,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 465666 then
 		timerSparkslamCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnSparkslam:Show()
-			specWarnSparkslam:Play("defensive")
+			warnSparkslam:Show()
+			warnSparkslam:Play("defensive")
 		end
 	elseif spellId == 465408 then
 		if self:AntiSpam(3, 6) then
@@ -180,8 +182,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 468726 then
 		--timerPlantSeaBombsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specwarnPlantSeaBombs:Show()
-			specwarnPlantSeaBombs:Play("watchstep")
+			warnPlantSeaBombs:Show()
+			warnPlantSeaBombs:Play("watchstep")
 		end
 	end
 end
@@ -234,15 +236,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 462771 then
 		if args:IsPlayer() then
-			specWarnSurveyingBeamFailure:Show()
-			specWarnSurveyingBeamFailure:Play("laserrun")
+			warnSurveyingBeamFailure:Show()
+			warnSurveyingBeamFailure:Play("laserrun")
 		end
 	elseif spellId == 463061 and self:AntiSpam(3, 5) then
-		specWarnBloodthirstyCackle:Show(args.destName)
-		specWarnBloodthirstyCackle:Play("enrage")
+		warnBloodthirstyCackle:Show(args.destName)
+		warnBloodthirstyCackle:Play("enrage")
 	elseif spellId == 469799 and self:CheckDispelFilter("magic") then
-		specWarnOverchargeDispel:Show(args.destName)
-		specWarnOverchargeDispel:Play("helpdispel")
+		warnOverchargeDispel:Show(args.destName)
+		warnOverchargeDispel:Play("helpdispel")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -328,8 +330,8 @@ end
 
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:1213704") then
-		specWarnZepBarrage:Show()
-		specWarnZepBarrage:Play("watchstep")
+		warnZepBarrage:Show()
+		warnZepBarrage:Play("watchstep")
 	end
 end
 

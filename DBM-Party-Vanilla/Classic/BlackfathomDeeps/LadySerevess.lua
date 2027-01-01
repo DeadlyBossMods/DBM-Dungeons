@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 246"
 	)
 
-	local warningSlow			= mod:NewTargetNoFilterAnnounce(246, 2)
+	local warningSlow			= mod:Warning({type = "target", spellId = 246, color = 1, noFilter = true, legacyOption = "announce246target"})
 
 	local timerSlowCD			= mod:NewAITimer(180, 246, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 

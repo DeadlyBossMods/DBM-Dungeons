@@ -25,13 +25,15 @@ mod:RegisterEventsInCombat(
 --]]
 --NOTE: this boss has some serious spell queuing issues that causes wild variation in timers and ability orders
 --As such, it will use aggressive on the fly timer correction that may feel jarring to users that don't recognize it's happening til they realize it is and why
-local warnShatteredEarth			= mod:NewCountAnnounce(204666, 2)
-local warnThrowTarget				= mod:NewTargetNoFilterAnnounce(204658, 2)--This is target the tank is THROWN at.
-local warnUproot					= mod:NewCountAnnounce(212786, 2)
+--Regular Warnings
+local warnShatteredEarth			= mod:Warning({type = "count", spellId = 204666, color = 1, legacyOption = "announce204666count"})
+local warnThrowTarget				= mod:Warning({type = "target", spellId = 204658, color = 1, noFilter = true, legacyOption = "announce204658target"})--This is target the tank is THROWN at.
+local warnUproot					= mod:Warning({type = "count", spellId = 212786, color = 1, legacyOption = "announce212786count"})
 
-local specWarnRoots					= mod:NewSpecialWarningDodgeCount(204574, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnRoots					= mod:Warning({type = "dodgecount", spellId = 204574, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn204574dodgecount"})
 local yellThrow						= mod:NewYell(204658, 2764)--yell so others can avoid splash damage. I don't think target can avoid
-local specWarnBreath				= mod:NewSpecialWarningDodgeCount(204667, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
+local warnBreath				= mod:Warning({type = "dodgecount", spellId = 204667, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn204667dodgecount"})
 
 local timerShatteredEarthCD			= mod:NewCDCountTimer(31.6, 204666, nil, nil, nil, 2)--34-60 (basically same as OG)
 local timerCrushingGripCD			= mod:NewCDCountTimer(27.9, 204611, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON, nil, mod:IsTank() and 2 or nil, 4)--27.9-36 (basically same as OG)
@@ -124,15 +126,15 @@ function mod:SPELL_CAST_START(args)
 		updateAllTimers(self, 7.2, true)
 	elseif spellId == 204574 then
 		self.vb.rootsCount = self.vb.rootsCount + 1
-		specWarnRoots:Show(self.vb.rootsCount)
-		specWarnRoots:Play("watchstep")
+		warnRoots:Show(self.vb.rootsCount)
+		warnRoots:Play("watchstep")
 		--25.5, 29.1, 35.1 / 28.7, 32.7, 27.9, 23 / 27.9, 32.7, 31.6, 27.9
 		timerRootsCD:Start(nil, self.vb.rootsCount+1)
 		updateAllTimers(self, 2.4)
 	elseif spellId == 204667 then
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnBreath:Show(self.vb.breathCount)
-		specWarnBreath:Play("breathsoon")
+		warnBreath:Show(self.vb.breathCount)
+		warnBreath:Play("breathsoon")
 		--32.7, 27.9 / 29.1, 32.7, 36.4 / 29.1, 32.8, 27.9
 		timerBreathCD:Start(nil, self.vb.breathCount+1)
 		updateAllTimers(self, 7.2, true)

@@ -12,12 +12,12 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnShadowflameConflagration	= mod:NewSpecialWarningCount(1323532, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnSearingCurse				= mod:NewSpecialWarningCount(1323573, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
-	--local specWarnMoltenMeteor				= mod:NewSpecialWarningCount(1323323, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnTwilightFanatics			= mod:NewSpecialWarningCount(1323672, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnShadowflameBlast			= mod:NewSpecialWarningCount(1326283, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnFlamesOfAscension			= mod:NewSpecialWarningCount(1323704, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnShadowflameConflagration	= mod:Warning({type = "count", spellId = 1323532, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnSearingCurse				= mod:Warning({type = "count", spellId = 1323573, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Mythic only
+	--local warnMoltenMeteor				= mod:Warning({type = "count", spellId = 1323323, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnTwilightFanatics			= mod:Warning({type = "count", spellId = 1323672, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnShadowflameBlast			= mod:Warning({type = "count", spellId = 1326283, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnFlamesOfAscension			= mod:Warning({type = "count", spellId = 1323704, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerShadowflameConflagrationCD	= mod:NewCDCountTimer(20.5, 1323532, nil, nil, nil, 3)
@@ -43,12 +43,12 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnShadowflameConflagration:SetAlert(1118, "placeholder", 2, 2)
-			--specWarnSearingCurse:SetAlert(1119, "placeholder", 2, 2)
-			--specWarnMoltenMeteor:SetAlert(1120, "placeholder", 2, 2)
-			--specWarnTwilightFanatics:SetAlert(1121, "placeholder", 2, 2)
-			--specWarnShadowflameBlast:SetAlert(1165, "placeholder", 2, 2)
-			--specWarnFlamesOfAscension:SetAlert(1166, "placeholder", 2, 2)
+			--warnShadowflameConflagration:SetAlert(1118, "placeholder", 2, 2)
+			--warnSearingCurse:SetAlert(1119, "placeholder", 2, 2)
+			--warnMoltenMeteor:SetAlert(1120, "placeholder", 2, 2)
+			--warnTwilightFanatics:SetAlert(1121, "placeholder", 2, 2)
+			--warnShadowflameBlast:SetAlert(1165, "placeholder", 2, 2)
+			--warnFlamesOfAscension:SetAlert(1166, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -109,13 +109,15 @@ else
 		"SPELL_CAST_SUCCESS 79340 79002 79021 86856 86858 86860"
 	)
 
-	local warnShield	= mod:NewSpellAnnounce(82858, 2)
-	local warnGrip		= mod:NewTargetNoFilterAnnounce(79351, 3)
-	local warnWell		= mod:NewSpellAnnounce(79340, 2)
-	local warnShard		= mod:NewSpellAnnounce(79002, 2)
+	--Regular Warnings
+	local warnShield	= mod:Warning({type = "spell", spellId = 82858, color = 1, legacyOption = "announce82858spell"})
+	local warnGrip		= mod:Warning({type = "target", spellId = 79351, color = 2, noFilter = true, legacyOption = "announce79351target"})
+	local warnWell		= mod:Warning({type = "spell", spellId = 79340, color = 1, legacyOption = "announce79340spell"})
+	local warnShard		= mod:Warning({type = "spell", spellId = 79002, color = 1, legacyOption = "announce79002spell"})
 
-	local specWarnGrip	= mod:NewSpecialWarningInterrupt(79351, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnCurse	= mod:NewSpecialWarningDispel(79345, "RemoveCurse", nil, 2, 1, 2, nil, nil, "helpdispel")
+	--Special Warnings
+	local warnGripInterrupt	= mod:Warning({type = "interrupt", spellId = 79351, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn79351interrupt"})
+	local warnCurse	= mod:Warning({type = "dispel", spellId = 79345, color = 1, special = true, optionDefault = "RemoveCurse", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn79345dispel2"})
 
 	local timerGrip		= mod:NewTargetTimer(5, 79351, nil, nil, nil, 3)
 
@@ -124,8 +126,8 @@ else
 			warnGrip:Show(args.destName)
 			timerGrip:Start(args.destName)
 		elseif args.spellId == 79345 and self:CheckDispelFilter("curse") then
-			specWarnCurse:Show(args.destName)
-			specWarnCurse:Play("helpdispel")
+			warnCurse:Show(args.destName)
+			warnCurse:Play("helpdispel")
 		end
 	end
 
@@ -133,8 +135,8 @@ else
 		if args.spellId == 82858 then
 			warnShield:Show()
 		elseif args.spellId == 79351 and self:CheckInterruptFilter(args.sourceGUID, false, true, true) then
-			specWarnGrip:Show(args.sourceName)
-			specWarnGrip:Play("kickcast")
+			warnGripInterrupt:Show(args.sourceName)
+			warnGripInterrupt:Play("kickcast")
 		end
 	end
 

@@ -12,9 +12,9 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnTantrum		= mod:NewSpecialWarningCount(260333, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
-	--local specWarnIndigestion	= mod:NewSpecialWarningCount(260793, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnCharge		= mod:NewSpecialWarningCount(260290, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnTantrum		= mod:Warning({type = "count", spellId = 260333, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Heroic+Mythic only
+	--local warnIndigestion	= mod:Warning({type = "count", spellId = 260793, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnCharge		= mod:Warning({type = "count", spellId = 260290, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerTantrumCD		= mod:NewCDCountTimer(20.5, 260333, nil, nil, nil, 5, nil, DBM_COMMON_L.HEROIC_ICON..DBM_COMMON_L.HEALER_ICON)--Heroic+Mythic only
@@ -33,9 +33,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnTantrum:SetAlert(1193, "placeholder", 2, 2)
-			--specWarnIndigestion:SetAlert(1194, "placeholder", 2, 2)
-			--specWarnCharge:SetAlert(1195, "placeholder", 2, 2)
+			--warnTantrum:SetAlert(1193, "placeholder", 2, 2)
+			--warnIndigestion:SetAlert(1194, "placeholder", 2, 2)
+			--warnCharge:SetAlert(1195, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -103,10 +103,10 @@ else
 	 or (ability.id = 260793 or ability.id = 260292) and type = "begincast"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local specWarnIndigestion			= mod:NewSpecialWarningSpell(260793, "Tank", nil, nil, 1, 2, nil, nil, "breathsoon")
-	local specWarnCharge				= mod:NewSpecialWarningDodgeCount(260292, nil, nil, nil, 3, 2, nil, nil, "chargemove")
-	local specWarnTantrum				= mod:NewSpecialWarningCount(260333, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	--local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+	local warnIndigestion			= mod:Warning({type = "spell", spellId = 260793, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn260793spell"})
+	local warnCharge				= mod:Warning({type = "dodgecount", spellId = 260292, color = 3, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn260292dodgecount"})
+	local warnTantrum				= mod:Warning({type = "count", spellId = 260333, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn260333count"})
+	--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 	local timerIndigestionCD			= mod:NewCDTimer(49.7, 260793, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerChargeCD					= mod:NewCDTimer(20.7, 260292, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -178,14 +178,14 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 260793 then
-			specWarnIndigestion:Show()
-			specWarnIndigestion:Play("breathsoon")
+			warnIndigestion:Show()
+			warnIndigestion:Play("breathsoon")
 			timerIndigestionCD:Start(49.7)
 			updateAllTimers(self, 10.9)--10.9 for tantrum, 12 for charge
 		elseif spellId == 260292 then
 			self.vb.chargeCast = self.vb.chargeCast + 1
-			specWarnCharge:Show(self.vb.chargeCast)
-			specWarnCharge:Play("chargemove")
+			warnCharge:Show(self.vb.chargeCast)
+			warnCharge:Play("chargemove")
 			timerChargeCD:Start(20)
 			updateAllTimers(self, 5)--Never seen it delay indigestion but have seen it delay tantrum many times by at least 5 sec
 		end
@@ -197,8 +197,8 @@ else
 			self.vb.chargeCast = 0
 			self.vb.tantrumCast = self.vb.tantrumCast + 1
 			timerChargeCD:AddTime(6.1)--Seems to add 7 seconds static to charge timer, period. charge CD is either 20, or 27 if a tantrum was in between charges, (Unless spell queued but that is handled by auto correct)
-			specWarnTantrum:Show(self.vb.tantrumCast)
-			specWarnTantrum:Play("aesoon")
+			warnTantrum:Show(self.vb.tantrumCast)
+			warnTantrum:Play("aesoon")
 			timerTantrumCD:Start(nil, self.vb.tantrumCast+1)
 	--		updateAllTimers(self, 13.4)--Unknown but I imagine it's like 5 sec at most, some logs make it appear 6 13 or 18, but all are incorrect assumptions
 		end

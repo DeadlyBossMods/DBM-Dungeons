@@ -16,13 +16,15 @@ DBM:RegisterAltSpellName(372864, DBM_COMMON_L.BIG_ADD)--Ritual of Blazebinding -
 DBM:RegisterAltSpellName(372110, DBM_COMMON_L.FRONTAL)--Molten Boulder --> Frontal
 DBM:RegisterAltSpellName(372858, DBM_COMMON_L.TANKBUSTER)--Searing Blows --> Tank Buster
 if DBM:IsRestricted() then
-	--local warnBaitBoulder							= mod:NewBaitAnnounce(372107, 3, nil, nil, nil, nil, 8)--Hardcode later
-	--local warnBaitAdd								= mod:NewBaitAnnounce(372863, 3, nil, false, 2, nil, 8)--Hardcode later
+	--Regular Warnings
+	--local warnBaitBoulder							= mod:Warning({type = "bait", spellId = 372107, color = 2, preWarnTime = 8})--Hardcode later
+	--local warnBaitAdd								= mod:Warning({type = "bait", spellId = 372863, color = 2, optionDefault = false, optionVersion = 2, preWarnTime = 8})--Hardcode later
 
-	local specWarnSearingBlows						= mod:NewSpecialWarningDefensive(372858, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnMoltenBoulder						= mod:NewSpecialWarningDodgeCount(372110, nil, nil, nil, 1, 15, nil, nil, "frontal")
-	local specWarnRitualofBlazebinding				= mod:NewSpecialWarningBlizzTarget(372864, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	--local specWarnBurnout							= mod:NewSpecialWarningRun(373087, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	local warnSearingBlows						= mod:Warning({type = "defensive", spellId = 372858, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn372858defensive"})
+	local warnMoltenBoulder						= mod:Warning({type = "dodgecount", spellId = 372110, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn372110dodgecount"})
+	local warnRitualofBlazebinding				= mod:Warning({type = "blizztarget", spellId = 372864, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn372864blizztarget"})
+	--local warnBurnout							= mod:Warning({type = "run", spellId = 373087, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun"})
 
 	local timerSearingBlowsCD						= mod:NewCDCountTimer(30, 372858, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.HEALER_ICON)
 	local timerMoltenBoulderCD						= mod:NewCDCountTimer(30, 372110, nil, nil, nil, 3)
@@ -38,11 +40,11 @@ if DBM:IsRestricted() then
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnSearingBlows:SetAlert(884, "defensive", 2)
+				warnSearingBlows:SetAlert(884, "defensive", 2)
 			end
-			specWarnMoltenBoulder:SetAlert(883, "frontal", 15)
-			specWarnRitualofBlazebinding:SetAlert(882, "killmob", 2)
-			--specWarnBurnout:SetAlert(0, "justrun", 2)
+			warnMoltenBoulder:SetAlert(883, "frontal", 15)
+			warnRitualofBlazebinding:SetAlert(882, "killmob", 2)
+			--warnBurnout:SetAlert(0, "justrun", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerSearingBlowsCD:SetTimeline(884, onlyColor)
@@ -104,14 +106,14 @@ if DBM:IsRestricted() then
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType == "searing" and eventCount then
 				if self:IsTanking("player", "boss1", nil, true) then
-					specWarnSearingBlows:Show()
-					specWarnSearingBlows:Play("defensive")
+					warnSearingBlows:Show()
+					warnSearingBlows:Play("defensive")
 				end
 			elseif eventType == "boulder" and eventCount then
-				specWarnMoltenBoulder:Show(eventCount)
-				specWarnMoltenBoulder:Play("frontal")
+				warnMoltenBoulder:Show(eventCount)
+				warnMoltenBoulder:Play("frontal")
 			elseif eventType == "ritual" and eventCount then
-				specWarnRitualofBlazebinding:Show(eventCount, "killmob")
+				warnRitualofBlazebinding:Show(eventCount, "killmob")
 			end
 		elseif eventState == 3 then
 			self:TLCountCancel(eventID)
@@ -137,18 +139,20 @@ else
 	 or (ability.id = 373017 or ability.id = 373087) and type = "begincast"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnBurnout								= mod:NewCastAnnounce(373087, 4)
-	local warnInferno								= mod:NewCastAnnounce(384823, 3)
-	local warnBaitBoulder							= mod:NewBaitAnnounce(372107, 3, nil, nil, nil, nil, 8)
-	local warnBaitAdd								= mod:NewBaitAnnounce(372863, 3, nil, false, 2, nil, 8)
+	--Regular Warnings
+	local warnBurnout								= mod:Warning({type = "cast", spellId = 373087, color = 3, legacyOption = "announce373087cast"})
+	local warnInferno								= mod:Warning({type = "cast", spellId = 384823, color = 2, legacyOption = "announce384823cast"})
+	local warnBaitBoulder							= mod:Warning({type = "bait", spellId = 372107, color = 2, preWarnTime = 8, voiceVersion = 2, legacyOption = "announce372107bait"})
+	local warnBaitAdd								= mod:Warning({type = "bait", spellId = 372863, color = 2, optionDefault = false, optionVersion = 2, preWarnTime = 8, voiceVersion = 2, legacyOption = "announce372863bait2"})
 
-	local specWarnSearingBlows						= mod:NewSpecialWarningDefensive(372858, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnMoltenBoulder						= mod:NewSpecialWarningDodgeCount(372107, nil, nil, nil, 1, 2, nil, nil, "shockwave")
+	--Special Warnings
+	local warnSearingBlows						= mod:Warning({type = "defensive", spellId = 372858, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn372858defensive"})
+	local warnMoltenBoulder						= mod:Warning({type = "dodgecount", spellId = 372107, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn372107dodgecount"})
 	local yellMoltenBoulder							= mod:NewYell(372107)
-	local specWarnRitualofBlazebinding				= mod:NewSpecialWarningSwitchCount(372863, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnRoaringBlaze						= mod:NewSpecialWarningInterruptCount(373017, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kick2r")
-	local specWarnBurnout							= mod:NewSpecialWarningRun(373087, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnRitualofBlazebinding				= mod:Warning({type = "switchcount", spellId = 372863, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn372863switchcount"})
+	local warnRoaringBlaze						= mod:Warning({type = "interruptcount", spellId = 373017, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn373017interruptcount2"})
+	local warnBurnoutRun							= mod:Warning({type = "run", spellId = 373087, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn373087run"})
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn372820gtfo"})
 
 	local timerSearingBlowsCD						= mod:NewCDTimer(32.7, 372858, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.HEALER_ICON)
 	local timerMoltenBoulderCD						= mod:NewCDCountTimer(16.9, 372107, nil, nil, nil, 3)
@@ -186,14 +190,14 @@ else
 		if spellId == 372107 then
 			self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "BoulderTarget", 0.1, 8, true)
 			self.vb.boulderCount = self.vb.boulderCount + 1
-			specWarnMoltenBoulder:Show(self.vb.boulderCount)
-			specWarnMoltenBoulder:Play("shockwave")
+			warnMoltenBoulder:Show(self.vb.boulderCount)
+			warnMoltenBoulder:Play("shockwave")
 			timerMoltenBoulderCD:Start(nil, self.vb.boulderCount+1)
 			warnBaitBoulder:ScheduleVoice(13.4, "bait")--3.5 seconds before
 		elseif spellId == 372863 then
 			self.vb.ritualCount = self.vb.ritualCount + 1
-			specWarnRitualofBlazebinding:Show(self.vb.ritualCount)
-			specWarnRitualofBlazebinding:Play("killmob")
+			warnRitualofBlazebinding:Show(self.vb.ritualCount)
+			warnRitualofBlazebinding:Play("killmob")
 			timerRitualofBlazebindingCD:Start(nil, self.vb.ritualCount+1)
 			warnBaitAdd:ScheduleVoice(29.2, "bait")--3.5 seconds before
 		elseif spellId == 373017 then
@@ -205,25 +209,25 @@ else
 			local count = castsPerGUID[args.sourceGUID]
 			--Scope it to only target/focus if more than 1 add is up else no scoping
 			if self.vb.addsAlive <= 1 or self:CheckInterruptFilter(args.sourceGUID, false, false) then
-				specWarnRoaringBlaze:Show(args.sourceName, count)
+				warnRoaringBlaze:Show(args.sourceName, count)
 				if count == 1 then
-					specWarnRoaringBlaze:Play("kick1r")
+					warnRoaringBlaze:Play("kick1r")
 				elseif count == 2 then
-					specWarnRoaringBlaze:Play("kick2r")
+					warnRoaringBlaze:Play("kick2r")
 				elseif count == 3 then
-					specWarnRoaringBlaze:Play("kick3r")
+					warnRoaringBlaze:Play("kick3r")
 				elseif count == 4 then
-					specWarnRoaringBlaze:Play("kick4r")
+					warnRoaringBlaze:Play("kick4r")
 				elseif count == 5 then
-					specWarnRoaringBlaze:Play("kick5r")
+					warnRoaringBlaze:Play("kick5r")
 				else
-					specWarnRoaringBlaze:Play("kickcast")
+					warnRoaringBlaze:Play("kickcast")
 				end
 			end
 		elseif spellId == 373087 then
-			if self.Options.SpecWarn373087run then
-				specWarnBurnout:Show()
-				specWarnBurnout:Play("justrun")
+			if (warnBurnoutRun.option and self.Options[warnBurnoutRun.option]) then
+				warnBurnoutRun:Show()
+				warnBurnoutRun:Play("justrun")
 			else
 				warnBurnout:Show()
 			end
@@ -243,16 +247,16 @@ else
 		local spellId = args.spellId
 		if spellId == 372858 then
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnSearingBlows:Show()
-				specWarnSearingBlows:Play("defensive")
+				warnSearingBlows:Show()
+				warnSearingBlows:Play("defensive")
 			end
 		end
 	end
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

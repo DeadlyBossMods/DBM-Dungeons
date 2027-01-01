@@ -19,10 +19,10 @@ DBM:RegisterAltSpellName(1235548, DBM_COMMON_L.DISPELS)--Glacial Torment --> Dis
 DBM:RegisterAltSpellName(1235623, 86189)--Raging Squall --> Tornados
 DBM:RegisterAltSpellName(1235783, DBM_COMMON_L.ADDS)--Shattering Frostspike --> Adds
 DBM:RegisterAltSpellName(1235656, DBM_COMMON_L.PUSHBACK)--Frozen Tempest --> Interrupt
-local specWarnGlacialTorment			= mod:NewSpecialWarningCount(1235548, "Healer", nil, nil, 2, 3, nil, nil, "helpdispel")
-local specWarnRagingSquall				= mod:NewSpecialWarningCount(1235623, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShatteringFrostspike		= mod:NewSpecialWarningCount(1235783, nil, nil, nil, 2, 1, nil, nil, "mobsoon")
-local specWarnFrozenTempest				= mod:NewSpecialWarningCount(1235656, nil, nil, nil, 2, 3, nil, nil, "pushbackincoming")
+local warnGlacialTorment			= mod:Warning({type = "count", spellId = 1235548, color = 2, special = true, optionDefault = "Healer", voiceVersion = 3, voice = "helpdispel", legacyOption = "SpecWarn1235548count"})
+local warnRagingSquall				= mod:Warning({type = "count", spellId = 1235623, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1235623count"})
+local warnShatteringFrostspike		= mod:Warning({type = "count", spellId = 1235783, color = 2, special = true, voiceVersion = 1, voice = "mobsoon", legacyOption = "SpecWarn1235783count"})
+local warnFrozenTempest				= mod:Warning({type = "count", spellId = 1235656, color = 2, special = true, voiceVersion = 3, voice = "pushbackincoming", legacyOption = "SpecWarn1235656count"})
 
 local timerGlacialTormentCD				= mod:NewCDCountTimer(20.5, 1235548, nil, nil, nil, 5)
 local timerRagingSquallCD				= mod:NewCDCountTimer(20.5, 1235623, nil, nil, nil, 3)
@@ -49,11 +49,11 @@ local batchTimerValues = {
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsHealer() then
-			specWarnGlacialTorment:SetAlert(67, "helpdispel", 2, 3)
+			warnGlacialTorment:SetAlert(67, "helpdispel", 2, 3)
 		end
-		specWarnRagingSquall:SetAlert(68, "watchstep", 2, 2)
-		specWarnShatteringFrostspike:SetAlert(69, "mobsoon", 2, 1)
-		specWarnFrozenTempest:SetAlert(70, "pushbackincoming", 13, 3)
+		warnRagingSquall:SetAlert(68, "watchstep", 2, 2)
+		warnShatteringFrostspike:SetAlert(69, "mobsoon", 2, 1)
+		warnFrozenTempest:SetAlert(70, "pushbackincoming", 13, 3)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerGlacialTormentCD:SetTimeline(67, onlyColor)
@@ -133,17 +133,17 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "torment" and self:IsHealer() then
-					specWarnGlacialTorment:Show(eventCount)
-					specWarnGlacialTorment:Play("helpdispel")
+					warnGlacialTorment:Show(eventCount)
+					warnGlacialTorment:Play("helpdispel")
 				elseif eventType == "squall" then
-					specWarnRagingSquall:Show(eventCount)
-					specWarnRagingSquall:Play("watchstep")
+					warnRagingSquall:Show(eventCount)
+					warnRagingSquall:Play("watchstep")
 				elseif eventType == "frostspike" then
-					specWarnShatteringFrostspike:Show(eventCount)
-					specWarnShatteringFrostspike:Play("mobsoon")
+					warnShatteringFrostspike:Show(eventCount)
+					warnShatteringFrostspike:Play("mobsoon")
 				elseif eventType == "tempest" then
-					specWarnFrozenTempest:Show(eventCount)
-					specWarnFrozenTempest:Play("pushbackincoming")
+					warnFrozenTempest:Show(eventCount)
+					warnFrozenTempest:Play("pushbackincoming")
 				end
 			end
 		elseif eventState == 3 then

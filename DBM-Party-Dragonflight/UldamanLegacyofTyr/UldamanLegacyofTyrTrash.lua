@@ -25,40 +25,42 @@ else
 	(ability.id = 369811 or ability.id = 382578 or ability.id = 369674 or ability.id = 369823 or ability.id = 369675 or ability.id = 369806 or ability.id = 377732 or ability.id = 369399 or ability.id = 369335 or ability.id = 369400 or ability.id = 369365 or ability.id = 369423 or ability.id = 369411 or ability.id = 381593 or ability.id = 382696 or ability.id = 377500) and type = "begincast"
 	 or (ability.id = 377738 or ability.id = 369465 or ability.id = 369328) and type = "cast"
 	--]]
-	local warnBlessingofTyr						= mod:NewCastAnnounce(382578, 4, nil, nil, "Tank|Healer")
-	local warnChainLightning					= mod:NewCastAnnounce(369675, 3)
-	local warnChomp								= mod:NewStackAnnounce(369828, 2, nil, "Tank|Healer")
-	local warnAncientPower						= mod:NewStackAnnounce(377738, 2, nil, "Tank|Healer")
-	local warnVenomousFangs						= mod:NewStackAnnounce(369419, 2, nil, "Tank|Healer|RemovePoison")
-	local warnRecklessRage						= mod:NewCastAnnounce(369806, 3, nil, nil, "Tank|Healer|RemoveEnrage")
-	local warnCleave							= mod:NewCastAnnounce(369409, 3, nil, nil, "Tank|Healer")
-	local warnJaggedBite						= mod:NewCastAnnounce(377732, 3, nil, nil, "Tank|Healer")
-	local warnHailofStone						= mod:NewCastAnnounce(369465, 4, nil, nil, nil, nil, nil, 3)
-	local warnEarthenWard						= mod:NewCastAnnounce(369400, 3)
-	local warnPounce							= mod:NewCastAnnounce(369423, 3)
-	local warnSonicBurst						= mod:NewCastAnnounce(369411, 4)
-	local warnThunderousClap					= mod:NewCastAnnounce(381593, 3)
-	local warnBulwarkSlam						= mod:NewCastAnnounce(382696, 4, nil, nil, "Tank|Healer")
-	local warnHasten							= mod:NewCastAnnounce(377500, 3)
+	--Regular Warnings
+	local warnBlessingofTyr						= mod:Warning({type = "cast", spellId = 382578, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce382578cast"})
+	local warnChainLightning					= mod:Warning({type = "cast", spellId = 369675, color = 2, legacyOption = "announce369675cast"})
+	local warnChomp								= mod:Warning({type = "stack", spellId = 369828, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce369828stack"})
+	local warnAncientPower						= mod:Warning({type = "stack", spellId = 377738, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce377738stack"})
+	local warnVenomousFangs						= mod:Warning({type = "stack", spellId = 369419, color = 1, optionDefault = "Tank|Healer|RemovePoison", legacyOption = "announce369419stack"})
+	local warnRecklessRage						= mod:Warning({type = "cast", spellId = 369806, color = 2, optionDefault = "Tank|Healer|RemoveEnrage", legacyOption = "announce369806cast"})
+	local warnCleave							= mod:Warning({type = "cast", spellId = 369409, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce369409cast"})
+	local warnJaggedBite						= mod:Warning({type = "cast", spellId = 377732, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce377732cast"})
+	local warnHailofStone						= mod:Warning({type = "cast", spellId = 369465, color = 3, voiceVersion = 3, legacyOption = "announce369465cast"})
+	local warnEarthenWard						= mod:Warning({type = "cast", spellId = 369400, color = 2, legacyOption = "announce369400cast"})
+	local warnPounce							= mod:Warning({type = "cast", spellId = 369423, color = 2, legacyOption = "announce369423cast"})
+	local warnSonicBurst						= mod:Warning({type = "cast", spellId = 369411, color = 3, legacyOption = "announce369411cast"})
+	local warnThunderousClap					= mod:Warning({type = "cast", spellId = 381593, color = 2, legacyOption = "announce381593cast"})
+	local warnBulwarkSlam						= mod:Warning({type = "cast", spellId = 382696, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce382696cast"})
+	local warnHasten							= mod:Warning({type = "cast", spellId = 377500, color = 2, legacyOption = "announce377500cast"})
 
-	local specWarnBrutalSlam					= mod:NewSpecialWarningRun(369811, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnFissuringSlam					= mod:NewSpecialWarningDodge(369335, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnEarthquake					= mod:NewSpecialWarningSpell(369328, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	--local specWarnChainLitYou					= mod:NewSpecialWarningMoveAway(369675, nil, nil, nil, 1, 2)
+	--Special Warnings
+	local warnBrutalSlam					= mod:Warning({type = "run", spellId = 369811, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn369811run"})
+	local warnFissuringSlam					= mod:Warning({type = "dodge", spellId = 369335, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn369335dodge"})
+	local warnEarthquake					= mod:Warning({type = "spell", spellId = 369328, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn369328spell"})
+	--local warnChainLitYou					= mod:Warning({type = "moveaway", spellId = 369675, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn369675moveaway"})
 	local yellTrappedInStone					= mod:NewYell(369366)
-	local specWarnCurseofStone					= mod:NewSpecialWarningDispel(369365, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnTrappedinStone				= mod:NewSpecialWarningDispel(369366, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnDiseasedbite					= mod:NewSpecialWarningDispel(369818, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnSpikedCarapaceDispel			= mod:NewSpecialWarningDispel(369823, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnEarthenWard					= mod:NewSpecialWarningDispel(369400, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnHastenDispel					= mod:NewSpecialWarningDispel(377500, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnChainLightning				= mod:NewSpecialWarningInterrupt(369675, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnStoneSpike					= mod:NewSpecialWarningInterrupt(369674, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnSpikedCarapace				= mod:NewSpecialWarningInterrupt(369823, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnStoneBolt						= mod:NewSpecialWarningInterrupt(369399, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnCurseofStoneKick				= mod:NewSpecialWarningInterrupt(369365, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnSonicBurst					= mod:NewSpecialWarningInterrupt(369411, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnHasten						= mod:NewSpecialWarningInterrupt(377500, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnCurseofStone					= mod:Warning({type = "dispel", spellId = 369365, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn369365dispel"})
+	local warnTrappedinStone				= mod:Warning({type = "dispel", spellId = 369366, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn369366dispel"})
+	local warnDiseasedbite					= mod:Warning({type = "dispel", spellId = 369818, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn369818dispel"})
+	local warnSpikedCarapaceDispel			= mod:Warning({type = "dispel", spellId = 369823, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn369823dispel"})
+	local warnEarthenWardDispel					= mod:Warning({type = "dispel", spellId = 369400, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn369400dispel"})
+	local warnHastenDispel					= mod:Warning({type = "dispel", spellId = 377500, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn377500dispel"})
+	local warnChainLightningInterrupt				= mod:Warning({type = "interrupt", spellId = 369675, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369675interrupt"})
+	local warnStoneSpike					= mod:Warning({type = "interrupt", spellId = 369674, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369674interrupt"})
+	local warnSpikedCarapace				= mod:Warning({type = "interrupt", spellId = 369823, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369823interrupt"})
+	local warnStoneBolt						= mod:Warning({type = "interrupt", spellId = 369399, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369399interrupt"})
+	local warnCurseofStoneKick				= mod:Warning({type = "interrupt", spellId = 369365, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369365interrupt"})
+	local warnSonicBurstInterrupt					= mod:Warning({type = "interrupt", spellId = 369411, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn369411interrupt"})
+	local warnHastenInterrupt						= mod:Warning({type = "interrupt", spellId = 377500, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn377500interrupt"})
 
 	local timerBrutalSlamCD						= mod:NewCDNPTimer(20.1, 369811, nil, nil, nil, 3)
 	local timerSpikedCarapaceCD					= mod:NewCDNPTimer(18.2, 369823, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -84,8 +86,8 @@ else
 	function mod:LitTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnChainLitYou:Show()
-			specWarnChainLitYou:Play("runout")
+			warnChainLitYou:Show()
+			warnChainLitYou:Play("runout")
 			yellChainLit:Yell()
 		end
 	end
@@ -96,8 +98,8 @@ else
 		if not self:IsValidWarning(args.sourceGUID) then return end
 		if spellId == 369811 then
 			if self:AntiSpam(3, 1) then
-				specWarnBrutalSlam:Show()
-				specWarnBrutalSlam:Play("justrun")
+				warnBrutalSlam:Show()
+				warnBrutalSlam:Play("justrun")
 			end
 		elseif spellId == 381593 then
 			timerThunderousClapCD:Start(nil, args.sourceGUID)
@@ -109,27 +111,27 @@ else
 		elseif spellId == 369674 then
 			timerStoneSpikeCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnStoneSpike:Show(args.sourceName)
-				specWarnStoneSpike:Play("kickcast")
+				warnStoneSpike:Show(args.sourceName)
+				warnStoneSpike:Play("kickcast")
 			end
 		elseif spellId == 369399 then
 			timerStoneBoltCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnStoneBolt:Show(args.sourceName)
-				specWarnStoneBolt:Play("kickcast")
+				warnStoneBolt:Show(args.sourceName)
+				warnStoneBolt:Play("kickcast")
 			end
 		elseif spellId == 369823 then
 			timerSpikedCarapaceCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnSpikedCarapace:Show(args.sourceName)
-				specWarnSpikedCarapace:Play("kickcast")
+				warnSpikedCarapace:Show(args.sourceName)
+				warnSpikedCarapace:Play("kickcast")
 			end
 		elseif spellId == 369675 and args:GetSrcCreatureID() == 184022 then--184022 is trash version of mob (186658 is boss version)FUCK
 	--		self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "LitTarget", 0.1, 8, true)
 			timerChainLightningCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn369675interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnChainLightning:Show(args.sourceName)
-				specWarnChainLightning:Play("kickcast")
+			if (warnChainLightningInterrupt.option and self.Options[warnChainLightningInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnChainLightningInterrupt:Show(args.sourceName)
+				warnChainLightningInterrupt:Play("kickcast")
 			elseif self:AntiSpam(3, 7) then
 				warnChainLightning:Show()
 			end
@@ -151,15 +153,15 @@ else
 				timerFissuringSlamCD:Start(9.7, args.sourceGUID)
 			end
 			if self:AntiSpam(3, 2) then
-				specWarnFissuringSlam:Show()
-				specWarnFissuringSlam:Play("watchstep")
+				warnFissuringSlam:Show()
+				warnFissuringSlam:Play("watchstep")
 			end
 		elseif spellId == 369400 and self:AntiSpam(3, 6) then
 			warnEarthenWard:Show()
 		elseif spellId == 369365 then
-			if self.Options.SpecWarn369365interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnCurseofStoneKick:Show(args.sourceName)
-				specWarnCurseofStoneKick:Play("kickcast")
+			if (warnCurseofStoneKick.option and self.Options[warnCurseofStoneKick.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnCurseofStoneKick:Show(args.sourceName)
+				warnCurseofStoneKick:Play("kickcast")
 	--		elseif self:AntiSpam(3, 7) then
 	--			warnChainLightning:Show()
 			end
@@ -169,9 +171,9 @@ else
 				warnPounce:Show()
 			end
 		elseif spellId == 369411 then
-			if self.Options.SpecWarn369411interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnSonicBurst:Show(args.sourceName)
-				specWarnSonicBurst:Play("kickcast")
+			if (warnSonicBurstInterrupt.option and self.Options[warnSonicBurstInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnSonicBurstInterrupt:Show(args.sourceName)
+				warnSonicBurstInterrupt:Play("kickcast")
 			elseif self:AntiSpam(3, 7) then
 				warnSonicBurst:Show()
 			end
@@ -181,9 +183,9 @@ else
 			end
 		elseif spellId == 377500 then
 			timerHastenCD:Start(nil, args.sourceGUID)
-			if self.Options.SpecWarn377500interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHasten:Show(args.sourceName)
-				specWarnHasten:Play("kickcast")
+			if (warnHastenInterrupt.option and self.Options[warnHastenInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+				warnHastenInterrupt:Show(args.sourceName)
+				warnHastenInterrupt:Play("kickcast")
 			elseif self:AntiSpam(3, 7) then
 				warnHasten:Show()
 			end
@@ -204,8 +206,8 @@ else
 		elseif spellId == 369328 then
 			timerEarthquakeCD:Start(nil, args.sourceGUID)
 			if self:AntiSpam(3, 4) then
-				specWarnEarthquake:Show()
-				specWarnEarthquake:Play("aesoon")
+				warnEarthquake:Show()
+				warnEarthquake:Play("aesoon")
 			end
 		elseif spellId == 377732 then
 			timerJaggedBiteCD:Start(nil, args.sourceGUID)
@@ -220,8 +222,8 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 369365 and args:IsDestTypePlayer() and self:CheckDispelFilter("curse") and self:AntiSpam(3, 3) then
-			specWarnCurseofStone:Show(args.destName)
-			specWarnCurseofStone:Play("helpdispel")
+			warnCurseofStone:Show(args.destName)
+			warnCurseofStone:Play("helpdispel")
 		elseif spellId == 369828 then
 			local amount = args.amount or 1
 			if self:AntiSpam(3, 5) then
@@ -233,18 +235,18 @@ else
 				warnAncientPower:Show(args.destName, amount)
 			end
 		elseif spellId == 369823 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-			specWarnSpikedCarapaceDispel:Show(args.destName)
-			specWarnSpikedCarapaceDispel:Play("helpdispel")
+			warnSpikedCarapaceDispel:Show(args.destName)
+			warnSpikedCarapaceDispel:Play("helpdispel")
 		elseif spellId == 369818 and self:CheckDispelFilter("disease") and args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-			specWarnDiseasedbite:Show(args.destName)
-			specWarnDiseasedbite:Play("helpdispel")
+			warnDiseasedbite:Show(args.destName)
+			warnDiseasedbite:Play("helpdispel")
 		elseif spellId == 369400 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-			specWarnEarthenWard:Show(args.destName)
-			specWarnEarthenWard:Play("helpdispel")
+			warnEarthenWardDispel:Show(args.destName)
+			warnEarthenWardDispel:Play("helpdispel")
 		elseif spellId == 369366 then
 			if self:CheckDispelFilter("curse") and self:AntiSpam(3, 3) then
-				specWarnTrappedinStone:Show(args.destName)
-				specWarnTrappedinStone:Play("helpdispel")
+				warnTrappedinStone:Show(args.destName)
+				warnTrappedinStone:Play("helpdispel")
 			end
 			if args:IsPlayer() then
 				yellTrappedInStone:Yell()
@@ -255,8 +257,8 @@ else
 				warnVenomousFangs:Show(args.destName, amount)
 			end
 		elseif spellId == 377500 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-			specWarnHastenDispel:Show(args.destName)
-			specWarnHastenDispel:Play("helpdispel")
+			warnHastenDispel:Show(args.destName)
+			warnHastenDispel:Play("helpdispel")
 		end
 	end
 	mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

@@ -13,12 +13,14 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1268916, DBM_COMMON_L.FRONTAL)--Null Palm -> Frontal
 	DBM:RegisterAltSpellName(1263304, DBM_COMMON_L.AOEDAMAGE)--Crashing Void -> AOE Damage
 
-	local warnDecimate					= mod:NewCountAnnounce(1263282, 2)
+	--Regular Warnings
+	local warnDecimate					= mod:Warning({type = "count", spellId = 1263282, color = 1, legacyOption = "announce1263282count"})
 
-	local specWarnNullPalm				= mod:NewSpecialWarningCount(1268916, nil, nil, nil, 2, 2, nil, nil, "frontal")
-	local specWarnOozingSlam			= mod:NewSpecialWarningCount(1263399, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
-	local specWarnVoidSlash				= mod:NewSpecialWarningCount(1263440, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnCrashingVoid			= mod:NewSpecialWarningCount(1263304, nil, nil, nil, 2, 2, nil, nil, "pullin")
+	--Special Warnings
+	local warnNullPalm				= mod:Warning({type = "count", spellId = 1268916, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1268916count"})
+	local warnOozingSlam			= mod:Warning({type = "count", spellId = 1263399, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1263399count"})
+	local warnVoidSlash				= mod:Warning({type = "count", spellId = 1263440, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1263440count"})
+	local warnCrashingVoid			= mod:Warning({type = "count", spellId = 1263304, color = 2, special = true, voiceVersion = 2, voice = "pullin", legacyOption = "SpecWarn1263304count"})
 
 	local timerNullPalmCD				= mod:NewCDCountTimer(20.5, 1268916, nil, nil, nil, 3)
 	local timerDecimateCD				= mod:NewCDCountTimer(20.5, 1263282, nil, nil, nil, 3)
@@ -39,10 +41,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnNullPalm:SetAlert(223, "frontal", 15, 2)
-			specWarnOozingSlam:SetAlert(225, "mobsoon", 2, 2)
-			specWarnVoidSlash:SetAlert(226, "defensive", 2, 2)
-			specWarnCrashingVoid:SetAlert(238, "pullin", 12, 2)
+			warnNullPalm:SetAlert(223, "frontal", 15, 2)
+			warnOozingSlam:SetAlert(225, "mobsoon", 2, 2)
+			warnVoidSlash:SetAlert(226, "defensive", 2, 2)
+			warnCrashingVoid:SetAlert(238, "pullin", 12, 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -126,21 +128,21 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "nullpalm" then
-						specWarnNullPalm:Show(eventCount)
-						specWarnNullPalm:Play("frontal")
+						warnNullPalm:Show(eventCount)
+						warnNullPalm:Play("frontal")
 					elseif eventType == "decimate" then
 						warnDecimate:Show(eventCount)
 					elseif eventType == "oozingslam" then
-						specWarnOozingSlam:Show(eventCount)
-						specWarnOozingSlam:Play("mobsoon")
+						warnOozingSlam:Show(eventCount)
+						warnOozingSlam:Play("mobsoon")
 					elseif eventType == "voidslash" then
 						if self:IsTank() then
-							specWarnVoidSlash:Show(eventCount)
-							specWarnVoidSlash:Play("defensive")
+							warnVoidSlash:Show(eventCount)
+							warnVoidSlash:Play("defensive")
 						end
 					elseif eventType == "crashingvoid" then
-						specWarnCrashingVoid:Show(eventCount)
-						specWarnCrashingVoid:Play("pullin")
+						warnCrashingVoid:Show(eventCount)
+						warnCrashingVoid:Play("pullin")
 					end
 				end
 			elseif eventState == 3 then
@@ -162,15 +164,17 @@ else
 	--TODO, more timer updates, warning tweaks, countdowns
 	--TODO, personal alternate power and warn when extra action is ready to leave Umbra Shift
 	--Void Brute
-	--local warnNullPalm					= mod:NewSpellAnnounce(246134, 2, nil, "Tank")
-	local warnUmbraShift					= mod:NewTargetAnnounce(244433, 3)
-	local warnFixate						= mod:NewTargetAnnounce(244657, 3)
-	local warnVoidTear						= mod:NewTargetAnnounce(244621, 1)
+	--Regular Warnings
+	--local warnNullPalm					= mod:Warning({type = "spell", spellId = 246134, color = 1, optionDefault = "Tank"})
+	local warnUmbraShift					= mod:Warning({type = "target", spellId = 244433, color = 2, legacyOption = "announce244433target"})
+	local warnFixate						= mod:Warning({type = "target", spellId = 244657, color = 2, legacyOption = "announce244657target"})
+	local warnVoidTear						= mod:Warning({type = "target", spellId = 244621, color = 0, legacyOption = "announce244621target"})
 
-	local specWarnNullPalm					= mod:NewSpecialWarningDodge(246134, nil, nil, 2, 2, 2, nil, nil, "shockwave")
-	local specWarnCoalescedVoid				= mod:NewSpecialWarningSwitch(244602, "Dps", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnUmbraShift				= mod:NewSpecialWarningYou(244433, nil, nil, nil, 1, 5, nil, nil, "teleyou")
-	local specWarnFixate					= mod:NewSpecialWarningRun(244657, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	local warnNullPalmDodge					= mod:Warning({type = "dodge", spellId = 246134, color = 2, special = true, optionVersion = 2, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn246134dodge2"})
+	local warnCoalescedVoid				= mod:Warning({type = "switch", spellId = 244602, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn244602switch"})
+	local warnUmbraShiftYou				= mod:Warning({type = "you", spellId = 244433, color = 1, special = true, voiceVersion = 5, voice = "teleyou", legacyOption = "SpecWarn244433you"})
+	local warnFixateRun					= mod:Warning({type = "run", spellId = 244657, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn244657run"})
 
 	local timerNullPalmCD					= mod:NewCDTimer(10.9, 246134, nil, nil, nil, 3)
 	local timerDeciminateCD					= mod:NewCDTimer(12.1, 244579, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -190,8 +194,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 246134 then
-			specWarnNullPalm:Show()
-			specWarnNullPalm:Play("shockwave")
+			warnNullPalmDodge:Show()
+			warnNullPalmDodge:Play("shockwave")
 			timerNullPalmCD:Start()
 		elseif spellId == 244579 then
 			timerDeciminateCD:Start()
@@ -201,8 +205,8 @@ else
 	function mod:SPELL_CAST_SUCCESS(args)
 		local spellId = args.spellId
 		if spellId == 244602 then
-			specWarnCoalescedVoid:Show()
-			specWarnCoalescedVoid:Play("killmob")
+			warnCoalescedVoid:Show()
+			warnCoalescedVoid:Play("killmob")
 			--timerCoalescedVoidCD:Start()
 		end
 	end
@@ -211,9 +215,9 @@ else
 		local spellId = args.spellId
 		if spellId == 244657 then
 			if args:IsPlayer() then
-				specWarnFixate:Show()
-				specWarnFixate:Play("justrun")
-				specWarnFixate:ScheduleVoice(1, "keepmove")
+				warnFixateRun:Show()
+				warnFixateRun:Play("justrun")
+				warnFixateRun:ScheduleVoice(1, "keepmove")
 			else
 				warnFixate:Show(args.destName)
 			end
@@ -246,11 +250,11 @@ else
 		end
 	end
 
-	function mod:SPELL_DAMAGE(_, _, _, destName, destGUID, _, _, _, spellId)
+	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, destName, _, _, spellId)
 		if spellId == 244433 then
 			if destGUID == UnitGUID("player") then
-				specWarnUmbraShift:Show()
-				specWarnUmbraShift:Play("teleyou")
+				warnUmbraShiftYou:Show()
+				warnUmbraShiftYou:Play("teleyou")
 			else
 				warnUmbraShift:Show(destName)
 			end

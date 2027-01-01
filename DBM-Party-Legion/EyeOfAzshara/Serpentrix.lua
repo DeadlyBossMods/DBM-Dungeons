@@ -25,15 +25,17 @@ mod:RegisterEventsInCombat(
 
 --TODO, verify heroic+ Arcane Blast
 --If complicated enough, setup interrupt rotation helper
-local warnToxicWound				= mod:NewTargetAnnounce(191855, 2)
-local warnWinds						= mod:NewSpellAnnounce(191798, 2)
+--Regular Warnings
+local warnToxicWound				= mod:Warning({type = "target", spellId = 191855, color = 1, legacyOption = "announce191855target"})
+local warnWinds						= mod:Warning({type = "spell", spellId = 191798, color = 1, legacyOption = "announce191798spell"})
 
-local specWarnToxicWound			= mod:NewSpecialWarningRun(191855, nil, nil, nil, 1, 2, nil, nil, "justrun")
-local specWarnSubmerge				= mod:NewSpecialWarningSpell(191873, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnToxicPool				= mod:NewSpecialWarningMove(191858, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnBlazingNova			= mod:NewSpecialWarningInterrupt(192003, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnArcaneBlast			= mod:NewSpecialWarningInterrupt(192005, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRampage				= mod:NewSpecialWarningInterrupt(191848, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnToxicWoundRun			= mod:Warning({type = "run", spellId = 191855, color = 1, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn191855run"})
+local warnSubmerge				= mod:Warning({type = "spell", spellId = 191873, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn191873spell"})
+local warnToxicPool				= mod:Warning({type = "move", spellId = 191858, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn191858move"})
+local warnBlazingNova			= mod:Warning({type = "interrupt", spellId = 192003, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn192003interrupt"})
+local warnArcaneBlast			= mod:Warning({type = "interrupt", spellId = 192005, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn192005interrupt"})
+local warnRampage				= mod:Warning({type = "interrupt", spellId = 191848, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn191848interrupt"})
 
 --Next timers always, unless rampage is not interrupted (Boss will not cast anything else during rampages)
 local timerToxicWoundCD				= mod:NewCDTimer(15, 191855, nil, nil, nil, 3)
@@ -60,9 +62,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 191855 then
 		warnToxicWound:Show(args.destName)
 		if args:IsPlayer() then
-			specWarnToxicWound:Show()
-			specWarnToxicWound:Play("justrun")
-			specWarnToxicWound:ScheduleVoice(1.5, "keepmove")
+			warnToxicWoundRun:Show()
+			warnToxicWoundRun:Play("justrun")
+			warnToxicWoundRun:ScheduleVoice(1.5, "keepmove")
 		end
 	elseif spellId == 191797 and self:AntiSpam(3, 2) then--Violent Winds
 		if not wrathMod then wrathMod = DBM:GetModByName("1492") end
@@ -79,14 +81,14 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 192003 and self:CheckInterruptFilter(args.sourceGUID, false, true) then--Blazing Nova
-		specWarnBlazingNova:Show(args.sourceName)
-		specWarnBlazingNova:Play("kickcast")
+		warnBlazingNova:Show(args.sourceName)
+		warnBlazingNova:Play("kickcast")
 	elseif spellId == 192005 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnArcaneBlast:Show(args.sourceName)
-		specWarnArcaneBlast:Play("kickcast")
+		warnArcaneBlast:Show(args.sourceName)
+		warnArcaneBlast:Play("kickcast")
 	elseif spellId == 191848 then
-		specWarnRampage:Show(args.sourceName)
-		specWarnRampage:Play("kickcast")
+		warnRampage:Show(args.sourceName)
+		warnRampage:Play("kickcast")
 	end
 end
 
@@ -98,15 +100,15 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 191858 and destGUID == UnitGUID("player") and self:AntiSpam(2.5, 1) then
-		specWarnToxicPool:Show()
-		specWarnToxicPool:Play("runaway")
+		warnToxicPool:Show()
+		warnToxicPool:Play("runaway")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE
 
 function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg)
 	if msg:find("spell:191873") then
-		specWarnSubmerge:Show()
-		specWarnSubmerge:Play("phasechange")
+		warnSubmerge:Show()
+		warnSubmerge:Play("phasechange")
 	end
 end

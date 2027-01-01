@@ -20,34 +20,34 @@ mod:RegisterEventsInCombat(
 
 --TODO, get timers for other forms besides demonic, form chosen is RNG based so may take a few logs.
 --Basic Abilities
-local warnDrainLife				= mod:NewTargetAnnounce(156854, 4)
-local warnFixate				= mod:NewTargetNoFilterAnnounce(157168, 2, nil, nil, 2)
+local warnDrainLife				= mod:Warning({type = "target", spellId = 156854, color = 3, legacyOption = "announce156854target"})
+local warnFixate				= mod:Warning({type = "target", spellId = 157168, color = 1, optionVersion = 2, noFilter = true, legacyOption = "announce157168target2"})
 --Affliction Abilities
-local warnSeedOfMalevolence		= mod:NewTargetAnnounce(156921, 3)
+local warnSeedOfMalevolence		= mod:Warning({type = "target", spellId = 156921, color = 2, legacyOption = "announce156921target"})
 --Demonic Abilities
-local warnDemonForm				= mod:NewSpellAnnounce(156919, 3)
-local warnDemonicLeap			= mod:NewTargetAnnounce(157039, 3)
-local warnChaosWave				= mod:NewTargetAnnounce(157001, 3)
-local warnDoom					= mod:NewTargetNoFilterAnnounce(156965, 3, nil, "Healer")
+local warnDemonForm				= mod:Warning({type = "spell", spellId = 156919, color = 2, legacyOption = "announce156919spell"})
+local warnDemonicLeap			= mod:Warning({type = "target", spellId = 157039, color = 2, legacyOption = "announce157039target"})
+local warnChaosWave				= mod:Warning({type = "target", spellId = 157001, color = 2, legacyOption = "announce157001target"})
+local warnDoom					= mod:Warning({type = "target", spellId = 156965, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce156965target"})
 
 --Basic Abilities
-local specWarnDrainLife			= mod:NewSpecialWarningInterrupt(156854, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnCorruption		= mod:NewSpecialWarningDispel(156842, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnRainOfFire		= mod:NewSpecialWarningSpell(156857, nil, nil, nil, 2, 2, nil, nil, "watchstep")--156856 fires SUCCESS but do not use, it fires for any player walking in or out of it
-local specWarnRainOfFireMove	= mod:NewSpecialWarningGTFO(156857, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnDrainLifeInterrupt			= mod:Warning({type = "interrupt", spellId = 156854, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn156854interrupt"})
+local warnCorruption		= mod:Warning({type = "dispel", spellId = 156842, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn156842dispel2"})
+local warnRainOfFire		= mod:Warning({type = "spell", spellId = 156857, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn156857spell"})--156856 fires SUCCESS but do not use, it fires for any player walking in or out of it
+local warnRainOfFireMove	= mod:Warning({type = "gtfo", spellId = 156857, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn156857gtfo"})
 --Unknown Abilities
-local specWarnFixate			= mod:NewSpecialWarningRun(157168, nil, nil, 2, 4, 2, nil, nil, "justrun")
+local warnFixateRun			= mod:Warning({type = "run", spellId = 157168, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn157168run2"})
 --Affliction Abilities
 --TODO : Maybe need shit warning.
-local specWarnSeedOfMelevolence	= mod:NewSpecialWarningMoveAway(156921, nil, nil, nil, 1, 2, nil, nil, "runout")
-local specWarnExhaustion		= mod:NewSpecialWarningDispel(164841, "RemoveCurse", nil, 2, 1, 2, nil, nil, "dispelnow")
+local warnSeedOfMelevolence	= mod:Warning({type = "moveaway", spellId = 156921, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn156921moveaway"})
+local warnExhaustion		= mod:Warning({type = "dispel", spellId = 164841, color = 1, special = true, optionDefault = "RemoveCurse", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn164841dispel2"})
 --Destruction Abilities
-local specWarnChaosBolt			= mod:NewSpecialWarningInterrupt(156975, "HasInterrupt", nil, nil, 3, 2, nil, nil, "helpkick")
-local specWarnImmolate			= mod:NewSpecialWarningDispel(156964, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
+local warnChaosBolt			= mod:Warning({type = "interrupt", spellId = 156975, color = 3, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "helpkick", legacyOption = "SpecWarn156975interrupt"})
+local warnImmolate			= mod:Warning({type = "dispel", spellId = 156964, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn156964dispel2"})
 --Demonic Abilities
-local specWarnDemonicLeap		= mod:NewSpecialWarningYou(157039, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnDemonicLeapYou		= mod:Warning({type = "you", spellId = 157039, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn157039you"})
 local yellDemonicLeap			= mod:NewYell(157039)
-local specWarnChaosWave			= mod:NewSpecialWarningYou(157001, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnChaosWaveYou			= mod:Warning({type = "you", spellId = 157001, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn157001you"})
 local yellWarnChaosWave			= mod:NewYell(157001)
 
 --Basic Abilities
@@ -79,8 +79,8 @@ mod.vb.seedCount = 0
 function mod:LeapTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnDemonicLeap:Show()
-		specWarnDemonicLeap:Play("targetyou")
+		warnDemonicLeapYou:Show()
+		warnDemonicLeapYou:Play("targetyou")
 		yellDemonicLeap:Yell()
 	else
 		warnDemonicLeap:Show(targetname)
@@ -90,8 +90,8 @@ end
 function mod:ChaosWaveTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnChaosWave:Show()
-		specWarnChaosWave:Play("runaway")
+		warnChaosWaveYou:Show()
+		warnChaosWaveYou:Play("runaway")
 		yellWarnChaosWave:Yell()
 	else
 		warnChaosWave:Show(targetname)
@@ -110,36 +110,36 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 156965 then
 		warnDoom:Show(args.destName)
 	elseif spellId == 156842 and self:CheckDispelFilter("magic") then
-		specWarnCorruption:Show(args.destName)
-		specWarnCorruption:Play("dispelnow")
+		warnCorruption:Show(args.destName)
+		warnCorruption:Play("dispelnow")
 	elseif spellId == 156921 and args:IsDestTypePlayer() then--This debuff can be spread to the boss. bugged?
 		self.vb.seedCount = self.vb.seedCount + 1
 		warnSeedOfMalevolence:Show(args.destName)
 		--timerSeedOfMelevolenceCD:Start()
 		timerSeedOfMelevolence:Start(args.destName)
 		if args:IsPlayer() then
-			specWarnSeedOfMelevolence:Show()
-			specWarnSeedOfMelevolence:Play("runout")
+			warnSeedOfMelevolence:Show()
+			warnSeedOfMelevolence:Play("runout")
 		end
 	elseif spellId == 157168 then
 		timerFixate:Start(args.destName)
 		if args:IsPlayer() then
-			specWarnFixate:Show()
-			specWarnFixate:Play("justrun")
+			warnFixateRun:Show()
+			warnFixateRun:Play("justrun")
 		else
 			warnFixate:Show(args.destName)
 		end
 	elseif spellId == 164841 and self:CheckDispelFilter("curse") then
-		specWarnExhaustion:Show(args.destName)
-		specWarnExhaustion:Play("dispelnow")
+		warnExhaustion:Show(args.destName)
+		warnExhaustion:Play("dispelnow")
 		--timerExhaustionCD:Start()
 	elseif spellId == 156964 and self:CheckDispelFilter("magic") then--Base version cast only in phase 1
-		specWarnImmolate:Show(args.destName)
+		warnImmolate:Show(args.destName)
 		timerImmolateCD:Start()
-		specWarnImmolate:Play("dispelnow")
+		warnImmolate:Play("dispelnow")
 	elseif spellId == 156856 and args:IsPlayer() then
-		specWarnRainOfFireMove:Show(args.spellName)
-		specWarnRainOfFireMove:Play("watchfeet")
+		warnRainOfFireMove:Show(args.spellName)
+		warnRainOfFireMove:Play("watchfeet")
 	end
 end
 
@@ -163,15 +163,15 @@ function mod:SPELL_CAST_START(args)
 		self:BossTargetScanner(77734, "ChaosWaveTarget", 0.1, 16)--Timing not verified, but Boss DOES look at leap target
 	elseif spellId == 156975 then
 		timerChaosBoltCD:Start()--TODO, verify it's 20 on heroic and normal too. it's definitely 20 on CM
-		specWarnChaosBolt:Show(args.sourceName)
+		warnChaosBolt:Show(args.sourceName)
 		if self:IsTank() then
-			specWarnChaosBolt:Play("kickcast")
+			warnChaosBolt:Play("kickcast")
 		else
-			specWarnChaosBolt:Play("helpkick")
+			warnChaosBolt:Play("helpkick")
 		end
 	elseif spellId == 156857 then--Base version cast only in phase 1
-		specWarnRainOfFire:Show()
-		specWarnRainOfFire:Play("watchstep")
+		warnRainOfFire:Show()
+		warnRainOfFire:Play("watchstep")
 	end
 end
 
@@ -180,13 +180,13 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 156854 then
 		warnDrainLife:Show(args.destName)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDrainLife:Show(args.sourceName)
-			specWarnDrainLife:Play("kickcast")
+			warnDrainLifeInterrupt:Show(args.sourceName)
+			warnDrainLifeInterrupt:Play("kickcast")
 		end
 		timerDrainLifeCD:Start()
 	elseif spellId == 156974 then--Instant cast version from destro
-		specWarnRainOfFire:Show()
-		specWarnRainOfFire:Play("watchstep")
+		warnRainOfFire:Show()
+		warnRainOfFire:Play("watchstep")
 		timerRainOfFireCD:Start()
 	end
 end

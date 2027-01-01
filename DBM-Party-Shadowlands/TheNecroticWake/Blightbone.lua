@@ -22,13 +22,15 @@ mod:RegisterEventsInCombat(
 (ability.id = 320596 or ability.id = 320637 or ability.id = 320655) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnFetidGas					= mod:NewCountAnnounce(320637, 2)
+--Regular Warnings
+local warnFetidGas					= mod:Warning({type = "count", spellId = 320637, color = 1, legacyOption = "announce320637count"})
 
-local specWarnHeavingRetchYou		= mod:NewSpecialWarningMoveAway(320596, nil, nil, nil, 1, 2, nil, nil, "runout")
-local specWarnHeavingRetch			= mod:NewSpecialWarningDodgeLoc(320596, nil, nil, nil, 2, 15, nil, nil, "frontal")
+--Special Warnings
+local warnHeavingRetchYou		= mod:Warning({type = "moveaway", spellId = 320596, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn320596moveaway"})
+local warnHeavingRetch			= mod:Warning({type = "dodgeloc", spellId = 320596, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn320596dodgeloc"})
 local yellHeavingRetch				= mod:NewYell(320596)
-local specWarnCrunch				= mod:NewSpecialWarningDefensive(320655, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(320646, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnCrunch				= mod:Warning({type = "defensive", spellId = 320655, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn320655defensive"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 320646, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn320646gtfo"})
 
 local timerHeavingRetchCD			= mod:NewCDCountTimer(32.5, 320596, nil, nil, nil, 3)--32.7-42
 local timerFetidGasCD				= mod:NewCDCountTimer(25.4, 320637, nil, nil, nil, 3)
@@ -66,12 +68,12 @@ end
 function mod:RetchTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnHeavingRetchYou:Show()
-		specWarnHeavingRetchYou:Play("runout")
+		warnHeavingRetchYou:Show()
+		warnHeavingRetchYou:Play("runout")
 		yellHeavingRetch:Yell()
 	else
-		specWarnHeavingRetch:Show(targetname)
-		specWarnHeavingRetch:Play("frontal")
+		warnHeavingRetch:Show(targetname)
+		warnHeavingRetch:Play("frontal")
 	end
 end
 
@@ -99,8 +101,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 320655 then
 		self.vb.crunchCount = self.vb.crunchCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnCrunch:Show()
-			specWarnCrunch:Play("defensive")
+			warnCrunch:Show()
+			warnCrunch:Play("defensive")
 		end
 		timerCrunchCD:Start(nil, self.vb.crunchCount+1)
 		updateAllTimers(self, 3.6)
@@ -109,8 +111,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 320646 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

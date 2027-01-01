@@ -24,10 +24,10 @@ mod:RegisterEventsInCombat(
  or ability.id = 152979 and type = "applydebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local specWarnVoidVortex		= mod:NewSpecialWarningRun(152801, nil, nil, 2, 4, 2, nil, nil, "runaway")
-local specWarnSoulShred			= mod:NewSpecialWarningSpell(152979, nil, nil, nil, 1, 2, nil, nil, "killspirit")
-local specWarnVoidDevastation	= mod:NewSpecialWarningSpell(153067, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnVoidDevastationM	= mod:NewSpecialWarningGTFO(153070, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnVoidVortex		= mod:Warning({type = "run", spellId = 152801, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn152801run2"})
+local warnSoulShred			= mod:Warning({type = "spell", spellId = 152979, color = 1, special = true, voiceVersion = 2, voice = "killspirit", legacyOption = "SpecWarn152979spell"})
+local warnVoidDevastation	= mod:Warning({type = "spell", spellId = 153067, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn153067spell"})
+local warnVoidDevastationM	= mod:Warning({type = "gtfo", spellId = 153070, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn153070gtfo"})
 
 local timerVoidVortexCD			= mod:NewCDTimer(77, 152801, nil, nil, nil, 2)
 local timerSoulShredCD			= mod:NewNextTimer(77, 152979, nil, nil, nil, 6)
@@ -44,11 +44,11 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 152801 then
 		timerVoidVortexCD:Start()
-		specWarnVoidVortex:Show()
-		specWarnVoidVortex:Play("runaway")
+		warnVoidVortex:Show()
+		warnVoidVortex:Play("runaway")
 	elseif spellId == 153067 then
-		specWarnVoidDevastation:Show()
-		specWarnVoidDevastation:Play("aesoon")
+		warnVoidDevastation:Show()
+		warnVoidDevastation:Play("aesoon")
 		timerVoidDevastationCD:Start()
 	end
 end
@@ -56,10 +56,10 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 152979 and self:AntiSpam() then--SPELL_CAST_SUCCESS is missing so have to scan for debuffs
-		specWarnSoulShred:Show()
+		warnSoulShred:Show()
 		timerSoulShredCD:Start()
 		timerSoulShred:Start()
-		specWarnSoulShred:Play("killspirit")
+		warnSoulShred:Play("killspirit")
 	end
 end
 
@@ -71,8 +71,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, destName, _, _, spellId, spellName)
 	if spellId == 153070 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnVoidDevastationM:Show(spellName)
-		specWarnVoidDevastationM:Play("watchfeet")
+		warnVoidDevastationM:Show(spellName)
+		warnVoidDevastationM:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

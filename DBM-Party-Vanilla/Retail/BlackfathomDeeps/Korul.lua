@@ -14,8 +14,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 150634"
 )
 
-local warningGrip				= mod:NewTargetAnnounce(150634, 2)
-local warningDarknessCalls		= mod:NewSpellAnnounce(151159, 3)
+local warningGrip				= mod:Warning({type = "target", spellId = 150634, color = 1, legacyOption = "announce150634target"})
+local warningDarknessCalls		= mod:Warning({type = "spell", spellId = 151159, color = 2, legacyOption = "announce151159spell"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 151159 then

@@ -25,37 +25,39 @@ mod:RegisterEvents(
 (ability.id = 255824 or ability.id = 253562 or ability.id = 255041 or ability.id = 253544 or ability.id = 253517 or ability.id = 256849 or ability.id = 252781 or ability.id = 256138 or ability.id = 253239 or ability.id = 254959 or ability.id = 252923 or ability.id = 256882 or ability.id = 255567 or ability.id = 256846 or ability.id = 252687) and type = "begincast"
  or (ability.id = 253583 or ability.id = 253721) and type = "cast"
 --]]
-local warnBulwarkofJuju				= mod:NewSpellAnnounce(253721, 2)--Add Crowd Control audio
-local warnFerventStrike				= mod:NewCastAnnounce(256138, 3, nil, nil, "Tank|Healer")
-local warnMercilessAssault			= mod:NewCastAnnounce(253239, 3)
-local warnDeadlyAim					= mod:NewCastAnnounce(256846, 3)
-local warnSoulburn					= mod:NewCastAnnounce(254959, 3, nil, nil, false)--Mentioned in guide but not emphasized
-local warnTerrifyingScreech			= mod:NewCastAnnounce(255041, 4)
-local warnBwonsamdisMantle			= mod:NewCastAnnounce(253544, 4)
-local warnMendingWord				= mod:NewCastAnnounce(253517, 4)
-local warnUnstableHex				= mod:NewCastAnnounce(252781, 4)
-local warnRendingMaul				= mod:NewStackAnnounce(255814, 2, nil, "Tank|Healer")
---local warnFrenziedCharge			= mod:NewTargetNoFilterAnnounce(255567, 4)
+--Regular Warnings
+local warnBulwarkofJuju				= mod:Warning({type = "spell", spellId = 253721, color = 1, legacyOption = "announce253721spell"})--Add Crowd Control audio
+local warnFerventStrike				= mod:Warning({type = "cast", spellId = 256138, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce256138cast"})
+local warnMercilessAssault			= mod:Warning({type = "cast", spellId = 253239, color = 2, legacyOption = "announce253239cast"})
+local warnDeadlyAim					= mod:Warning({type = "cast", spellId = 256846, color = 2, legacyOption = "announce256846cast"})
+local warnSoulburn					= mod:Warning({type = "cast", spellId = 254959, color = 2, optionDefault = false, legacyOption = "announce254959cast"})--Mentioned in guide but not emphasized
+local warnTerrifyingScreech			= mod:Warning({type = "cast", spellId = 255041, color = 3, legacyOption = "announce255041cast"})
+local warnBwonsamdisMantle			= mod:Warning({type = "cast", spellId = 253544, color = 3, legacyOption = "announce253544cast"})
+local warnMendingWord				= mod:Warning({type = "cast", spellId = 253517, color = 3, legacyOption = "announce253517cast"})
+local warnUnstableHex				= mod:Warning({type = "cast", spellId = 252781, color = 3, legacyOption = "announce252781cast"})
+local warnRendingMaul				= mod:Warning({type = "stack", spellId = 255814, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce255814stack"})
+--local warnFrenziedCharge			= mod:Warning({type = "target", spellId = 255567, color = 3, noFilter = true})
 
-local specWarnWildThrash			= mod:NewSpecialWarningSpell(256882, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnVenomfangStrike		= mod:NewSpecialWarningDefensive(252687, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnUnstableHexSelf		= mod:NewSpecialWarningMoveAway(252781, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnWildThrash			= mod:Warning({type = "spell", spellId = 256882, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn256882spell"})
+local warnVenomfangStrike		= mod:Warning({type = "defensive", spellId = 252687, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn252687defensive"})
+local warnUnstableHexSelf		= mod:Warning({type = "moveaway", spellId = 252781, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn252781moveaway"})
 local yellUnstableHex				= mod:NewYell(252781)
-local specWarnFrenziedCharge		= mod:NewSpecialWarningDodge(255567, nil, nil, nil, 2, 2, nil, nil, "chargemove")
+local warnFrenziedChargeDodge		= mod:Warning({type = "dodge", spellId = 255567, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn255567dodge"})
 local yellFrenziedCharge			= mod:NewYell(255567)
-local specWarnFanaticsRage			= mod:NewSpecialWarningInterrupt(255824, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWildFire				= mod:NewSpecialWarningInterrupt(253562, false, nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnFieryEnchant			= mod:NewSpecialWarningInterrupt(253583, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTerrifyingScreech		= mod:NewSpecialWarningInterrupt(255041, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnBwonsamdisMantle		= mod:NewSpecialWarningInterrupt(253544, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnMendingWord			= mod:NewSpecialWarningInterrupt(253517, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDinoMight				= mod:NewSpecialWarningInterrupt(256849, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnUnstableHex			= mod:NewSpecialWarningInterrupt(252781, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnVenomBlast			= mod:NewSpecialWarningInterrupt(252923, false, nil, 2, 1, 2, nil, nil, "kickcast")
-local specWarnTransfusion			= mod:NewSpecialWarningMoveTo(260666, nil, nil, nil, 3, 2, nil, nil, "takedamage")
-local specWarnFanaticsRageDispel	= mod:NewSpecialWarningDispel(255824, "RemoveEnrage", nil, 2, 1, 2, nil, nil, "enrage")
-local specWarnDinoMightDispel		= mod:NewSpecialWarningDispel(256849, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnVenomfangStrikeDispel	= mod:NewSpecialWarningDispel(252687, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
+local warnFanaticsRage			= mod:Warning({type = "interrupt", spellId = 255824, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn255824interrupt"})
+local warnWildFire				= mod:Warning({type = "interrupt", spellId = 253562, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn253562interrupt2"})
+local warnFieryEnchant			= mod:Warning({type = "interrupt", spellId = 253583, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn253583interrupt"})
+local warnTerrifyingScreechInterrupt		= mod:Warning({type = "interrupt", spellId = 255041, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn255041interrupt"})
+local warnBwonsamdisMantleInterrupt		= mod:Warning({type = "interrupt", spellId = 253544, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn253544interrupt"})
+local warnMendingWordInterrupt			= mod:Warning({type = "interrupt", spellId = 253517, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn253517interrupt"})
+local warnDinoMight				= mod:Warning({type = "interrupt", spellId = 256849, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn256849interrupt"})
+local warnUnstableHexInterrupt			= mod:Warning({type = "interrupt", spellId = 252781, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn252781interrupt"})
+local warnVenomBlast			= mod:Warning({type = "interrupt", spellId = 252923, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn252923interrupt2"})
+local warnTransfusion			= mod:Warning({type = "moveto", spellId = 260666, color = 3, special = true, voiceVersion = 2, voice = "takedamage", legacyOption = "SpecWarn260666moveto"})
+local warnFanaticsRageDispel	= mod:Warning({type = "dispel", spellId = 255824, color = 1, special = true, optionDefault = "RemoveEnrage", optionVersion = 2, voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn255824dispel2"})
+local warnDinoMightDispel		= mod:Warning({type = "dispel", spellId = 256849, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn256849dispel"})
+local warnVenomfangStrikeDispel	= mod:Warning({type = "dispel", spellId = 252687, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn252687dispel"})
 
 local timerFieryEnchantCD			= mod:NewCDNPTimer(15.3, 253583, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--More Data needed
 local timerMendingWardCD			= mod:NewCDNPTimer(13.3, 253517, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -92,56 +94,56 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 255824 then
 		timerFanaticsRageCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFanaticsRage:Show(args.sourceName)
-			specWarnFanaticsRage:Play("kickcast")
+			warnFanaticsRage:Show(args.sourceName)
+			warnFanaticsRage:Play("kickcast")
 		end
 	elseif spellId == 253562 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWildFire:Show(args.sourceName)
-			specWarnWildFire:Play("kickcast")
+			warnWildFire:Show(args.sourceName)
+			warnWildFire:Play("kickcast")
 		end
 	elseif spellId == 255041 then
 		timerTerrifyingScreechCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn255041interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTerrifyingScreech:Show(args.sourceName)
-			specWarnTerrifyingScreech:Play("kickcast")
+		if (warnTerrifyingScreechInterrupt.option and self.Options[warnTerrifyingScreechInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTerrifyingScreechInterrupt:Show(args.sourceName)
+			warnTerrifyingScreechInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnTerrifyingScreech:Show()
 		end
 	elseif spellId == 253544 then
 		timerBwonsamdisMantleCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn253544interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBwonsamdisMantle:Show(args.sourceName)
-			specWarnBwonsamdisMantle:Play("kickcast")
+		if (warnBwonsamdisMantleInterrupt.option and self.Options[warnBwonsamdisMantleInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnBwonsamdisMantleInterrupt:Show(args.sourceName)
+			warnBwonsamdisMantleInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnBwonsamdisMantle:Show()
 		end
 	elseif spellId == 253517 then
 		timerMendingWardCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn253517interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMendingWord:Show(args.sourceName)
-			specWarnMendingWord:Play("kickcast")
+		if (warnMendingWordInterrupt.option and self.Options[warnMendingWordInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMendingWordInterrupt:Show(args.sourceName)
+			warnMendingWordInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMendingWord:Show()
 		end
 	elseif spellId == 256849 then
 		timerDinoMightCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDinoMight:Show(args.sourceName)
-			specWarnDinoMight:Play("kickcast")
+			warnDinoMight:Show(args.sourceName)
+			warnDinoMight:Play("kickcast")
 		end
 	elseif spellId == 252781 then
 		timerHexCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn252781interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnUnstableHex:Show(args.sourceName)
-			specWarnUnstableHex:Play("kickcast")
+		if (warnUnstableHexInterrupt.option and self.Options[warnUnstableHexInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnUnstableHexInterrupt:Show(args.sourceName)
+			warnUnstableHexInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnUnstableHex:Show()
 		end
 	elseif spellId == 252923 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnVenomBlast:Show(args.sourceName)
-			specWarnVenomBlast:Play("kickcast")
+			warnVenomBlast:Show(args.sourceName)
+			warnVenomBlast:Play("kickcast")
 		end
 	elseif spellId == 256138 then
 		timerFerventStrikeCD:Start(nil, args.sourceGUID)
@@ -161,14 +163,14 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 256882 then
 		timerWildThrashCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnWildThrash:Show()
-			specWarnWildThrash:Play("aesoon")
+			warnWildThrash:Show()
+			warnWildThrash:Play("aesoon")
 		end
 	elseif spellId == 255567 then
 		timerFrenziedChargeCD:Start(nil, args.sourceGUID)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "ChargeTarget", 0.1, 6)
-		specWarnFrenziedCharge:Show()
-		specWarnFrenziedCharge:Play("chargemove")
+		warnFrenziedChargeDodge:Show()
+		warnFrenziedChargeDodge:Play("chargemove")
 	elseif spellId == 256846 then
 		timerDeadeyeAimCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 6) then
@@ -185,8 +187,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 253583 then
 		timerFieryEnchantCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFieryEnchant:Show(args.sourceName)
-			specWarnFieryEnchant:Play("kickcast")
+			warnFieryEnchant:Show(args.sourceName)
+			warnFieryEnchant:Play("kickcast")
 		end
 	elseif spellId == 253721 then
 		timerBulwarkofJujuCD:Start(nil, args.sourceGUID)
@@ -200,25 +202,25 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 260666 and args:IsPlayer() then
-		specWarnTransfusion:Show(taintedBlood)
-		specWarnTransfusion:Play("takedamage")
+		warnTransfusion:Show(taintedBlood)
+		warnTransfusion:Play("takedamage")
 	elseif spellId == 255824 and self:AntiSpam(4, 3) then
-		specWarnFanaticsRageDispel:Show(args.destName)
-		specWarnFanaticsRageDispel:Play("enrage")
+		warnFanaticsRageDispel:Show(args.destName)
+		warnFanaticsRageDispel:Play("enrage")
 	elseif spellId == 256849 and not args:IsDestTypePlayer() and self:AntiSpam(4, 3) then
-		specWarnDinoMightDispel:Show(args.destName)
-		specWarnDinoMightDispel:Play("helpdispel")
+		warnDinoMightDispel:Show(args.destName)
+		warnDinoMightDispel:Play("helpdispel")
 	elseif spellId == 252781 and args:IsPlayer() then
-		specWarnUnstableHexSelf:Show()
-		specWarnUnstableHexSelf:Play("runout")
+		warnUnstableHexSelf:Show()
+		warnUnstableHexSelf:Play("runout")
 		yellUnstableHex:Yell()
 	elseif spellId == 252687 and args:IsDestTypePlayer() then
 		if args:IsPlayer() then
-			specWarnVenomfangStrike:Show()
-			specWarnVenomfangStrike:Play("defensive")
+			warnVenomfangStrike:Show()
+			warnVenomfangStrike:Play("defensive")
 		elseif self:CheckDispelFilter("poison") then
-			specWarnVenomfangStrikeDispel:Show(args.destName)
-			specWarnVenomfangStrikeDispel:Play("helpdispel")
+			warnVenomfangStrikeDispel:Show(args.destName)
+			warnVenomfangStrikeDispel:Play("helpdispel")
 		end
 	elseif spellId == 255814 then
 		local amount = args.amount or 1

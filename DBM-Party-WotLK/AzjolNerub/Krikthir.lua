@@ -16,7 +16,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 52592 59368"
 )
 
-local warningCurse	= mod:NewSpellAnnounce(52592, 2)
+local warningCurse	= mod:Warning({type = "spell", spellId = 52592, color = 1, legacyOption = "announce52592spell"})
 
 local timerCurseCD	= mod:NewCDTimer(20, 52592, nil, nil, nil, 2)
 

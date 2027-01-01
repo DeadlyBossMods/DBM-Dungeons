@@ -28,13 +28,15 @@ mod:RegisterEventsInCombat(
  or ability.id = 268202 and type = "begincast"
 --]]
 --NOTE, death lens is cast 5.2-5.7 seconds after add spawns, but sadly grabbing add GUID to attach a nameplate Id isn't very easy
-local warnDeathlens					= mod:NewCastAnnounce(268202, 2)
-local warnDeathlensTarget			= mod:NewTargetNoFilterAnnounce(268202, 4)
-local warnFire						= mod:NewSpellAnnounce(266198, 1)
+--Regular Warnings
+local warnDeathlens					= mod:Warning({type = "cast", spellId = 268202, color = 1, legacyOption = "announce268202cast"})
+local warnDeathlensTarget			= mod:Warning({type = "target", spellId = 268202, color = 3, noFilter = true, legacyOption = "announce268202target"})
+local warnFire						= mod:Warning({type = "spell", spellId = 266198, color = 0, legacyOption = "announce266198spell"})
 
-local specWarnSummonSlaver			= mod:NewSpecialWarningSwitchCount(266266, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnDreadEssence			= mod:NewSpecialWarningCount(266181, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnDarkenedLightning		= mod:NewSpecialWarningInterruptCount(266225, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnSummonSlaver			= mod:Warning({type = "switchcount", spellId = 266266, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn266266switchcount"})
+local warnDreadEssence			= mod:Warning({type = "count", spellId = 266181, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn266181count"})
+local warnDarkenedLightning		= mod:Warning({type = "interruptcount", spellId = 266225, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn266225interruptcount"})
 
 local timerDarkenedLightningCD		= mod:NewCDCountTimer(14.1, 266225, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--14-20
 local timerSummonSlaverCD			= mod:NewCDCountTimer(16, 266266, nil, nil, nil, 1)--16-22
@@ -61,13 +63,13 @@ function mod:SPELL_CAST_START(args)
 		self.vb.darkenCount = self.vb.darkenCount + 1
 		timerDarkenedLightningCD:Start(nil, self.vb.darkenCount+1)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDarkenedLightning:Show(args.sourceName, self.vb.darkenCount)
-			specWarnDarkenedLightning:Play("kickcast")
+			warnDarkenedLightning:Show(args.sourceName, self.vb.darkenCount)
+			warnDarkenedLightning:Play("kickcast")
 		end
 	elseif spellId == 266181 then
 		self.vb.dreadCount = self.vb.dreadCount + 1
-		specWarnDreadEssence:Show(self.vb.dreadCount)
-		specWarnDreadEssence:Play("aesoon")
+		warnDreadEssence:Show(self.vb.dreadCount)
+		warnDreadEssence:Play("aesoon")
 		timerDreadEssenceCD:Start(nil, self.vb.dreadCount+1)
 	elseif spellId == 268202 then
 		warnDeathlens:Show()
@@ -80,8 +82,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		warnFire:Show()
 	elseif spellId == 266266 then--Success is used cause you can't swap to it til it spawns, can't pick it up til it spawns
 		self.vb.slaverCount = self.vb.slaverCount + 1
-		specWarnSummonSlaver:Show(self.vb.slaverCount)
-		specWarnSummonSlaver:Play("killmob")
+		warnSummonSlaver:Show(self.vb.slaverCount)
+		warnSummonSlaver:Play("killmob")
 		timerSummonSlaverCD:Start(nil, self.vb.slaverCount+1)
 	end
 end

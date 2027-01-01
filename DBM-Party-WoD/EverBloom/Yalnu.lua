@@ -38,14 +38,16 @@ if (wowToc >= 100200) then
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	 --]]
 	 --NOTE: This mod was made from old log, people apparently suck at everbloom and aren't getting to last boss this most recent test weekend
-	local warnBrushfire									= mod:NewTargetNoFilterAnnounce(428746, 1)
+	--Regular Warnings
+	local warnBrushfire									= mod:Warning({type = "target", spellId = 428746, color = 0, noFilter = true, legacyOption = "announce428746target"})
 
-	local specWarnColossalBlow							= mod:NewSpecialWarningDodge(169179, nil, nil, nil, 2, 2, nil, nil, "shockwave")--Still random direction or now only toward tank?
-	local specWarnVerdantEruption						= mod:NewSpecialWarningSwitchCount(428823, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnLumberingSwipe						= mod:NewSpecialWarningDodge(169929, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-	local specWarnGenesis								= mod:NewSpecialWarningCount(169613, nil, nil, nil, 1, 12, nil, nil, "runoverflowers")
-	local specWarnLasherVenom							= mod:NewSpecialWarningInterrupt(173563, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	--local specWarnGTFO								= mod:NewSpecialWarningGTFO(409058, nil, nil, nil, 1, 8)
+	--Special Warnings
+	local warnColossalBlow								= mod:Warning({type = "dodge", spellId = 169179, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn169179dodge"})--Still random direction or now only toward tank?
+	local warnVerdantEruption						= mod:Warning({type = "switchcount", spellId = 428823, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn428823switchcount"})
+	local warnLumberingSwipe						= mod:Warning({type = "dodge", spellId = 169929, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn169929dodge"})
+	local warnGenesis									= mod:Warning({type = "count", spellId = 169613, color = 1, special = true, voiceVersion = 12, voice = "runoverflowers", legacyOption = "SpecWarn169613count"})
+	local warnLasherVenom							= mod:Warning({type = "interrupt", spellId = 173563, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn173563interrupt"})
+	--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 409058, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn409058gtfo"})
 
 	local timerCombatStart								= mod:NewCombatTimer(7.9)
 	local timerBrushfireCD								= mod:NewNextTimer(15.4, 428746, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)--For buff going back up on boss, DPS can time burst CDs
@@ -72,31 +74,31 @@ if (wowToc >= 100200) then
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 169179 then
-			if self:AntiSpam(3, 2) or not self.Options.SpecWarn169929dodge then--Many might have add warning already disabled, so if disabled ignore aggregation from it
-				specWarnColossalBlow:Show()
-				specWarnColossalBlow:Play("shockwave")
+			if self:AntiSpam(3, 2) or not (warnLumberingSwipe.option and self.Options[warnLumberingSwipe.option]) then--Many might have add warning already disabled, so if disabled ignore aggregation from it
+				warnColossalBlow:Show()
+				warnColossalBlow:Play("shockwave")
 			end
 			timerColossalBlowCD:Start()
 		elseif spellId == 169613 then
 			self.vb.GenesisCount = self.vb.GenesisCount + 1
-			specWarnGenesis:Show(self.vb.GenesisCount)
-			specWarnGenesis:Play("runoverflowers")
+			warnGenesis:Show(self.vb.GenesisCount)
+			warnGenesis:Play("runoverflowers")
 			timerGenesis:Start()
 			timerGenesisCD:Start(nil, self.vb.GenesisCount+1)
 		elseif spellId == 428823 then
 			self.vb.eruptionCount = self.vb.eruptionCount + 1
-			specWarnVerdantEruption:Show(self.vb.eruptionCount)
-			specWarnVerdantEruption:Play("killmob")
+			warnVerdantEruption:Show(self.vb.eruptionCount)
+			warnVerdantEruption:Play("killmob")
 			timerVerdantEruptionCD:Start(nil, self.vb.eruptionCount+1)
 		elseif spellId == 173563 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnLasherVenom:Show(args.sourceName)
-				specWarnLasherVenom:Play("kickcast")
+				warnLasherVenom:Show(args.sourceName)
+				warnLasherVenom:Play("kickcast")
 			end
 		elseif spellId == 169929 then
 			if self:AntiSpam(3, 2) then
-				specWarnLumberingSwipe:Show()
-				specWarnLumberingSwipe:Play("shockwave")
+				warnLumberingSwipe:Show()
+				warnLumberingSwipe:Play("shockwave")
 			end
 			--timerLumberingSwipeCD:Start(nil, args.sourceGUID)
 		end
@@ -118,8 +120,8 @@ if (wowToc >= 100200) then
 	--[[
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 409058 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -153,11 +155,13 @@ if (wowToc >= 100200) then
 		"UNIT_SPELLCAST_SUCCEEDED boss1"
 	)
 
-	local warnFontofLife			= mod:NewSpellAnnounce(169120, 3)--Does this need a switch warning too?
+	--Regular Warnings
+	local warnFontofLife			= mod:Warning({type = "spell", spellId = 169120, color = 2, legacyOption = "announce169120spell"})--Does this need a switch warning too?
 
-	local specWarnColossalBlow		= mod:NewSpecialWarningDodge(169179, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-	local specWarnEntanglement		= mod:NewSpecialWarningSwitch(169251, "Dps", nil, nil, 1, 2, nil, nil, "targetchange")
-	local specWarnGenesis			= mod:NewSpecialWarningSpell(169613, nil, nil, nil, 1, 12, nil, nil, "runoverflowers")--Everyone. "Switch" is closest generic to "run around stomping flowers"
+	--Special Warnings
+	local warnColossalBlow			= mod:Warning({type = "dodge", spellId = 169179, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn169179dodge"})
+	local warnEntanglement		= mod:Warning({type = "switch", spellId = 169251, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn169251switch"})
+	local warnGenesis				= mod:Warning({type = "spell", spellId = 169613, color = 1, special = true, voiceVersion = 12, voice = "runoverflowers", legacyOption = "SpecWarn169613spell"})--Everyone. "Switch" is closest generic to "run around stomping flowers"
 
 	--Only timers that were consistent, others are all over the place.
 	local timerFontOfLife			= mod:NewNextTimer(15, 169120, nil, nil, nil, 1)
@@ -172,11 +176,11 @@ if (wowToc >= 100200) then
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 169179 then
-			specWarnColossalBlow:Show()
-			specWarnColossalBlow:Play("shockwave")
+			warnColossalBlow:Show()
+			warnColossalBlow:Play("shockwave")
 		elseif spellId == 169613 then
-			specWarnGenesis:Show()
-			specWarnGenesis:Play("runoverflowers")
+			warnGenesis:Show()
+			warnGenesis:Play("runoverflowers")
 			timerGenesis:Start()
 			timerGenesisCD:Start()
 		end
@@ -184,8 +188,8 @@ if (wowToc >= 100200) then
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args.spellId == 169251 then
-			specWarnEntanglement:Show()
-			specWarnEntanglement:Play("targetchange")
+			warnEntanglement:Show()
+			warnEntanglement:Play("targetchange")
 		end
 	end
 

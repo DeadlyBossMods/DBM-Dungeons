@@ -10,10 +10,10 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnSeveringSmash		= mod:NewSpecialWarningCount(1320222, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnViciousHeadbutt		= mod:NewSpecialWarningCount(319650, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnDevourEssence		= mod:NewSpecialWarningCount(1320573, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnJuggernautShockwave	= mod:NewSpecialWarningCount(1320391, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnSeveringSmash		= mod:Warning({type = "count", spellId = 1320222, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnViciousHeadbutt		= mod:Warning({type = "count", spellId = 319650, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnDevourEssence		= mod:Warning({type = "count", spellId = 1320573, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnJuggernautShockwave	= mod:Warning({type = "count", spellId = 1320391, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerSeveringSmashCD		= mod:NewCDCountTimer(20.5, 1320222, nil, nil, nil, 3)
@@ -33,10 +33,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnSeveringSmash:SetAlert({1038, 1065}, "placeholder", 2, 2)
-			--specWarnViciousHeadbutt:SetAlert(1063, "placeholder", 2, 2)
-			--specWarnDevourEssence:SetAlert(1064, "placeholder", 2, 2)
-			--specWarnJuggernautShockwave:SetAlert(1066, "placeholder", 2, 2)
+			--warnSeveringSmash:SetAlert({1038, 1065}, "placeholder", 2, 2)
+			--warnViciousHeadbutt:SetAlert(1063, "placeholder", 2, 2)
+			--warnDevourEssence:SetAlert(1064, "placeholder", 2, 2)
+			--warnJuggernautShockwave:SetAlert(1066, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -103,16 +103,18 @@ else
 	(ability.id = 319650 or ability.id = 319685 or ability.id = 319713) and type = "begincast"
 	 or ability.id = 319654 and type = "cast"
 	 --]]
-	--local warnBlackPowder				= mod:NewTargetAnnounce(257314, 4)
+	--Regular Warnings
+	--local warnBlackPowder				= mod:Warning({type = "target", spellId = 257314, color = 3})
 
-	local specWarnViciousHeadbutt		= mod:NewSpecialWarningDefensive(319650, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnHungeringDrain		= mod:NewSpecialWarningInterruptCount(319654, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
-	local specWarnSeveringSmash			= mod:NewSpecialWarningSpell(319685, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-	local specWarnJuggernautRush		= mod:NewSpecialWarningYou(319713, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnViciousHeadbutt		= mod:Warning({type = "defensive", spellId = 319650, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn319650defensive"})
+	local warnHungeringDrain		= mod:Warning({type = "interruptcount", spellId = 319654, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn319654interruptcount"})
+	local warnSeveringSmash			= mod:Warning({type = "spell", spellId = 319685, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn319685spell"})
+	local warnJuggernautRush		= mod:Warning({type = "you", spellId = 319713, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn319713you"})
 	local yellJuggernautRush			= mod:NewYell(319713)
 	local yellJuggernautRushFades		= mod:NewShortFadesYell(319713)
-	local specWarnJuggernautRushSoak	= mod:NewSpecialWarningMoveTo(319713, nil, nil, nil, 1, 2, nil, nil, "gathershare")
-	--local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+	local warnJuggernautRushSoak	= mod:Warning({type = "moveto", spellId = 319713, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn319713moveto"})
+	--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 	local timerViciousHeadbuttCD		= mod:NewCDTimer(18.2, 319650, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--18.2 unless delayed by other abilities
 	local timerHungeringDrainCD			= mod:NewCDTimer(19.4, 319654, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -138,15 +140,15 @@ else
 		if spellId == 319650 then
 			self.vb.headbuttCount = self.vb.headbuttCount + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnViciousHeadbutt:Show()
-				specWarnViciousHeadbutt:Play("defensive")
+				warnViciousHeadbutt:Show()
+				warnViciousHeadbutt:Play("defensive")
 			end
 			if timerSeveringSmashCD:GetRemaining() >= 18.2 then
 				timerViciousHeadbuttCD:Start()
 			end
 		elseif spellId == 319685 then
-			specWarnSeveringSmash:Show()
-			specWarnSeveringSmash:Play("specialsoon")
+			warnSeveringSmash:Show()
+			warnSeveringSmash:Play("specialsoon")
 			timerSeveringSmashCD:Start()
 			--Severing Smash resets other timers
 			timerViciousHeadbuttCD:Stop()
@@ -171,19 +173,19 @@ else
 			self.vb.interruptCount = self.vb.interruptCount + 1
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
 				local count = self.vb.interruptCount
-				specWarnHungeringDrain:Show(args.sourceName, count)
+				warnHungeringDrain:Show(args.sourceName, count)
 				if count == 1 then
-					specWarnHungeringDrain:Play("kick1r")
+					warnHungeringDrain:Play("kick1r")
 				elseif count == 2 then
-					specWarnHungeringDrain:Play("kick2r")
+					warnHungeringDrain:Play("kick2r")
 				elseif count == 3 then
-					specWarnHungeringDrain:Play("kick3r")
+					warnHungeringDrain:Play("kick3r")
 				elseif count == 4 then
-					specWarnHungeringDrain:Play("kick4r")
+					warnHungeringDrain:Play("kick4r")
 				elseif count == 5 then
-					specWarnHungeringDrain:Play("kick5r")
+					warnHungeringDrain:Play("kick5r")
 				else--Shouldn't happen, but fallback rules never hurt
-					specWarnHungeringDrain:Play("kickcast")
+					warnHungeringDrain:Play("kickcast")
 				end
 			end
 		end
@@ -197,13 +199,13 @@ else
 					self:SetIcon(targetname, 1, 5)
 				end
 				if targetname == UnitName("player") then
-					specWarnJuggernautRush:Show()
-					specWarnJuggernautRush:Play("targetyou")
+					warnJuggernautRush:Show()
+					warnJuggernautRush:Play("targetyou")
 					yellJuggernautRush:Yell()
 					yellJuggernautRushFades:Countdown(4)
 				else
-					specWarnJuggernautRushSoak:Show(targetname)
-					specWarnJuggernautRushSoak:Play("gathershare")
+					warnJuggernautRushSoak:Show(targetname)
+					warnJuggernautRushSoak:Play("gathershare")
 				end
 			end
 		end
@@ -212,8 +214,8 @@ else
 	--[[
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

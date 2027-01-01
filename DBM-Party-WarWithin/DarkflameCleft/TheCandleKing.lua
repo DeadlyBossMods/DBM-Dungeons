@@ -33,19 +33,21 @@ mod:RegisterEventsInCombat(
  or (ability.id = 453278 or ability.id = 420696) and type = "applydebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnEarieMolds						= mod:NewCountAnnounce(420659, 3)
-local warnCursedWax							= mod:NewTargetNoFilterAnnounce(421653, 4)
-local warnDarkflamePickaxe					= mod:NewTargetNoFilterAnnounce(420659, 3)
---local warnThrowDarkflame					= mod:NewTargetNoFilterAnnounce(420696, 3)--Private Aura
+--Regular Warnings
+local warnEarieMolds						= mod:Warning({type = "count", spellId = 420659, color = 2, legacyOption = "announce420659count"})
+local warnCursedWax							= mod:Warning({type = "target", spellId = 421653, color = 3, noFilter = true, legacyOption = "announce421653target"})
+local warnDarkflamePickaxe					= mod:Warning({type = "target", spellId = 420659, color = 2, noFilter = true, legacyOption = "announce420659target"})
+--local warnThrowDarkflame					= mod:Warning({type = "target", spellId = 420696, color = 2, noFilter = true, legacyOption = "announce420696target"})--Private Aura
 
-local specWarnDarkflamePickaxe				= mod:NewSpecialWarningMoveTo(420659, nil, nil, nil, 1, 17, nil, nil, "movetostatue")
+--Special Warnings
+local warnDarkflamePickaxeMoveTo				= mod:Warning({type = "moveto", spellId = 420659, color = 1, special = true, voiceVersion = 17, voice = "movetostatue", legacyOption = "SpecWarn420659moveto"})
 local yellDarkflamePickaxe					= mod:NewShortYell(422648)
 local yellDarkflamePickaxeFades				= mod:NewShortFadesYell(422648)
---local specWarnThrowDarkflame				= mod:NewSpecialWarningMoveTo(420696, nil, nil, nil, 1, 2)--Private Aura
+--local warnThrowDarkflameMoveTo				= mod:Warning({type = "moveto", spellId = 420696, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn420696moveto"})--Private Aura
 --local yellThrowDarkflame					= mod:NewShortYell(420696)--Private Aura
 --local yellThrowDarkflameFades				= mod:NewShortFadesYell(420696)--Private Aura
-local specWarnParanoidMind					= mod:NewSpecialWarningInterruptCount(426145, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(421067, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnParanoidMind					= mod:Warning({type = "interruptcount", spellId = 426145, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn426145interruptcount"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 421067, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn421067gtfo"})
 
 local timerEarieMoldsCD						= mod:NewVarCountTimer("v21.8-27.9", 420659, nil, nil, nil, 1)
 local timerDarkflamePickaxeCD				= mod:NewVarCountTimer("v23.1-27.9", 422648, nil, nil, nil, 3)
@@ -89,8 +91,8 @@ function mod:SPELL_CAST_START(args)
 		timerEarieMoldsCD:Start(nil, self.vb.statueCount+1)
 	elseif spellId == 426145 then
 		self.vb.mindCount = self.vb.mindCount + 1
-		specWarnParanoidMind:Show(args.sourceName, self.vb.mindCount)
-		specWarnParanoidMind:Play("kickcast")
+		warnParanoidMind:Show(args.sourceName, self.vb.mindCount)
+		warnParanoidMind:Play("kickcast")
 		timerParanoidMindCD:Start(nil, self.vb.mindCount+1)
 	end
 end
@@ -102,8 +104,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		--15.4, 23.1, 24.3, 27.9, 24.3, 25.5, 26.8, 26.7
 		timerDarkflamePickaxeCD:Start(nil, self.vb.pickaxeCount+1)
 		if args:IsPlayer() then
-			specWarnDarkflamePickaxe:Show(statueName)
-			specWarnDarkflamePickaxe:Play("movetostatue")
+			warnDarkflamePickaxeMoveTo:Show(statueName)
+			warnDarkflamePickaxeMoveTo:Play("movetostatue")
 			yellDarkflamePickaxe:Yell()
 			yellDarkflamePickaxeFades:Countdown(spellId)
 		else
@@ -133,8 +135,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	--	end
 	--	warnThrowDarkflame:CombinedShow(0.5, args.destName)
 	--	if args:IsPlayer() then
-	--		specWarnThrowDarkflame:Show(statueName)
-	--		specWarnThrowDarkflame:Play("behindmob")
+	--		warnThrowDarkflameMoveTo:Show(statueName)
+	--		warnThrowDarkflameMoveTo:Play("behindmob")
 	--		yellThrowDarkflame:Yell()
 	--		yellThrowDarkflameFades:Countdown(spellId)
 	--	end
@@ -157,8 +159,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 421067 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

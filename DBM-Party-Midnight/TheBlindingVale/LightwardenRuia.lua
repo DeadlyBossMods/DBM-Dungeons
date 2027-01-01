@@ -19,16 +19,18 @@ mod:RegisterCombat("combat")
 DBM:RegisterAltSpellName(1240222, DBM_COMMON_L.LINES)--Pulverizing Strikes --> Lines
 DBM:RegisterAltSpellName(1241058, DBM_COMMON_L.DEBUFFS)--Grievous Thrash --> Debuffs
 DBM:RegisterAltSpellName(1239825, DBM_COMMON_L.POOLS)--Lightfire --> Pools
---local warnLightfire							= mod:NewCountAnnounce(1239825, 2)
-local warnPulverizingStrikes				= mod:NewCountAnnounce(1240222, 2)
+--local warnLightfire							= mod:Warning({type = "count", spellId = 1239825, color = 1})
+--Regular Warnings
+local warnPulverizingStrikes				= mod:Warning({type = "count", spellId = 1240222, color = 1, legacyOption = "announce1240222count"})
 
-local specWarnLightfall						= mod:NewSpecialWarningCount(1240098, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGrievousThrash				= mod:NewSpecialWarningCount(1241058, "Healer", nil, nil, 2, 2, nil, nil, "healfull")
-local specWarnMoonkinForm					= mod:NewSpecialWarningCount(1239882, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnBearForm						= mod:NewSpecialWarningCount(1239885, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnHaranirForm					= mod:NewSpecialWarningCount(1239883, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnSpiritsOfTheVale				= mod:NewSpecialWarningCount(1241067, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnLightfire						= mod:NewSpecialWarningBlizzYou(1239825, nil, nil, nil, 2, 2, nil, nil, "runout")
+--Special Warnings
+local warnLightfall						= mod:Warning({type = "count", spellId = 1240098, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1240098count"})
+local warnGrievousThrash				= mod:Warning({type = "count", spellId = 1241058, color = 2, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "healfull", legacyOption = "SpecWarn1241058count"})
+local warnMoonkinForm					= mod:Warning({type = "count", spellId = 1239882, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1239882count"})
+local warnBearForm						= mod:Warning({type = "count", spellId = 1239885, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1239885count"})
+local warnHaranirForm					= mod:Warning({type = "count", spellId = 1239883, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1239883count"})
+local warnSpiritsOfTheVale				= mod:Warning({type = "count", spellId = 1241067, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn1241067count"})
+local warnLightfireBlizzYou						= mod:Warning({type = "blizzyou", spellId = 1239825, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn1239825blizzyou"})
 
 local timerLightfireCD						= mod:NewCDCountTimer(20.5, 1239825, nil, nil, nil, 3)
 local timerLightfallCD						= mod:NewCDCountTimer(20.5, 1240098, nil, nil, nil, 3)
@@ -52,13 +54,13 @@ local stageThreeAlternation = 1
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnLightfall:SetAlert(182, "watchstep", 2, 3)
-		specWarnGrievousThrash:SetAlert(184, "healfull", 2, 3)
-		specWarnBearForm:SetAlert(185, "phasechange", 2, 2)
-		specWarnMoonkinForm:SetAlert(186, "phasechange", 2, 2)
-		specWarnHaranirForm:SetAlert(187, "phasechange", 2, 2)
-		specWarnSpiritsOfTheVale:SetAlert(188, "specialsoon", 2, 4, 0)
-		specWarnLightfire:SetAlert(181, "runout", 2, 2, 0)
+		warnLightfall:SetAlert(182, "watchstep", 2, 3)
+		warnGrievousThrash:SetAlert(184, "healfull", 2, 3)
+		warnBearForm:SetAlert(185, "phasechange", 2, 2)
+		warnMoonkinForm:SetAlert(186, "phasechange", 2, 2)
+		warnHaranirForm:SetAlert(187, "phasechange", 2, 2)
+		warnSpiritsOfTheVale:SetAlert(188, "specialsoon", 2, 4, 0)
+		warnLightfireBlizzYou:SetAlert(181, "runout", 2, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerLightfireCD:SetTimeline(181, onlyColor)
@@ -105,8 +107,8 @@ do
 		if self:GetStage(1) then
 			self:SetStage(2)
 			stageTwoAlternation = 1
-			specWarnBearForm:Show(1)
-			specWarnBearForm:Play("phasechange")
+			warnBearForm:Show(1)
+			warnBearForm:Play("phasechange")
 		end
 		timerGrievousThrashCD:TLStart(timerExact, eventID, self:TLCountStart(eventID, "grievousThrash", "grievousThrashCount"))
 	end
@@ -116,17 +118,17 @@ do
 
 	local function timersAll(self, timer, timerExact, eventID)
 		if timerExact == 0.5 then
-			specWarnMoonkinForm:Show(1)
-			specWarnMoonkinForm:Play("phasechange")
+			warnMoonkinForm:Show(1)
+			warnMoonkinForm:Play("phasechange")
 			return true
 		elseif timerExact == 2.5 then
 			if not self:GetStage(3) then
 				self:SetStage(3)
 				stageThreeAlternation = 1
-				specWarnSpiritsOfTheVale:Show(1)
-				specWarnSpiritsOfTheVale:Play("specialsoon")
-				specWarnHaranirForm:Show(1)
-				specWarnHaranirForm:Play("phasechange")
+				warnSpiritsOfTheVale:Show(1)
+				warnSpiritsOfTheVale:Play("specialsoon")
+				warnHaranirForm:Show(1)
+				warnHaranirForm:Play("phasechange")
 			end
 			return true
 		elseif timer == 3 then
@@ -207,14 +209,14 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "lightfire" then
-					specWarnLightfire:Show(eventCount, "runout")
+					warnLightfireBlizzYou:Show(eventCount, "runout")
 				elseif eventType == "lightfall" then
-					specWarnLightfall:Show(eventCount)
-					specWarnLightfall:Play("watchstep")
+					warnLightfall:Show(eventCount)
+					warnLightfall:Play("watchstep")
 				elseif eventType == "grievousThrash" then
 					if self:IsHealer() then
-						specWarnGrievousThrash:Show(eventCount)
-						specWarnGrievousThrash:Play("healfull")
+						warnGrievousThrash:Show(eventCount)
+						warnGrievousThrash:Play("healfull")
 					end
 				elseif eventType == "pulverizingStrikes" then
 					warnPulverizingStrikes:Show(eventCount)

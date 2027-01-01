@@ -23,9 +23,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 31534"
 )
 
-local WarnChannel		= mod:NewSpellAnnounce(channelId, 2, 31543)
+--Regular Warnings
+local WarnChannel		= mod:Warning({type = "spell", spellId = channelId, color = 1, icon = 31543, legacyOption = "announce" .. channelId .. "spell"})
 
-local specWarnReflect	= mod:NewSpecialWarningReflect(31534, "-Melee", nil, nil, 1, 2, nil, nil, "stopattack")--CasterDps after new core
+--Special Warnings
+local warnReflect	= mod:Warning({type = "reflect", spellId = 31534, color = 1, special = true, optionDefault = "-Melee", voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn31534reflect"})--CasterDps after new core
 
 local timerReflect		= mod:NewBuffActiveTimer(8, 31534, nil, nil, nil, 5)
 
@@ -38,7 +40,7 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 31534 then
 		timerReflect:Start(args.destName)
-		specWarnReflect:Show(args.destName)
-		specWarnReflect:Play("stopattack")
+		warnReflect:Show(args.destName)
+		warnReflect:Play("stopattack")
 	end
 end

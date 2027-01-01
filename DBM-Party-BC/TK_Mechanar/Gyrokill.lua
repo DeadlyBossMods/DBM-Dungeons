@@ -18,18 +18,20 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 39193 35322"
 )
 
-local warnShadowpower       = mod:NewTargetNoFilterAnnounce(35322, 3)
+--Regular Warnings
+local warnShadowpower       = mod:Warning({type = "target", spellId = 35322, color = 2, noFilter = true, legacyOption = "announce35322target"})
 
-local specWarnShadowpower   = mod:NewSpecialWarningDispel(35322, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+--Special Warnings
+local warnShadowpowerDispel = mod:Warning({type = "dispel", spellId = 35322, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn35322dispel"})
 
 local timerShadowpower      = mod:NewBuffActiveTimer(15, 35322, nil, "Tank|MagicDispeller", 2, 5, nil, DBM_COMMON_L.TANK_ICON)
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(39193, 35322) and not args:IsDestTypePlayer() then     --Shadow Power
 		timerShadowpower:Start(args.destName)
-		if self.Options.SpecWarn35322dispel then
-			specWarnShadowpower:Show(args.destName)
-			specWarnShadowpower:Play("dispelboss")
+		if warnShadowpowerDispel.option and self.Options[warnShadowpowerDispel.option] then
+			warnShadowpowerDispel:Show(args.destName)
+			warnShadowpowerDispel:Play("dispelboss")
 		else
 			warnShadowpower:Show(args.destName)
 		end

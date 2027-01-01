@@ -24,12 +24,13 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --TODO, review heroic logs in 10.1 to see if timer changes affect that mode
-local warnFrostCyclone							= mod:NewCountAnnounce(390111, 3)
+--Regular Warnings
+local warnFrostCyclone							= mod:Warning({type = "count", spellId = 390111, color = 2, voiceVersion = 2, voice = "watchstep"})
 
-local specWarnHailstorm							= mod:NewSpecialWarningMoveTo(386757, nil, nil, nil, 2, 2, nil, nil, "findshelter")
-local specWarnGlacialSurge						= mod:NewSpecialWarningDodgeCount(386559, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFrostCyclone						= mod:NewSpecialWarningCount(390111, false, nil, nil, 2, 2, nil, nil, "watchstep")--Optional emphasis for it
-local specWarnFrostShock						= mod:NewSpecialWarningDispel(385963, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
+--Special Warnings
+local warnHailstorm							= mod:Warning({type = "moveto", spellId = 386757, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn386757moveto"})
+local warnGlacialSurge						= mod:Warning({type = "dodgecount", spellId = 386559, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn386559dodgecount"})
+local warnFrostShock						= mod:Warning({type = "dispel", spellId = 385963, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn385963dispel"})
 
 local timerHailstormCD							= mod:NewCDCountTimer(22, 386757, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
 local timerGlacialSurgeCD						= mod:NewCDCountTimer(22, 386559, nil, nil, nil, 3)
@@ -63,8 +64,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 386757 then
 		self.vb.hailCount = self.vb.hailCount + 1
-		specWarnHailstorm:Show(boulder)
-		specWarnHailstorm:Play("findshelter")
+		warnHailstorm:Show(boulder)
+		warnHailstorm:Play("findshelter")
 		if self:IsMythicPlus() then
 			--20.0, 30.0, 42.0, 30.0
 			if self.vb.hailCount % 2 == 0 then
@@ -77,8 +78,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 386559 then
 		self.vb.surgeCount = self.vb.surgeCount + 1
-		specWarnGlacialSurge:Show(self.vb.surgeCount)
-		specWarnGlacialSurge:Play("watchstep")--or watchring maybe?
+		warnGlacialSurge:Show(self.vb.surgeCount)
+		warnGlacialSurge:Play("watchstep")--or watchring maybe?
 		if self:IsMythicPlus() then
 			--32.0, 30.0, 42.0, 30.0
 			if self.vb.surgeCount % 2 == 0 then
@@ -91,12 +92,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 390111 then
 		self.vb.cycloneCount = self.vb.cycloneCount + 1
-		if self.Options.SpecWarn390111count then
-			specWarnFrostCyclone:Show(self.vb.cycloneCount)
-			specWarnFrostCyclone:Play("watchstep")
-		else
-			warnFrostCyclone:Show(self.vb.cycloneCount)
-		end
+		warnFrostCyclone:Show(self.vb.cycloneCount)
+		warnFrostCyclone:Play("watchstep")
 		if self:IsMythicPlus() then
 			--10.0, 35.0, 37.0, 35.0
 			if self.vb.cycloneCount % 2 == 0 then
@@ -130,7 +127,7 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 385963 and self:CheckDispelFilter("magic") then
-		specWarnFrostShock:Show(args.destName)
-		specWarnFrostShock:Play("helpdispel")
+		warnFrostShock:Show(args.destName)
+		warnFrostShock:Play("helpdispel")
 	end
 end

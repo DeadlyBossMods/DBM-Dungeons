@@ -25,15 +25,17 @@ mod:RegisterEventsInCombat(
  or (ability.id = 274991 or ability.id = 269984) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnPutridWaters				= mod:NewTargetAnnounce(275014, 2)
-local warnRepair					= mod:NewCastAnnounce(269366, 1)
-local warnEradication				= mod:NewCastAnnounce(269456, 4)
+--Regular Warnings
+local warnPutridWaters				= mod:Warning({type = "target", spellId = 275014, color = 1, legacyOption = "announce275014target"})
+local warnRepair					= mod:Warning({type = "cast", spellId = 269366, color = 0, legacyOption = "announce269366cast"})
+local warnEradication				= mod:Warning({type = "cast", spellId = 269456, color = 3, legacyOption = "announce269456cast"})
 
-local specWarnCalloftheDeep			= mod:NewSpecialWarningDodge(270185, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnCalloftheDeep			= mod:Warning({type = "dodge", spellId = 270185, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn270185dodge"})
 local yellCrushingEmbrace			= mod:NewYell(270624)
-local specWarnPutridWaters			= mod:NewSpecialWarningMoveAway(275014, nil, nil, nil, 1, 2, nil, nil, "range5")
+local warnPutridWatersMoveAway			= mod:Warning({type = "moveaway", spellId = 275014, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn275014moveaway"})
 local yellPutridWaters				= mod:NewYell(275014)
-local specWarnSlam					= mod:NewSpecialWarningSpell(269266, nil, nil, 2, 2, 2, nil, nil, "aesoon")
+local warnSlam					= mod:Warning({type = "spell", spellId = 269266, color = 2, special = true, optionVersion = 2, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn269266spell2"})
 
 local timerCalloftheDeepCD			= mod:NewCDTimer(13, 270185, nil, nil, nil, 3)--6.4, 15.1, 19.0, 11.9, 12.1, 12.3, 15.6, 12.1, 12.9, 7.0, 8.6, 7.5, 7.2, 7.4, 7.0, 7.0, 7.3, 7.2
 local timerPutridWatersCD			= mod:NewCDCountTimer(19.9, 275014, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -60,13 +62,13 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 270185 then
-		specWarnCalloftheDeep:Show()
-		specWarnCalloftheDeep:Play("watchstep")
+		warnCalloftheDeep:Show()
+		warnCalloftheDeep:Play("watchstep")
 		--timerCalloftheDeepCD:Start()
 	elseif spellId == 269266 then
 		if self:AntiSpam(2.5, 1) then
-			specWarnSlam:Show()
-			specWarnSlam:Play("aesoon")
+			warnSlam:Show()
+			warnSlam:Play("aesoon")
 		end
 		local timer = self:GetStage(1) and 19.7 or self:GetStage(2) and 13.3 or 10.9
 		timerSlamCD:Start(timer, args.sourceGUID)
@@ -96,8 +98,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		yellCrushingEmbrace:Yell()
 	elseif spellId == 275014 then
 		if args:IsPlayer() then
-			specWarnPutridWaters:Show()
-			specWarnPutridWaters:Play("range5")
+			warnPutridWatersMoveAway:Show()
+			warnPutridWatersMoveAway:Play("range5")
 			yellPutridWaters:Yell()
 		else
 			warnPutridWaters:CombinedShow(0.3, args.destName)

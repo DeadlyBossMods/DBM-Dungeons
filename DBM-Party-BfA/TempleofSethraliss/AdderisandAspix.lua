@@ -16,14 +16,14 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1311805, DBM_COMMON_L.POOLS)--Tempest Winds --> Pools
 	DBM:RegisterAltSpellName(1289059, DBM_COMMON_L.PUSHBACK)--Gale Force --> Pushback
 	--General
-	local specWarnSwitchToAdderis			= mod:NewSpecialWarningSwitch(-18485, nil, nil, nil, 1, 2)
-	local specWarnSwitchToAspix				= mod:NewSpecialWarningSwitch(-18484, nil, nil, nil, 1, 2)
+	local warnSwitchToAdderis			= mod:Warning({type = "switch", spellId = -18485, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn-18485switch"})
+	local warnSwitchToAspix				= mod:Warning({type = "switch", spellId = -18484, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn-18484switch"})
 
 	--Aspix
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18484))
 
-	local specWarnThunderandLightning	= mod:NewSpecialWarningBlizzTarget(1288049, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
-	local specWarnOverload				= mod:NewSpecialWarningDefensive(1311804, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	local warnThunderandLightning	= mod:Warning({type = "blizztarget", spellId = 1288049, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn1288049blizztarget"})
+	local warnOverload				= mod:Warning({type = "defensive", spellId = 1311804, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1311804defensive"})
 
 	local timerThunderandLightningCD	= mod:NewCDCountTimer(30, 1288049, nil, nil, nil, 3)
 	local timerOverloadCD				= mod:NewCDCountTimer(30, 1311804, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -33,8 +33,8 @@ if DBM:IsRestricted() then
 	--Adderis
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18485))
 
-	local specWarnTempestWinds				= mod:NewSpecialWarningBlizzYou(1311805, nil, nil, nil, 2, 18, nil, nil, "poolyou")
-	local specWarnGaleForce					= mod:NewSpecialWarningBlizzYou(1289059, nil, nil, nil, 1, 13, nil, nil, "pushbackincoming")
+	local warnTempestWinds				= mod:Warning({type = "blizzyou", spellId = 1311805, color = 2, special = true, voiceVersion = 18, voice = "poolyou", legacyOption = "SpecWarn1311805blizzyou"})
+	local warnGaleForce					= mod:Warning({type = "blizzyou", spellId = 1289059, color = 1, special = true, voiceVersion = 13, voice = "pushbackincoming", legacyOption = "SpecWarn1289059blizzyou"})
 
 	local timerTempestWindsCD				= mod:NewCDCountTimer(30, 1311805, nil, nil, nil, 3)
 	local timerGaleForceCD					= mod:NewCDCountTimer(30, 1289059, nil, nil, nil, 3)
@@ -81,13 +81,13 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnThunderandLightning:SetAlert({689,720}, "helpsoak", 2, 2)--Group notifier?
-			--specWarnThunderandLightning:SetAlert(720, "gathershare", 2, 4, 0)--Personal notifier?
+			warnThunderandLightning:SetAlert({689,720}, "helpsoak", 2, 2)--Group notifier?
+			--warnThunderandLightning:SetAlert(720, "gathershare", 2, 4, 0)--Personal notifier?
 			if self:IsTank() then
-				specWarnOverload:SetAlert(690, "defensive", 2, 2)
+				warnOverload:SetAlert(690, "defensive", 2, 2)
 			end
-			specWarnTempestWinds:SetAlert({691,713}, "poolyou", 18, 2, 0)
-			specWarnGaleForce:SetAlert({692,718}, "pushbackincoming", 2, 3, 0)
+			warnTempestWinds:SetAlert({691,713}, "poolyou", 18, 2, 0)
+			warnGaleForce:SetAlert({692,718}, "pushbackincoming", 2, 3, 0)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerThunderandLightningCD:SetTimeline({689,720}, onlyColor)
@@ -121,8 +121,8 @@ if DBM:IsRestricted() then
 			setFallback(self)
 		end
 		--Adderis is always one NOT affected by https://www.wowhead.com/spell=1310311/storm-blessed on pull
-		specWarnSwitchToAdderis:Show()
-		specWarnSwitchToAdderis:Play("targetchange")
+		warnSwitchToAdderis:Show()
+		warnSwitchToAdderis:Play("targetchange")
 	end
 
 	function mod:OnCombatEnd()
@@ -261,12 +261,12 @@ if DBM:IsRestricted() then
 				transitionPaused = true
 				if attackingAdderis then
 					attackingAdderis = false
-					specWarnSwitchToAspix:Show()
-					specWarnSwitchToAspix:Play("targetchange")
+					warnSwitchToAspix:Show()
+					warnSwitchToAspix:Play("targetchange")
 				else
 					attackingAdderis = true
-					specWarnSwitchToAdderis:Show()
-					specWarnSwitchToAdderis:Play("targetchange")
+					warnSwitchToAdderis:Show()
+					warnSwitchToAdderis:Play("targetchange")
 				end
 			elseif eventState == 0 then
 				--The first resumed event ends the transfer batch and arms the next switch warning.
@@ -284,15 +284,14 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "thunderAndLightning" then
-						specWarnThunderandLightning:Show(eventCount, "helpsoak")
+						warnThunderandLightning:Show(eventCount, "helpsoak")
 					elseif eventType == "overload" and self:IsTank() then
-						specWarnOverload:Show()
-						specWarnOverload:Play("defensive")
+						warnOverload:Show()
+						warnOverload:Play("defensive")
 					elseif eventType == "tempestWinds" then
-						specWarnTempestWinds:Show(eventCount, "poolyou")
+						warnTempestWinds:Show(eventCount, "poolyou")
 					elseif eventType == "galeForce" then
-						specWarnGaleForce:Show(eventCount, "pushbackincoming")
-						specWarnGaleForce:Play("pushbackincoming")
+						warnGaleForce:Show(eventCount, "pushbackincoming")
 					end
 				end
 			elseif eventState == 3 then
@@ -314,37 +313,39 @@ else
 	--TODO, target scan/warn Gale Force target if possible
 	--TODO, get a LONG pull so timer work can be actually figured out. VIDEO too
 	--General
-	local warnLightningShield			= mod:NewTargetNoFilterAnnounce(263246, 3)
+	local warnLightningShield			= mod:Warning({type = "target", spellId = 263246, color = 2, noFilter = true, voiceVersion = 2, legacyOption = "announce263246target"})
 
 	mod:AddInfoFrameOption(263246, true)
 	mod:AddSetIconOption("SetIconOnNoLit", 263246, true, 5, {8})
 	--Aspix
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18484))
 	----Lighting
-	local warnConduction				= mod:NewTargetAnnounce(263371, 2)
+	--Regular Warnings
+	local warnConduction				= mod:Warning({type = "target", spellId = 263371, color = 1, legacyOption = "announce263371target"})
 
-	local specWarnJolt					= mod:NewSpecialWarningInterrupt(263318, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnConduction			= mod:NewSpecialWarningMoveAway(263371, nil, nil, nil, 3, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnJolt					= mod:Warning({type = "interrupt", spellId = 263318, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn263318interrupt"})
+	local warnConductionMoveAway			= mod:Warning({type = "moveaway", spellId = 263371, color = 3, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn263371moveaway"})
 	local yellConduction				= mod:NewYell(263371)
 	local yellConductionFades			= mod:NewShortFadesYell(263371)
-	local specWarnStaticShock			= mod:NewSpecialWarningSpell(263257, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+	local warnStaticShock			= mod:Warning({type = "spell", spellId = 263257, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn263257spell"})
 
 	local timerConductionCD				= mod:NewCDTimer(13, 263371, nil, nil, nil, 3)--NYI
 	local timerStaticShockCD			= mod:NewCDTimer(13, 263257, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
 	----Wind
-	local specWarnGust					= mod:NewSpecialWarningInterrupt(263775, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnGaleForce				= mod:NewSpecialWarningSpell(263776, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
+	local warnGust					= mod:Warning({type = "interrupt", spellId = 263775, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn263775interrupt"})
+	local warnGaleForce				= mod:Warning({type = "spell", spellId = 263776, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn263776spell"})
 
 	local timerGaleForceCD				= mod:NewCDTimer(14.5, 263776, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON)
 	--Adderis
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(18485))
 	----Lightning
-	local specWarnPearlofThunder		= mod:NewSpecialWarningRun(263365, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnPearlofThunder		= mod:Warning({type = "run", spellId = 263365, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn263365run"})
 
 	local timerArcDashCD				= mod:NewCDTimer(23, 263424, nil, nil, nil, 3)
 	----Wind
-	local specWarnCycloneStrike			= mod:NewSpecialWarningYou(263573, nil, nil, nil, 3, 2, nil, nil, "targetyou")
-	local specWarnCycloneStrikeOther	= mod:NewSpecialWarningDodge(263573, nil, nil, nil, 3, 2, nil, nil, "shockwave")
+	local warnCycloneStrike			= mod:Warning({type = "you", spellId = 263573, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn263573you"})
+	local warnCycloneStrikeOther	= mod:Warning({type = "dodge", spellId = 263573, color = 3, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn263573dodge"})
 	local yellCycloneStrike				= mod:NewYell(263573)
 
 	local timerArcingBladeCD			= mod:NewCDTimer(13.4, 263234, nil, nil, nil, 5, nil, DBM_COMMON_L.HEROIC_ICON)
@@ -355,12 +356,12 @@ else
 	function mod:CycloneTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnCycloneStrike:Show()
-			specWarnCycloneStrike:Play("targetyou")
+			warnCycloneStrike:Show()
+			warnCycloneStrike:Play("targetyou")
 			yellCycloneStrike:Yell()
 		else
-			specWarnCycloneStrikeOther:Show()
-			specWarnCycloneStrikeOther:Play("shockwave")
+			warnCycloneStrikeOther:Show()
+			warnCycloneStrikeOther:Play("shockwave")
 		end
 	end
 
@@ -407,8 +408,8 @@ else
 			end
 		elseif spellId == 263371 then
 			if args:IsPlayer() then
-				specWarnConduction:Show()
-				specWarnConduction:Play("runout")
+				warnConductionMoveAway:Show()
+				warnConductionMoveAway:Play("runout")
 				yellConduction:Yell()
 				yellConductionFades:Countdown(5)
 			else
@@ -443,23 +444,23 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 263257 then
-			specWarnStaticShock:Show()
-			specWarnStaticShock:Play("aesoon")
+			warnStaticShock:Show()
+			warnStaticShock:Play("aesoon")
 			--timerStaticShockCD:Start()
 		elseif spellId == 263318 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnJolt:Show(args.sourceName)
-			specWarnJolt:Play("kickcast")
+			warnJolt:Show(args.sourceName)
+			warnJolt:Play("kickcast")
 		elseif spellId == 263775 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnGust:Show(args.sourceName)
-			specWarnGust:Play("kickcast")
+			warnGust:Show(args.sourceName)
+			warnGust:Play("kickcast")
 		elseif spellId == 263234 then
 			timerArcingBladeCD:Start()
 		elseif spellId == 263309 then
 			timerCycloneStrikeCD:Start()
 			self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "CycloneTarget", 0.04, 16)--give 0.2 delay before scan start.
 		elseif spellId == 263365 then
-			specWarnPearlofThunder:Show()
-			specWarnPearlofThunder:Play("justrun")
+			warnPearlofThunder:Show()
+			warnPearlofThunder:Play("justrun")
 		end
 	end
 
@@ -487,8 +488,8 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 		if spellId == 263776 then--Gale Force
-			specWarnGaleForce:Show()
-			specWarnGaleForce:Play("specialsoon")
+			warnGaleForce:Show()
+			warnGaleForce:Play("specialsoon")
 			timerGaleForceCD:Start()
 		end
 	end

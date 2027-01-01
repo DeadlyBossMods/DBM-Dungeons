@@ -21,10 +21,12 @@ if DBM:IsRestricted() then
 	mod:AddAuraSoundOption(389007, true, 389007, 1, 1, "watchfeet", 8)--GTFO
 	mod:AddAuraSoundOption(389011, true, 389011, 1, 1, "debuffyou", 17)--Overwhelming Power (off by default since we can't warn all stacks, just initial)
 
-	local warnEnergyBomb					= mod:NewCountAnnounce(374341, 3)--Blizzard alert will handle personal bomb alert
+	--Regular Warnings
+	local warnEnergyBomb					= mod:Warning({type = "count", spellId = 374341, color = 2, legacyOption = "announce374341count"})--Blizzard alert will handle personal bomb alert
 
-	local specWarnAstralBlast				= mod:NewSpecialWarningCount(1282251, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnPowerVacuum				= mod:NewSpecialWarningCount(388820, nil, nil, nil, 2, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnAstralBlast				= mod:Warning({type = "count", spellId = 1282251, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1282251count"})
+	local warnPowerVacuum				= mod:Warning({type = "count", spellId = 388820, color = 2, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn388820count"})
 
 	local timerArcaneBarrageCD				= mod:NewCDCountTimer(20.5, 373325, nil, nil, nil, 3)
 	local timerAstralBlastCD				= mod:NewCDCountTimer(20.5, 1282251, nil, nil, nil, 5)
@@ -47,9 +49,9 @@ if DBM:IsRestricted() then
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnAstralBlast:SetAlert(294, "defensive", 2)
+				warnAstralBlast:SetAlert(294, "defensive", 2)
 			end
-			specWarnPowerVacuum:SetAlert(296, "runout", 2)
+			warnPowerVacuum:SetAlert(296, "runout", 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -136,14 +138,14 @@ if DBM:IsRestricted() then
 				if eventType and eventCount then
 					if eventType == "blast" then
 						if self:IsTanking("player", "boss1", nil, true) then
-							specWarnAstralBlast:Show(eventCount)
-							specWarnAstralBlast:Play("defensive")
+							warnAstralBlast:Show(eventCount)
+							warnAstralBlast:Play("defensive")
 						end
 					elseif eventType == "bomb" then
 						warnEnergyBomb:Show(eventCount)
 					elseif eventType == "vacuum" then
-						specWarnPowerVacuum:Show(eventCount)
-						specWarnPowerVacuum:Play("runout")
+						warnPowerVacuum:Show(eventCount)
+						warnPowerVacuum:Play("runout")
 					end
 				end
 			elseif eventState == 3 then
@@ -167,15 +169,17 @@ else
 	 or ability.id = 374343 and type = "cast"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnOverwhelmingPoweer					= mod:NewCountAnnounce(389011, 3, nil, nil, DBM_CORE_L.AUTO_ANNOUNCE_OPTIONS.stack:format(389011))--Typical stack warnings have amount and playername, but since used as personal, using count object to just display amount then injecting option text for stack
-	local warnEnergyBomb							= mod:NewTargetAnnounce(374352, 3)
+	local warnOverwhelmingPoweer					= mod:Warning({type = "count", spellId = 389011, color = 2, optionName = DBM_CORE_L.AUTO_ANNOUNCE_OPTIONS.stack:format(389011)})--Typical stack warnings have amount and playername, but since used as personal, using count object to just display amount then injecting option text for stack
+	--Regular Warnings
+	local warnEnergyBomb							= mod:Warning({type = "target", spellId = 374352, color = 2, legacyOption = "announce374352target"})
 
-	local specWarnAstralBreath						= mod:NewSpecialWarningDodge(374361, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-	local specWarnPowerVacuum						= mod:NewSpecialWarningRun(388822, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnEnergyBomb						= mod:NewSpecialWarningMoveAway(374352, nil, nil, nil, 1, 2, nil, nil, "scatter")
+	--Special Warnings
+	local warnAstralBreath						= mod:Warning({type = "dodge", spellId = 374361, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn374361dodge"})
+	local warnPowerVacuum						= mod:Warning({type = "run", spellId = 388822, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn388822run"})
+	local warnEnergyBombMoveAway						= mod:Warning({type = "moveaway", spellId = 374352, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn374352moveaway"})
 	local yellEnergyBomb							= mod:NewYell(374352)
 	local yellEnergyBombFades						= mod:NewShortFadesYell(374352)
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(389007, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 389007, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn389007gtfo"})
 
 	local timerAstralBreathCD						= mod:NewCDTimer(26.3, 374361, nil, nil, nil, 3)--26-32
 	local timerPowerVacuumCD						= mod:NewCDTimer(21, 388822, nil, nil, nil, 2)--22-29
@@ -204,12 +208,12 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 374361 then
-			specWarnAstralBreath:Show()
-			specWarnAstralBreath:Play("breathsoon")
+			warnAstralBreath:Show()
+			warnAstralBreath:Play("breathsoon")
 			timerAstralBreathCD:Start()
 		elseif spellId == 388822 then
-			specWarnPowerVacuum:Show()
-			specWarnPowerVacuum:Play("justrun")
+			warnPowerVacuum:Show()
+			warnPowerVacuum:Play("justrun")
 			timerPowerVacuumCD:Start()
 		end
 	end
@@ -236,18 +240,18 @@ else
 		elseif spellId == 374350 then
 			warnEnergyBomb:CombinedShow(0.3, args.destName)
 			if args:IsPlayer() then
-				specWarnEnergyBomb:Show()
+				warnEnergyBombMoveAway:Show()
 				if playerDebuffCount == 3 then--Will spawn rift when it expires, runout
-					specWarnEnergyBomb:Play("runout")
+					warnEnergyBombMoveAway:Play("runout")
 				else
-					specWarnEnergyBomb:Play("scatter")
+					warnEnergyBombMoveAway:Play("scatter")
 				end
 				yellEnergyBomb:Yell()
 				yellEnergyBombFades:Countdown(spellId)
 			end
 		elseif spellId == 389007 and args:IsPlayer() and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

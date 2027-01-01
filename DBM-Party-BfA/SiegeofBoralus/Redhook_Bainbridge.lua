@@ -35,25 +35,25 @@ mod:RegisterEventsInCombat(
  or ability.id = 273721 and (target.id = 128650 or target.id = 130834)
 --]]
 --Chopper Redhook
-local warnOntheHook					= mod:NewTargetNoFilterAnnounce(257459, 2)
-local warnMeatHook					= mod:NewCastAnnounce(275107, 2)
-local warnIronHook					= mod:NewSpellAnnounce(272662, 4, nil, nil, nil, nil, nil, 12)
+local warnOntheHook					= mod:Warning({type = "target", spellId = 257459, color = 1, noFilter = true, legacyOption = "announce257459target"})
+local warnMeatHook					= mod:Warning({type = "cast", spellId = 275107, color = 1, legacyOption = "announce275107cast"})
+local warnIronHook					= mod:Warning({type = "spell", spellId = 272662, color = 3, voiceVersion = 12, legacyOption = "announce272662spell"})
 --Sergeant Bainbridge
-local warnIronGaze					= mod:NewTargetNoFilterAnnounce(260954, 2)
+local warnIronGaze					= mod:Warning({type = "target", spellId = 260954, color = 1, noFilter = true, legacyOption = "announce260954target"})
 
 --Chopper Redhook
-local specWarnOntheHook				= mod:NewSpecialWarningRun(257459, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnOntheHookRun				= mod:Warning({type = "run", spellId = 257459, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn257459run"})
 local yellOntheHook					= mod:NewYell(257459)
-local specWarnGoreCrash				= mod:NewSpecialWarningDodge(257326, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnGoreCrash				= mod:Warning({type = "dodge", spellId = 257326, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn257326dodge"})
 --Sergeant Bainbridge
-local specWarnIronGaze				= mod:NewSpecialWarningRun(260954, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnIronGazeRun				= mod:Warning({type = "run", spellId = 260954, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn260954run"})
 local yellIronGaze					= mod:NewYell(260954)
-local specWarnHangmansNoose			= mod:NewSpecialWarningRun(261428, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnSteelTempest			= mod:NewSpecialWarningDodge(260924, nil, nil, nil, 2, 2, nil, nil, "watchstep")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+local warnHangmansNoose			= mod:Warning({type = "run", spellId = 261428, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn261428run"})
+local warnSteelTempest			= mod:Warning({type = "dodge", spellId = 260924, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn260924dodge"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn238028gtfo"})
 --BOTH
-local specWarnCannonBarrage			= mod:NewSpecialWarningDodgeCount(257540, nil, nil, nil, 2, 2, nil, nil, "watchstep")
---local specWarnAdds					= mod:NewSpecialWarningAdds(257649, "-Healer", nil, nil, 1, 2)
+local warnCannonBarrage			= mod:Warning({type = "dodgecount", spellId = 257540, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn257540dodgecount"})
+--local warnAdds					= mod:Warning({type = "adds", spellId = 257649, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2})
 
 --Chopper Redhook
 --local timerOntheHookCD			= mod:NewCDTimer(13, 257459, nil, nil, nil, 3)
@@ -109,12 +109,12 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 275107 then
 		warnMeatHook:Show()
 	elseif spellId == 257326 then
-		specWarnGoreCrash:Show()
-		specWarnGoreCrash:Play("watchstep")
+		warnGoreCrash:Show()
+		warnGoreCrash:Play("watchstep")
 		--timerGoreCrashCD:Start()
 	elseif spellId == 260924 then
-		specWarnSteelTempest:Show()
-		specWarnSteelTempest:Play("watchstep")
+		warnSteelTempest:Show()
+		warnSteelTempest:Play("watchstep")
 		--timerSteelTempestCD:Start()
 	elseif spellId == 261428 then
 		--timerHangmansNooseCD:Start()
@@ -131,27 +131,27 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 260954 then
 		if args:IsPlayer() then
-			specWarnIronGaze:Show()
-			specWarnIronGaze:Play("justrun")
-			specWarnIronGaze:ScheduleVoice(1.5, "keepmove")
+			warnIronGazeRun:Show()
+			warnIronGazeRun:Play("justrun")
+			warnIronGazeRun:ScheduleVoice(1.5, "keepmove")
 			yellIronGaze:Yell()
 		else
 			warnIronGaze:Show(args.destName)
 		end
 	elseif spellId == 257459 then
 		if args:IsPlayer() then
-			specWarnOntheHook:Show()
-			specWarnOntheHook:Play("justrun")
-			specWarnOntheHook:ScheduleVoice(1.5, "keepmove")
+			warnOntheHookRun:Show()
+			warnOntheHookRun:Play("justrun")
+			warnOntheHookRun:ScheduleVoice(1.5, "keepmove")
 			yellOntheHook:Yell()
 		else
 			warnOntheHook:Show(args.destName)
 		end
 	elseif spellId == 261428 then
 		if args:IsPlayer() then
-			specWarnHangmansNoose:Show()
-			specWarnHangmansNoose:Play("justrun")
-			specWarnHangmansNoose:ScheduleVoice(1.5, "keepmove")
+			warnHangmansNoose:Show()
+			warnHangmansNoose:Play("justrun")
+			warnHangmansNoose:ScheduleVoice(1.5, "keepmove")
 		end
 	end
 end
@@ -160,8 +160,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 228007 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show()
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show()
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -172,13 +172,13 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 257540 then--Cannon Barrage
 		--18.1, 60.2, 61.0
 		self.vb.cannonCount = self.vb.cannonCount + 1
-		specWarnCannonBarrage:Show(self.vb.cannonCount)
-		specWarnCannonBarrage:Play("watchstep")
+		warnCannonBarrage:Show(self.vb.cannonCount)
+		warnCannonBarrage:Play("watchstep")
 		timerCannonBarrageCD:Start(nil, self.vb.cannonCount+1)
 	--19.7, 18.2, 14.6
 --	elseif spellId == 274002 then--Call Adds (works fine alliance side, horde side it spams non stop)
-		--specWarnAdds:Show()
-		--specWarnAdds:Play("mobsoon")
+		--warnAdds:Show()
+		--warnAdds:Play("mobsoon")
 	--	end
 	end
 end

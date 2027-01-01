@@ -18,9 +18,9 @@ mod:RegisterCombat("combat")
 DBM:RegisterAltSpellName(1253268, DBM_COMMON_L.FRONTAL)--Earthshatter Slam --> Frontal
 DBM:RegisterAltSpellName(1234233, DBM_COMMON_L.GROUPSOAKS)--Spoiled Supplies --> Soaks
 DBM:RegisterAltSpellName(1235118, DBM_COMMON_L.AOEDAMAGE)--Ravenous Bellow --> AoE
-local specWarnSpoiledSupplies				= mod:NewSpecialWarningCount(1234233, nil, nil, nil, 2, 2, nil, nil, "greenmushroomcoming")
-local specWarnEarthshatterSlam				= mod:NewSpecialWarningCount(1253268, nil, nil, nil, 2, 2, nil, nil, "frontal")
-local specWarnRavenousBellow				= mod:NewSpecialWarningCount(1235118, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+local warnSpoiledSupplies				= mod:Warning({type = "count", spellId = 1234233, color = 2, special = true, voiceVersion = 2, voice = "greenmushroomcoming", legacyOption = "SpecWarn1234233count"})
+local warnEarthshatterSlam				= mod:Warning({type = "count", spellId = 1253268, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1253268count"})
+local warnRavenousBellow				= mod:Warning({type = "count", spellId = 1235118, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1235118count"})
 
 local timerSpoiledSuppliesCD				= mod:NewCDCountTimer(20.5, 1234233, nil, nil, nil, 5)
 local timerEarthshatterSlamCD				= mod:NewCDCountTimer(20.5, 1253268, nil, nil, nil, 3)
@@ -39,9 +39,9 @@ local badStateDetected = false
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnSpoiledSupplies:SetAlert(86, "greenmushroomcoming", 12, 2)
-		specWarnEarthshatterSlam:SetAlert(87, "frontal", 15, 2)
-		specWarnRavenousBellow:SetAlert(88, "aesoon", 2, 2)
+		warnSpoiledSupplies:SetAlert(86, "greenmushroomcoming", 12, 2)
+		warnEarthshatterSlam:SetAlert(87, "frontal", 15, 2)
+		warnRavenousBellow:SetAlert(88, "aesoon", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerSpoiledSuppliesCD:SetTimeline(86, onlyColor)
@@ -111,14 +111,14 @@ do
 		if eventState == 2 then
 			if eventType and eventCount then
 				if eventType == "supplies" then
-					specWarnSpoiledSupplies:Show(eventCount)
-					specWarnSpoiledSupplies:Play("greenmushroomcoming")
+					warnSpoiledSupplies:Show(eventCount)
+					warnSpoiledSupplies:Play("greenmushroomcoming")
 				elseif eventType == "slam" then
-					specWarnEarthshatterSlam:Show(eventCount)
-					specWarnEarthshatterSlam:Play("frontal")
+					warnEarthshatterSlam:Show(eventCount)
+					warnEarthshatterSlam:Play("frontal")
 				elseif eventType == "bellow" then
-					specWarnRavenousBellow:Show(eventCount)
-					specWarnRavenousBellow:Play("aesoon")
+					warnRavenousBellow:Show(eventCount)
+					warnRavenousBellow:Play("aesoon")
 				end
 			end
 		end

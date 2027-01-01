@@ -24,12 +24,14 @@ else
 
 	--TODO, Totems on shared timer?
 	--TODO, tone down special warnings if they are too much. They might be more than people are used to/want in classic
-	local warningEarthgrabTotem			= mod:NewSpellAnnounce(8376, 2)
-	local warningHealingWard			= mod:NewSpellAnnounce(4971, 4)
+	--Regular Warnings
+	local warningEarthgrabTotem			= mod:Warning({type = "spell", spellId = 8376, color = 1, legacyOption = "announce8376spell"})
+	local warningHealingWard			= mod:Warning({type = "spell", spellId = 4971, color = 3, legacyOption = "announce4971spell"})
 
-	local specWarnHealingWaveSelf			= mod:NewSpecialWarningInterrupt(11895, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnHealingWaveAlly			= mod:NewSpecialWarningInterrupt(15982, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnMinions					= mod:NewSpecialWarningSwitch(11894, "Dps", nil, nil, 1, 2, nil, nil, "killmob")
+	--Special Warnings
+	local warnHealingWaveSelf			= mod:Warning({type = "interrupt", spellId = 11895, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn11895interrupt"})
+	local warnHealingWaveAlly			= mod:Warning({type = "interrupt", spellId = 15982, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn15982interrupt"})
+	local warnMinions					= mod:Warning({type = "switch", spellId = 11894, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn11894switch"})
 
 	local timerHealingWaveSelfCD			= mod:NewAITimer(180, 11895, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerHealingWaveAllyCD			= mod:NewAITimer(180, 15982, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -45,14 +47,14 @@ else
 		if args:IsSpell(11895) then
 			timerHealingWaveSelfCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHealingWaveSelf:Show(args.sourceName)
-				specWarnHealingWaveSelf:Play("kickcast")
+				warnHealingWaveSelf:Show(args.sourceName)
+				warnHealingWaveSelf:Play("kickcast")
 			end
 		elseif args:IsSpell(15982) and args:IsSrcTypeHostile() then
 			timerHealingWaveAllyCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHealingWaveAlly:Show(args.sourceName)
-				specWarnHealingWaveAlly:Play("kickcast")
+				warnHealingWaveAlly:Show(args.sourceName)
+				warnHealingWaveAlly:Play("kickcast")
 			end
 		elseif args:IsSpell(8376) and args:IsSrcTypeHostile() then
 			warningEarthgrabTotem:Show()
@@ -63,8 +65,8 @@ else
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(11894) then
-			specWarnMinions:Show()
-			specWarnMinions:Play("killmob")
+			warnMinions:Show()
+			warnMinions:Play("killmob")
 			timerMinionsCD:Start()
 		end
 	end

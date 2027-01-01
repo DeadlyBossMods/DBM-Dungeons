@@ -13,10 +13,10 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	local specWarnHailburst							= mod:NewSpecialWarningDodge(1307297, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnChillStorm						= mod:NewSpecialWarningBlizzYou(1307308, nil, nil, nil, 1, 2, nil, nil, "runout")
-	--local specWarnFrostOverload						= mod:NewSpecialWarningSwitch(373686, nil, nil, nil, 1, 2, 4, nil, "attackshield")--Seems unused
-	local specWarnAwakenWhelps						= mod:NewSpecialWarningCount(373046, "-Healer", nil, nil, 1, 2, nil, nil, "mobsoon")
+	local warnHailburst							= mod:Warning({type = "dodge", spellId = 1307297, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1307297dodge"})
+	local warnChillStorm						= mod:Warning({type = "blizzyou", spellId = 1307308, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn1307308blizzyou"})
+	--local warnFrostOverload						= mod:Warning({type = "switch", spellId = 373686, color = 1, special = true, voiceVersion = 2, difficulty = 4, voice = "attackshield", legacyOption = "SpecWarn373686switch"})--Seems unused
+	local warnAwakenWhelps						= mod:Warning({type = "count", spellId = 373046, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn373046count"})
 
 	local timerChillstormCD							= mod:NewCDCountTimer(30, 1307308, nil, nil, nil, 3)
 	local timerHailburstCD							= mod:NewCDCountTimer(30, 1307297, nil, nil, nil, 3)
@@ -44,10 +44,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnHailburst:SetAlert(866, "watchstep", 2)
-			specWarnChillStorm:SetAlert(867, "runout", 2, 2, 0)
-	--		specWarnFrostOverload:SetAlert(868, "attackshield", 2, 2, 0)
-			specWarnAwakenWhelps:SetAlert(869, "mobsoon", 2, 3, 0)
+			warnHailburst:SetAlert(866, "watchstep", 2)
+			warnChillStorm:SetAlert(867, "runout", 2, 2, 0)
+	--		warnFrostOverload:SetAlert(868, "attackshield", 2, 2, 0)
+			warnAwakenWhelps:SetAlert(869, "mobsoon", 2, 3, 0)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerChillstormCD:SetTimeline(867, onlyColor)
@@ -110,10 +110,10 @@ if DBM:IsRestricted() then
 		if eventState == 2 then
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType == "hailburst" and eventCount then
-				specWarnHailburst:Show()
-				specWarnHailburst:Play("watchstep")
+				warnHailburst:Show()
+				warnHailburst:Play("watchstep")
 			elseif eventType == "chillstorm" and eventCount then
-				specWarnChillStorm:Show(eventCount, "runout")
+				warnChillStorm:Show(eventCount, "runout")
 			end
 		elseif eventState == 3 then
 			self:TLCountCancel(eventID)
@@ -137,18 +137,20 @@ else
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	 or ability.id = 385518
 	--]]
-	local warnFrozenSolid							= mod:NewTargetNoFilterAnnounce(373022, 4, nil, "Healer")
-	local warnChillstorm							= mod:NewTargetNoFilterAnnounce(372851, 3)
-	local warnIceBulwark							= mod:NewSpellAnnounce(372988, 4)
+	--Regular Warnings
+	local warnFrozenSolid							= mod:Warning({type = "target", spellId = 373022, color = 3, optionDefault = "Healer", noFilter = true, legacyOption = "announce373022target"})
+	local warnChillstorm							= mod:Warning({type = "target", spellId = 372851, color = 2, noFilter = true, legacyOption = "announce372851target"})
+	local warnIceBulwark							= mod:Warning({type = "spell", spellId = 372988, color = 3, legacyOption = "announce372988spell"})
 
-	local specWarnPrimalChill						= mod:NewSpecialWarningStack(372682, nil, 8, nil, nil, 1, 6, nil, nil, "stackhigh")
-	local specWarnHailbombs							= mod:NewSpecialWarningDodge(396044, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnChillStorm						= mod:NewSpecialWarningMoveAway(372851, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnPrimalChill						= mod:Warning({type = "stackyou", spellId = 372682, color = 1, special = true, stacks = 8, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn372682stack"})
+	local warnHailbombs							= mod:Warning({type = "dodge", spellId = 396044, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn396044dodge"})
+	local warnChillStorm						= mod:Warning({type = "moveaway", spellId = 372851, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn372851moveaway"})
 	local yellChillstorm							= mod:NewYell(372851)
 	local yellChillstormFades						= mod:NewShortFadesYell(372851)
-	local specWarnFrostOverload						= mod:NewSpecialWarningInterrupt(373680, "HasInterrupt", nil, 2, 1, 2, 4, nil, "kickcast")
-	local specWarnAwakenWhelps						= mod:NewSpecialWarningSwitch(373046, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnGTFO								= mod:NewSpecialWarningGTFO(372851, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnFrostOverload						= mod:Warning({type = "interrupt", spellId = 373680, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, difficulty = 4, voice = "kickcast", legacyOption = "SpecWarn373680interrupt2"})
+	local warnAwakenWhelps						= mod:Warning({type = "switch", spellId = 373046, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn373046switch"})
+	local warnGTFO								= mod:Warning({type = "gtfo", spellId = 372851, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn372851gtfo"})
 
 	local timerChillstormCD							= mod:NewCDTimer(23, 372851, nil, nil, nil, 3)
 	local timerHailbombsCD							= mod:NewCDTimer(23, 396044, nil, nil, nil, 3)
@@ -180,12 +182,12 @@ else
 		if spellId == 372851 then
 			timerChillstormCD:Start()
 		elseif spellId == 396044 then
-			specWarnHailbombs:Show()
-			specWarnHailbombs:Play("watchstep")
+			warnHailbombs:Show()
+			warnHailbombs:Play("watchstep")
 			timerHailbombsCD:Start()
 		elseif spellId == 373046 then
-			specWarnAwakenWhelps:Show()
-			specWarnAwakenWhelps:Play("killmob")
+			warnAwakenWhelps:Show()
+			warnAwakenWhelps:Play("killmob")
 			if self:IsMythic() then
 				timerFrostOverloadCD:Start()
 			end
@@ -201,16 +203,16 @@ else
 				DBM.InfoFrame:UpdateTable(chillStacks, 0.2)
 			end
 			if args:IsPlayer() and amount >= 8 then
-				specWarnPrimalChill:Cancel()--Possible to get multiple applications at once so we throttle by scheduling
-				specWarnPrimalChill:Schedule(0.2, amount)
-				specWarnPrimalChill:ScheduleVoice(0.2, "stackhigh")
+				warnPrimalChill:Cancel()--Possible to get multiple applications at once so we throttle by scheduling
+				warnPrimalChill:Schedule(0.2, amount)
+				warnPrimalChill:ScheduleVoice(0.2, "stackhigh")
 			end
 		elseif spellId == 373022 then
 			warnFrozenSolid:CombinedShow(1, args.destName)--Slower aggregation to reduce spam
 		elseif spellId == 373680 then
 			if not self:IsMythic() then--Interruptable at any time on non mythic
-				specWarnFrostOverload:Show(args.destName)
-				specWarnFrostOverload:Play("kickcast")
+				warnFrostOverload:Show(args.destName)
+				warnFrostOverload:Play("kickcast")
 			end
 			timerHailbombsCD:Stop()
 			timerChillstormCD:Stop()
@@ -218,8 +220,8 @@ else
 			warnIceBulwark:Show()
 		elseif spellId == 385518 then
 			if args:IsPlayer() then
-				specWarnChillStorm:Show()
-				specWarnChillStorm:Play("runout")
+				warnChillStorm:Show()
+				warnChillStorm:Play("runout")
 				yellChillstorm:Yell()
 				yellChillstormFades:Countdown(3.5, 2)--Debuff says 1sec but combat log shows 3.5 on M+ at least, not checked lower difficulties since harder to search on WCL
 			else
@@ -237,8 +239,8 @@ else
 				DBM.InfoFrame:UpdateTable(chillStacks, 0.2)
 			end
 		elseif spellId == 372988 then--Ice Bulwark Removed, now can interrupt on mythic and mythic+
-			specWarnFrostOverload:Show(args.destName)
-			specWarnFrostOverload:Play("kickcast")
+			warnFrostOverload:Show(args.destName)
+			warnFrostOverload:Play("kickcast")
 		elseif spellId == 373680 then--Frost Overload
 			--True, at least in M+
 			timerHailbombsCD:Start(4.1)
@@ -258,8 +260,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 372963 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

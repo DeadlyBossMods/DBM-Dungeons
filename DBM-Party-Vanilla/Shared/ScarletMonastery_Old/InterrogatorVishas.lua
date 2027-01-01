@@ -22,7 +22,7 @@ else
 		"SPELL_AURA_APPLIED 9034"
 	)
 
-	local warningImmolate				= mod:NewTargetNoFilterAnnounce(9034, 2)
+	local warningImmolate				= mod:Warning({type = "target", spellId = 9034, color = 1, noFilter = true, legacyOption = "announce9034target"})
 
 	local timerImmolateCD				= mod:NewAITimer(180, 9034, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 

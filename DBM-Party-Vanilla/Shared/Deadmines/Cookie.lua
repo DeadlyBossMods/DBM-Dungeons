@@ -29,7 +29,7 @@ else
 		"SPELL_CAST_START 5174"
 	)
 
-	local specWarnHeal			= mod:NewSpecialWarningInterrupt(5174, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnHeal			= mod:Warning({type = "interrupt", spellId = 5174, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn5174interrupt"})
 
 	local timerHealCD			= mod:NewAITimer(180, 5174, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 
@@ -41,8 +41,8 @@ else
 		if args:IsSpell(5174) then
 			timerHealCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHeal:Show(args.sourceName)
-				specWarnHeal:Play("kickcast")
+				warnHeal:Show(args.sourceName)
+				warnHeal:Play("kickcast")
 			end
 		end
 	end

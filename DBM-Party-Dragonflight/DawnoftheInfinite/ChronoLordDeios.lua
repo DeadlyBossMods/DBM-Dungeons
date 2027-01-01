@@ -36,13 +36,15 @@ mod:RegisterEventsInCombat(
 --TODO, detect Nozdormu being freed and associated buffs going out?
 --Stage 1: We Are Infinite
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(26751))
-local warnSummonInfiniteKeeper						= mod:NewCountAnnounce(416152, 3)
-local warnInfinityOrb								= mod:NewCountAnnounce(410904, 3)
-local warnAddsLeft									= mod:NewAddsLeftAnnounce(-27151, 2, 416152)
+--Regular Warnings
+local warnSummonInfiniteKeeper						= mod:Warning({type = "count", spellId = 416152, color = 2, legacyOption = "announce416152count"})
+local warnInfinityOrb								= mod:Warning({type = "count", spellId = 410904, color = 2, legacyOption = "announce410904count"})
+local warnAddsLeft									= mod:Warning({type = "addsleft", spellId = -27151, color = 1, icon = 416152, legacyOption = "announce-27151addsleft"})
 
-local specWarnChronalBurn							= mod:NewSpecialWarningDispel(412027, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnInfiniteBlast							= mod:NewSpecialWarningInterrupt(411763, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTemporalbreath						= mod:NewSpecialWarningCount(416139, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
+--Special Warnings
+local warnChronalBurn							= mod:Warning({type = "dispel", spellId = 412027, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn412027dispel"})
+local warnInfiniteBlast							= mod:Warning({type = "interrupt", spellId = 411763, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn411763interrupt"})
+local warnTemporalbreath						= mod:Warning({type = "count", spellId = 416139, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn416139count"})
 
 local timerSummonInfiniteKeeperCD					= mod:NewCDCountTimer(24.2, 416152, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerInfinityOrbCD							= mod:NewCDCountTimer(14.5, 410904, nil, nil, nil, 3)
@@ -51,8 +53,8 @@ local timerChronalBurnCD							= mod:NewCDNPTimer(13.3, 412027, nil, nil, nil, 5
 
 --Stage 2: Lord of the Infinite
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(26757))
-local specWarnInfiniteCorruption					= mod:NewSpecialWarningDodgeCount(416264, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGTFO									= mod:NewSpecialWarningGTFO(417413, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnInfiniteCorruption					= mod:Warning({type = "dodgecount", spellId = 416264, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn416264dodgecount"})
+local warnGTFO									= mod:Warning({type = "gtfo", spellId = 417413, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn417413gtfo"})
 
 local timerInfiniteCorruptionCD						= mod:NewCDCountTimer(24.2, 416264, nil, nil, nil, 3)
 
@@ -89,8 +91,8 @@ function mod:SPELL_CAST_START(args)
 			timerSummonInfiniteKeeperCD:Start(nil, self.vb.keeperCount+1)
 		end
 	elseif spellId == 411763 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnInfiniteBlast:Show(args.sourceName)
-		specWarnInfiniteBlast:Play("kickcast")
+		warnInfiniteBlast:Show(args.sourceName)
+		warnInfiniteBlast:Play("kickcast")
 	elseif spellId == 410904 then
 		self.vb.orbCount = self.vb.orbCount + 1
 		warnInfinityOrb:Show(self.vb.orbCount)
@@ -118,8 +120,8 @@ function mod:SPELL_CAST_START(args)
 		--end
 	elseif spellId == 416139 then
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnTemporalbreath:Show(self.vb.breathCount)
-		specWarnTemporalbreath:Play("breathsoon")
+		warnTemporalbreath:Show(self.vb.breathCount)
+		warnTemporalbreath:Play("breathsoon")
 		if self:GetStage(1) then
 			if self.vb.breathCount < 4 then--Seems to stop casting it after 4 casts in P1
 				timerTemporalBreathCD:Start(17, self.vb.breathCount+1)
@@ -139,8 +141,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 416264 then
 		self.vb.keeperCount = self.vb.keeperCount + 1
-		specWarnInfiniteCorruption:Show(self.vb.keeperCount)
-		specWarnInfiniteCorruption:Play("watchstep")
+		warnInfiniteCorruption:Show(self.vb.keeperCount)
+		warnInfiniteCorruption:Play("watchstep")
 		timerInfiniteCorruptionCD:Start(24.2, self.vb.keeperCount+1)
 		--Correct timer with forced ICD of this ability
 		--Disabled for now, blizzard tweaked around timers enough to cause this to actually always happen, at least up to 8:30 pulls, this rule ran on EVERY timer instead of only 90% of them
@@ -170,15 +172,15 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 412027 and args:IsDestTypePlayer() and self:CheckDispelFilter("magic") then
-		specWarnChronalBurn:Show(args.destName)
-		specWarnChronalBurn:Play("helpdispel")
+		warnChronalBurn:Show(args.destName)
+		warnChronalBurn:Play("helpdispel")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 417413 and destGUID == UnitGUID("player") and self:AntiSpam(3, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

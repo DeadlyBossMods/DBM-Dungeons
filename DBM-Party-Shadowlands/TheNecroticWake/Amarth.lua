@@ -29,16 +29,16 @@ mod:RegisterEventsInCombat(
  or (ability.id = 322493 or ability.id = 320170 or ability.id = 328667) and type = "begincast"
 --]]
 --TODO, analyze more data and use corrective timers that account for shadow school lockout from interupts?
-local specWarnLandoftheDead			= mod:NewSpecialWarningSwitchCount(321226, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnFinalHarvest			= mod:NewSpecialWarningDodgeCount(321247, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnNecroticBreath		= mod:NewSpecialWarningDodgeCount(333493, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
+local warnLandoftheDead			= mod:Warning({type = "switchcount", spellId = 321226, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn321226switchcount"})
+local warnFinalHarvest			= mod:Warning({type = "dodgecount", spellId = 321247, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn321247dodgecount"})
+local warnNecroticBreath		= mod:Warning({type = "dodgecount", spellId = 333493, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn333493dodgecount"})
 --local yellNecroticBreath			= mod:NewYell(333493)
-local specWarnNecroticBolt			= mod:NewSpecialWarningInterrupt(320170, false, nil, 2, 1, 2, nil, nil, "kickcast")--Every 5 seconds, so off by default
-local specWarnUnholyFrenzy			= mod:NewSpecialWarningDispel(320012, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnUnholyFrenzyTank		= mod:NewSpecialWarningDefensive(320012, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnNecroticBolt			= mod:Warning({type = "interrupt", spellId = 320170, color = 1, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn320170interrupt2"})--Every 5 seconds, so off by default
+local warnUnholyFrenzy			= mod:Warning({type = "dispel", spellId = 320012, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn320012dispel"})
+local warnUnholyFrenzyTank		= mod:Warning({type = "defensive", spellId = 320012, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn320012defensive"})
 --Reanimated Mage
-local specWarnFrostboltVolley		= mod:NewSpecialWarningInterruptCount(322493, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Mythic and above, normal/heroic uses regular frostbolts
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+local warnFrostboltVolley		= mod:Warning({type = "interruptcount", spellId = 322493, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn322493interruptcount"})--Mythic and above, normal/heroic uses regular frostbolts
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 --All bosses timers are 40 but often spell queued behind other spells. You'll often see them be in median of 40-48.4 range (so 44)
 --Even updating timers for spell queuing is not 100% cause the problem is Mostly necrotic bolt (which may even incur spell lockouts and push timers back even more)
@@ -83,16 +83,16 @@ function mod:SPELL_CAST_START(args)
 			--timerFrostboltVolleyCD:Start(18.1, args.sourceGUID)
 		end
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFrostboltVolley:Show(args.sourceName, castsPerGUID[args.sourceGUID] or self.vb.volleyCount)
-			specWarnFrostboltVolley:Play("kickcast")
+			warnFrostboltVolley:Show(args.sourceName, castsPerGUID[args.sourceGUID] or self.vb.volleyCount)
+			warnFrostboltVolley:Play("kickcast")
 		end
 	elseif spellId == 320170 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnNecroticBolt:Show(args.sourceName)
-		specWarnNecroticBolt:Play("kickcast")
+		warnNecroticBolt:Show(args.sourceName)
+		warnNecroticBolt:Play("kickcast")
 	elseif spellId == 321247 then
 		self.vb.harvestCount = self.vb.harvestCount + 1
-		specWarnFinalHarvest:Show(self.vb.harvestCount)
-		specWarnFinalHarvest:Play("watchstep")
+		warnFinalHarvest:Show(self.vb.harvestCount)
+		warnFinalHarvest:Play("watchstep")
 		timerFinalHarvestCD:Start(nil, self.vb.harvestCount+1)
 		--if time remaining on unholy is < 10.9, it's extended by this every time
 		if timerUnholyFrenzyCD:GetRemaining(self.vb.frenzyCount+1) < 10.9 then
@@ -103,8 +103,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 333488 then
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnNecroticBreath:Show(self.vb.breathCount)
-		specWarnNecroticBreath:Play("breathsoon")
+		warnNecroticBreath:Show(self.vb.breathCount)
+		warnNecroticBreath:Play("breathsoon")
 		timerNecroticBreathCD:Start(nil, self.vb.breathCount+1)
 		--if time remaining on final harvest is < 9.2, it's extended by this every time (this one variates more, 9.2 to 11.7 likely to a necrotic bolt spell lockout)
 		if timerFinalHarvestCD:GetRemaining(self.vb.harvestCount+1) < 9.2 then
@@ -120,8 +120,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 321226 then
 		self.vb.deadCount = self.vb.deadCount + 1
-		specWarnLandoftheDead:Show(self.vb.deadCount)
-		specWarnLandoftheDead:Play("killmob")
+		warnLandoftheDead:Show(self.vb.deadCount)
+		warnLandoftheDead:Play("killmob")
 		timerLandoftheDeadCD:Start(nil, self.vb.deadCount+1)
 		--if remaining time on necrotic breath is < 17.5, it's extended by this every time (this one variates more, 17.5 to 20.9 likely to a necrotic bolt spell lockout)
 		if timerNecroticBreathCD:GetRemaining(self.vb.breathCount+1) < 15.4 then
@@ -164,13 +164,13 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 320012 then
-		if self.Options.SpecWarn320012dispel then
-			specWarnUnholyFrenzy:Show(args.destName)
-			specWarnUnholyFrenzy:Play("enrage")
+		if (warnUnholyFrenzy.option and self.Options[warnUnholyFrenzy.option]) then
+			warnUnholyFrenzy:Show(args.destName)
+			warnUnholyFrenzy:Play("enrage")
 		else
 			if self:IsTanking("player", nil, nil, true, args.destGUID) then
-				specWarnUnholyFrenzyTank:Show()
-				specWarnUnholyFrenzyTank:Play("defensive")
+				warnUnholyFrenzyTank:Show()
+				warnUnholyFrenzyTank:Play("defensive")
 			end
 		end
 	end
@@ -192,8 +192,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

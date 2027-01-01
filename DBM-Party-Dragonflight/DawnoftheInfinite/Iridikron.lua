@@ -34,16 +34,18 @@ mod:RegisterEvents(
 --]]
 --https://www.warcraftlogs.com/reports/q8cZgTfWkBRp3vFy#fight=last&pins=2%24Off%24%23244F4B%24expression%24(ability.id%20%3D%20409261%20or%20ability.id%20%3D%20414535%20or%20ability.id%20%3D%20409456%20or%20ability.id%20%3D%20409635%20or%20ability.id%20%3D%20414184%20or%20ability.id%20%3D%20414652)%20and%20type%20%3D%20%22begincast%22%0A%20or%20(ability.id%20%3D%20409456%20or%20ability.id%20%3D%20414177)%20and%20type%20%3D%20%22removebuff%22%0A%20or%20type%20%3D%20%22dungeonencounterstart%22%20or%20type%20%3D%20%22dungeonencounterend%22&view=events
 --NOTES: Crushing Onslaught seems utterly passive and not much point in warning for it really
-local warnExtinctionBlast						= mod:NewTargetNoFilterAnnounce(409261, 4)
-local warnEarthsurge							= mod:NewCountAnnounce(409456, 3)
-local warnEarthsurgeOver						= mod:NewEndAnnounce(409456, 1)
-local warnCataclysmicObliteration				= mod:NewSpellAnnounce(414184, 4)
+--Regular Warnings
+local warnExtinctionBlast						= mod:Warning({type = "target", spellId = 409261, color = 3, noFilter = true, legacyOption = "announce409261target"})
+local warnEarthsurge							= mod:Warning({type = "count", spellId = 409456, color = 2, legacyOption = "announce409456count"})
+local warnEarthsurgeOver						= mod:Warning({type = "ends", spellId = 409456, color = 0, legacyOption = "announce409456ends"})
+local warnCataclysmicObliteration				= mod:Warning({type = "spell", spellId = 414184, color = 3, legacyOption = "announce414184spell"})
 
-local specWarnExtinctionBlast					= mod:NewSpecialWarningMoveTo(409261, nil, nil, nil, 2, 2, nil, nil, "findshelter")--Warn everyone
+--Special Warnings
+local warnExtinctionBlastMoveTo					= mod:Warning({type = "moveto", spellId = 409261, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn409261moveto"})--Warn everyone
 local yellExtinctionBlast						= mod:NewYell(409261)--But have target of it do yell
-local specWarnStonecrackerBarrage				= mod:NewSpecialWarningSoakCount(414535, nil, nil, nil, 2, 2, nil, nil, "helpsoak")
-local specWarnPulvBreath						= mod:NewSpecialWarningDodgeCount(409635, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(414376, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnStonecrackerBarrage				= mod:Warning({type = "soakcount", spellId = 414535, color = 2, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn414535soakcount"})
+local warnPulvBreath						= mod:Warning({type = "dodgecount", spellId = 409635, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn409635dodgecount"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 414376, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn414376gtfo"})
 
 local timerRP									= mod:NewRPTimer(19.8)
 local timerExtinctionBlastCD					= mod:NewCDCountTimer(19.4, 409261, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -65,16 +67,16 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 414535 then
-		specWarnStonecrackerBarrage:Show(self.vb.surgeCount+1)
-		specWarnStonecrackerBarrage:Play("helpsoak")
+		warnStonecrackerBarrage:Show(self.vb.surgeCount+1)
+		warnStonecrackerBarrage:Play("helpsoak")
 	elseif spellId == 409456 then
 		self.vb.surgeCount = self.vb.surgeCount + 1
 		warnEarthsurge:Show(self.vb.surgeCount)
 	elseif spellId == 409635 then
-		specWarnPulvBreath:Show(self.vb.surgeCount)
-		specWarnPulvBreath:Play("breathsoon")
+		warnPulvBreath:Show(self.vb.surgeCount)
+		warnPulvBreath:Play("breathsoon")
 		if self:IsMythic() then
-			specWarnPulvBreath:ScheduleVoice(2, "scatter")
+			warnPulvBreath:ScheduleVoice(2, "scatter")
 		end
 	elseif spellId == 414184 or spellId == 414652 then
 		self:SetStage(2)
@@ -91,15 +93,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 409266 then
 		if args:IsPlayer() then
-			specWarnExtinctionBlast:Show(DBM_COMMON_L.SHIELD)
-			specWarnExtinctionBlast:Play("findshelter")
+			warnExtinctionBlastMoveTo:Show(DBM_COMMON_L.SHIELD)
+			warnExtinctionBlastMoveTo:Play("findshelter")
 			yellExtinctionBlast:Yell()
 		else
 			warnExtinctionBlast:Show(args.destName)
 		end
 	elseif spellId == 414376 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 
@@ -119,8 +121,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 386201 and destGUID == UnitGUID("player") and self:AntiSpam(2, 3) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

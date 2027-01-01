@@ -16,10 +16,10 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO: Info frame that shows all player name and sheild remaining for Gaseous Bubbles
-local specWarnQuake					= mod:NewSpecialWarningSpell(193152, nil, nil, nil, 2, 2, nil, nil, "range5")
-local specWarnCallSeas				= mod:NewSpecialWarningDodge(193051, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGroundSlam			= mod:NewSpecialWarningDodge(193093, "Tank", nil, nil, 3, 2, nil, nil, "shockwave")
-local specWarnBubbles				= mod:NewSpecialWarningSpell(193018, "-Tank", nil, nil, 1, 6, nil, nil, "takedamage")
+local warnQuake					= mod:Warning({type = "spell", spellId = 193152, color = 2, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn193152spell"})
+local warnCallSeas				= mod:Warning({type = "dodge", spellId = 193051, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn193051dodge"})
+local warnGroundSlam			= mod:Warning({type = "dodge", spellId = 193093, color = 3, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn193093dodge"})
+local warnBubbles				= mod:Warning({type = "spell", spellId = 193018, color = 1, special = true, optionDefault = "-Tank", voiceVersion = 6, voice = "takedamage", legacyOption = "SpecWarn193018spell"})
 
 local timerQuakeCD					= mod:NewCDTimer(21.8, 193152, nil, nil, nil, 2)--21-25
 local timerCallSeasCD				= mod:NewNextTimer(30, 193051, nil, nil, nil, 2)
@@ -38,16 +38,16 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 193152 then
-		specWarnQuake:Show()
-		specWarnQuake:Play("range5")
+		warnQuake:Show()
+		warnQuake:Play("range5")
 		timerQuakeCD:Start()
 	elseif spellId == 193093 then
-		specWarnGroundSlam:Show()
-		specWarnGroundSlam:Play("shockwave")
+		warnGroundSlam:Show()
+		warnGroundSlam:Play("shockwave")
 		timerGroundSlamCD:Start()
 	elseif spellId == 193018 then
-		specWarnBubbles:Show()
-		specWarnBubbles:Play("takedamage")
+		warnBubbles:Show()
+		warnBubbles:Play("takedamage")
 		timerBubblesCD:Start()
 	end
 end
@@ -55,8 +55,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 193051 then
-		specWarnCallSeas:Show()
-		specWarnCallSeas:Play("watchstep")
+		warnCallSeas:Show()
+		warnCallSeas:Play("watchstep")
 		timerCallSeasCD:Start()
 	end
 end

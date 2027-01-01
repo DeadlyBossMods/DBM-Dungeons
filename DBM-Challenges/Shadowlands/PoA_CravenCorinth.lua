@@ -22,10 +22,12 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local warnFansCasts					= mod:NewCountAnnounce(341868, 2)
+--Regular Warnings
+local warnFansCasts					= mod:Warning({type = "count", spellId = 341868, color = 1, legacyOption = "announce341868count"})
 
-local specWarnFansofDesolation		= mod:NewSpecialWarningDodgeCount(341868, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnConsume				= mod:NewSpecialWarningSwitch(337924, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+--Special Warnings
+local warnFansofDesolation		= mod:Warning({type = "dodgecount", spellId = 341868, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn341868dodgecount"})
+local warnConsume				= mod:Warning({type = "switch", spellId = 337924, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn337924switch"})
 
 local timerFansofDesolationCD		= mod:NewCDTimer(55.8, 341868, nil, nil, nil, 3)
 local timerConsumeCD				= mod:NewCDTimer(55.8, 337924, nil, nil, nil, 1)
@@ -46,8 +48,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 341868 then
 		fansCount = 1
-		specWarnFansofDesolation:Show(fansCount)
-		specWarnFansofDesolation:Play("watchstep")
+		warnFansofDesolation:Show(fansCount)
+		warnFansofDesolation:Play("watchstep")
 		timerFansofDesolationCD:Start()
 	elseif args:IsSpellID(341869, 341870) then
 		fansCount = fansCount + 1
@@ -58,8 +60,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 337924 and self:AntiSpam(3, 1) then
-		specWarnConsume:Show()
-		specWarnConsume:Play("targetchange")
+		warnConsume:Show()
+		warnConsume:Play("targetchange")
 		timerConsumeCD:Start()
 	end
 end

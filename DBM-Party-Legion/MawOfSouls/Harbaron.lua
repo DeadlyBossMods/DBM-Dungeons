@@ -15,12 +15,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 194325"
 )
 
-local warnFragment				= mod:NewTargetAnnounce(194327, 3)
+--Regular Warnings
+local warnFragment				= mod:Warning({type = "target", spellId = 194327, color = 2, legacyOption = "announce194327target"})
 
-local specWarnFragment			= mod:NewSpecialWarningSwitch(194327, "Dps", nil, nil, 1, 2, nil, nil, "mobkill")
-local specWarnServitor			= mod:NewSpecialWarningSwitch(194231, "-Healer", nil, nil, 1, 2, nil, nil, "bigmob")
-local specWarnVoidSnap			= mod:NewSpecialWarningInterrupt(194266, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnScythe			= mod:NewSpecialWarningDodge(194216, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+--Special Warnings
+local warnFragmentSwitch			= mod:Warning({type = "switch", spellId = 194327, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "mobkill", legacyOption = "SpecWarn194327switch"})
+local warnServitor			= mod:Warning({type = "switch", spellId = 194231, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "bigmob", legacyOption = "SpecWarn194231switch"})
+local warnVoidSnap			= mod:Warning({type = "interrupt", spellId = 194266, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn194266interrupt"})
+local warnScythe			= mod:Warning({type = "dodge", spellId = 194216, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn194216dodge"})
 
 local timerFragmentCD			= mod:NewCDTimer(30, 194327, nil, nil, nil, 3)
 local timerServitorCD			= mod:NewCDTimer(23, 194231, nil, nil, nil, 1)--23-30
@@ -38,8 +40,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 194327 then
 		warnFragment:Show(args.destName)
-		specWarnFragment:Show()
-		specWarnFragment:Play("mobkill")
+		warnFragmentSwitch:Show()
+		warnFragmentSwitch:Play("mobkill")
 	end
 end
 
@@ -55,15 +57,15 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 194231 then
-		specWarnServitor:Show()
-		specWarnServitor:Play("bigmob")
+		warnServitor:Show()
+		warnServitor:Play("bigmob")
 		timerServitorCD:Start()
 	elseif spellId == 194266 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnVoidSnap:Show(args.sourceName)
-		specWarnVoidSnap:Play("kickcast")
+		warnVoidSnap:Show(args.sourceName)
+		warnVoidSnap:Play("kickcast")
 	elseif spellId == 194216 then
-		specWarnScythe:Show()
-		specWarnScythe:Play("shockwave")
+		warnScythe:Show()
+		warnScythe:Play("shockwave")
 	end
 end
 

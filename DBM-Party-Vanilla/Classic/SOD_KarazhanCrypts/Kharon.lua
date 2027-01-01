@@ -55,9 +55,11 @@ else
 
 	local enrageTimer		= mod:NewBerserkTimer(300)
 
-	local warnWrap			= mod:NewSpecialWarningTargetChange(1218038, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-	local warnPlayerStacks	= mod:NewStackAnnounce(1217844, 2)
-	local warnFearCast		= mod:NewCastAnnounce(1217952)
+	--Special Warnings
+	local warnWrap			= mod:Warning({type = "targetchange", spellId = 1218038, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1218038targetchange"})
+	--Regular Warnings
+	local warnPlayerStacks	= mod:Warning({type = "stack", spellId = 1217844, color = 1, legacyOption = "announce1217844stack"})
+	local warnFearCast		= mod:Warning({type = "cast", spellId = 1217952, color = 2, legacyOption = "announce1217952cast"})
 
 	local timerRedDeath		= mod:NewNextTimer(30.7, 1217694, nil, nil, nil, 3)
 	local timerWrap			= mod:NewVarTimer("v64.8-73.3", 1218038, nil, nil, nil, 3)
@@ -66,9 +68,9 @@ else
 	local timerFear			= mod:NewVarTimer("v63.6-76.0", 1217952, nil, nil, nil, 2)
 
 	-- Enabled even for ranged because everyone is stacking near to the torch bearer
-	local specWarnRedDeath	= mod:NewSpecialWarningMove(1217694, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-	local specWarnDropTorch	= mod:NewSpecialWarning("SpecWarnDropTorch", nil, nil, nil, 1, 18, nil, nil, nil, nil, "droptorch")
-	local specWarnMc		= mod:NewSpecialWarningTargetChange(1218089, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+	local warnRedDeath	= mod:Warning({type = "move", spellId = 1217694, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1217694move"})
+	local warnDropTorch	= mod:Warning({type = "text", text = "SpecWarnDropTorch", color = 1, special = true, voiceVersion = 18, voice = "droptorch"})
+	local warnMc		= mod:Warning({type = "targetchange", spellId = 1218089, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1218089targetchange"})
 
 
 	local yellWrap	= mod:NewIconTargetYell(1218038)
@@ -88,8 +90,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(1217694) then
 			timerRedDeath:Start()
-			specWarnRedDeath:Show()
-			specWarnRedDeath:Play("watchstep")
+			warnRedDeath:Show()
+			warnRedDeath:Play("watchstep")
 		elseif args:IsSpell(1217952) then
 			warnFearCast:Show()
 			-- update timer to exactly 2 sec remaining, a bit ugly with var timers?
@@ -143,8 +145,8 @@ else
 			if args:IsPlayer() or args.destGUID == UnitGUID("player") then
 				self:YellLoop(yellMc, 8, 6)
 			else
-				specWarnMc:Show(args.destName)
-				specWarnMc:Play("targetchange")
+				warnMc:Show(args.destName)
+				warnMc:Play("targetchange")
 			end
 			timerMc:Start()
 			if self.Options.SetIconOnMindControlTarget then
@@ -178,8 +180,8 @@ else
 			timerNextStack:Start(5, amount + 1, args.destName)
 			if args:IsPlayer() then
 				if amount == 10 or amount == 15 or amount == 20 then -- If you have more than 20 then you better have some strategy for that, like fire res, dunno.
-					specWarnDropTorch:Show(amount)
-					specWarnDropTorch:Play("droptorch")
+					warnDropTorch:Show(amount)
+					warnDropTorch:Play("droptorch")
 				end
 			else
 				if amount % 5 == 0 then

@@ -21,9 +21,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 31718 31481"
 )
 
-local warningCloud		= mod:NewSpellAnnounce(25033, 2)
-local warningWinds		= mod:NewTargetNoFilterAnnounce(31718, 2)
-local warningBurst		= mod:NewTargetNoFilterAnnounce(31481, 3)
+local warningCloud		= mod:Warning({type = "spell", spellId = 25033, color = 1, legacyOption = "announce25033spell"})
+local warningWinds		= mod:Warning({type = "target", spellId = 31718, color = 1, noFilter = true, legacyOption = "announce31718target"})
+local warningBurst		= mod:Warning({type = "target", spellId = 31481, color = 2, noFilter = true, legacyOption = "announce31481target"})
 
 local timerWinds		= mod:NewTargetTimer(6, 31718, nil, nil, nil, 3)
 local timerBurst		= mod:NewTargetTimer(10, 31481, nil, nil, nil, 3)

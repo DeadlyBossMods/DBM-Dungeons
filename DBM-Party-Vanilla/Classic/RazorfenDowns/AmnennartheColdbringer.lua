@@ -23,10 +23,12 @@ else
 	)
 
 	--TODO, check/fix frostbolt spellId
-	local warningAmnennarsWrath			= mod:NewSpellAnnounce(13009, 2)
+	--Regular Warnings
+	local warningAmnennarsWrath			= mod:Warning({type = "spell", spellId = 13009, color = 1, legacyOption = "announce13009spell"})
 
-	local specWarnFrostbolt				= mod:NewSpecialWarningInterrupt(12675, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnFrostSpectres			= mod:NewSpecialWarningSwitch(13322, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+	--Special Warnings
+	local warnFrostbolt				= mod:Warning({type = "interrupt", spellId = 12675, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12675interrupt"})
+	local warnFrostSpectres			= mod:Warning({type = "switch", spellId = 13322, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn13322switch"})
 
 	local timerAmnennarsWrathCD			= mod:NewAITimer(180, 13009, nil, nil, nil, 2)
 	local timerFrostboltCD				= mod:NewAITimer(180, 12675, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.MAGIC_ICON)
@@ -41,8 +43,8 @@ else
 		if args:IsSpell(12675) and args:IsSrcTypeHostile()  then
 			timerFrostboltCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFrostbolt:Show(args.sourceName)
-				specWarnFrostbolt:Play("kickcast")
+				warnFrostbolt:Show(args.sourceName)
+				warnFrostbolt:Play("kickcast")
 			end
 		end
 	end
@@ -52,8 +54,8 @@ else
 			warningAmnennarsWrath:Show()
 			timerAmnennarsWrathCD:Start()
 		elseif args:IsSpell(12642) then
-			specWarnFrostSpectres:Show()
-			specWarnFrostSpectres:Play("killmob")
+			warnFrostSpectres:Show()
+			warnFrostSpectres:Play("killmob")
 			timerSummonFrostSpectresCD:Start()
 		end
 	end

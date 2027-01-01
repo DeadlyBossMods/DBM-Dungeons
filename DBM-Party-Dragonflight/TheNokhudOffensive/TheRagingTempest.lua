@@ -26,13 +26,15 @@ mod:RegisterEventsInCombat(
 (ability.id = 384316 or ability.id = 384620 or ability.id = 384686) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnEnergySurge							= mod:NewSpellAnnounce(384686, 3, nil, "Tank|Healer")
-local warnSurgeBoss								= mod:NewStackAnnounce(394875, 4)
+--Regular Warnings
+local warnEnergySurge							= mod:Warning({type = "spell", spellId = 384686, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce384686spell"})
+local warnSurgeBoss								= mod:Warning({type = "stack", spellId = 394875, color = 3, legacyOption = "announce394875stack"})
 
-local specWarnElectricalStorm					= mod:NewSpecialWarningCount(384620, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnLightingStrike					= mod:NewSpecialWarningMoveAway(384316, nil, nil, nil, 2, 2, nil, nil, "scatter")
-local specWarnEnergySurge						= mod:NewSpecialWarningDispel(384686, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(386916, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnElectricalStorm					= mod:Warning({type = "count", spellId = 384620, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn384620count"})
+local warnLightingStrike					= mod:Warning({type = "moveaway", spellId = 384316, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn384316moveaway"})
+local warnEnergySurgeDispel						= mod:Warning({type = "dispel", spellId = 384686, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn384686dispel"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 386916, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn386916gtfo"})
 
 local timerLightingStrikeCD						= mod:NewCDTimer(20.2, 384316, nil, nil, nil, 3)
 local timerElectricStormCD						= mod:NewCDCountTimer(78.8, 384620, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)--75+3 second cast
@@ -62,13 +64,13 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 384316 then
-		specWarnLightingStrike:Show()
-		specWarnLightingStrike:Play("scatter")
+		warnLightingStrike:Show()
+		warnLightingStrike:Play("scatter")
 		timerLightingStrikeCD:Start()
 	elseif spellId == 384620 then
 		self.vb.stormCount = self.vb.stormCount + 1
-		specWarnElectricalStorm:Show(self.vb.stormCount)
-		specWarnElectricalStorm:Play("aesoon")
+		warnElectricalStorm:Show(self.vb.stormCount)
+		warnElectricalStorm:Play("aesoon")
 		timerElectricStormCD:Start(nil, self.vb.stormCount+1)
 		timerLightingStrikeCD:Stop()
 		timerLightingStrikeCD:Start(18.2)
@@ -83,8 +85,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 384686 and args:IsDestTypeHostile() then
-		specWarnEnergySurge:Show(args.destName)
-		specWarnEnergySurge:Play("dispelboss")
+		warnEnergySurgeDispel:Show(args.destName)
+		warnEnergySurgeDispel:Play("dispelboss")
 	elseif spellId == 394875 then
 		warnSurgeBoss:Show(args.destName, args.amount or 1)
 	end
@@ -93,8 +95,8 @@ mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 386916 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

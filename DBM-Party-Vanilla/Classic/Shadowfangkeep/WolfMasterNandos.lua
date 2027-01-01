@@ -21,9 +21,9 @@ else
 		"SPELL_CAST_START 7487 7489 7488"
 	)
 
-	local warningBleakWorg		= mod:NewSpellAnnounce(7487, 2)
-	local warningLupineHorror	= mod:NewSpellAnnounce(7489, 2)
-	local warningSlaveringWorg	= mod:NewSpellAnnounce(7488, 2)
+	local warningBleakWorg		= mod:Warning({type = "spell", spellId = 7487, color = 1, legacyOption = "announce7487spell"})
+	local warningLupineHorror	= mod:Warning({type = "spell", spellId = 7489, color = 1, legacyOption = "announce7489spell"})
+	local warningSlaveringWorg	= mod:Warning({type = "spell", spellId = 7488, color = 1, legacyOption = "announce7488spell"})
 
 	local timerBleakWorgCD		= mod:NewAITimer(180, 7487, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 	local timerLupineHorrorCD	= mod:NewAITimer(180, 7489, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)

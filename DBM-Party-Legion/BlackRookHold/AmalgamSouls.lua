@@ -27,16 +27,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --NOTE, trash uses 194966 just like boss, the expression will pick up both
-local warnSwirlingScythe			= mod:NewTargetNoFilterAnnounce(195254, 2)
-local warnSoulEchoes				= mod:NewTargetAnnounce(194966, 2)
-local warnCallSouls					= mod:NewSpellAnnounce(196078, 2)--Change to important warning if it becomes more relevant.
-local warnSoulgorge					= mod:NewStackAnnounce(196930, 4)
+--Regular Warnings
+local warnSwirlingScythe			= mod:Warning({type = "target", spellId = 195254, color = 1, noFilter = true, legacyOption = "announce195254target"})
+local warnSoulEchoes				= mod:Warning({type = "target", spellId = 194966, color = 1, legacyOption = "announce194966target"})
+local warnCallSouls					= mod:Warning({type = "spell", spellId = 196078, color = 1, legacyOption = "announce196078spell"})--Change to important warning if it becomes more relevant.
+local warnSoulgorge					= mod:Warning({type = "stack", spellId = 196930, color = 3, legacyOption = "announce196930stack"})
 
-local specWarnReapSoul				= mod:NewSpecialWarningDodgeCount(194956, "Tank", nil, nil, 3, 2, nil, nil, "shockwave")
-local specWarnSoulEchos				= mod:NewSpecialWarningRun(194966, nil, nil, nil, 1, 2, nil, nil, "runaway")
-local specWarnSwirlingScythe		= mod:NewSpecialWarningDodge(195254, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnReapSoul				= mod:Warning({type = "dodgecount", spellId = 194956, color = 3, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn194956dodgecount"})
+local warnSoulEchos				= mod:Warning({type = "run", spellId = 194966, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn194966run"})
+local warnSwirlingScytheDodge		= mod:Warning({type = "dodge", spellId = 195254, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn195254dodge"})
 local yellSwirlingScythe			= mod:NewYell(195254)
-local specWarnSoulBurst				= mod:NewSpecialWarningCount(196587, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+local warnSoulBurst				= mod:Warning({type = "count", spellId = 196587, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn196587count"})
 
 local timerSwirlingScytheCD			= mod:NewCDTimer(20.5, 195254, nil, nil, nil, 3)--20-27
 local timerSoulEchoesCD				= mod:NewNextTimer(27.5, 194966, nil, nil, nil, 3)
@@ -53,8 +55,8 @@ function mod:ScytheTarget(targetname, uId)
 		return
 	end
 	if targetname == UnitName("player") then
-		specWarnSwirlingScythe:Show()
-		specWarnSwirlingScythe:Play("runaway")
+		warnSwirlingScytheDodge:Show()
+		warnSwirlingScytheDodge:Play("runaway")
 		yellSwirlingScythe:Yell()
 	else
 		warnSwirlingScythe:Show(targetname)
@@ -67,9 +69,9 @@ function mod:SoulTarget(targetname, uId)
 	end
 	if self:AntiSpam(3, targetname) then
 		if targetname == UnitName("player") then
-			specWarnSoulEchos:Show()
-			specWarnSoulEchos:Play("runaway")
-			specWarnSoulEchos:ScheduleVoice(1, "keepmove")
+			warnSoulEchos:Show()
+			warnSoulEchos:Play("runaway")
+			warnSoulEchos:ScheduleVoice(1, "keepmove")
 		else
 			warnSoulEchoes:Show(targetname)
 		end
@@ -108,8 +110,8 @@ function mod:SPELL_CAST_START(args)
 		timerSoulEchoesCD:Start(nil, self.vb.echoesCount+1)
 		self:BossTargetScanner(args.sourceGUID, "SoulTarget", 0.1, 20, true, nil, nil, nil, true)--Always filter tank, because if scan fails debuff will be used.
 	elseif spellId == 194956 then
-		specWarnReapSoul:Show(self.vb.reapCount+1)
-		specWarnReapSoul:Play("shockwave")
+		warnReapSoul:Show(self.vb.reapCount+1)
+		warnReapSoul:Play("shockwave")
 	elseif spellId == 196078 then
 		self:SetStage(2)
 		warnCallSouls:Show()
@@ -118,8 +120,8 @@ function mod:SPELL_CAST_START(args)
 		timerSoulEchoesCD:Stop()
 	elseif spellId == 196587 then
 		self.vb.burstCount = self.vb.burstCount + 1
-		specWarnSoulBurst:Show(self.vb.burstCount)
-		specWarnSoulBurst:Play("aesoon")
+		warnSoulBurst:Show(self.vb.burstCount)
+		warnSoulBurst:Play("aesoon")
 	end
 end
 
@@ -147,9 +149,9 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 194966 and self:AntiSpam(3, args.destName) then--Backup Soul echos warning that's 2 seconds slower than target scan
 		if args:IsPlayer() then
-			specWarnSoulEchos:Show()
-			specWarnSoulEchos:Play("runaway")
-			specWarnSoulEchos:ScheduleVoice(1, "keepmove")
+			warnSoulEchos:Show()
+			warnSoulEchos:Play("runaway")
+			warnSoulEchos:ScheduleVoice(1, "keepmove")
 		else
 			warnSoulEchoes:Show(args.destName)
 		end

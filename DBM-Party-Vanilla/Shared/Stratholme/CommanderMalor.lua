@@ -22,9 +22,11 @@ else
 		"SPELL_CAST_SUCCESS 12734"
 	)
 
-	local warningGroundSmash				= mod:NewSpellAnnounce(12734, 2)
+	--Regular Warnings
+	local warningGroundSmash				= mod:Warning({type = "spell", spellId = 12734, color = 1, legacyOption = "announce12734spell"})
 
-	local specWarnShadowBoltVolley			= mod:NewSpecialWarningInterrupt(15245, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnShadowBoltVolley			= mod:Warning({type = "interrupt", spellId = 15245, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn15245interrupt"})
 
 	local timerShadowBoltVolleyCD			= mod:NewAITimer(180, 15245, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerGroundSmashCD				= mod:NewAITimer(180, 12734, nil, nil, nil, 2)
@@ -38,8 +40,8 @@ else
 		if args:IsSpell(15245) then
 			timerShadowBoltVolleyCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnShadowBoltVolley:Show(args.sourceName)
-				specWarnShadowBoltVolley:Play("kickcast")
+				warnShadowBoltVolley:Show(args.sourceName)
+				warnShadowBoltVolley:Play("kickcast")
 			end
 		end
 	end

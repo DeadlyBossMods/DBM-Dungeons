@@ -22,8 +22,8 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local warnDevouringRift			= mod:NewSpellAnnounce(336833, 2)
-local warnInfestation			= mod:NewSpellAnnounce(336782, 2)
+local warnDevouringRift			= mod:Warning({type = "spell", spellId = 336833, color = 1, legacyOption = "announce336833spell"})
+local warnInfestation			= mod:Warning({type = "spell", spellId = 336782, color = 1, legacyOption = "announce336782spell"})
 
 --local berserkTimer								= mod:NewBerserkTimer(480)
 

@@ -13,10 +13,10 @@ mod:SetZone(3153)
 mod:RegisterCombat("combat")
 
 --TODO, some of mechanics not well explained so pure guess
-local specWarnMisery					= mod:NewSpecialWarningDodgeCount(1315394, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTorment					= mod:NewSpecialWarningCount(1318626, nil, nil, nil, 2, 2, nil, nil, "helpsoak")--Soak, then dodge, then adds
---local specWarnOverwhelmingAnguish		= mod:NewSpecialWarningCount(1319794, nil, nil, nil, 2, 2, nil, nil, "placeholder")--No idea what it does, so can't alert it yet
-local specWarnAnguishSpike				= mod:NewSpecialWarningCount(1329525, nil, nil, nil, 2, 2, nil, nil, "lineapart")
+local warnMisery					= mod:Warning({type = "dodgecount", spellId = 1315394, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1315394dodgecount"})
+local warnTorment					= mod:Warning({type = "count", spellId = 1318626, color = 2, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn1318626count"})--Soak, then dodge, then adds
+--local warnOverwhelmingAnguish		= mod:Warning({type = "count", spellId = 1319794, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--No idea what it does, so can't alert it yet
+local warnAnguishSpike				= mod:Warning({type = "count", spellId = 1329525, color = 2, special = true, voiceVersion = 2, voice = "lineapart", legacyOption = "SpecWarn1329525count"})
 
 local timerMiseryCD						= mod:NewCDCountTimer(20.5, 1315394, nil, nil, nil, 3)
 local timerTormentCD					= mod:NewCDCountTimer(20.5, 1318626, nil, nil, nil, 5)
@@ -26,10 +26,10 @@ local timerAnguishSpikeCD 				= mod:NewCDCountTimer(20.5, 1329525, nil, nil, nil
 local badStateDetected = false
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnMisery:SetAlert(1214, "watchstep", 2, 2)
-		specWarnTorment:SetAlert(1215, "helpsoak", 2, 2)
---		specWarnOverwhelmingAnguish:SetAlert(1216, "placeholder", 2, 2)
-		specWarnAnguishSpike:SetAlert(1217, "lineapart", 2, 2)
+		warnMisery:SetAlert(1214, "watchstep", 2, 2)
+		warnTorment:SetAlert(1215, "helpsoak", 2, 2)
+--		warnOverwhelmingAnguish:SetAlert(1216, "placeholder", 2, 2)
+		warnAnguishSpike:SetAlert(1217, "lineapart", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerMiseryCD:SetTimeline(1214, onlyColor)

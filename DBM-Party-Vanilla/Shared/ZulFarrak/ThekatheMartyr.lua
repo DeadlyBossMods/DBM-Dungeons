@@ -22,8 +22,8 @@ else
 		"SPELL_AURA_APPLIED 8600"
 	)
 
-	local warningFeveredPlague			= mod:NewTargetNoFilterAnnounce(8600, 2, nil, "RemoveDisease")
-	local warningThekaTransoform		= mod:NewSpellAnnounce(11089, 2)
+	local warningFeveredPlague			= mod:Warning({type = "target", spellId = 8600, color = 1, optionDefault = "RemoveDisease", noFilter = true, legacyOption = "announce8600target"})
+	local warningThekaTransoform		= mod:Warning({type = "spell", spellId = 11089, color = 1, legacyOption = "announce11089spell"})
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(11089) then

@@ -29,32 +29,34 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 210109) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 210109)
 --]]
-local warnHowlingFear						= mod:NewCastAnnounce(449455, 4)--High Prio interrupt
-local warnRestoringMetals					= mod:NewCastAnnounce(429109, 4)--High Prio interrupt
-local warnPiercingWail						= mod:NewCastAnnounce(445207, 4)--High Prio interrupt
-local warnCensoringGear						= mod:NewCastAnnounce(429545, 4)--High Prio interrupt
-local warnEarthBurstTotem					= mod:NewCastAnnounce(429427, 2, nil, nil, false, nil, nil, 3)--Optional CC warning
-local warnFracture							= mod:NewStackAnnounce(427361, 2)
-local warnMoltenMortar						= mod:NewSpellAnnounce(449154, 2)
-local warnGroundPound						= mod:NewSpellAnnounce(425974, 3)
+--Regular Warnings
+local warnHowlingFear						= mod:Warning({type = "cast", spellId = 449455, color = 3, legacyOption = "announce449455cast"})--High Prio interrupt
+local warnRestoringMetals					= mod:Warning({type = "cast", spellId = 429109, color = 3, legacyOption = "announce429109cast"})--High Prio interrupt
+local warnPiercingWail						= mod:Warning({type = "cast", spellId = 445207, color = 3, legacyOption = "announce445207cast"})--High Prio interrupt
+local warnCensoringGear						= mod:Warning({type = "cast", spellId = 429545, color = 3, legacyOption = "announce429545cast"})--High Prio interrupt
+local warnEarthBurstTotem					= mod:Warning({type = "cast", spellId = 429427, color = 1, optionDefault = false, voiceVersion = 3, legacyOption = "announce429427cast"})--Optional CC warning
+local warnFracture							= mod:Warning({type = "stack", spellId = 427361, color = 1, legacyOption = "announce427361stack"})
+local warnMoltenMortar						= mod:Warning({type = "spell", spellId = 449154, color = 1, legacyOption = "announce449154spell"})
+local warnGroundPound						= mod:Warning({type = "spell", spellId = 425974, color = 2, legacyOption = "announce425974spell"})
 
-local specWarnShadowClaw					= mod:NewSpecialWarningDefensive(459210, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnSeismicWave					= mod:NewSpecialWarningDodge(425027, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnPulverizingPounce				= mod:NewSpecialWarningDodge(447141, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnLavaCannon					= mod:NewSpecialWarningDodge(449130, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnCrystalSalvo					= mod:NewSpecialWarningDodge(426345, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShieldStampede				= mod:NewSpecialWarningDodge(448640, nil, nil, nil, 2, 15, nil, nil, "chargemove")
-local specWarnSmashRock						= mod:NewSpecialWarningSpell(428879, nil, nil, nil, 2, 15, nil, nil, "carefly")
-local specWarnGraniteEruption				= mod:NewSpecialWarningDodge(428703, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnVoidStorm						= mod:NewSpecialWarningSpell(426771, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnEarthBurstTotem				= mod:NewSpecialWarningSwitch(429427, nil, nil, nil, 1, 2, nil, nil, "attacktotem")
-local specWarnVoidInfection					= mod:NewSpecialWarningDispel(426308, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnFracture						= mod:NewSpecialWarningDispel(427361, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnArcingVoid					= mod:NewSpecialWarningInterrupt(426283, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio interrupt (that has no cooldown, "kickcast")
-local specWarnHowlingFear					= mod:NewSpecialWarningInterrupt(449455, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio interrupt
-local specWarnRestoringMetals				= mod:NewSpecialWarningInterrupt(429109, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio interrupt
-local specWarnCensoringGear					= mod:NewSpecialWarningInterrupt(429545, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio interrupt
-local specWarnPiercingWail					= mod:NewSpecialWarningInterrupt(445207, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio interrupt
+--Special Warnings
+local warnShadowClaw					= mod:Warning({type = "defensive", spellId = 459210, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn459210defensive"})
+local warnSeismicWave					= mod:Warning({type = "dodge", spellId = 425027, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn425027dodge"})
+local warnPulverizingPounce				= mod:Warning({type = "dodge", spellId = 447141, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn447141dodge"})
+local warnLavaCannon					= mod:Warning({type = "dodge", spellId = 449130, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn449130dodge"})
+local warnCrystalSalvo					= mod:Warning({type = "dodge", spellId = 426345, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn426345dodge"})
+local warnShieldStampede				= mod:Warning({type = "dodge", spellId = 448640, color = 2, special = true, voiceVersion = 15, voice = "chargemove", legacyOption = "SpecWarn448640dodge"})
+local warnSmashRock						= mod:Warning({type = "spell", spellId = 428879, color = 2, special = true, voiceVersion = 15, voice = "carefly", legacyOption = "SpecWarn428879spell"})
+local warnGraniteEruption				= mod:Warning({type = "dodge", spellId = 428703, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn428703dodge"})
+local warnVoidStorm						= mod:Warning({type = "spell", spellId = 426771, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn426771spell"})
+local warnEarthBurstTotemSwitch				= mod:Warning({type = "switch", spellId = 429427, color = 1, special = true, voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn429427switch"})
+local warnVoidInfection					= mod:Warning({type = "dispel", spellId = 426308, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn426308dispel"})
+local warnFractureDispel						= mod:Warning({type = "dispel", spellId = 427361, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn427361dispel"})
+local warnArcingVoid					= mod:Warning({type = "interrupt", spellId = 426283, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn426283interrupt"})--High Prio interrupt (that has no cooldown, "kickcast")
+local warnHowlingFearInterrupt					= mod:Warning({type = "interrupt", spellId = 449455, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn449455interrupt"})--High Prio interrupt
+local warnRestoringMetalsInterrupt				= mod:Warning({type = "interrupt", spellId = 429109, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn429109interrupt"})--High Prio interrupt
+local warnCensoringGearInterrupt					= mod:Warning({type = "interrupt", spellId = 429545, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn429545interrupt"})--High Prio interrupt
+local warnPiercingWailInterrupt					= mod:Warning({type = "interrupt", spellId = 445207, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn445207interrupt"})--High Prio interrupt
 
 local timerSeismicWaveCD					= mod:NewCDPNPTimer(15.1, 425027, nil, nil, nil, 3)--was 17 but now 18.1?
 local timerPulverizingPounceCD				= mod:NewCDNPTimer(15.1, 447141, nil, nil, nil, 3)--was 15.2 but now 18.1?
@@ -84,44 +86,44 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 425027 then
 		if self:AntiSpam(3, 2) then
-			specWarnSeismicWave:Show()
-			specWarnSeismicWave:Play("frontal")
+			warnSeismicWave:Show()
+			warnSeismicWave:Play("frontal")
 		end
 	elseif spellId == 447141 then
 		if self:AntiSpam(3, 2) then
-			specWarnPulverizingPounce:Show()
-			specWarnPulverizingPounce:Play("watchstep")
+			warnPulverizingPounce:Show()
+			warnPulverizingPounce:Play("watchstep")
 		end
 	elseif spellId == 426283 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnArcingVoid:Show(args.sourceName)
-			specWarnArcingVoid:Play("kickcast")
+			warnArcingVoid:Show(args.sourceName)
+			warnArcingVoid:Play("kickcast")
 		end
 	elseif spellId == 449455 then
-		if self.Options.SpecWarn449455interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHowlingFear:Show(args.sourceName)
-			specWarnHowlingFear:Play("kickcast")
+		if (warnHowlingFearInterrupt.option and self.Options[warnHowlingFearInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHowlingFearInterrupt:Show(args.sourceName)
+			warnHowlingFearInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHowlingFear:Show()
 		end
 	elseif spellId == 429109 then
-		if self.Options.SpecWarn429109interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRestoringMetals:Show(args.sourceName)
-			specWarnRestoringMetals:Play("kickcast")
+		if (warnRestoringMetalsInterrupt.option and self.Options[warnRestoringMetalsInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnRestoringMetalsInterrupt:Show(args.sourceName)
+			warnRestoringMetalsInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnRestoringMetals:Show()
 		end
 	elseif spellId == 445207 then
-		if self.Options.SpecWarn445207interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPiercingWail:Show(args.sourceName)
-			specWarnPiercingWail:Play("kickcast")
+		if (warnPiercingWailInterrupt.option and self.Options[warnPiercingWailInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnPiercingWailInterrupt:Show(args.sourceName)
+			warnPiercingWailInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnPiercingWail:Show()
 		end
 	elseif spellId == 449130 then
 		if self:AntiSpam(3, 2) then
-			specWarnLavaCannon:Show()
-			specWarnLavaCannon:Play("watchorb")
+			warnLavaCannon:Show()
+			warnLavaCannon:Play("watchorb")
 		end
 	elseif spellId == 449154 then
 		if self:AntiSpam(3, 4) then
@@ -129,28 +131,28 @@ function mod:SPELL_CAST_START(args)
 		end
 		timerMoltenMortarCD:Start(nil, args.sourceGUID)
 	elseif spellId == 429545 then
-		if self.Options.SpecWarn429545interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCensoringGear:Show(args.sourceName)
-			specWarnCensoringGear:Play("kickcast")
+		if (warnCensoringGearInterrupt.option and self.Options[warnCensoringGearInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCensoringGearInterrupt:Show(args.sourceName)
+			warnCensoringGearInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnCensoringGear:Show()
 		end
 	elseif spellId == 426345 then
 		if self:AntiSpam(3, 2) then
-			specWarnCrystalSalvo:Show()
-			specWarnCrystalSalvo:Play("watchstep")
+			warnCrystalSalvo:Show()
+			warnCrystalSalvo:Play("watchstep")
 		end
 	elseif spellId == 426771 then
 		timerVoidOutburstCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnVoidStorm:Show()
-			specWarnVoidStorm:Play("aesoon")
+			warnVoidStorm:Show()
+			warnVoidStorm:Play("aesoon")
 		end
 	elseif spellId == 448640 then
 		timerShieldStampedeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(2, 2) then
-			specWarnShieldStampede:Show()
-			specWarnShieldStampede:Play("chargemove")
+			warnShieldStampede:Show()
+			warnShieldStampede:Play("chargemove")
 		end
 	elseif spellId == 429427 then
 		if self:AntiSpam(3, 6) then
@@ -160,20 +162,20 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 428879 then
 		timerSmashRockCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnSmashRock:Show()
-			specWarnSmashRock:Play("carefly")
+			warnSmashRock:Show()
+			warnSmashRock:Play("carefly")
 		end
 	elseif spellId == 428703 then
 		timerGraniteEruptionCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnGraniteEruption:Show()
-			specWarnGraniteEruption:Play("watchstep")
+			warnGraniteEruption:Show()
+			warnGraniteEruption:Play("watchstep")
 		end
 	elseif spellId == 459210 then
 		timerShadowClawsCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnShadowClaw:Show()
-			specWarnShadowClaw:Play("defensive")
+			warnShadowClaw:Show()
+			warnShadowClaw:Play("defensive")
 		end
 	elseif spellId == 425974 then
 		timerGroundPoundCD:Start(nil, args.sourceGUID)
@@ -190,8 +192,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 429427 then
 		timerEarthBurstTotemCD:Start(30, args.sourceGUID)
 		if self:AntiSpam(3, 5) then
-			specWarnEarthBurstTotem:Show()
-			specWarnEarthBurstTotem:Play("attacktotem")
+			warnEarthBurstTotemSwitch:Show()
+			warnEarthBurstTotemSwitch:Play("attacktotem")
 		end
 	elseif spellId == 425027 then
 		timerSeismicWaveCD:Start(15.1, args.sourceGUID)
@@ -232,8 +234,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 426308 and args:IsDestTypePlayer() and self:CheckDispelFilter("curse") then
-		specWarnVoidInfection:Show(args.destName)
-		specWarnVoidInfection:Play("helpdispel")
+		warnVoidInfection:Show(args.destName)
+		warnVoidInfection:Play("helpdispel")
 	end
 end
 
@@ -243,8 +245,8 @@ function mod:SPELL_AURA_APPLIED_DOSE(args)
 	if spellId == 427361 and args:IsDestTypePlayer() then
 		if args.amount % 5 == 0 then
 			if self:CheckDispelFilter("magic") then
-				specWarnFracture:Show(args.destName)
-				specWarnFracture:Play("helpdispel")
+				warnFractureDispel:Show(args.destName)
+				warnFractureDispel:Play("helpdispel")
 			elseif args:IsPlayer() or self:IsHealer() then
 				warnFracture:Show(args.destName, args.amount)
 			end

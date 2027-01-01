@@ -27,12 +27,14 @@ mod:RegisterEventsInCombat(
  or ability.id = 384696 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnArcaneEruption						= mod:NewCountAnnounce(385075, 3)
+--Regular Warnings
+local warnArcaneEruption						= mod:Warning({type = "count", spellId = 385075, color = 2, legacyOption = "announce385075count"})
 
-local specWarnDragonStrike						= mod:NewSpecialWarningDefensive(384978, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDragonStrikeDebuff				= mod:NewSpecialWarningDispel(384978, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCrystallineRoar					= mod:NewSpecialWarningDodgeCount(384699, nil, nil, nil, 3, 2, nil, nil, "shockwave")
-local specWarnUnleashedDestruction				= mod:NewSpecialWarningCount(385399, nil, nil, nil, 2, 2, nil, nil, "carefly")
+--Special Warnings
+local warnDragonStrike						= mod:Warning({type = "defensive", spellId = 384978, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn384978defensive"})
+local warnDragonStrikeDebuff				= mod:Warning({type = "dispel", spellId = 384978, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn384978dispel"})
+local warnCrystallineRoar					= mod:Warning({type = "dodgecount", spellId = 384699, color = 3, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn384699dodgecount"})
+local warnUnleashedDestruction				= mod:Warning({type = "count", spellId = 385399, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn385399count"})
 
 local timerDragonStrikeCD						= mod:NewCDTimer(7.3, 384978, nil, "Tank|Healer|RemoveMagic", nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.MAGIC_ICON)--7.3-24, probably delayed by CLEU events I couldn't see
 local timerCrystallineRoarCD					= mod:NewCDCountTimer(111.6, 384699, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -59,13 +61,13 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 384978 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnDragonStrike:Show()
-			specWarnDragonStrike:Play("defensive")
+			warnDragonStrike:Show()
+			warnDragonStrike:Play("defensive")
 		end
 		timerDragonStrikeCD:Start()
 	elseif spellId == 385399 or spellId == 388804 then--Easy, Hard
-		specWarnUnleashedDestruction:Show(self.vb.unleashedCast+1)
-		specWarnUnleashedDestruction:Play("carefly")
+		warnUnleashedDestruction:Show(self.vb.unleashedCast+1)
+		warnUnleashedDestruction:Play("carefly")
 	elseif spellId == 385075 then
 		self.vb.eruptionCount = self.vb.eruptionCount + 1
 		warnArcaneEruption:Show(self.vb.eruptionCount)
@@ -77,8 +79,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 384696 then
 		self.vb.roarCount = self.vb.roarCount + 1
-		specWarnCrystallineRoar:Show(self.vb.roarCount)
-		specWarnCrystallineRoar:Play("shockwave")
+		warnCrystallineRoar:Show(self.vb.roarCount)
+		warnCrystallineRoar:Play("shockwave")
 		timerCrystallineRoarCD:Start(nil, self.vb.roarCount+1)
 	elseif spellId == 385399 or spellId == 388804 then--Easy, Hard
 		self.vb.unleashedCast = self.vb.unleashedCast + 1--Only increment cast count if it actually finishes
@@ -91,8 +93,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 384978 then
 		local uId = DBM:GetRaidUnitId(args.destName, true)
 		if self:IsTanking(uId) and self:CheckDispelFilter("magic") then
-			specWarnDragonStrikeDebuff:Show(args.destName)
-			specWarnDragonStrikeDebuff:Play("helpdispel")
+			warnDragonStrikeDebuff:Show(args.destName)
+			warnDragonStrikeDebuff:Play("helpdispel")
 		end
 	end
 end

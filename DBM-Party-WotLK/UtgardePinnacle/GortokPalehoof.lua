@@ -16,7 +16,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 48261 59268"
 )
 
-local warningImpale		= mod:NewTargetNoFilterAnnounce(48261, 2, nil, "Healer")
+local warningImpale		= mod:Warning({type = "target", spellId = 48261, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce48261target"})
 
 local timerImpale		= mod:NewTargetTimer(9, 48261, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON)
 

@@ -16,12 +16,12 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warnBear			= mod:NewAnnounce("WarnBear", 4, 39414)
-local warnBearSoon		= mod:NewAnnounce("WarnBearSoon", 3, 39414)
-local warnNormal		= mod:NewAnnounce("WarnNormal", 4, 39414)
-local warnNormalSoon	= mod:NewAnnounce("WarnNormalSoon", 3, 39414)
-local warnSilence		= mod:NewSpellAnnounce(42398, 3)
-local warnSurge			= mod:NewTargetNoFilterAnnounce(42402)
+local warnBear			= mod:Warning({type = "text", text = "WarnBear", color = 3, icon = 39414})
+local warnBearSoon		= mod:Warning({type = "text", text = "WarnBearSoon", color = 2, icon = 39414})
+local warnNormal		= mod:Warning({type = "text", text = "WarnNormal", color = 3, icon = 39414})
+local warnNormalSoon	= mod:Warning({type = "text", text = "WarnNormalSoon", color = 2, icon = 39414})
+local warnSilence		= mod:Warning({type = "spell", spellId = 42398, color = 2, legacyOption = "announce42398spell"})
+local warnSurge			= mod:Warning({type = "target", spellId = 42402, color = 2, noFilter = true, legacyOption = "announce42402target"})
 
 local timerSurgeCD		= mod:NewNextTimer(8, 42402, nil, nil, nil, 3)
 local timerBear			= mod:NewTimer(30, "TimerBear", 39414, nil, nil, 6)

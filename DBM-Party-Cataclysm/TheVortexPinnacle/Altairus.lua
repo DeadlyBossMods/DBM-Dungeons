@@ -35,21 +35,23 @@ ability.id = 88308 and type = "begincast"
  or (ability.id = 413295 or ability.id = 181089) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
---local warnBreath			= mod:NewTargetNoFilterAnnounce(88308, 2)
-local warnCalltheWind		= mod:NewCountAnnounce(88276, 2)
-local warnUpwind			= mod:NewSpellAnnounce(88282, 1)
+--Regular Warnings
+--local warnBreath			= mod:Warning({type = "target", spellId = 88308, color = 1, noFilter = true, legacyOption = "announce88308target"})
+local warnCalltheWind		= mod:Warning({type = "count", spellId = 88276, color = 1, legacyOption = "announce88276count"})
+local warnUpwind			= mod:Warning({type = "spell", spellId = 88282, color = 0, legacyOption = "announce88282spell"})
 
---local specWarnBreath		= mod:NewSpecialWarningYou(88308, "-Tank", nil, 2, 1, 2)
-local specWarnBreath		= mod:NewSpecialWarningDodgeCount(88308, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-local specWarnDownwind		= mod:NewSpecialWarningSpell(88286, nil, nil, nil, 1, 14, nil, nil, "getupwind")
-local specWarnGTFO			= mod:NewSpecialWarningGTFO(413275, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+--local warnBreathYou		= mod:Warning({type = "you", spellId = 88308, color = 1, special = true, optionDefault = "-Tank", optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn88308you2"})
+local warnBreathDodgeCount	= mod:Warning({type = "dodgecount", spellId = 88308, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn88308dodgecount"})
+local warnDownwind		= mod:Warning({type = "spell", spellId = 88286, color = 1, special = true, voiceVersion = 14, voice = "getupwind", legacyOption = "SpecWarn88286spell"})
+local warnGTFO			= mod:Warning({type = "gtfo", spellId = 413275, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn413275gtfo"})
 
 local timerCalltheWindCD	= mod:NewCDCountTimer(20.6, 88276, nil, nil, nil, 6)
 local timerBreathCD			= mod:NewCDCountTimer(13.4, 88308, nil, nil, nil, 3)--May be 10.5 pre nerf for cata classic
 
-local specWarnDownburst, timerDownburstCD
+local warnDownburst, timerDownburstCD
 if mod:IsRetail() then
-	specWarnDownburst		= mod:NewSpecialWarningMoveTo(413295, nil, nil, nil, 2, 14, 4, nil, "getknockedup")
+	warnDownburst		= mod:Warning({type = "moveto", spellId = 413295, color = 2, special = true, voiceVersion = 14, difficulty = 4, voice = "getknockedup", legacyOption = "SpecWarn413295moveto"})
 	timerDownburstCD		= mod:NewCDCountTimer(35.1, 413295, nil, nil, nil, 3, nil, DBM_COMMON_L.MYTHIC_ICON)--35.1-44
 end
 
@@ -69,8 +71,8 @@ function mod:BreathTarget()
 		self:SetIcon(targetname, 8, 4)
 	end
 	if targetname == UnitName("player") then--Tank doesn't care about this so if your current spec is tank ignore this warning.
-		specWarnBreath:Show()
-		specWarnBreath:Play("targetyou")
+		warnBreathYou:Show()
+		warnBreathYou:Play("targetyou")
 	else
 		warnBreath:Show(targetname)
 	end
@@ -119,8 +121,8 @@ function mod:SPELL_CAST_START(args)
 	if args.spellId == 88308 then
 --		self:ScheduleMethod(0.2, "BreathTarget")
 		self.vb.breathCount = self.vb.breathCount + 1
-		specWarnBreath:Show(self.vb.breathCount)
-		specWarnBreath:Play("breathsoon")
+		warnBreathDodgeCount:Show(self.vb.breathCount)
+		warnBreathDodgeCount:Play("breathsoon")
 		timerBreathCD:Start(self:IsMythicPlus() and 21.8 or 13.4, self.vb.breathCount+1)
 		updateAllTimers(self, 6)
 	end
@@ -129,8 +131,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 413295 then
 		self.vb.burstCount = self.vb.burstCount + 1
-		specWarnDownburst:Show(tornado)
-		specWarnDownburst:Play("getknockedup")
+		warnDownburst:Show(tornado)
+		warnDownburst:Play("getknockedup")
 		timerDownburstCD:Start(nil, self.vb.burstCount+1)
 		--updateAllTimers(self, 1.2)--accurate, but not really worth triggering
 	elseif args.spellId == 181089 then--Encounter Event
@@ -146,12 +148,12 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnUpwind:Show()
 		self.vb.activeWindactiveWind = "up"
 	elseif args.spellId == 88286 and args:IsPlayer() and self.vb.activeWindactiveWind ~= "down" then
-		specWarnDownwind:Show()
-		specWarnDownwind:Play("getupwind")
+		warnDownwind:Show()
+		warnDownwind:Play("getupwind")
 		self.vb.activeWindactiveWind = "down"
 	elseif args.spellId == 413275 and args:IsPlayer() and self:AntiSpam(2.5, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 

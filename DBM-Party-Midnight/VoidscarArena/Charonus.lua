@@ -17,11 +17,11 @@ mod:RegisterCombat("combat")
 --TODO, void cascade has two private auras, but neitehr appear to be pre target aura and rather ones you just get if in beam
 --I have a hard time remembering what spell is waht so these renames mostly need doing later
 --DBM:RegisterAltSpellName(1282770, DBM_COMMON_L.ORB .. " " .. DBM_COMMON_L.POOLS)--Unstable Singularity --> Orb Pools (ok?)
-local specWarnUnstableSingularity			= mod:NewSpecialWarningCount(1282770, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCosmicCrash					= mod:NewSpecialWarningCount(1227264, nil, nil, nil, 2, 2, nil, nil, "scatter")
-local specWarnGraviticOrbs					= mod:NewSpecialWarningCount(1263982, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnVoidCascade					= mod:NewSpecialWarningCount(1222758, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDarkWaves						= mod:NewSpecialWarningCount(1311923, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
+local warnUnstableSingularity			= mod:Warning({type = "count", spellId = 1282770, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1282770count"})
+local warnCosmicCrash					= mod:Warning({type = "count", spellId = 1227264, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1227264count"})
+local warnGraviticOrbs					= mod:Warning({type = "count", spellId = 1263982, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn1263982count"})
+local warnVoidCascade					= mod:Warning({type = "count", spellId = 1222758, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1222758count"})
+local warnDarkWaves						= mod:Warning({type = "count", spellId = 1311923, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn1311923count"})
 
 local timerUnstableSingularityCD			= mod:NewCDCountTimer(20.5, 1282770, nil, nil, nil, 3)
 local timerCosmicCrashCD					= mod:NewCDCountTimer(20.5, 1227264, nil, nil, nil, 2)
@@ -44,11 +44,11 @@ local badStateDetected = false
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnUnstableSingularity:SetAlert(56, "watchstep", 2, 2)
-		specWarnCosmicCrash:SetAlert(57, "carefly", 2, 2)
-		specWarnGraviticOrbs:SetAlert(58, "specialsoon", 2, 2, 0)
-		specWarnVoidCascade:SetAlert(171, "watchstep", 2, 2)
-		specWarnDarkWaves:SetAlert(961, "specialsoon", 2, 2, 0)
+		warnUnstableSingularity:SetAlert(56, "watchstep", 2, 2)
+		warnCosmicCrash:SetAlert(57, "carefly", 2, 2)
+		warnGraviticOrbs:SetAlert(58, "specialsoon", 2, 2, 0)
+		warnVoidCascade:SetAlert(171, "watchstep", 2, 2)
+		warnDarkWaves:SetAlert(961, "specialsoon", 2, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerUnstableSingularityCD:SetTimeline(56, onlyColor)
@@ -118,20 +118,20 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "singularity" then
-					specWarnUnstableSingularity:Show(eventCount)
-					specWarnUnstableSingularity:Play("watchstep")
+					warnUnstableSingularity:Show(eventCount)
+					warnUnstableSingularity:Play("watchstep")
 				elseif eventType == "crash" then
-					specWarnCosmicCrash:Show(eventCount)
-					specWarnCosmicCrash:Play("carefly")
+					warnCosmicCrash:Show(eventCount)
+					warnCosmicCrash:Play("carefly")
 				elseif eventType == "orbs" then
-					specWarnGraviticOrbs:Show(eventCount)
-					specWarnGraviticOrbs:Play("specialsoon")
+					warnGraviticOrbs:Show(eventCount)
+					warnGraviticOrbs:Play("specialsoon")
 				elseif eventType == "waves" then
-					specWarnDarkWaves:Show(eventCount)
-					specWarnDarkWaves:Play("specialsoon")
+					warnDarkWaves:Show(eventCount)
+					warnDarkWaves:Play("specialsoon")
 				elseif eventType == "cascade" then
-					specWarnVoidCascade:Show(eventCount)
-					specWarnVoidCascade:Play("watchstep")
+					warnVoidCascade:Show(eventCount)
+					warnVoidCascade:Play("watchstep")
 				end
 			end
 		elseif eventState == 3 then

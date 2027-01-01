@@ -27,14 +27,16 @@ mod:RegisterEventsInCombat(
 (ability.id = 424737 or ability.id = 425048 or ability.id = 424958) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnSomeChaoticCorruption				= mod:NewTargetNoFilterAnnounce(424737, 3)
+--Regular Warnings
+local warnSomeChaoticCorruption				= mod:Warning({type = "target", spellId = 424737, color = 2, noFilter = true, legacyOption = "announce424737target"})
 
-local specWarnChaoticCorruption				= mod:NewSpecialWarningYou(424737, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnChaoticCorruption				= mod:Warning({type = "you", spellId = 424737, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn424737you"})
 local yellChaoticCorruption					= mod:NewYell(424737)
 local yellChaoticCorruptionFades			= mod:NewShortFadesYell(424737, nil, false)
-local specWarnDarkGravity					= mod:NewSpecialWarningRunCount(425048, nil, nil, nil, 4, 13, nil, nil, "pullin")
-local specWarnCrushReality					= mod:NewSpecialWarningDodgeCount(424958, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(424966, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnDarkGravity					= mod:Warning({type = "runcount", spellId = 425048, color = 4, special = true, voiceVersion = 13, voice = "pullin", legacyOption = "SpecWarn425048runcount"})
+local warnCrushReality					= mod:Warning({type = "dodgecount", spellId = 424958, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn424958dodgecount"})
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 424966, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn424966gtfo"})
 
 local timerChaoticCorruptionCD				= mod:NewCDCountTimer(32, 424737, nil, nil, nil, 3)
 local timerDarkGravityCD					= mod:NewCDCountTimer(32, 425048, nil, nil, nil, 2)
@@ -79,14 +81,14 @@ function mod:SPELL_CAST_START(args)
 		timerChaoticCorruptionCD:Start(nil, self.vb.chaoticCount+1)
 	elseif spellId == 425048 then
 		self.vb.gravityCount = self.vb.gravityCount + 1
-		specWarnDarkGravity:Show(self.vb.gravityCount)
-		specWarnDarkGravity:Play("pullin")
-		specWarnDarkGravity:ScheduleVoice(1.5, "justrun")
+		warnDarkGravity:Show(self.vb.gravityCount)
+		warnDarkGravity:Play("pullin")
+		warnDarkGravity:ScheduleVoice(1.5, "justrun")
 		timerDarkGravityCD:Start(nil, self.vb.gravityCount+1)
 	elseif spellId == 424958 then
 		self.vb.crushCount = self.vb.crushCount + 1
-		specWarnCrushReality:Show(self.vb.crushCount)
-		specWarnCrushReality:Play("watchwave")
+		warnCrushReality:Show(self.vb.crushCount)
+		warnCrushReality:Play("watchwave")
 		timerCrushRealityCD:Start(nil, self.vb.crushCount+1)
 	end
 end
@@ -104,8 +106,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 424739 then
 		if args:IsPlayer() then
-			specWarnChaoticCorruption:Show()
-			specWarnChaoticCorruption:Play("targetyou")
+			warnChaoticCorruption:Show()
+			warnChaoticCorruption:Play("targetyou")
 			yellChaoticCorruption:Yell()
 			yellChaoticCorruptionFades:Countdown(spellId)
 		else
@@ -126,8 +128,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 424966 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

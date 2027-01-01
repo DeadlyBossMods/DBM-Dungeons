@@ -30,17 +30,19 @@ mod:RegisterEventsInCombat(
 --]]
 DBM:RegisterAltSpellName(320230, 201291)--Explosive Contrivance -> Explosion
 DBM:RegisterAltSpellName(321948, 188104)--Localized Explosive Contrivance -> Localized Explosion
-local warnDisplacementTrap			= mod:NewSpellAnnounce(319619, 2)
-local warnDisplacedBlastwave		= mod:NewSpellAnnounce(320326, 2)
-local warnLocalizedExplosive		= mod:NewTargetNoFilterAnnounce(321948, 4)
-local warnArcaneLightning			= mod:NewTargetNoFilterAnnounce(323687, 2)
+--Regular Warnings
+local warnDisplacementTrap			= mod:Warning({type = "spell", spellId = 319619, color = 1, legacyOption = "announce319619spell"})
+local warnDisplacedBlastwave		= mod:Warning({type = "spell", spellId = 320326, color = 1, legacyOption = "announce320326spell"})
+local warnLocalizedExplosive		= mod:Warning({type = "target", spellId = 321948, color = 3, noFilter = true, legacyOption = "announce321948target"})
+local warnArcaneLightning			= mod:Warning({type = "target", spellId = 323687, color = 1, noFilter = true, legacyOption = "announce323687target"})
 
-local specWarnExplosiveContrivance	= mod:NewSpecialWarningMoveTo(320230, nil, nil, nil, 3, 2, nil, nil, "findshelter")--"Explosion" shortname
-local specWarnLocalizedExplosive	= mod:NewSpecialWarningMoveTo(321948, nil, nil, nil, 3, 2, nil, nil, "targetyou")--"Localized Explosion" shortname
+--Special Warnings
+local warnExplosiveContrivance	= mod:Warning({type = "moveto", spellId = 320230, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn320230moveto"})--"Explosion" shortname
+local warnLocalizedExplosiveMoveTo	= mod:Warning({type = "moveto", spellId = 321948, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn321948moveto"})--"Localized Explosion" shortname
 local yellLocalizedExplosive		= mod:NewYell(321948)
 local yellLocalizedExplosiveFades	= mod:NewShortFadesYell(321948)
 local yellArcaneLightning			= mod:NewYell(323687)
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerDisplacementTrapCD		= mod:NewCDTimer(16.1, 319619, nil, nil, nil, 3)--16.1-19.4
 local timerDisplacedBlastwaveCD		= mod:NewCDTimer(17, 320326, nil, nil, nil, 3)--17-19.4
@@ -64,8 +66,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 320230 then
-		specWarnExplosiveContrivance:Show(trapName)
-		specWarnExplosiveContrivance:Play("findshelter")
+		warnExplosiveContrivance:Show(trapName)
+		warnExplosiveContrivance:Play("findshelter")
 		--timerExplosiveContrivanceCD:Start()--Unknown
 	end
 end
@@ -82,8 +84,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 321948 then
 		if args:IsPlayer() then
-			specWarnLocalizedExplosive:Show(trapName)
-			specWarnLocalizedExplosive:Play("targetyou")
+			warnLocalizedExplosiveMoveTo:Show(trapName)
+			warnLocalizedExplosiveMoveTo:Play("targetyou")
 			yellLocalizedExplosive:Yell()
 			yellLocalizedExplosiveFades:Countdown(spellId)
 		else
@@ -109,8 +111,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

@@ -23,10 +23,12 @@ else
 		"SPELL_AURA_APPLIED 7399"
 	)
 
-	local warningNaralexsNightmare		= mod:NewTargetNoFilterAnnounce(7967, 2)
-	local warningTerrify				= mod:NewTargetNoFilterAnnounce(7399, 2)
+	--Regular Warnings
+	local warningNaralexsNightmare		= mod:Warning({type = "target", spellId = 7967, color = 1, noFilter = true, legacyOption = "announce7967target"})
+	local warningTerrify				= mod:Warning({type = "target", spellId = 7399, color = 1, noFilter = true, legacyOption = "announce7399target"})
 
-	local specWarnNaralexsNightmare		= mod:NewSpecialWarningInterrupt(7967, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnNaralexsNightmare		= mod:Warning({type = "interrupt", spellId = 7967, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn7967interrupt"})
 
 	local timerNaralexsNightmareCD		= mod:NewAITimer(180, 7967, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.MAGIC_ICON)
 	local timerTerrifyCD				= mod:NewAITimer(180, 7399, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -42,8 +44,8 @@ else
 		if args:IsSpell(7967) then
 			timerNaralexsNightmareCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnNaralexsNightmare:Show(args.sourceName)
-				specWarnNaralexsNightmare:Play("kickcast")
+				warnNaralexsNightmare:Show(args.sourceName)
+				warnNaralexsNightmare:Play("kickcast")
 			end
 		end
 	end

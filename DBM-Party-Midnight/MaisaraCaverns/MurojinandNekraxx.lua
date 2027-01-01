@@ -12,22 +12,24 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
+--Regular Warnings
 local warnCarrionSwoop
 if DBM:GetTOC() < 120200 then
-	warnCarrionSwoop = mod:NewBlizzTargetAnnounce(1249478, 2)
+	warnCarrionSwoop = mod:Warning({type = "blizztarget", spellId = 1249478, color = 1, legacyOption = "announce1249478blizztarget"})
 else
-	--warnCarrionSwoop = mod:NewBlizzTargetAnnounce(1249478, 2)
+	--warnCarrionSwoop = mod:Warning({type = "blizztarget", spellId = 1249478, color = 1, legacyOption = "announce1249478blizztarget"})
 end
 
-local specWarnFlankingSpear		= mod:NewSpecialWarningCount(1266480, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnFetidQuillstorm	= mod:NewSpecialWarningDodgeCount(1243900, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFreezingTrap		= mod:NewSpecialWarningDodgeCount(1243741, nil, nil, nil, 2, 19, nil, nil, "trapsincoming")
-local specWarnBarrage			= mod:NewSpecialWarningDodgeCount(1260643, nil, nil, nil, 2, 2, nil, nil, "frontal")
-local specWarnInfectedPinions
+--Special Warnings
+local warnFlankingSpear		= mod:Warning({type = "count", spellId = 1266480, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1266480count"})
+local warnFetidQuillstorm	= mod:Warning({type = "dodgecount", spellId = 1243900, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1243900dodgecount"})
+local warnFreezingTrap		= mod:Warning({type = "dodgecount", spellId = 1243741, color = 2, special = true, voiceVersion = 19, voice = "trapsincoming", legacyOption = "SpecWarn1243741dodgecount"})
+local warnBarrage			= mod:Warning({type = "dodgecount", spellId = 1260643, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1260643dodgecount"})
+local warnInfectedPinions
 if DBM:GetTOC() < 120200 then
-	specWarnInfectedPinions = mod:NewSpecialWarningCount(1246666, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
+	warnInfectedPinions = mod:Warning({type = "count", spellId = 1246666, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn1246666count"})
 else
-	--specWarnInfectedPinions = mod:NewSpecialWarningCount(1246666, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
+	--warnInfectedPinions = mod:Warning({type = "count", spellId = 1246666, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn1246666count"})
 end
 
 local timerFlankingSpearCD		= mod:NewCDCountTimer(20.5, 1266480, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -48,12 +50,12 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnFlankingSpear:SetAlert(150, "defensive", 2)
+			warnFlankingSpear:SetAlert(150, "defensive", 2)
 		end
-		specWarnFetidQuillstorm:SetAlert(151, "watchstep", 2)
-		specWarnFreezingTrap:SetAlert(152, "trapsincoming", 19)
-		specWarnBarrage:SetAlert(153, "frontal", 15)
-		--specWarnInfectedPinions:SetAlert(154, "helpdispel", 2)
+		warnFetidQuillstorm:SetAlert(151, "watchstep", 2)
+		warnFreezingTrap:SetAlert(152, "trapsincoming", 19)
+		warnBarrage:SetAlert(153, "frontal", 15)
+		--warnInfectedPinions:SetAlert(154, "helpdispel", 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerFlankingSpearCD:SetTimeline(150, onlyColor)
@@ -308,21 +310,21 @@ else
 				if eventType and eventCount then
 					if eventType == "flankingSpear" then
 						if self:IsTank() then
-							specWarnFlankingSpear:Show(eventCount)
-							specWarnFlankingSpear:Play("defensive")
+							warnFlankingSpear:Show(eventCount)
+							warnFlankingSpear:Play("defensive")
 						end
 					elseif eventType == "fetidQuillstorm" then
-						specWarnFetidQuillstorm:Show(eventCount)
-						specWarnFetidQuillstorm:Play("watchstep")
+						warnFetidQuillstorm:Show(eventCount)
+						warnFetidQuillstorm:Play("watchstep")
 					elseif eventType == "freezingTrap" then
-						specWarnFreezingTrap:Show(eventCount)
-						specWarnFreezingTrap:Play("trapsincoming")
+						warnFreezingTrap:Show(eventCount)
+						warnFreezingTrap:Play("trapsincoming")
 					elseif eventType == "barrage" then
-						specWarnBarrage:Show(eventCount)
-						specWarnBarrage:Play("frontal")
+						warnBarrage:Show(eventCount)
+						warnBarrage:Play("frontal")
 					elseif eventType == "infectedPinions" then
-						specWarnInfectedPinions:Show(eventCount)
-						specWarnInfectedPinions:Play("helpdispel")
+						warnInfectedPinions:Show(eventCount)
+						warnInfectedPinions:Play("helpdispel")
 					elseif eventType == "carrionSwoop" then
 						warnCarrionSwoop:Show(eventCount)
 					end

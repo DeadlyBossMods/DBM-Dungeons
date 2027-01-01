@@ -22,18 +22,20 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 31704 31715"
 )
 
-local warnStaticCharge		= mod:NewTargetAnnounce(31715, 3)
-local warnLevitate			= mod:NewTargetNoFilterAnnounce(31704, 2, nil, "RemoveMagic|Healer")
+--Regular Warnings
+local warnStaticCharge		= mod:Warning({type = "target", spellId = 31715, color = 2, legacyOption = "announce31715target"})
+local warnLevitate			= mod:Warning({type = "target", spellId = 31704, color = 1, optionDefault = "RemoveMagic|Healer", noFilter = true, legacyOption = "announce31704target"})
 
-local specWarnStaticCharge	= mod:NewSpecialWarningMoveAway(31715, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnStaticChargeMoveAway	= mod:Warning({type = "moveaway", spellId = 31715, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn31715moveaway"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 31704 then
 		warnLevitate:Show(args.destName)
 	elseif args.spellId == 31715 then
 		if args:IsPlayer() then
-			specWarnStaticCharge:Show()
-			specWarnStaticCharge:Play("runout")
+			warnStaticChargeMoveAway:Show()
+			warnStaticChargeMoveAway:Play("runout")
 		else
 			warnStaticCharge:Show(args.destName)
 		end

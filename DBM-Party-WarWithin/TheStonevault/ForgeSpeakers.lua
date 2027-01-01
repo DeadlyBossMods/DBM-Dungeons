@@ -32,14 +32,16 @@ or stoppedAbility.id = 430097
 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --General
-local warnSilencedSpeaker					= mod:NewTargetNoFilterAnnounce(439577, 4)
+--Regular Warnings
+local warnSilencedSpeaker					= mod:Warning({type = "target", spellId = 439577, color = 3, noFilter = true, legacyOption = "announce439577target"})
 
-local specWarnGTFO							= mod:NewSpecialWarningGTFO(429999, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnGTFO							= mod:Warning({type = "gtfo", spellId = 429999, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn429999gtfo"})
 --Speaker Brokk
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(28459))
-local specWarnExhaustVents					= mod:NewSpecialWarningMoveTo(445541, nil, nil, nil, 2, 17, nil, nil, "findclearvent")
-local specWarnMoltenMetal					= mod:NewSpecialWarningInterruptCount(430097, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
-local specWarnScrapSong						= mod:NewSpecialWarningDodgeCount(428202, nil, nil, nil, 2, 2, nil, nil, "runtoedge")
+local warnExhaustVents					= mod:Warning({type = "moveto", spellId = 445541, color = 2, special = true, voiceVersion = 17, voice = "findclearvent", legacyOption = "SpecWarn445541moveto"})
+local warnMoltenMetal					= mod:Warning({type = "interruptcount", spellId = 430097, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn430097interruptcount"})
+local warnScrapSong						= mod:Warning({type = "dodgecount", spellId = 428202, color = 2, special = true, voiceVersion = 2, voice = "runtoedge", legacyOption = "SpecWarn428202dodgecount"})
 --local yellSomeAbility						= mod:NewYell(372107)
 
 --Pretty much all of his timers can be delayed by up to 6 seconds by spell lockouts from interrupts
@@ -48,11 +50,13 @@ local timerMoltenMetalCD					= mod:NewVarCountTimer("v4.8-15", 430097, nil, "Has
 local timerScrapSongCD						= mod:NewCDCountTimer(49.7, 428202, nil, nil, nil, 3)
 --Speaker Dorlita
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(28461))
-local warnBlazingCrescendo					= mod:NewPreWarnAnnounce(428508, 7, 4)
+--Regular Warnings
+local warnBlazingCrescendo					= mod:Warning({type = "prewarn", spellId = 428508, color = 3, preWarnTime = 7, legacyOption = "announce428508prewarn"})
 
-local specWarnBlazingCrescendo				= mod:NewSpecialWarningDodgeCount(428508, nil, nil, nil, 4, 2, nil, nil, "watchwave")
-local specWarnIgneousHammer					= mod:NewSpecialWarningDefensive(428711, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnLavaCannon					= mod:NewSpecialWarningDodgeCount(428120, nil, nil, nil, 2, 2, nil, nil, "watchorb")
+--Special Warnings
+local warnBlazingCrescendoDodgeCount				= mod:Warning({type = "dodgecount", spellId = 428508, color = 4, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn428508dodgecount"})
+local warnIgneousHammer					= mod:Warning({type = "defensive", spellId = 428711, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn428711defensive"})
+local warnLavaCannon					= mod:Warning({type = "dodgecount", spellId = 428120, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn428120dodgecount"})
 
 local timerBlazingCrescendoCD				= mod:NewCDCountTimer(52.2, 428508, nil, nil, nil, 2)
 local timerBlazingCrescendo					= mod:NewCastTimer(7, 428508, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.DEADLY_ICON)
@@ -154,17 +158,17 @@ function mod:SPELL_CAST_START(args)
 		if self.vb.moltenMetalCount == 2 then self.vb.moltenMetalCount = 0 end
 		self.vb.moltenMetalCount = self.vb.moltenMetalCount + 1
 		local kickCount = self.vb.moltenMetalCount
-		specWarnMoltenMetal:Show(args.sourceName, kickCount)
+		warnMoltenMetal:Show(args.sourceName, kickCount)
 		timerMoltenMetalCD:Start(nil, self.vb.moltenMetalCount+1)
 		if kickCount == 1 then
-			specWarnMoltenMetal:Play("kick1r")
+			warnMoltenMetal:Play("kick1r")
 		elseif kickCount == 2 then
-			specWarnMoltenMetal:Play("kick2r")
+			warnMoltenMetal:Play("kick2r")
 		end
 	elseif spellId == 428202 then
 		self.vb.cubeCount = self.vb.cubeCount + 1
-		specWarnScrapSong:Show(self.vb.cubeCount)
-		specWarnScrapSong:Play("runtoedge")--Or shockwave?
+		warnScrapSong:Show(self.vb.cubeCount)
+		warnScrapSong:Play("runtoedge")--Or shockwave?
 		timerScrapSongCD:Start(nil, self.vb.cubeCount+1)
 		--These timers extend if remaining Cd under these values otherwise roll over
 		--if timerMoltenMetalCD:GetRemaining(self.vb.moltenMetalCount+1) < 7.2 then
@@ -183,8 +187,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 428711 then
 		self.vb.hammerCount = self.vb.hammerCount + 1
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnIgneousHammer:Show()
-			specWarnIgneousHammer:Play("defensive")
+			warnIgneousHammer:Show()
+			warnIgneousHammer:Play("defensive")
 		end
 		timerIgneousHammerCD:Stop()--Ignore stutter casts due to kiting trigger debug
 		timerIgneousHammerCD:Start(nil, self.vb.hammerCount+1)
@@ -221,18 +225,18 @@ function mod:SPELL_CAST_SUCCESS(args)
 		end
 		--updateDorlitaTimers(self, 13)--Technically right, but
 	elseif spellId == 428535 then
-		specWarnBlazingCrescendo:Show(self.vb.deconstructCount)
-		specWarnBlazingCrescendo:Play("watchwave")
+		warnBlazingCrescendoDodgeCount:Show(self.vb.deconstructCount)
+		warnBlazingCrescendoDodgeCount:Play("watchwave")
 	elseif spellId == 428120 then
 		self.vb.orbCount = self.vb.orbCount + 1
-		specWarnLavaCannon:Show(self.vb.orbCount)
-		specWarnLavaCannon:Play("watchorb")
+		warnLavaCannon:Show(self.vb.orbCount)
+		warnLavaCannon:Play("watchorb")
 		timerLavaCannonCD:Start(nil, self.vb.orbCount+1)
 		updateDorlitaTimers(self, 3.5)
 	elseif spellId == 445541 then
 		self.vb.ventilationCount = self.vb.ventilationCount  + 1
-		specWarnExhaustVents:Show(L.SafeVent)
-		specWarnExhaustVents:Play("findclearvent")
+		warnExhaustVents:Show(L.SafeVent)
+		warnExhaustVents:Play("findclearvent")
 		--This seems to actually have a higher Cd when it's not interfered with, it just gets interferred with a lot
 		timerExhaustVentsCD:Start(23.1, self.vb.ventilationCount+1)
 		updateBrokkTimers(self, 3.2)--Can't cast anything else while channeling this
@@ -249,8 +253,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 429999 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

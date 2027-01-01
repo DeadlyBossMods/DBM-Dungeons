@@ -18,9 +18,9 @@ mod:RegisterEventsInCombat(
 )
 
 --Review timers
-local warnBlast			= mod:NewSpellAnnounce(102381, 3)
-local warnBreath		= mod:NewSpellAnnounce(102569, 4)
-local warnRewind		= mod:NewSpellAnnounce(101591, 3)
+local warnBlast			= mod:Warning({type = "spell", spellId = 102381, color = 2, legacyOption = "announce102381spell"})
+local warnBreath		= mod:Warning({type = "spell", spellId = 102569, color = 3, legacyOption = "announce102569spell"})
+local warnRewind		= mod:Warning({type = "spell", spellId = 101591, color = 2, legacyOption = "announce101591spell"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 101591 and self:AntiSpam() then

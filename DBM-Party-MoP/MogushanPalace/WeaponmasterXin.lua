@@ -19,12 +19,12 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnGroundSlam		= mod:NewCastAnnounce(119684, 3, nil, nil, "Tank|Healer")
-local warnStaff				= mod:NewSpellAnnounce(-5973, 2)
-local warnRoar				= mod:NewSpellAnnounce(122959, 3, nil, "Healer|Tank")
-local warnWhirlwindingAxe	= mod:NewSpellAnnounce(119374, 4)
-local warnStreamBlades		= mod:NewSpellAnnounce(-5972, 4)
-local warnCrossbowTrap		= mod:NewSpellAnnounce(-5974, 4)
+local warnGroundSlam		= mod:Warning({type = "cast", spellId = 119684, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce119684cast"})
+local warnStaff				= mod:Warning({type = "spell", spellId = -5973, color = 1, legacyOption = "announce-5973spell"})
+local warnRoar				= mod:Warning({type = "spell", spellId = 122959, color = 2, optionDefault = "Healer|Tank", legacyOption = "announce122959spell"})
+local warnWhirlwindingAxe	= mod:Warning({type = "spell", spellId = 119374, color = 3, legacyOption = "announce119374spell"})
+local warnStreamBlades		= mod:Warning({type = "spell", spellId = -5972, color = 3, legacyOption = "announce-5972spell"})
+local warnCrossbowTrap		= mod:Warning({type = "spell", spellId = -5974, color = 3, legacyOption = "announce-5974spell"})
 
 local timerSlamCD			= mod:NewCDTimer(18.2, 119684, nil, nil, nil, 5)
 local timerStaffCD			= mod:NewCDTimer(20.6, -5973, nil, nil, nil, 3)--20.6~25 sec.

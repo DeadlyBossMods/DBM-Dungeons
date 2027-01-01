@@ -27,14 +27,16 @@ mod:RegisterEventsInCombat(
 (ability.id = 434722 or ability.id = 434779 or ability.id = 448560 or ability.id = 434829) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnShadowsofDoubt				= mod:NewTargetNoFilterAnnounce(448560, 3)
+--Regular Warnings
+local warnShadowsofDoubt				= mod:Warning({type = "target", spellId = 448560, color = 2, noFilter = true, legacyOption = "announce448560target"})
 
-local specWarnSubjugate					= mod:NewSpecialWarningDefensive(434722, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnTerrorize					= mod:NewSpecialWarningDodgeCount(434779, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnShadowsofDoubt			= mod:NewSpecialWarningMoveAway(448560, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnSubjugate					= mod:Warning({type = "defensive", spellId = 434722, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn434722defensive"})
+local warnTerrorize					= mod:Warning({type = "dodgecount", spellId = 434779, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn434779dodgecount"})
+local warnShadowsofDoubtMoveAway			= mod:Warning({type = "moveaway", spellId = 448560, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn448560moveaway"})
 local yellShadowsofDoubt				= mod:NewYell(448560)
 local yellShadowsofDoubtFades			= mod:NewShortFadesYell(448560)
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(434926, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 434926, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn434926gtfo"})
 
 local timerSubjugateCD					= mod:NewVarCountTimer(13.5, 434722, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerTerrorizeCD					= mod:NewVarCountTimer(8.4, 434779, nil, nil, nil, 3)
@@ -64,8 +66,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 434722 then
 		self.vb.subjugateCount = self.vb.subjugateCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSubjugate:Show()
-			specWarnSubjugate:Play("defensive")
+			warnSubjugate:Show()
+			warnSubjugate:Play("defensive")
 		end
 		if self.vb.subjugateCount % 2 == 0 then
 			timerSubjugateCD:Start("v12.8-14", self.vb.subjugateCount+1)--12.8-14
@@ -75,8 +77,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 434779 then
 		self.vb.terrorizeCount = self.vb.terrorizeCount + 1
-		specWarnTerrorize:Show(self.vb.terrorizeCount)
-		specWarnTerrorize:Play("frontal")
+		warnTerrorize:Show(self.vb.terrorizeCount)
+		warnTerrorize:Play("frontal")
 		if self.vb.terrorizeCount % 2 == 0 then
 			timerTerrorizeCD:Start("v21.8-23.1", self.vb.terrorizeCount+1)--21.8-23.1
 		else
@@ -117,8 +119,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 448561 then
 		warnShadowsofDoubt:PreciseShow(2, args.destName)
 		if args:IsPlayer() then
-			specWarnShadowsofDoubt:Show()
-			specWarnShadowsofDoubt:Play("runout")
+			warnShadowsofDoubtMoveAway:Show()
+			warnShadowsofDoubtMoveAway:Play("runout")
 			yellShadowsofDoubt:Yell()
 			yellShadowsofDoubtFades:Countdown(spellId, 3)
 		end
@@ -137,8 +139,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 434926 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

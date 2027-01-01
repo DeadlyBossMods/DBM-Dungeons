@@ -25,12 +25,14 @@ mod:RegisterEventsInCombat(
 (ability.id = 322236 or ability.id = 322475 or ability.id = 322232) and type = "begincast"
  or ability.id = 322304 and type = "cast"
 --]]
---local warnPlagueCrash				= mod:NewCountAnnounce(322473, 4)--Announces each cast of the sequence in regular warning
+--Regular Warnings
+--local warnPlagueCrash				= mod:Warning({type = "count", spellId = 322473, color = 3})--Announces each cast of the sequence in regular warning
 
-local specWarnMalignantGrowth		= mod:NewSpecialWarningSwitch(322304, "-Healer", nil, nil, 1, 7, nil, nil, "killmob")
-local specWarnTouchofSlime			= mod:NewSpecialWarningSoak(322236, "Tank", nil, nil, 1, 7, nil, nil, "helpsoak")
-local specWarnPlagueCrash			= mod:NewSpecialWarningDodge(322473, nil, nil, nil, 2, 2, nil, nil, "watchstep")--Announces beginning of sequence in special warning
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnMalignantGrowth		= mod:Warning({type = "switch", spellId = 322304, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 7, voice = "killmob", legacyOption = "SpecWarn322304switch"})
+local warnTouchofSlime			= mod:Warning({type = "soak", spellId = 322236, color = 1, special = true, optionDefault = "Tank", voiceVersion = 7, voice = "helpsoak", legacyOption = "SpecWarn322236soak"})
+local warnPlagueCrashDodge			= mod:Warning({type = "dodge", spellId = 322473, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn322473dodge"})--Announces beginning of sequence in special warning
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 
 local timerMalignantGrowthCD		= mod:NewCDTimer(20.6, 322304, nil, nil, nil, 1, nil, DBM_COMMON_L.TANK_ICON .. DBM_COMMON_L.DAMAGE_ICON)
 local timerInfectiousRainCD			= mod:NewCDTimer(26.7, 322232, nil, nil, nil, 3)
@@ -69,8 +71,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 322236 then
-		specWarnTouchofSlime:Show()
-		specWarnTouchofSlime:Play("helpsoak")
+		warnTouchofSlime:Show()
+		warnTouchofSlime:Play("helpsoak")
 		timerTouchofSlimeCD:Start(6, args.sourceGUID)
 	elseif spellId == 322232 then
 		timerInfectiousRainCD:Start()
@@ -83,8 +85,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 322304 then
-		specWarnMalignantGrowth:Show()
-		specWarnMalignantGrowth:Play("killmob")
+		warnMalignantGrowth:Show()
+		warnMalignantGrowth:Play("killmob")
 		timerMalignantGrowthCD:Start()
 		timerTouchofSlimeCD:Start(6)
 		--if self:IsMythic() then
@@ -111,8 +113,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 			"UNIT_TARGETABLE_CHANGED boss1 boss2 boss3 boss4 boss5"
 		)
 	elseif (spellId == 333941 or spellId == 322473) and not self.vb.sinkPhase then--Plague Crash
-		specWarnPlagueCrash:Show()
-		specWarnPlagueCrash:Play("watchstep")
+		warnPlagueCrashDodge:Show()
+		warnPlagueCrashDodge:Play("watchstep")
 	end
 end
 

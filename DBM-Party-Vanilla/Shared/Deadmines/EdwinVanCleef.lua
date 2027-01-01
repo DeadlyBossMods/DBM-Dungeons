@@ -28,8 +28,8 @@ else
 		"SPELL_AURA_APPLIED 3391"
 	)
 
-	local warningThrash					= mod:NewSpellAnnounce(3391, 3)
-	local warningAllies					= mod:NewSpellAnnounce(5200, 3)
+	local warningThrash					= mod:Warning({type = "spell", spellId = 3391, color = 2, legacyOption = "announce3391spell"})
+	local warningAllies					= mod:Warning({type = "spell", spellId = 5200, color = 2, legacyOption = "announce5200spell"})
 
 	local timerTrashD					= mod:NewAITimer(180, 3391, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 

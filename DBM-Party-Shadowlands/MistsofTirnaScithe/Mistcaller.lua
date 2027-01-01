@@ -31,16 +31,18 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or ability.id = 321669 and type = "begincast"
 --]]
-local warnGuessingGame				= mod:NewCastAnnounce(336499, 4)
-local warnGuessingGameOver			= mod:NewEndAnnounce(321873, 1)
-local warnFreezeTag					= mod:NewCountAnnounce(321873, 3)
-local warnFixate					= mod:NewTargetNoFilterAnnounce(321891, 2)
-local warnPattyCake					= mod:NewTargetNoFilterAnnounce(321828, 3)
+--Regular Warnings
+local warnGuessingGame				= mod:Warning({type = "cast", spellId = 336499, color = 3, legacyOption = "announce336499cast"})
+local warnGuessingGameOver			= mod:Warning({type = "ends", spellId = 321873, color = 0, legacyOption = "announce321873ends"})
+local warnFreezeTag					= mod:Warning({type = "count", spellId = 321873, color = 2, legacyOption = "announce321873count"})
+local warnFixate					= mod:Warning({type = "target", spellId = 321891, color = 1, noFilter = true, legacyOption = "announce321891target"})
+local warnPattyCake					= mod:Warning({type = "target", spellId = 321828, color = 2, noFilter = true, legacyOption = "announce321828target"})
 
-local specWarnDodgeBall				= mod:NewSpecialWarningDodgeCount(321834, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-local specWarnFixate				= mod:NewSpecialWarningRun(321891, nil, nil, nil, 4, 2, nil, nil, "runout")
-local specWarnPattyCake				= mod:NewSpecialWarningInterrupt(321828, nil, nil, nil, 3, 2, nil, nil, "kickcast")
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnDodgeBall				= mod:Warning({type = "dodgecount", spellId = 321834, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn321834dodgecount"})
+local warnFixateRun				= mod:Warning({type = "run", spellId = 321891, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn321891run"})
+local warnPattyCakeInterrupt				= mod:Warning({type = "interrupt", spellId = 321828, color = 3, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn321828interrupt"})
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 local timerDodgeBallCD				= mod:NewVarCountTimer("v12.1-18", 321834, nil, nil, nil, 3)--12.1-18
 local timerFreezeTagCD				= mod:NewVarCountTimer("v21.8-25", 321873, nil, nil, nil, 3)--21.8-25
@@ -86,8 +88,8 @@ function mod:SPELL_CAST_START(args)
 		warnGuessingGame:Show()
 	elseif spellId == 321834 and self:AntiSpam(8, 1) then
 		self.vb.dodgeballCount = self.vb.dodgeballCount + 1
-		specWarnDodgeBall:Show(self.vb.dodgeballCount)
-		specWarnDodgeBall:Play("farfromline")
+		warnDodgeBall:Show(self.vb.dodgeballCount)
+		warnDodgeBall:Play("farfromline")
 		--timerDodgeBallCD:Start()--Outside of first case, rest are too chaotic
 	elseif spellId == 321873 or spellId == 341709 then
 		self.vb.tagCount = self.vb.tagCount + 1
@@ -97,8 +99,8 @@ function mod:SPELL_CAST_START(args)
 		self.vb.pattyCount = self.vb.pattyCount + 1
 		if self:IsTanking("player", "boss1", nil, true, nil, true) then
 			--Only target of spell can interrupt it
-			specWarnPattyCake:Show(args.sourceName)
-			specWarnPattyCake:Play("kickcast")
+			warnPattyCakeInterrupt:Show(args.sourceName)
+			warnPattyCakeInterrupt:Play("kickcast")
 		end
 		timerPattyCake:Start(2.5)
 		timerPattyCakeCD:Start(nil, self.vb.pattyCount+1)
@@ -134,8 +136,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 321891 then
 		if args:IsPlayer() then
-			specWarnFixate:Show()
-			specWarnFixate:Play("runout")
+			warnFixateRun:Show()
+			warnFixateRun:Play("runout")
 			if self.Options.NPAuraOnFixate then
 				DBM.Nameplate:Show(true, args.sourceGUID, spellId, nil, 6)
 			end
@@ -172,8 +174,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

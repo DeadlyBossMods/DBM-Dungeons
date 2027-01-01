@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 17950"
 	)
 
-	local warningShadowPortal		= mod:NewSpellAnnounce(17950, 2) -- Target seems unreliable
+	local warningShadowPortal		= mod:Warning({type = "spell", spellId = 17950, color = 1, legacyOption = "announce17950spell"}) -- Target seems unreliable
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(17950) then

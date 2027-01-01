@@ -20,12 +20,12 @@ mod:RegisterEventsInCombat(
 )
 
 --Most of midnights timers are too short to really be worth including. he either spams charge or spams spectral chargers.
-local specWarnMightyStomp			= mod:NewSpecialWarningCast(227363, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopcast")
-local specWarnSpectralCharge		= mod:NewSpecialWarningDodge(227365, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnMightyStomp			= mod:Warning({type = "stopcast", spellId = 227363, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn227363cast"})
+local warnSpectralCharge		= mod:Warning({type = "dodge", spellId = 227365, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn227365dodge"})
 --On Foot
-local specWarnMezair				= mod:NewSpecialWarningDodge(227339, nil, nil, nil, 1, 2, nil, nil, "chargemove")
-local specWarnMortalStrike			= mod:NewSpecialWarningDefensive(227493, nil, nil, 2, 1, 2, nil, nil, "defensive")
-local specWarnSharedSuffering		= mod:NewSpecialWarningMoveTo(228852, nil, nil, nil, 3, 2, nil, nil, "gathershare")
+local warnMezair				= mod:Warning({type = "dodge", spellId = 227339, color = 1, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn227339dodge"})
+local warnMortalStrike			= mod:Warning({type = "defensive", spellId = 227493, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn227493defensive2"})
+local warnSharedSuffering		= mod:Warning({type = "moveto", spellId = 228852, color = 3, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn228852moveto"})
 local yellSharedSuffering			= mod:NewYell(228852)
 
 local timerMortalStrikeCD			= mod:NewNextTimer(11, 227493, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -36,18 +36,18 @@ mod:AddSetIconOption("SetIconOnSharedSuffering", 228852, true, 0, {1})
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 227363 then
-		specWarnMightyStomp:Show()
-		specWarnMightyStomp:Play("stopcast")
+		warnMightyStomp:Show()
+		warnMightyStomp:Play("stopcast")
 	elseif spellId == 227365 then
-		specWarnSpectralCharge:Show()
-		specWarnSpectralCharge:Play("watchstep")
+		warnSpectralCharge:Show()
+		warnSpectralCharge:Play("watchstep")
 	elseif spellId == 227339 then
-		specWarnMezair:Show()
-		specWarnMezair:Play("chargemove")
+		warnMezair:Show()
+		warnMezair:Play("chargemove")
 	elseif spellId == 227493 then
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnMortalStrike:Show()
-			specWarnMortalStrike:Play("defensive")
+			warnMortalStrike:Show()
+			warnMortalStrike:Play("defensive")
 		end
 	elseif spellId == 228852 then
 		local targetName = TANK
@@ -67,8 +67,8 @@ function mod:SPELL_CAST_START(args)
 		if unitIsPlayer then
 			yellSharedSuffering:Yell()
 		else
-			specWarnSharedSuffering:Show(targetName)
-			specWarnSharedSuffering:Play("gathershare")
+			warnSharedSuffering:Show(targetName)
+			warnSharedSuffering:Play("gathershare")
 		end
 	end
 end

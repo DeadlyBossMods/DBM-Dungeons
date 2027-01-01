@@ -13,9 +13,9 @@ mod:RegisterCombat("combat")
 if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(154162, DBM_COMMON_L.GROUPSOAKS)--Energize -> Group Soaks
 
-	local specWarnFierySmash	= mod:NewSpecialWarningCount(154115, nil, nil, nil, 1, 15, nil, nil, "frontal")
-	local specWarnEnergize		= mod:NewSpecialWarningCount(154162, nil, nil, nil, 1, 17, nil, nil, "soakbeam")
-	local specWarnSupernova		= mod:NewSpecialWarningCount(154135, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+	local warnFierySmash	= mod:Warning({type = "count", spellId = 154115, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn154115count"})
+	local warnEnergizeCount		= mod:Warning({type = "count", spellId = 154162, color = 1, special = true, voiceVersion = 17, voice = "soakbeam", legacyOption = "SpecWarn154162count"})
+	local warnSupernova		= mod:Warning({type = "count", spellId = 154135, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn154135count"})
 
 	local timerSmashCD			= mod:NewCDCountTimer(20.5, 154115, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerEnergizeCD		= mod:NewCDCountTimer(20.5, 154162, nil, nil, nil, 5, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -36,14 +36,14 @@ if DBM:IsRestricted() then
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnFierySmash:SetAlert(302, "frontal", 15, 1)
+				warnFierySmash:SetAlert(302, "frontal", 15, 1)
 			end
 			if not self:IsTank() then
 				--Tank frontals are cast during soak
 				--so do NOT tell tank to help with the soaking
-				specWarnEnergize:SetAlert(303, "soakbeam", 17, 1)
+				warnEnergizeCount:SetAlert(303, "soakbeam", 17, 1)
 			end
-			specWarnSupernova:SetAlert(304, "aesoon", 2, 2)
+			warnSupernova:SetAlert(304, "aesoon", 2, 2)
 		end
 		timerSmashCD:SetTimeline(302, onlyColor)
 		timerEnergizeCD:SetTimeline(303, onlyColor)
@@ -111,17 +111,17 @@ if DBM:IsRestricted() then
 				if eventType and eventCount then
 					if eventType == "smash" then
 						if self:IsTank() then
-							specWarnFierySmash:Show(eventCount)
-							specWarnFierySmash:Play("frontal")
+							warnFierySmash:Show(eventCount)
+							warnFierySmash:Play("frontal")
 						end
 					elseif eventType == "energize" then
 						if not self:IsTank() then
-							specWarnEnergize:Show(eventCount)
-							specWarnEnergize:Play("soakbeam")
+							warnEnergizeCount:Show(eventCount)
+							warnEnergizeCount:Play("soakbeam")
 						end
 					elseif eventType == "supernova" then
-						specWarnSupernova:Show(eventCount)
-						specWarnSupernova:Play("aesoon")
+						warnSupernova:Show(eventCount)
+						warnSupernova:Play("aesoon")
 					end
 				end
 			elseif eventState == 3 then
@@ -137,10 +137,12 @@ else
 
 
 	--Add smash? it's a 1 sec cast, can it be dodged?
-	local warnEnergize		= mod:NewSpellAnnounce(154159, 3)
+	--Regular Warnings
+	local warnEnergize		= mod:Warning({type = "spell", spellId = 154159, color = 2, legacyOption = "announce154159spell"})
 
-	local specWarnBurst		= mod:NewSpecialWarningCount(154135, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnSmash		= mod:NewSpecialWarningDodge(154110, "Tank", nil, 2, 1, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnBurst		= mod:Warning({type = "count", spellId = 154135, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn154135count"})
+	local warnSmash		= mod:Warning({type = "dodge", spellId = 154110, color = 1, special = true, optionDefault = "Tank", optionVersion = 2, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn154110dodge2"})
 
 	local timerEnergozeCD	= mod:NewNextTimer(20, 154159, nil, nil, nil, 5)
 	local timerBurstCD		= mod:NewCDCountTimer(23, 154135, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
@@ -155,12 +157,12 @@ else
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 154135 then
 			self.vb.burstCount = self.vb.burstCount + 1
-			specWarnBurst:Show(self.vb.burstCount)
-			specWarnBurst:Play("aesoon")
+			warnBurst:Show(self.vb.burstCount)
+			warnBurst:Play("aesoon")
 			timerBurstCD:Start(nil, self.vb.burstCount+1)
 		elseif args:IsSpellID(154110, 154113) then
-			specWarnSmash:Show()
-			specWarnSmash:Play("watchstep")
+			warnSmash:Show()
+			warnSmash:Play("watchstep")
 		end
 	end
 

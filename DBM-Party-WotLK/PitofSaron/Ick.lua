@@ -22,12 +22,14 @@ if DBM:IsRestricted() then
 	)
 
 	--Note. https://www.wowhead.com/spell=1282138/shade-bomb is ignored on purpose to avoid spam
-	local warnGetEmIck					= mod:NewCountAnnounce(1264363, 3)
+	--Regular Warnings
+	local warnGetEmIck					= mod:Warning({type = "count", spellId = 1264363, color = 2, legacyOption = "announce1264363count"})
 
-	local specWarnShadeShift			= mod:NewSpecialWarningSwitchCount(1264027, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnPlagueExpulsion		= mod:NewSpecialWarningDodgeCount(1264336, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnBlightSmash			= mod:NewSpecialWarningCount(1264287, nil, nil, nil, 1, 18, nil, nil, "poolyou")
-	local specWarnLumberingFixation		= mod:NewSpecialWarningBlizzYou(1264453, nil, nil, nil, 1, 19, nil, nil, "fixateyou")
+	--Special Warnings
+	local warnShadeShift			= mod:Warning({type = "switchcount", spellId = 1264027, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn1264027switchcount"})
+	local warnPlagueExpulsion		= mod:Warning({type = "dodgecount", spellId = 1264336, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1264336dodgecount"})
+	local warnBlightSmash			= mod:Warning({type = "count", spellId = 1264287, color = 1, special = true, voiceVersion = 18, voice = "poolyou", legacyOption = "SpecWarn1264287count"})
+	local warnLumberingFixation		= mod:Warning({type = "blizzyou", spellId = 1264453, color = 1, special = true, voiceVersion = 19, voice = "fixateyou", legacyOption = "SpecWarn1264453blizzyou"})
 
 	local timerGetEmIckCD				= mod:NewCDCountTimer(20.5, 1264363, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)--Get 'Em, Ick! (parent of Lumbering Fixation)
 	local timerShadeShiftCD				= mod:NewCDCountTimer(20.5, 1264027, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -56,12 +58,12 @@ if DBM:IsRestricted() then
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Blizz API fallbacks
 		if not dontSetAlerts then
-			specWarnShadeShift:SetAlert(204, "killmob", 2)
-			specWarnPlagueExpulsion:SetAlert(205, "watchstep", 2, 2)
+			warnShadeShift:SetAlert(204, "killmob", 2)
+			warnPlagueExpulsion:SetAlert(205, "watchstep", 2, 2)
 			if self:IsTank() then
-				specWarnBlightSmash:SetAlert(206, "poolyou", 18, 2)
+				warnBlightSmash:SetAlert(206, "poolyou", 18, 2)
 			end
-			specWarnLumberingFixation:SetAlert(561, "fixateyou", 19, 2, 0)
+			warnLumberingFixation:SetAlert(561, "fixateyou", 19, 2, 0)
 		end
 		timerGetEmIckCD:SetTimeline(203, onlyColor)
 		timerShadeShiftCD:SetTimeline(204, onlyColor)
@@ -101,7 +103,7 @@ if DBM:IsRestricted() then
 		--Next event will be ENCOUNTER_WARNING for the victim
 		if self.vb.sickemActive then
 			self.vb.fixateCount = self.vb.fixateCount + 1
-			specWarnLumberingFixation:Show(self.vb.fixateCount, "fixateyou")
+			warnLumberingFixation:Show(self.vb.fixateCount, "fixateyou")
 		end
 	end
 
@@ -155,15 +157,15 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "shade" then
-						specWarnShadeShift:Show(eventCount)
-						specWarnShadeShift:Play("killmob")
+						warnShadeShift:Show(eventCount)
+						warnShadeShift:Play("killmob")
 					elseif eventType == "plague" then
-						specWarnPlagueExpulsion:Show(eventCount)
-						specWarnPlagueExpulsion:Play("watchstep")
+						warnPlagueExpulsion:Show(eventCount)
+						warnPlagueExpulsion:Play("watchstep")
 					elseif eventType == "smash" then
 						if self:IsTank() then
-							specWarnBlightSmash:Show(eventCount)
-							specWarnBlightSmash:Play("poolyou")
+							warnBlightSmash:Show(eventCount)
+							warnBlightSmash:Play("poolyou")
 						end
 					elseif eventType == "getem" then
 						warnGetEmIck:Show(eventCount)
@@ -188,13 +190,15 @@ else
 		"UNIT_AURA_UNFILTERED"
 	)
 
-	local warnPursuitCast			= mod:NewCastAnnounce(68987, 3)
-	local warnPursuit				= mod:NewTargetNoFilterAnnounce(68987, 4)
+	--Regular Warnings
+	local warnPursuitCast			= mod:Warning({type = "cast", spellId = 68987, color = 2, legacyOption = "announce68987cast"})
+	local warnPursuit				= mod:Warning({type = "target", spellId = 68987, color = 3, noFilter = true, legacyOption = "announce68987target"})
 
-	local specWarnToxic				= mod:NewSpecialWarningMove(69024, nil, nil, nil, 1, 2, nil, nil, "runaway")
-	local specWarnMines				= mod:NewSpecialWarningSpell(69015, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnPursuit			= mod:NewSpecialWarningRun(68987, nil, nil, 2, 4, 2, nil, nil, "justrun")
-	local specWarnPoisonNova		= mod:NewSpecialWarningRun(68989, "Melee", nil, 2, 4, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnToxic				= mod:Warning({type = "move", spellId = 69024, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn69024move"})
+	local warnMines				= mod:Warning({type = "spell", spellId = 69015, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn69015spell"})
+	local warnPursuitRun			= mod:Warning({type = "run", spellId = 68987, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn68987run2"})
+	local warnPoisonNova		= mod:Warning({type = "run", spellId = 68989, color = 4, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn68989run2"})
 
 	local timerSpecialCD			= mod:NewCDSpecialTimer(20)--Every 20-22 seconds. In rare cases he skips a special though and goes 40 seconds. unsure of cause
 	local timerPursuitCast			= mod:NewCastTimer(5, 68987, nil, nil, nil, 3)
@@ -220,12 +224,12 @@ else
 			timerSpecialCD:Start()
 		elseif spellId == 68989 then				-- Poison Nova
 			timerPoisonNova:Start()
-			specWarnPoisonNova:Show()
-			specWarnPoisonNova:Play("runout")
+			warnPoisonNova:Show()
+			warnPoisonNova:Play("runout")
 			timerSpecialCD:Start()
 		elseif spellId == 69012 then				--Explosive Barrage
-			specWarnMines:Show()
-			specWarnMines:Play("watchstep")
+			warnMines:Show()
+			warnMines:Play("watchstep")
 			timerSpecialCD:Start(22)--Will be 2 seconds longer because of how long barrage lasts
 		end
 	end
@@ -244,8 +248,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if spellId == 69024 and destGUID == UnitGUID("player") and self:AntiSpam() then
-			specWarnToxic:Show()
-			specWarnToxic:Play("runaway")
+			warnToxic:Show()
+			warnToxic:Play("runaway")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -261,8 +265,8 @@ else
 		elseif isPursuitDebuff and not pursuitTable[name] then
 			pursuitTable[name] = true
 			if UnitIsUnit(uId, "player") then
-				specWarnPursuit:Show()
-				specWarnPursuit:Play("justrun")
+				warnPursuitRun:Show()
+				warnPursuitRun:Play("justrun")
 			else
 				warnPursuit:Show(name)
 			end

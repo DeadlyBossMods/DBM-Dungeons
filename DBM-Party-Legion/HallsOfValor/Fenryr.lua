@@ -24,17 +24,19 @@ mod:RegisterEventsInCombat(
  or (ability.id = 196567 or ability.id = 196512 or ability.id = 207707) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnLeap							= mod:NewTargetAnnounce(197556, 2)
-local warnPhase2						= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
-local warnFixate						= mod:NewTargetAnnounce(196838, 2)
-local warnFixateEnded					= mod:NewEndAnnounce(196838, 1)
-local warnClawFrenzy					= mod:NewCountAnnounce(196512, 3, nil, nil, 2)
+--Regular Warnings
+local warnLeap							= mod:Warning({type = "target", spellId = 197556, color = 1, legacyOption = "announce197556target"})
+local warnPhase2						= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
+local warnFixate						= mod:Warning({type = "target", spellId = 196838, color = 1, legacyOption = "announce196838target"})
+local warnFixateEnded					= mod:Warning({type = "ends", spellId = 196838, color = 0, legacyOption = "announce196838ends"})
+local warnClawFrenzy					= mod:Warning({type = "count", spellId = 196512, color = 2, optionVersion = 2, legacyOption = "announce196512count2"})
 
-local specWarnLeap						= mod:NewSpecialWarningMoveAway(197556, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnLeapMoveAway						= mod:Warning({type = "moveaway", spellId = 197556, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn197556moveaway"})
 local yellLeap							= mod:NewYell(197556)
-local specWarnHowl						= mod:NewSpecialWarningCast(196543, "SpellCaster", nil, nil, 1, 2, nil, nil, "stopcast")
-local specWarnFixate					= mod:NewSpecialWarningRun(196838, nil, nil, nil, 4, 2, nil, nil, "runaway")
-local specWarnWolves					= mod:NewSpecialWarningSwitch(-12600, "Tank", nil, nil, 1, 2, nil, nil, "killmob")
+local warnHowl						= mod:Warning({type = "stopcast", spellId = 196543, color = 1, special = true, optionDefault = "SpellCaster", voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn196543cast"})
+local warnFixateRun					= mod:Warning({type = "run", spellId = 196838, color = 4, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn196838run"})
+local warnWolves					= mod:Warning({type = "switch", spellId = -12600, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-12600switch"})
 
 local timerLeapCD						= mod:NewCDTimer(31, 197556, nil, nil, nil, 3)--31-36
 local timerClawFrenzyCD					= mod:NewCDCountTimer(9.7, 196512, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)--it is 10 sec, but is spell queued half the time
@@ -49,9 +51,9 @@ function mod:FixateTarget(targetname, uId)
 	if not targetname then return end
 	if self:AntiSpam(5, targetname) then
 		if targetname == UnitName("player") then
-			specWarnFixate:Show()
-			specWarnFixate:Play("runaway")
-			specWarnFixate:ScheduleVoice(1, "keepmove")
+			warnFixateRun:Show()
+			warnFixateRun:Play("runaway")
+			warnFixateRun:ScheduleVoice(1, "keepmove")
 		else
 			warnFixate:Show(targetname)
 		end
@@ -112,8 +114,8 @@ function mod:SPELL_CAST_START(args)
 		self:BossTargetScanner(99868, "FixateTarget", 0.2, 12, true, nil, nil, nil, true)--Target scanning used to grab target 2-3 seconds faster. Doesn't seem to anymore?
 		updateAllTimers(self, 18.1)--18.1-19.2 based on distance to return to tank
 	elseif spellId == 196543 then
-		specWarnHowl:Show()
-		specWarnHowl:Play("stopcast")
+		warnHowl:Show()
+		warnHowl:Play("stopcast")
 		timerHowlCD:Start()
 		updateAllTimers(self, 4.8)
 	elseif spellId == 197558 then
@@ -146,8 +148,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerClawFrenzyCD:Start(nil, self.vb.clawCount+1)
 		updateAllTimers(self, 3.8)
 	elseif spellId == 207707 and self:AntiSpam(2, 2) then--Wolves spawning out of stealth
-		specWarnWolves:Show()
-		specWarnWolves:Play("killmob")
+		warnWolves:Show()
+		warnWolves:Play("killmob")
 --		timerWolvesCD:Start()--Too much variation that doesn't look as easily correctable as other timers, maybe it's health based outside of initial set?
 	end
 end
@@ -157,17 +159,17 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 197556 then
 		warnLeap:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnLeap:Show()
-			specWarnLeap:Play("runout")
+			warnLeapMoveAway:Show()
+			warnLeapMoveAway:Play("runout")
 			yellLeap:Yell()
 		end
 	elseif spellId == 196838 then
 		--Backup if target scan failed
 		if self:AntiSpam(5, args.destName) then
 			if args:IsPlayer() then
-				specWarnFixate:Show()
-				specWarnFixate:Play("runaway")
-				specWarnFixate:ScheduleVoice(1, "keepmove")
+				warnFixateRun:Show()
+				warnFixateRun:Play("runaway")
+				warnFixateRun:ScheduleVoice(1, "keepmove")
 			else
 				warnFixate:Show(args.destName)
 			end

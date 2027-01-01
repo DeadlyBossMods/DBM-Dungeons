@@ -23,11 +23,13 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1 boss2"
 )
 
-local warnTouchGrave	= mod:NewSpellAnnounce(111606, 4)
-local warnFrigidGrasp	= mod:NewSpellAnnounce(111209, 3)
-local warnPhase2		= mod:NewPhaseAnnounce(2)
+--Regular Warnings
+local warnTouchGrave	= mod:Warning({type = "spell", spellId = 111606, color = 3, legacyOption = "announce111606spell"})
+local warnFrigidGrasp	= mod:Warning({type = "spell", spellId = 111209, color = 2, legacyOption = "announce111209spell"})
+local warnPhase2		= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
 
-local specWarnIceWave	= mod:NewSpecialWarningGTFO(120037, nil, nil, nil, 1, 6, nil, nil, "watchfeet")--The wave slowly approaches group from back wall, if you choose a bad place to stand, this will tell you to move your ass to a better spot before you die
+--Special Warnings
+local warnIceWave	= mod:Warning({type = "gtfo", spellId = 120037, color = 1, special = true, voiceVersion = 6, voice = "watchfeet", legacyOption = "SpecWarn120037gtfo"})--The wave slowly approaches group from back wall, if you choose a bad place to stand, this will tell you to move your ass to a better spot before you die
 
 local timerFrigidGrasp	= mod:NewNextTimer(10.5, 111209, nil, nil, nil, 3)
 local timerBerserk		= mod:NewBerserkTimer(134)--not a physical berserk but rathor how long until icewall consumes entire room.
@@ -45,8 +47,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 120037 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then
-		specWarnIceWave:Show(spellName)
-		specWarnIceWave:Play("watchfeet")
+		warnIceWave:Show(spellName)
+		warnIceWave:Play("watchfeet")
 	end
 end
 

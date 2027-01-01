@@ -22,7 +22,7 @@ else
 	)
 
 	--TODO, see if adds are actually every 5 seconds, if so, leave announce off by default
-	local warningSummonRisenRifleman		= mod:NewSpellAnnounce(17279, 2, nil, false)
+	local warningSummonRisenRifleman		= mod:Warning({type = "spell", spellId = 17279, color = 1, optionDefault = false, legacyOption = "announce17279spell"})
 
 	local timerSummonRisenRiflemanCD		= mod:NewAITimer(180, 17279, nil, nil, nil, 1)
 

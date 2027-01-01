@@ -18,7 +18,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 35280"
 )
 
-local warnMC      = mod:NewTargetNoFilterAnnounce(35280, 3)
+local warnMC      = mod:Warning({type = "target", spellId = 35280, color = 2, noFilter = true, legacyOption = "announce35280target"})
 
 local timerMC     = mod:NewTargetTimer(10, 35280, nil, nil, nil, 3)
 

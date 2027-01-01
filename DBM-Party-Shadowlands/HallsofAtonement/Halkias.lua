@@ -56,12 +56,12 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --[[
-local warnHeaveDebris				= mod:NewCountAnnounce(322943, 3)
+local warnHeaveDebris				= mod:Warning({type = "count", spellId = 322943, color = 2, legacyOption = "announce322943count"})
 
-local specWarnCrumblingSlam			= mod:NewSpecialWarningMove(322936, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnRefractedSinlight		= mod:NewSpecialWarningDodgeCount(322711, nil, nil, nil, 3, 2, nil, nil, "watchstep")
-local specWarnSinlightVisions		= mod:NewSpecialWarningDispel(322977, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(323001, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnCrumblingSlam			= mod:Warning({type = "move", spellId = 322936, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn322936move"})
+local warnRefractedSinlight		= mod:Warning({type = "dodgecount", spellId = 322711, color = 3, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn322711dodgecount"})
+local warnSinlightVisions		= mod:Warning({type = "dispel", spellId = 322977, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn322977dispel"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 323001, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn323001gtfo"})
 
 local timerCrumblingSlamCD			= mod:NewCDCountTimer(12.1, 322936, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--12.1 except after refracted sinlight
 local timerHeaveDebrisCD			= mod:NewCDCountTimer(12.1, 322943, nil, nil, nil, 3)--12.1 except after refracted sinlight
@@ -88,12 +88,12 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 322936 then
 		self.vb.slamCount = self.vb.slamCount + 1
-		specWarnCrumblingSlam:Show()
-		specWarnCrumblingSlam:Play("moveboss")
+		warnCrumblingSlam:Show()
+		warnCrumblingSlam:Play("moveboss")
 	elseif spellId == 322711 then
 		self.vb.refractedCount = self.vb.refractedCount + 1
-		specWarnRefractedSinlight:Show(self.vb.refractedCount)
-		specWarnRefractedSinlight:Play("watchstep")
+		warnRefractedSinlight:Show(self.vb.refractedCount)
+		warnRefractedSinlight:Play("watchstep")
 		timerRefractedSinlightCD:Start()
 		timerCrumblingSlamCD:Stop()
 		timerHeaveDebrisCD:Stop()
@@ -116,15 +116,15 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 322977 then
-		specWarnSinlightVisions:Show(args.destName)
-		specWarnSinlightVisions:Play("helpdispel")
+		warnSinlightVisions:Show(args.destName)
+		warnSinlightVisions:Play("helpdispel")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 323001 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

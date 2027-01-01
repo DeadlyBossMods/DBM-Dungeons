@@ -18,10 +18,10 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 81642"
 )
 
-local warnScentBlood	= mod:NewTargetNoFilterAnnounce(81690, 3)
-local warnPoison		= mod:NewTargetNoFilterAnnounce(81630, 3, nil, "RemovePoison", 2)
-local warnDustFlail		= mod:NewSpellAnnounce(81642, 3)
-local warnEnrage		= mod:NewSpellAnnounce(81706, 4)
+local warnScentBlood	= mod:Warning({type = "target", spellId = 81690, color = 2, noFilter = true, legacyOption = "announce81690target"})
+local warnPoison		= mod:Warning({type = "target", spellId = 81630, color = 2, optionDefault = "RemovePoison", optionVersion = 2, noFilter = true, legacyOption = "announce81630target2"})
+local warnDustFlail		= mod:Warning({type = "spell", spellId = 81642, color = 2, legacyOption = "announce81642spell"})
+local warnEnrage		= mod:Warning({type = "spell", spellId = 81706, color = 3, legacyOption = "announce81706spell"})
 
 local yellScentBlood	= mod:NewYell(81690)
 

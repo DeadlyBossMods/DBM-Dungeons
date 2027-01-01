@@ -15,12 +15,14 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, maybe add yells for classic version, for timewalking version, it just doens't matter if marks don't run out
-local warnVoidBolt				= mod:NewStackAnnounce(243713, 2, nil, "Tank")
-local warningFrenzy				= mod:NewSpellAnnounce(156598, 3)
-local warningMark				= mod:NewTargetAnnounce(243723, 4)
-local warningShadowBoltVolley	= mod:NewSpellAnnounce(243712, 2)
+--Regular Warnings
+local warnVoidBolt				= mod:Warning({type = "stack", spellId = 243713, color = 1, optionDefault = "Tank", legacyOption = "announce243713stack"})
+local warningFrenzy				= mod:Warning({type = "spell", spellId = 156598, color = 2, legacyOption = "announce156598spell"})
+local warningMark				= mod:Warning({type = "target", spellId = 243723, color = 3, legacyOption = "announce243723target"})
+local warningShadowBoltVolley	= mod:Warning({type = "spell", spellId = 243712, color = 1, legacyOption = "announce243712spell"})
 
-local specWarnMark				= mod:NewSpecialWarningMoveAway(243723, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnMark				= mod:Warning({type = "moveaway", spellId = 243723, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn243723moveaway"})
 
 local timerVoidBoltCD			= mod:NewCDTimer(27.8, 243713, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Iffy
 local timerMarkCD				= mod:NewCDTimer(13.3, 243723, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -55,8 +57,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warningMark:CombinedShow(0.5, args.destName)
 		timerMarkCD:DelayedStart(0.5)
 		if args:IsPlayer() then
-			specWarnMark:Show()
-			specWarnMark:Play("runout")
+			warnMark:Show()
+			warnMark:Play("runout")
 		end
 	end
 end

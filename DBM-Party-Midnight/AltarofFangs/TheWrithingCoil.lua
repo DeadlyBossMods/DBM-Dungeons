@@ -16,14 +16,16 @@ DBM:RegisterAltSpellName(1299053, DBM_COMMON_L.LINES)--Death Rattle --> Lines
 DBM:RegisterAltSpellName(1299940, DBM_COMMON_L.FRONTAL)--Vindictive Onslaught --> Frontal
 DBM:RegisterAltSpellName(1298949, DBM_COMMON_L.TANKBUSTER)--Tail Scythe --> Tank Buster
 --NOTE, toxic barrage is actually pointless, but since blizzard sends it anyways, we still have to have an option to control it
-local warnSynchonizedVenom			= mod:NewCountAnnounce(1299154, 3)
+--Regular Warnings
+local warnSynchonizedVenom			= mod:Warning({type = "count", spellId = 1299154, color = 2, legacyOption = "announce1299154count"})
 
-local specWarnTailScythe			= mod:NewSpecialWarningDefensive(1298949, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnVindictiveOnslaught	= mod:NewSpecialWarningCount(1299940, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnDeathRattle			= mod:NewSpecialWarningCount(1299053, nil, nil, nil, 2, 14, nil, nil, "breakvine")--Verify audio
-local specWarnSpitefulHunt			= mod:NewSpecialWarningYou(1300503, nil, nil, nil, 2, 19, nil, nil, "fixateyou")--Change to blizzyou?
-local specWarnAssimilation			= mod:NewSpecialWarningSwitchCount(1300686, nil, nil, nil, 1, 2, nil, nil, "targetchange")
-local specWarnToxicAtrophy			= mod:NewSpecialWarningInterruptCount(1310547, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnTailScythe			= mod:Warning({type = "defensive", spellId = 1298949, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1298949defensive"})
+local warnVindictiveOnslaught	= mod:Warning({type = "count", spellId = 1299940, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1299940count"})
+local warnDeathRattle			= mod:Warning({type = "count", spellId = 1299053, color = 2, special = true, voiceVersion = 14, voice = "breakvine", legacyOption = "SpecWarn1299053count"})--Verify audio
+local warnSpitefulHunt			= mod:Warning({type = "you", spellId = 1300503, color = 2, special = true, voiceVersion = 19, voice = "fixateyou", legacyOption = "SpecWarn1300503you"})--Change to blizzyou?
+local warnAssimilation			= mod:Warning({type = "switchcount", spellId = 1300686, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn1300686switchcount"})
+local warnToxicAtrophy			= mod:Warning({type = "interruptcount", spellId = 1310547, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1310547interruptcount"})
 
 local timerSynchonizedVenomCD		= mod:NewCDCountTimer(8, 1299154, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
 local timerTailScytheCD				= mod:NewCDCountTimer(8, 1298949, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -50,14 +52,14 @@ mod.vb.ToxicBarrageCount = 0
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnTailScythe:SetAlert(814, "defensive", 2)
+			warnTailScythe:SetAlert(814, "defensive", 2)
 		end
 		warnSynchonizedVenom:SetAlert(813, "aesoon", 2, 3)
-		specWarnVindictiveOnslaught:SetAlert(815, "frontal", 15, 2)
-		specWarnDeathRattle:SetAlert(816, "breakvine", 14, 2)
-		specWarnSpitefulHunt:SetAlert(817, "fixateyou", 19, 2, 0)
-		specWarnAssimilation:SetAlert(818, "targetchange", 2, 2, 0)
-		specWarnToxicAtrophy:SetAlert(939, "kickcast", 2, 2, 0)
+		warnVindictiveOnslaught:SetAlert(815, "frontal", 15, 2)
+		warnDeathRattle:SetAlert(816, "breakvine", 14, 2)
+		warnSpitefulHunt:SetAlert(817, "fixateyou", 19, 2, 0)
+		warnAssimilation:SetAlert(818, "targetchange", 2, 2, 0)
+		warnToxicAtrophy:SetAlert(939, "kickcast", 2, 2, 0)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -157,20 +159,20 @@ do
 				if eventType == "synchonizedVenom" then
 					warnSynchonizedVenom:Show(eventCount)
 				elseif eventType == "tailScythe" and self:IsTanking("player", "boss1", nil, true) then
-					specWarnTailScythe:Show()
-					specWarnTailScythe:Play("defensive")
+					warnTailScythe:Show()
+					warnTailScythe:Play("defensive")
 				elseif eventType == "vindictiveOnslaught" then
-					specWarnVindictiveOnslaught:Show(eventCount)
-					specWarnVindictiveOnslaught:Play("frontal")
+					warnVindictiveOnslaught:Show(eventCount)
+					warnVindictiveOnslaught:Play("frontal")
 				elseif eventType == "deathRattle" then
-					specWarnDeathRattle:Show(eventCount)
-					specWarnDeathRattle:Play("breakvine")
+					warnDeathRattle:Show(eventCount)
+					warnDeathRattle:Play("breakvine")
 				elseif eventType == "assimilation" then
-					specWarnAssimilation:Show(eventCount)
-					specWarnAssimilation:Play("targetchange")
+					warnAssimilation:Show(eventCount)
+					warnAssimilation:Play("targetchange")
 				elseif eventType == "toxicAtrophy" then
-					specWarnToxicAtrophy:Show(L.name, eventCount)
-					specWarnToxicAtrophy:Play("kickcast")
+					warnToxicAtrophy:Show(L.name, eventCount)
+					warnToxicAtrophy:Play("kickcast")
 				end
 			end
 		elseif eventState == 3 then

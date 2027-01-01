@@ -12,10 +12,10 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnBoundlessRot	= mod:NewSpecialWarningCount(259830, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnVolatilePods	= mod:NewSpecialWarningCount(273271, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Heroic+Mythic only
-	--local specWarnShockwave		= mod:NewSpecialWarningCount(272457, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnUpheaval		= mod:NewSpecialWarningCount(259717, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnBoundlessRot	= mod:Warning({type = "count", spellId = 259830, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnVolatilePods	= mod:Warning({type = "count", spellId = 273271, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Heroic+Mythic only
+	--local warnShockwave		= mod:Warning({type = "count", spellId = 272457, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnUpheaval		= mod:Warning({type = "count", spellId = 259717, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerBoundlessRotCD		= mod:NewCDCountTimer(20.5, 259830, nil, nil, nil, 3)
@@ -33,10 +33,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnBoundlessRot:SetAlert(1196, "placeholder", 2, 2)
-			--specWarnVolatilePods:SetAlert({1197, 1198}, "placeholder", 2, 2)
-			--specWarnShockwave:SetAlert(1199, "placeholder", 2, 2)
-			--specWarnUpheaval:SetAlert(1200, "placeholder", 2, 2)
+			--warnBoundlessRot:SetAlert(1196, "placeholder", 2, 2)
+			--warnVolatilePods:SetAlert({1197, 1198}, "placeholder", 2, 2)
+			--warnShockwave:SetAlert(1199, "placeholder", 2, 2)
+			--warnUpheaval:SetAlert(1200, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -101,13 +101,15 @@ else
 	 or (ability.id = 259830 or ability.id = 259718 or ability.id = 259732 or ability.id = 273285) and type = "cast"
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	--local warnBoundlessrot				= mod:NewSpellAnnounce(259830, 3)--Use if too spammy as special warning
-	local warnUpheaval					= mod:NewTargetAnnounce(259718, 3)
-	local warnVolatilePods				= mod:NewSpellAnnounce(273271, 3)
+	--local warnBoundlessrot				= mod:Warning({type = "spell", spellId = 259830, color = 2})--Use if too spammy as special warning
+	--Regular Warnings
+	local warnUpheaval					= mod:Warning({type = "target", spellId = 259718, color = 2, legacyOption = "announce259718target"})
+	local warnVolatilePods				= mod:Warning({type = "spell", spellId = 273271, color = 2, legacyOption = "announce273271spell"})
 
-	local specWarnFesteringHarvest		= mod:NewSpecialWarningDodgeCount(259732, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-	local specWarnShockwave				= mod:NewSpecialWarningSpell(272457, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-	local specWarnUpheaval				= mod:NewSpecialWarningMoveAway(259718, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnFesteringHarvest		= mod:Warning({type = "dodgecount", spellId = 259732, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn259732dodgecount"})
+	local warnShockwave				= mod:Warning({type = "spell", spellId = 272457, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn272457spell"})
+	local warnUpheavalMoveAway				= mod:Warning({type = "moveaway", spellId = 259718, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn259718moveaway"})
 	local yellUpheaval					= mod:NewYell(259718)
 	local yellUpheavalFades				= mod:NewShortFadesYell(259718)
 
@@ -134,15 +136,15 @@ else
 		local spellId = args.spellId
 		if spellId == 259732 then
 			self.vb.festeringCount = self.vb.festeringCount + 1
-			specWarnFesteringHarvest:Show(self.vb.festeringCount)
-			specWarnFesteringHarvest:Play("watchorb")
+			warnFesteringHarvest:Show(self.vb.festeringCount)
+			warnFesteringHarvest:Play("watchorb")
 			timerFesteringHarvestCD:Start(nil, self.vb.festeringCount+1)
 			timerShockwaveCD:Stop()
 			timerUpheavalCD:Stop()
 			timerBoundlessRotCD:Start(8.5)
 		elseif spellId == 272457 then
-			specWarnShockwave:Show()
-			specWarnShockwave:Play("shockwave")
+			warnShockwave:Show()
+			warnShockwave:Play("shockwave")
 			timerShockwaveCD:Start()
 		end
 	end
@@ -173,8 +175,8 @@ else
 		local spellId = args.spellId
 		if spellId == 259718 then
 			if args:IsPlayer() then
-				specWarnUpheaval:Show()
-				specWarnUpheaval:Play("runout")
+				warnUpheavalMoveAway:Show()
+				warnUpheavalMoveAway:Play("runout")
 				yellUpheaval:Yell()
 				yellUpheavalFades:Countdown(6)
 			else

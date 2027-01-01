@@ -23,14 +23,16 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnBloat				= mod:NewTargetAnnounce(106546, 2)
-local warnBlackoutBrew		= mod:NewSpellAnnounce(106851, 2)--Applies 3 stacks of debuff to everyone, these 3 stacks will add to current stacks if you still have them (if you do, you're doing it wrong)
-local warnBubbleShield		= mod:NewSpellAnnounce(106563, 3)
-local warnCarbonation		= mod:NewSpellAnnounce(115003, 4)
+--Regular Warnings
+local warnBloat				= mod:Warning({type = "target", spellId = 106546, color = 1, legacyOption = "announce106546target"})
+local warnBlackoutBrew		= mod:Warning({type = "spell", spellId = 106851, color = 1, legacyOption = "announce106851spell"})--Applies 3 stacks of debuff to everyone, these 3 stacks will add to current stacks if you still have them (if you do, you're doing it wrong)
+local warnBubbleShield		= mod:Warning({type = "spell", spellId = 106563, color = 2, legacyOption = "announce106563spell"})
+local warnCarbonation		= mod:Warning({type = "spell", spellId = 115003, color = 3, legacyOption = "announce115003spell"})
 
-local specWarnBloat			= mod:NewSpecialWarningYou(106546, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnBlackoutBrew	= mod:NewSpecialWarningKeepMove(106851, nil, nil, nil, 1, 2, nil, nil, "keepmove")--Moving clears this debuff, it should never increase unless you're doing fight wrong (think Hodir, "keepmove")
-local specWarnFizzyBubbles	= mod:NewSpecialWarning("SpecWarnFizzyBubbles", nil, nil, nil, 1, 2, nil, nil, nil, nil, "gatheritem")
+--Special Warnings
+local warnBloatYou			= mod:Warning({type = "you", spellId = 106546, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn106546you"})
+local warnBlackoutBrewKeepMove	= mod:Warning({type = "keepmove", spellId = 106851, color = 1, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn106851keepmove"})--Moving clears this debuff, it should never increase unless you're doing fight wrong (think Hodir, "keepmove")
+local warnFizzyBubbles	= mod:Warning({type = "text", text = "SpecWarnFizzyBubbles", color = 1, special = true, voiceVersion = 2, voice = "gatheritem"})
 
 local timerBloatCD			= mod:NewCDTimer(13.3, 106546, nil, nil, nil, 3)
 local timerBloat			= mod:NewBuffFadesTimer(30, 106546, nil, nil, nil, 5)
@@ -48,15 +50,15 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 106546 then
 		if args:IsPlayer() then
-			specWarnBloat:Show()
-			specWarnBloat:Play("targetyou")
+			warnBloatYou:Show()
+			warnBloatYou:Play("targetyou")
 			timerBloat:Start()
 		else
 			warnBloat:Show(args.destName)
 		end
 	elseif args.spellId == 106851 and args:IsPlayer() and (args.amount or 3) >= 3 and self:AntiSpam() then
-		specWarnBlackoutBrew:Show()--Basically special warn any time you gain a stack over 3, if stack is nil, then it's initial application and stack count is 3.
-		specWarnBlackoutBrew:Play("keepmove")
+		warnBlackoutBrewKeepMove:Show()--Basically special warn any time you gain a stack over 3, if stack is nil, then it's initial application and stack count is 3.
+		warnBlackoutBrewKeepMove:Play("keepmove")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -80,8 +82,8 @@ function mod:SPELL_CAST_START(args)
 		warnCarbonation:Show()
 		timerCarbonation:Start()
 		timerCarbonationCD:Start()
-		specWarnFizzyBubbles:Show()
-		specWarnFizzyBubbles:Play("gatheritem")
+		warnFizzyBubbles:Show()
+		warnFizzyBubbles:Play("gatheritem")
 	end
 end
 
@@ -93,7 +95,7 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 114386 and destGUID == UnitGUID("player") and self:AntiSpam(4, 1) then
-		specWarnFizzyBubbles:Show()
+		warnFizzyBubbles:Show()
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

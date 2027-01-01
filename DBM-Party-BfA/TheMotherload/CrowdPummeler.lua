@@ -26,13 +26,15 @@ mod:RegisterEventsInCombat(
  or ability.id = 269493 and type = "cast"
  or ability.id = 256493 and not type = "damage"
 --]]
-local warnFootbombLauncher			= mod:NewCountAnnounce(269493, 2)
-local warnCoinMagnet				= mod:NewCountAnnounce(271903, 2)
+--Regular Warnings
+local warnFootbombLauncher			= mod:Warning({type = "count", spellId = 269493, color = 1, legacyOption = "announce269493count"})
+local warnCoinMagnet				= mod:Warning({type = "count", spellId = 271903, color = 1, legacyOption = "announce271903count"})
 
-local specWarnStaticPulse			= mod:NewSpecialWarningCount(262347, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnShockingClaw			= mod:NewSpecialWarningDodgeCount(257337, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnThrowCoins			= mod:NewSpecialWarningMove(271784, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnStaticPulse			= mod:Warning({type = "count", spellId = 262347, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn262347count"})
+local warnShockingClaw			= mod:Warning({type = "dodgecount", spellId = 257337, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn257337dodgecount"})
+local warnThrowCoins			= mod:Warning({type = "move", spellId = 271784, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn271784move"})
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerStaticPulseCD			= mod:NewVarCountTimer("v43.7-48.5", 262347, nil, nil, nil, 2)
 local timerFootbombLauncherCD		= mod:NewVarCountTimer("v42.5-48.5", 269493, nil, nil, nil, 5)
@@ -65,12 +67,12 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 262347 then
-		specWarnStaticPulse:Show(self.vb.pulseCount+1)--Incremented since we don't increase count til success
-		specWarnStaticPulse:Play("carefly")
+		warnStaticPulse:Show(self.vb.pulseCount+1)--Incremented since we don't increase count til success
+		warnStaticPulse:Play("carefly")
 	elseif spellId == 257337 or spellId == 1217294 then
 		self.vb.clawCount = self.vb.clawCount + 1
-		specWarnShockingClaw:Show(self.vb.clawCount)
-		specWarnShockingClaw:Play("frontal")
+		warnShockingClaw:Show(self.vb.clawCount)
+		warnShockingClaw:Play("frontal")
 		--"Shocking Claw-1217294-npc:129214-000034EF63 = pull:30.4, 48.1, 43.7
 		timerShockingClawCD:Start(nil, self.vb.clawCount+1)
 	elseif spellId == 271903 then
@@ -109,8 +111,8 @@ mod.SPELL_AURA_REFRESH = mod.SPELL_AURA_APPLIED
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 271859 then--Pay to Win
 		self.vb.coinCast = self.vb.coinCast + 1
-		specWarnThrowCoins:Show()
-		specWarnThrowCoins:Play("moveboss")
+		warnThrowCoins:Show()
+		warnThrowCoins:Play("moveboss")
 		timerThrowCoinsCD:Start(nil, self.vb.coinCast+1)
 		--if self.vb.coinCast == 1 then
 		--	timerThrowCoinsCD:Start(17, self.vb.coinCast+1)

@@ -26,18 +26,20 @@ ability.id = 397783 and type = "begincast"
  or ability.id = 397797 and type = "applydebuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnCorruptedVortex			= mod:NewTargetAnnounce(397797, 3)
-local warnCorruptedGeyser			= mod:NewCountAnnounce(397793, 3)
-local warnBubbleBurst				= mod:NewCastAnnounce(106612, 3)
-local warnAddsLeft					= mod:NewAddsLeftAnnounce(-5616, 2, 106526)
+--Regular Warnings
+local warnCorruptedVortex			= mod:Warning({type = "target", spellId = 397797, color = 2, legacyOption = "announce397797target"})
+local warnCorruptedGeyser			= mod:Warning({type = "count", spellId = 397793, color = 2, legacyOption = "announce397793count"})
+local warnBubbleBurst				= mod:Warning({type = "cast", spellId = 106612, color = 2, legacyOption = "announce106612cast"})
+local warnAddsLeft					= mod:Warning({type = "addsleft", spellId = -5616, color = 1, icon = 106526, legacyOption = "announce-5616addsleft"})
 
-local specWarnLivingWater			= mod:NewSpecialWarningSwitch(-5616, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnWashAway				= mod:NewSpecialWarningDodge(397783, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCorruptedVortex		= mod:NewSpecialWarningMoveAway(397797, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnLivingWater			= mod:Warning({type = "switch", spellId = -5616, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn-5616switch"})
+local warnWashAway				= mod:Warning({type = "dodge", spellId = 397783, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn397783dodge"})
+local warnCorruptedVortexMoveAway		= mod:Warning({type = "moveaway", spellId = 397797, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn397797moveaway"})
 local yellCorruptedVortex			= mod:NewYell(397797)
 local yellCorruptedVortexFades		= mod:NewShortFadesYell(397797)
-local specWarnHydrolance			= mod:NewSpecialWarningInterrupt(397801, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(397799, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnHydrolance			= mod:Warning({type = "interrupt", spellId = 397801, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn397801interrupt"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 397799, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn397799gtfo"})
 
 local timerWashAwayCD				= mod:NewCDTimer(41.3, 397783, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)--41-44
 local timerCorruptedVortexCD		= mod:NewCDTimer(13, 397797, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -81,8 +83,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	--Retail M+ stuff
 	if spellId == 397783 then
-		specWarnWashAway:Show()
-		specWarnWashAway:Play("watchstep")
+		warnWashAway:Show()
+		warnWashAway:Play("watchstep")
 		timerWashAwayCD:Start()
 		timerCorruptedVortexCD:Stop()
 		timerCorruptedVortexCD:Start(16)
@@ -97,8 +99,8 @@ function mod:SPELL_CAST_START(args)
 		warnCorruptedGeyser:Schedule(13.3, 3)
 		timerCorruptedGeyserCD:Start(13.3, 3)
 	elseif spellId == 397801 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHydrolance:Show(args.sourceName)
-		specWarnHydrolance:Play("kickcast")
+		warnHydrolance:Show(args.sourceName)
+		warnHydrolance:Play("kickcast")
 	--Classic and retail timewalking/non mythic+
 	elseif args.spellId == 106526 then--Call Water
 		if not self.vb.firstAdd then
@@ -106,8 +108,8 @@ function mod:SPELL_CAST_START(args)
 		else
 			timerLivingWater:Start()
 		end
-		specWarnLivingWater:Schedule(5.5)
-		specWarnLivingWater:ScheduleVoice(5.5, "killmob")
+		warnLivingWater:Schedule(5.5)
+		warnLivingWater:ScheduleVoice(5.5, "killmob")
 	elseif args.spellId == 106612 then--Bubble Burst (phase 2)
 		warnBubbleBurst:Show()
 		timerWashAwayCD:Start()
@@ -121,14 +123,14 @@ function mod:SPELL_AURA_APPLIED(args)
 			timerCorruptedVortexCD:Start()
 		end
 		if args:IsPlayer() then
-			specWarnCorruptedVortex:Show()
-			specWarnCorruptedVortex:Play("runout")
+			warnCorruptedVortexMoveAway:Show()
+			warnCorruptedVortexMoveAway:Play("runout")
 			yellCorruptedVortex:Yell()
 			yellCorruptedVortexFades:Countdown(spellId)
 		end
 	elseif (spellId == 106653 or spellId == 397799) and args:IsPlayer() and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 
@@ -142,8 +144,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 115167 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

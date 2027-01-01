@@ -19,10 +19,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, collect more pulls for "Foul Waste-336715-npc:172177 = pull:169.1, 21.4, 12.2, 16.3, 21.8, 21.5", -- [2]
-local warnFoulWaste							= mod:NewSpellAnnounce(336715, 2)
-local warnSummonCrawlers					= mod:NewSpellAnnounce(336709, 2)
+--Regular Warnings
+local warnFoulWaste							= mod:Warning({type = "spell", spellId = 336715, color = 1, legacyOption = "announce336715spell"})
+local warnSummonCrawlers					= mod:Warning({type = "spell", spellId = 336709, color = 1, legacyOption = "announce336709spell"})
 
-local specWarnBefuddlingFumes				= mod:NewSpecialWarningDodge(336096, nil, nil, nil, 2, 2, nil, nil, "shockwave")
+--Special Warnings
+local warnBefuddlingFumes				= mod:Warning({type = "dodge", spellId = 336096, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn336096dodge"})
 
 local timerBefuddlingFumesCD				= mod:NewCDTimer(23.1, 336096, nil, nil, nil, 3)
 --local timerFoulWasteCD					= mod:NewCDTimer(12.2, 336715, nil, nil, nil, 3)--12.2-21.8
@@ -42,8 +44,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 336096 then
-		specWarnBefuddlingFumes:Show()
-		specWarnBefuddlingFumes:Play("shockwave")
+		warnBefuddlingFumes:Show()
+		warnBefuddlingFumes:Play("shockwave")
 		timerBefuddlingFumesCD:Start()
 	elseif spellId == 336715 then
 		warnFoulWaste:Show()

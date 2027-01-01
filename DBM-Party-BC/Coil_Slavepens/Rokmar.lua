@@ -22,14 +22,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 31956 38801 34970"
 )
 
-local WarnFrenzy	= mod:NewTargetNoFilterAnnounce(34970)
+--Regular Warnings
+local WarnFrenzy	= mod:Warning({type = "target", spellId = 34970, color = 2, noFilter = true, legacyOption = "announce34970target"})
 
-local specWarnWound	= mod:NewSpecialWarningTarget(38801, "Healer", nil, nil, 1, 7, nil, nil, "healfull")
+--Special Warnings
+local warnWound	= mod:Warning({type = "target", spellId = 38801, color = 1, special = true, optionDefault = "Healer", voiceVersion = 7, voice = "healfull", legacyOption = "SpecWarn38801target"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(31956, 38801) then
-		specWarnWound:Show(args.destName)
-		specWarnWound:Play("healfull")
+		warnWound:Show(args.destName)
+		warnWound:Play("healfull")
 	elseif args.spellId == 34970 then
 		WarnFrenzy:Show(args.destName)
 	end

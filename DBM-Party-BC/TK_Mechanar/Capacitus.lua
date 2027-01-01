@@ -19,9 +19,9 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 39096"
 )
 
-local warnPolarity          = mod:NewCastAnnounce(39096, 4)
-local warnMagicShield       = mod:NewTargetNoFilterAnnounce(35158, 3)
-local warnDamageShield      = mod:NewTargetNoFilterAnnounce(35159, 3)
+local warnPolarity          = mod:Warning({type = "cast", spellId = 39096, color = 3, legacyOption = "announce39096cast"})
+local warnMagicShield       = mod:Warning({type = "target", spellId = 35158, color = 2, noFilter = true, legacyOption = "announce35158target"})
+local warnDamageShield      = mod:Warning({type = "target", spellId = 35159, color = 2, noFilter = true, legacyOption = "announce35159target"})
 
 local timerMagicShield      = mod:NewBuffActiveTimer(10, 35158, nil, nil, nil, 5)
 local timerDamageShield     = mod:NewBuffActiveTimer(10, 35159, nil, nil, nil, 5)

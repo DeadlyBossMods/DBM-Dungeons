@@ -16,7 +16,7 @@ mod:SetZone(1220, 1710)--doesn't need fully disabled zone detection, can only be
 if DBM:IsRestricted() then
 	--NOTE: boss mod api only supports 2 spells, the rest were not added so they can't be supported here either
 	--TODO, FelStomp alert?.
-	local specWarnIgniteSoul		= mod:NewSpecialWarningYou(237188, nil, nil, nil, 3, 17, nil, nil, "debuffyou")
+	local warnIgniteSoul		= mod:Warning({type = "you", spellId = 237188, color = 3, special = true, voiceVersion = 17, voice = "debuffyou", legacyOption = "SpecWarn237188you"})
 
 	local timerIgniteSoulCD			= mod:NewCDCountTimer(30, 237188, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
 	local timerFelStompCD			= mod:NewCDCountTimer(30, 237190, nil, nil, nil, 3)
@@ -24,7 +24,7 @@ if DBM:IsRestricted() then
 	local badStateDetected = false
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnIgniteSoul:SetAlert(940, "targetyou", 2)
+			warnIgniteSoul:SetAlert(940, "targetyou", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerIgniteSoulCD:SetTimeline(940, onlyColor)
@@ -75,12 +75,14 @@ else
 	-- Need ignite soul equiv name/ID.
 	-- Need fear name/Id
 
-	local warnArcaneBlitz		= mod:NewStackAnnounce(235833, 2)
+	--Regular Warnings
+	local warnArcaneBlitz		= mod:Warning({type = "stack", spellId = 235833, color = 1, legacyOption = "announce235833stack"})
 
-	local specWarnManaSting		= mod:NewSpecialWarningMoveTo(235984, nil, nil, nil, 1, 2, nil, nil, "findshelter")
-	local specWarnArcaneBlitz	= mod:NewSpecialWarningStack(235833, nil, 4, nil, nil, 1, 6, nil, nil, "stackhigh")--Fine tune the numbers
-	local specWarnIgniteSoul	= mod:NewSpecialWarningYou(237188, nil, nil, nil, 3, 2, nil, nil, "targetyou")
-	local specWarnKnifeDance	= mod:NewSpecialWarningInterrupt(235823, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnManaSting		= mod:Warning({type = "moveto", spellId = 235984, color = 1, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn235984moveto"})
+	local warnArcaneBlitzStack	= mod:Warning({type = "stackyou", spellId = 235833, color = 1, special = true, stacks = 4, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn235833stack"})--Fine tune the numbers
+	local warnIgniteSoul	= mod:Warning({type = "you", spellId = 237188, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn237188you"})
+	local warnKnifeDance	= mod:Warning({type = "interrupt", spellId = 235823, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn235823interrupt"})
 
 	--local timerEarthquakeCD	= mod:NewNextTimer(60, 237950, nil, nil, nil, 2)
 	local timerIgniteSoulCD		= mod:NewAITimer(18, 237188, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON, nil, 3, 4)
@@ -101,18 +103,18 @@ else
 			local amount = args.amount or 1
 			if amount % 2 == 0 then
 				if amount >= 4 then
-					specWarnArcaneBlitz:Show(amount)
-					specWarnArcaneBlitz:Play("stackhigh")
+					warnArcaneBlitzStack:Show(amount)
+					warnArcaneBlitzStack:Play("stackhigh")
 				else
 					warnArcaneBlitz:Show(args.destName, amount)
 				end
 			end
 		elseif spellId == 235984 and args:IsPlayer() then
-			specWarnManaSting:Show(DBM_COMMON_L.ALLY)
-			specWarnManaSting:Play("findshelter")
+			warnManaSting:Show(DBM_COMMON_L.ALLY)
+			warnManaSting:Play("findshelter")
 		elseif spellId == 237188 then
-			specWarnIgniteSoul:Show()
-			specWarnIgniteSoul:Play("targetyou")
+			warnIgniteSoul:Show()
+			warnIgniteSoul:Play("targetyou")
 			timerIgniteSoulCD:Start()
 		end
 	end
@@ -120,8 +122,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 235823 then
-			specWarnKnifeDance:Show(args.sourceName)
-			specWarnKnifeDance:Play("kickcast")
+			warnKnifeDance:Show(args.sourceName)
+			warnKnifeDance:Play("kickcast")
 		end
 	end
 

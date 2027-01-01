@@ -19,12 +19,12 @@ else
 		"SPELL_AURA_APPLIED 462272"
 	)
 
-	local specWarnGTFO = mod:NewSpecialWarningGTFO(462272, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO = mod:Warning({type = "gtfo", spellId = 462272, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn462272gtfo"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(462272) and args:IsPlayer() and self:AntiSpam(2.5, 1) then
-			specWarnGTFO:Play("watchfeet")
-			specWarnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
 		end
 	end
 end

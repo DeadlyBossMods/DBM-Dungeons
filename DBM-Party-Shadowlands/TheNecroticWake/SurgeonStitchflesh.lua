@@ -30,24 +30,26 @@ mod:RegisterEventsInCombat(
  or ability.id = 334321 and type = "applybuff"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnSummonCreation			= mod:NewCountAnnounce(320358, 2)
-local warnMutilate					= mod:NewCastAnnounce(320376, 4, nil, nil, "Tank|Healer")--Spammy if lots of adds up, which is why not special warning
-local warnSeverFlesh				= mod:NewCountAnnounce(334488, 3, nil, "Tank|Healer")
-local warnEscape					= mod:NewCastAnnounce(320359, 3)
-local warnEmbalmingIchor			= mod:NewTargetNoFilterAnnounce(327664, 3)
-local warnMeatHook					= mod:NewTargetNoFilterAnnounce(322681, 3)
-local warnStichNeedle				= mod:NewTargetNoFilterAnnounce(320200, 3, nil, false, 2)--Kind of spammy
-local warnMorbidFixation			= mod:NewTargetAnnounce(343556, 3)
+--Regular Warnings
+local warnSummonCreation			= mod:Warning({type = "count", spellId = 320358, color = 1, legacyOption = "announce320358count"})
+local warnMutilate					= mod:Warning({type = "cast", spellId = 320376, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce320376cast"})--Spammy if lots of adds up, which is why not special warning
+local warnSeverFlesh				= mod:Warning({type = "count", spellId = 334488, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce334488count"})
+local warnEscape					= mod:Warning({type = "cast", spellId = 320359, color = 2, legacyOption = "announce320359cast"})
+local warnEmbalmingIchor			= mod:Warning({type = "target", spellId = 327664, color = 2, noFilter = true, legacyOption = "announce327664target"})
+local warnMeatHook					= mod:Warning({type = "target", spellId = 322681, color = 2, noFilter = true, legacyOption = "announce322681target"})
+local warnStichNeedle				= mod:Warning({type = "target", spellId = 320200, color = 2, optionDefault = false, optionVersion = 2, noFilter = true, legacyOption = "announce320200target2"})--Kind of spammy
+local warnMorbidFixation			= mod:Warning({type = "target", spellId = 343556, color = 2, legacyOption = "announce343556target"})
 
-local specWarnEmbalmingIchor		= mod:NewSpecialWarningMoveAway(327664, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnEmbalmingIchorMoveAway		= mod:Warning({type = "moveaway", spellId = 327664, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn327664moveaway"})
 local yellEmbalmingIchor			= mod:NewShortYell(327664)
-local specWarnMeatHook				= mod:NewSpecialWarningMoveTo(322681, nil, nil, nil, 3, 2, nil, nil, "targetyou")
+local warnMeatHookMoveTo				= mod:Warning({type = "moveto", spellId = 322681, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn322681moveto"})
 local yellMeatHook					= mod:NewShortYell(322681)
 local yellMeatHookFades				= mod:NewShortFadesYell(322681)
-local specWarnMorbidFixation		= mod:NewSpecialWarningDodge(343556, nil, nil, nil, 2, 2, nil, nil, "targetyou")
+local warnMorbidFixationDodge		= mod:Warning({type = "dodge", spellId = 343556, color = 2, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn343556dodge"})
 local yellMorbidFixation			= mod:NewShortYell(343556)
---local specWarnHealingBalm			= mod:NewSpecialWarningInterrupt(257397, "HasInterrupt", nil, nil, 1, 2)
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(320366, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--local warnHealingBalm			= mod:Warning({type = "interrupt", spellId = 257397, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 320366, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn320366gtfo"})
 
 local timerSummonCreationCD			= mod:NewCDCountTimer(35.1, 320358, nil, nil, nil, 1)
 local timerEmbalmingIchorCD			= mod:NewCDCountTimer(18, 327664, nil, nil, nil, 3)
@@ -67,8 +69,8 @@ mod.vb.severCount = 0
 function mod:IchorTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnEmbalmingIchor:Show()
-		specWarnEmbalmingIchor:Play("runout")
+		warnEmbalmingIchorMoveAway:Show()
+		warnEmbalmingIchorMoveAway:Play("runout")
 		yellEmbalmingIchor:Yell()
 	else
 		warnEmbalmingIchor:Show(targetname)
@@ -79,8 +81,8 @@ function mod:MorbidFixation(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(5, 1) then
-			specWarnMorbidFixation:Show()
-			specWarnMorbidFixation:Play("targetyou")
+			warnMorbidFixationDodge:Show()
+			warnMorbidFixationDodge:Play("targetyou")
 			yellMorbidFixation:Yell()
 		end
 	else
@@ -158,8 +160,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnStichNeedle:CombinedShow(0.3, args.destName)
 	elseif spellId == 322681 then
 		if args:IsPlayer() then
-			specWarnMeatHook:Show(DBM_COMMON_L.BOSS)
-			specWarnMeatHook:Play("targetyou")
+			warnMeatHookMoveTo:Show(DBM_COMMON_L.BOSS)
+			warnMeatHookMoveTo:Play("targetyou")
 			yellMeatHook:Yell()
 			yellMeatHookFades:Countdown(spellId)
 		else
@@ -167,8 +169,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 343556 then
 		if args:IsPlayer() and self:AntiSpam(5, 1) then--Backup if target scan fails
-			specWarnMorbidFixation:Show()
-			specWarnMorbidFixation:Play("targetyou")
+			warnMorbidFixationDodge:Show()
+			warnMorbidFixationDodge:Play("targetyou")
 			yellMorbidFixation:Yell()
 		end
 	elseif spellId == 322548 and not self:GetStage(2) and args:GetDestCreatureID() == 162689 then--Boss getting meat hooked
@@ -198,8 +200,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 320366 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

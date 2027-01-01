@@ -29,48 +29,50 @@ else
 	--TODO, target scan Deadeye Shot?
 	--TODO, target scan Poison Barrage?
 	--TODO, verify Wail of Mourning event, not sure if applied or start
-	local warnAxeBarrage				= mod:NewCastAnnounce(270084, 4)
-	local warnAxeShadowWhirl			= mod:NewCastAnnounce(270872, 3)
-	local warnBloodedLeap				= mod:NewCastAnnounce(270482, 3)
-	local warnEntomb					= mod:NewTargetNoFilterAnnounce(267702, 3)
-	local warnPoisonBarrage				= mod:NewTargetAnnounce(270507, 4)
-	local warnPoolofDarkness			= mod:NewSpellAnnounce(272014, 3)
+	--Regular Warnings
+	local warnAxeBarrage				= mod:Warning({type = "cast", spellId = 270084, color = 3, legacyOption = "announce270084cast"})
+	local warnAxeShadowWhirl			= mod:Warning({type = "cast", spellId = 270872, color = 2, legacyOption = "announce270872cast"})
+	local warnBloodedLeap				= mod:Warning({type = "cast", spellId = 270482, color = 2, legacyOption = "announce270482cast"})
+	local warnEntomb					= mod:Warning({type = "target", spellId = 267702, color = 2, noFilter = true, legacyOption = "announce267702target"})
+	local warnPoisonBarrage				= mod:Warning({type = "target", spellId = 270507, color = 3, legacyOption = "announce270507target"})
+	local warnPoolofDarkness			= mod:Warning({type = "spell", spellId = 272014, color = 2, legacyOption = "announce272014spell"})
 
-	local specWarnWailofMourning		= mod:NewSpecialWarningSpell(271561, "Healer", nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnSupressionSlam		= mod:NewSpecialWarningDodge(270003, nil, nil, 2, 2, 2, nil, nil, "shockwave")
-	local specWarnPurificationStrike	= mod:NewSpecialWarningDodge(270293, "Melee", nil, nil, 1, 2, nil, nil, "watchstep")
-	local specWarnPurificationBeam		= mod:NewSpecialWarningDodge(270284, nil, nil, nil, 2, 8, nil, nil, "behindmob")
-	local specWarnGroundCrush			= mod:NewSpecialWarningDodge(270514, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnDarkShot				= mod:NewSpecialWarningDodge(270930, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnDeathlyChill			= mod:NewSpecialWarningInterrupt(269973, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnShadowBolt			= mod:NewSpecialWarningInterrupt(270923, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnInduceRegeneration	= mod:NewSpecialWarningInterrupt(270901, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnHex					= mod:NewSpecialWarningInterrupt(270492, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnBladestorm			= mod:NewSpecialWarningRun(270927, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnChannelLighting		= mod:NewSpecialWarningRun(270889, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnSeduction				= mod:NewSpecialWarningDispel(270920, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-	local specWarnAncestralFury			= mod:NewSpecialWarningDispel(269976, "RemoveEnrage", nil, 2, 1, 2, nil, nil, "helpdispel")
-	local specWarnHiddenBladeDispel		= mod:NewSpecialWarningDispel(270865, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-	local specWarnHuntingLeap			= mod:NewSpecialWarningYou(270500, nil, nil, nil, 1, 2, nil, nil, "runaway")
+	--Special Warnings
+	local warnWailofMourning		= mod:Warning({type = "spell", spellId = 271561, color = 2, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn271561spell"})
+	local warnSupressionSlam		= mod:Warning({type = "dodge", spellId = 270003, color = 2, special = true, optionVersion = 2, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn270003dodge2"})
+	local warnPurificationStrike	= mod:Warning({type = "dodge", spellId = 270293, color = 1, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn270293dodge"})
+	local warnPurificationBeam		= mod:Warning({type = "dodge", spellId = 270284, color = 2, special = true, voiceVersion = 8, voice = "behindmob", legacyOption = "SpecWarn270284dodge"})
+	local warnGroundCrush			= mod:Warning({type = "dodge", spellId = 270514, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn270514dodge"})
+	local warnDarkShot				= mod:Warning({type = "dodge", spellId = 270930, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn270930dodge"})
+	local warnDeathlyChill			= mod:Warning({type = "interrupt", spellId = 269973, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn269973interrupt"})
+	local warnShadowBolt			= mod:Warning({type = "interrupt", spellId = 270923, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn270923interrupt"})
+	local warnInduceRegeneration	= mod:Warning({type = "interrupt", spellId = 270901, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn270901interrupt"})
+	local warnHex					= mod:Warning({type = "interrupt", spellId = 270492, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn270492interrupt"})
+	local warnBladestorm			= mod:Warning({type = "run", spellId = 270927, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn270927run"})
+	local warnChannelLighting		= mod:Warning({type = "run", spellId = 270889, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn270889run"})
+	local warnSeduction				= mod:Warning({type = "dispel", spellId = 270920, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn270920dispel2"})
+	local warnAncestralFury			= mod:Warning({type = "dispel", spellId = 269976, color = 1, special = true, optionDefault = "RemoveEnrage", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn269976dispel2"})
+	local warnHiddenBladeDispel		= mod:Warning({type = "dispel", spellId = 270865, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn270865dispel"})
+	local warnHuntingLeap			= mod:Warning({type = "you", spellId = 270500, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn270500you"})
 	local yellHuntingLeap				= mod:NewYell(270500)
-	local specWarnEntomb				= mod:NewSpecialWarningYou(267702, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	local warnEntombYou				= mod:Warning({type = "you", spellId = 267702, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn267702you"})
 	local yellEntomb					= mod:NewYell(267702)
-	local specWarnDarkRevelation		= mod:NewSpecialWarningMoveAway(271640, nil, nil, nil, 1, 2, nil, nil, "runout")
+	local warnDarkRevelation		= mod:Warning({type = "moveaway", spellId = 271640, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn271640moveaway"})
 	local yellDarkRevelation			= mod:NewYell(271640)
 	local yellDarkRevelationFades		= mod:NewShortFadesYell(271640)
-	local specWarnPoisonBarrage			= mod:NewSpecialWarningMoveAway(270507, nil, nil, nil, 1, 2, nil, nil, "runout")
+	local warnPoisonBarrageMoveAway			= mod:Warning({type = "moveaway", spellId = 270507, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn270507moveaway"})
 	local yellPoisonBarrage				= mod:NewYell(270507)
 	local yellPoisonBarrageFades		= mod:NewShortFadesYell(270507)
-	local specWarnFixate				= mod:NewSpecialWarningRun(269936, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnFixate				= mod:Warning({type = "run", spellId = 269936, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn269936run"})
 	local yellFixate					= mod:NewYell(269936, nil, false)
-	local specWarnHiddenBlade			= mod:NewSpecialWarningMoveAway(270865, nil, nil, nil, 1, 2, nil, nil, "runout")
-	local specWarnHealingTideTotem		= mod:NewSpecialWarningSwitch(143474, "-Healer", nil, nil, 1, 2, nil, nil, "attacktotem")
+	local warnHiddenBlade			= mod:Warning({type = "moveaway", spellId = 270865, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn270865moveaway"})
+	local warnHealingTideTotem		= mod:Warning({type = "switch", spellId = 143474, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn143474switch"})
 
 	function mod:BarrageTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") and self:AntiSpam(4, 8) then
-			specWarnPoisonBarrage:Show()
-			specWarnPoisonBarrage:Play("runout")
+			warnPoisonBarrageMoveAway:Show()
+			warnPoisonBarrageMoveAway:Play("runout")
 			yellPoisonBarrage:Yell()
 			yellPoisonBarrageFades:Countdown(4)
 		else
@@ -82,23 +84,23 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 270003 and self:AntiSpam(3, 1) then
-			specWarnSupressionSlam:Show()
-			specWarnSupressionSlam:Play("shockwave")
+			warnSupressionSlam:Show()
+			warnSupressionSlam:Play("shockwave")
 		elseif spellId == 269973 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDeathlyChill:Show(args.sourceName)
-			specWarnDeathlyChill:Play("kickcast")
+			warnDeathlyChill:Show(args.sourceName)
+			warnDeathlyChill:Play("kickcast")
 		elseif spellId == 270923 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnShadowBolt:Show(args.sourceName)
-			specWarnShadowBolt:Play("kickcast")
+			warnShadowBolt:Show(args.sourceName)
+			warnShadowBolt:Play("kickcast")
 		elseif spellId == 270901 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnInduceRegeneration:Show(args.sourceName)
-			specWarnInduceRegeneration:Play("kickcast")
+			warnInduceRegeneration:Show(args.sourceName)
+			warnInduceRegeneration:Play("kickcast")
 		elseif spellId == 270492 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHex:Show(args.sourceName)
-			specWarnHex:Play("kickcast")
+			warnHex:Show(args.sourceName)
+			warnHex:Play("kickcast")
 		elseif spellId == 270889  and self:AntiSpam(3, 6) then
-			specWarnChannelLighting:Show()
-			specWarnChannelLighting:Play("justrun")
+			warnChannelLighting:Show()
+			warnChannelLighting:Play("justrun")
 		elseif spellId == 270084 and self:AntiSpam(4, 2) then
 			warnAxeBarrage:Show()
 		elseif spellId == 270872 and self:AntiSpam(4, 3) then
@@ -106,14 +108,14 @@ else
 		elseif spellId == 270482 and self:AntiSpam(4, 4) then
 			warnBloodedLeap:Show()
 		elseif spellId == 270293 and self:AntiSpam(3, 5) then
-			specWarnPurificationStrike:Show()
-			specWarnPurificationStrike:Play("watchstep")
+			warnPurificationStrike:Show()
+			warnPurificationStrike:Play("watchstep")
 		elseif spellId == 270284 then
-			specWarnPurificationBeam:Show()
-			specWarnPurificationBeam:Play("behindmob")
+			warnPurificationBeam:Show()
+			warnPurificationBeam:Play("behindmob")
 		elseif spellId == 270514 and self:AntiSpam(3, 5) then
-			specWarnGroundCrush:Show()
-			specWarnGroundCrush:Play("watchstep")
+			warnGroundCrush:Show()
+			warnGroundCrush:Play("watchstep")
 		elseif spellId == 270507 then
 			self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "BarrageTarget", 0.1, 8)
 		end
@@ -123,34 +125,34 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 269976 then
-			specWarnAncestralFury:Show(args.destName)
-			specWarnAncestralFury:Play("helpdispel")
+			warnAncestralFury:Show(args.destName)
+			warnAncestralFury:Play("helpdispel")
 		elseif spellId == 270927 and self:AntiSpam(3, 6) then
-			specWarnBladestorm:Show()
-			specWarnBladestorm:Play("justrun")
+			warnBladestorm:Show()
+			warnBladestorm:Play("justrun")
 		elseif spellId == 270920 and self:CheckDispelFilter("magic") then
-			specWarnSeduction:Show(args.destName)
-			specWarnSeduction:Play("helpdispel")
+			warnSeduction:Show(args.destName)
+			warnSeduction:Play("helpdispel")
 		elseif spellId == 270865 and args:IsDestTypePlayer() and self:AntiSpam(3, args.destName) then
 			if args:IsPlayer() then
-				specWarnHiddenBlade:Show()
-				specWarnHiddenBlade:Play("runout")
+				warnHiddenBlade:Show()
+				warnHiddenBlade:Play("runout")
 			elseif self:CheckDispelFilter("poison") then
-				specWarnHiddenBladeDispel:Show(args.destName)
-				specWarnHiddenBladeDispel:Play("helpdispel")
+				warnHiddenBladeDispel:Show(args.destName)
+				warnHiddenBladeDispel:Play("helpdispel")
 			end
 		elseif spellId == 271640 and args:IsPlayer() then
-			specWarnDarkRevelation:Show()
-			specWarnDarkRevelation:Play("runout")
+			warnDarkRevelation:Show()
+			warnDarkRevelation:Play("runout")
 			yellDarkRevelation:Yell()
 			yellDarkRevelationFades:Countdown(10)
 		elseif spellId == 269936 and args:IsPlayer() and self:AntiSpam(3, 9) then
-			specWarnFixate:Show()
-			specWarnFixate:Play("justrun")
+			warnFixate:Show()
+			warnFixate:Play("justrun")
 			yellFixate:Yell()
 		elseif spellId == 271561 and self:AntiSpam(4, 7) then
-			specWarnWailofMourning:Show()
-			specWarnWailofMourning:Play("aesoon")
+			warnWailofMourning:Show()
+			warnWailofMourning:Play("aesoon")
 		end
 	end
 
@@ -166,15 +168,15 @@ else
 		if not self.Options.Enabled then return end
 		local spellId = args.spellId
 		if spellId == 270500 and args:IsPlayer() then
-			specWarnHuntingLeap:Show()
-			specWarnHuntingLeap:Play("runaway")
+			warnHuntingLeap:Show()
+			warnHuntingLeap:Play("runaway")
 			yellHuntingLeap:Yell()
 		elseif spellId == 270497 then
-			specWarnHealingTideTotem:Show()
-			specWarnHealingTideTotem:Play("attacktotem")
+			warnHealingTideTotem:Show()
+			warnHealingTideTotem:Play("attacktotem")
 		elseif spellId == 270930 and self:AntiSpam(3, 5) then
-			specWarnDarkShot:Show()
-			specWarnDarkShot:Play("watchstep")
+			warnDarkShot:Show()
+			warnDarkShot:Play("watchstep")
 		end
 	end
 
@@ -183,8 +185,8 @@ else
 		if msg:find("spell:267702") then
 			if targetname and self:AntiSpam(5, targetname) then
 				if targetname == UnitName("player") then
-					specWarnEntomb:Show()
-					specWarnEntomb:Play("targetyou")
+					warnEntombYou:Show()
+					warnEntombYou:Play("targetyou")
 					yellEntomb:Yell()
 				else
 					warnEntomb:Show(targetname)

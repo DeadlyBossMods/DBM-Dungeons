@@ -27,13 +27,15 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --TODO, longer pulls to detect more variations in Rotten casts
-local warnTenderize					= mod:NewCountAnnounce(264923, 2)
-local warnConsumeAll				= mod:NewCastAnnounce(264734, 4)
+--Regular Warnings
+local warnTenderize					= mod:Warning({type = "count", spellId = 264923, color = 1, legacyOption = "announce264923count"})
+local warnConsumeAll				= mod:Warning({type = "cast", spellId = 264734, color = 3, legacyOption = "announce264734cast"})
 
-local specWarnServant				= mod:NewSpecialWarningSwitchCount(264931, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnTenderize				= mod:NewSpecialWarningDodge(264923, nil, nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnRottenExpulsion		= mod:NewSpecialWarningDodgeCount(264694, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(264712, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnServant				= mod:Warning({type = "switchcount", spellId = 264931, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn264931switchcount"})
+local warnTenderizeDodge				= mod:Warning({type = "dodge", spellId = 264923, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn264923dodge"})
+local warnRottenExpulsion		= mod:Warning({type = "dodgecount", spellId = 264694, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn264694dodgecount"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 264712, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn264712gtfo"})
 
 local timerServantCD				= mod:NewCDCountTimer(42.5, 264931, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerTenderizeCD				= mod:NewCDCountTimer(43.7, 264923, nil, nil, nil, 3)--Timer for first in each set of 3
@@ -58,15 +60,15 @@ function mod:SPELL_CAST_START(args)
 		self.vb.servantCount = self.vb.servantCount + 1
 --		local bossHealth = self:GetBossHP(args.sourceGUID)
 --		if bossHealth and bossHealth >= 10 then--Only warn to switch to add if boss above 10%, else ignore them
-			specWarnServant:Show(self.vb.servantCount)
-			specWarnServant:Play("killmob")
+			warnServant:Show(self.vb.servantCount)
+			warnServant:Play("killmob")
 --		end
 		timerServantCD:Start(nil, self.vb.servantCount+1)
 	elseif spellId == 264923 then
 		self.vb.tenderizeCount = self.vb.tenderizeCount + 1
 		if self.vb.tenderizeCount == 1 then
-			specWarnTenderize:Show()
-			specWarnTenderize:Play("shockwave")
+			warnTenderizeDodge:Show()
+			warnTenderizeDodge:Play("shockwave")
 			timerTenderizeCD:Start(nil, self.vb.tenderizeCount+1)
 		else
 			warnTenderize:Show(self.vb.tenderizeCount)
@@ -76,8 +78,8 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 264694 then
 		self.vb.rottenCount = self.vb.rottenCount + 1
-		specWarnRottenExpulsion:Show(self.vb.rottenCount)
-		specWarnRottenExpulsion:Play("watchstep")
+		warnRottenExpulsion:Show(self.vb.rottenCount)
+		warnRottenExpulsion:Play("watchstep")
 		--5, 29.2, 20.2, 23.1, 20.2
 		if self.vb.rottenCount == 1 then--2, 4, probably 6
 			timerRottenExpulsionCD:Start(29.2, self.vb.rottenCount+1)
@@ -93,8 +95,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 264712 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

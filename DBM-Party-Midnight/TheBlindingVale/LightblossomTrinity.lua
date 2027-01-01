@@ -17,11 +17,13 @@ mod:RegisterCombat("combat")
 
 DBM:RegisterAltSpellName(1234753, DBM_COMMON_L.TANKBUSTER)--Bedrock Slam --> Tank Buster
 DBM:RegisterAltSpellName(1235564, DBM_COMMON_L.GROUPSOAKS)--Lightblossom Beam --> Soaks
-local warnThornblade						= mod:NewCountAnnounce(1261276, 2)
+--Regular Warnings
+local warnThornblade						= mod:Warning({type = "count", spellId = 1261276, color = 1, legacyOption = "announce1261276count"})
 
-local specWarnBedrockSlam					= mod:NewSpecialWarningCount(1234753, "Tank", nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnLightsowerDash				= mod:NewSpecialWarningCount(1234850, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnLightblossomBeam				= mod:NewSpecialWarningCount(1235564, nil, nil, nil, 1, 2, nil, nil, "helpsoak")
+--Special Warnings
+local warnBedrockSlam					= mod:Warning({type = "count", spellId = 1234753, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1234753count"})
+local warnLightsowerDash				= mod:Warning({type = "count", spellId = 1234850, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn1234850count"})
+local warnLightblossomBeam				= mod:Warning({type = "count", spellId = 1235564, color = 1, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn1235564count"})
 
 local timerBedrockSlamCD					= mod:NewCDCountTimer(20.5, 1234753, nil, "Tank", nil, 5)
 local timerThornbladeCD						= mod:NewCDCountTimer(20.5, 1261276, nil, nil, nil, 3)
@@ -44,10 +46,10 @@ local thornbladeEvents = {}
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnBedrockSlam:SetAlert(173, "defensive", 2, 3)
+			warnBedrockSlam:SetAlert(173, "defensive", 2, 3)
 		end
-		specWarnLightsowerDash:SetAlert(174, "chargemove", 2, 2)
-		specWarnLightblossomBeam:SetAlert(177, "helpsoak", 2, 2)
+		warnLightsowerDash:SetAlert(174, "chargemove", 2, 2)
+		warnLightblossomBeam:SetAlert(177, "helpsoak", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerBedrockSlamCD:SetTimeline(173, onlyColor)
@@ -148,15 +150,15 @@ do
 			if eventType and eventCount then
 				if eventType == "bedrockSlam" then
 					if self:IsTank() then
-						specWarnBedrockSlam:Show(eventCount)
-						specWarnBedrockSlam:Play("defensive")
+						warnBedrockSlam:Show(eventCount)
+						warnBedrockSlam:Play("defensive")
 					end
 				elseif eventType == "lightsowerDash" then
-					specWarnLightsowerDash:Show(eventCount)
-					specWarnLightsowerDash:Play("chargemove")
+					warnLightsowerDash:Show(eventCount)
+					warnLightsowerDash:Play("chargemove")
 				elseif eventType == "lightblossomBeam" then
-					specWarnLightblossomBeam:Show(eventCount)
-					specWarnLightblossomBeam:Play("helpsoak")
+					warnLightblossomBeam:Show(eventCount)
+					warnLightblossomBeam:Play("helpsoak")
 				end
 			end
 		elseif eventState == 3 then

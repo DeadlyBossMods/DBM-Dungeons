@@ -23,7 +23,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 30923"
 )
 
-local warnMindControl      = mod:NewTargetNoFilterAnnounce(30923, 4)
+local warnMindControl      = mod:Warning({type = "target", spellId = 30923, color = 3, noFilter = true, legacyOption = "announce30923target"})
 
 local timerMindControl     = mod:NewTargetTimer(10, 30923, nil, nil, nil, 3)
 

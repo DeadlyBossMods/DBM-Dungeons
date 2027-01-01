@@ -31,20 +31,22 @@ mod:RegisterEventsInCombat(
  or blockedAbility.id = 322450
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnMarkedPrey				= mod:NewTargetNoFilterAnnounce(322563, 3)
---local warnInfestor					= mod:NewAnnounce("warnInfestor", 4, 337235, nil, nil, nil, 337235)
+--Regular Warnings
+local warnMarkedPrey				= mod:Warning({type = "target", spellId = 322563, color = 2, noFilter = true, legacyOption = "announce322563target"})
+--local warnInfestor					= mod:Warning({type = "text", text = "warnInfestor", color = 3, icon = 337235, spellId = 337235})
 
-local specWarnConsumption			= mod:NewSpecialWarningDodge(322450, nil, nil, nil, 2, 2, nil, nil, "watchstep")
---local specWarnConsumptionKick		= mod:NewSpecialWarningInterrupt(322450, "HasInterrupt", nil, 2, 1, 2)
-local specWarnAcceleratedIncubation	= mod:NewSpecialWarningSwitchCount(322550, "Dps", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnMindLink				= mod:NewSpecialWarningMoveAway(322648, nil, nil, nil, 1, 11, nil, nil, "lineapart")
+--Special Warnings
+local warnConsumption			= mod:Warning({type = "dodge", spellId = 322450, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn322450dodge"})
+--local warnConsumptionKick		= mod:Warning({type = "interrupt", spellId = 322450, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn322450interrupt2"})
+local warnAcceleratedIncubation	= mod:Warning({type = "switchcount", spellId = 322550, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn322550switchcount"})
+local warnMindLink				= mod:Warning({type = "moveaway", spellId = 322648, color = 1, special = true, voiceVersion = 11, voice = "lineapart", legacyOption = "SpecWarn322648moveaway"})
 local yellMindLink					= mod:NewYell(322648)
-local specWarnMarkedPrey			= mod:NewSpecialWarningYou(322563, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnAcidExpulsion			= mod:NewSpecialWarningDodgeCount(322654, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCoalescingPoison		= mod:NewSpecialWarningRunCount(463602, nil, nil, nil, 4, 12, 4, nil, "pullin")
---local specWarnParasiticInfesterKick	= mod:NewSpecialWarning("specWarnParasiticInfesterKick", nil, nil, nil, 1, 2, 4, 337235, 337235)
+local warnMarkedPreyYou			= mod:Warning({type = "you", spellId = 322563, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn322563you"})
+local warnAcidExpulsion			= mod:Warning({type = "dodgecount", spellId = 322654, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn322654dodgecount"})
+local warnCoalescingPoison		= mod:Warning({type = "runcount", spellId = 463602, color = 4, special = true, voiceVersion = 12, difficulty = 4, voice = "pullin", legacyOption = "SpecWarn463602runcount"})
+--local warnParasiticInfesterKick	= mod:Warning({type = "text", text = "specWarnParasiticInfesterKick", spellId = 337235, color = 1, special = true, voiceVersion = 2, difficulty = 4, icon = 337235})
 --ocal yellParasiticInfester			= mod:NewYell(337235, L.Infester, true, "yellParasiticInfester")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(326309, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 326309, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn326309gtfo"})
 
 --All timers are now 35 and all reset to pull timers on shield interrupt
 local timerAcceleratedIncubationCD	= mod:NewCDCountTimer(35, 322550, nil, nil, nil, 1)
@@ -111,24 +113,24 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 322550 then
 		self:Unschedule(FixBlizzardBug)
 		self.vb.inubationCount = self.vb.inubationCount + 1
-		specWarnAcceleratedIncubation:Show(self.vb.inubationCount)
-		specWarnAcceleratedIncubation:Play("killmob")
+		warnAcceleratedIncubation:Show(self.vb.inubationCount)
+		warnAcceleratedIncubation:Play("killmob")
 		timerAcceleratedIncubationCD:Start(nil, self.vb.inubationCount+1)
 	elseif spellId == 322614 then
 		self.vb.mindLinkIcon = 2
 	elseif spellId == 463602 then
 		self.vb.poisonCount = self.vb.poisonCount + 1
-		specWarnCoalescingPoison:Show(self.vb.poisonCount)
-		specWarnCoalescingPoison:Play("pullin")
-		specWarnCoalescingPoison:ScheduleVoice(2, "justrun")
+		warnCoalescingPoison:Show(self.vb.poisonCount)
+		warnCoalescingPoison:Play("pullin")
+		warnCoalescingPoison:ScheduleVoice(2, "justrun")
 		timerCoalescingPoisonCD:Start(nil, self.vb.poisonCount+1)
 	--elseif spellId == 337235 or spellId == 337249 or spellId == 337255 then
 	--	self.vb.parasiteCount = self.vb.parasiteCount + 1
 	--	self:ScheduleMethod(0.2, "BossTargetScanner", args.sourceGUID, "InfesterTarget", 0.1, 8)
 	--	timerParasiticInfesterCD:Start(nil, self.vb.parasiteCount)
 	--	if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-	--		specWarnParasiticInfesterKick:Show(args.sourceName, self.vb.parasiteCount)
-	--		specWarnParasiticInfesterKick:Play("kickcast")
+	--		warnParasiticInfesterKick:Show(args.sourceName, self.vb.parasiteCount)
+	--		warnParasiticInfesterKick:Play("kickcast")
 	--	end
 	end
 end
@@ -141,8 +143,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerMindLinkCD:Start(nil, self.vb.mindlinkCount+1)
 	elseif spellId == 322654 and self:AntiSpam(3, 1) then
 		self.vb.expulsionCount = self.vb.expulsionCount + 1
-		specWarnAcidExpulsion:Show(self.vb.expulsionCount)
-		specWarnAcidExpulsion:Play("watchstep")
+		warnAcidExpulsion:Show(self.vb.expulsionCount)
+		warnAcidExpulsion:Play("watchstep")
 		timerAcidExpulsionCD:Start(nil, self.vb.expulsionCount+1)
 	end
 end
@@ -163,8 +165,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerAcceleratedIncubationCD:Stop()
 		timerCoalescingPoisonCD:Stop()
 		if self:AntiSpam(3, 1) then
-			specWarnConsumption:Show()
-			specWarnConsumption:Play("watchstep")
+			warnConsumption:Show()
+			warnConsumption:Play("watchstep")
 		end
 		if self.Options.InfoFrame then
 			DBM.InfoFrame:SetHeader(args.spellName)
@@ -176,8 +178,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, spellId == 322648 and 1 or self.vb.mindLinkIcon)
 		end
 		if args:IsPlayer() then
-			specWarnMindLink:Show()
-			specWarnMindLink:Play("lineapart")
+			warnMindLink:Show()
+			warnMindLink:Play("lineapart")
 			yellMindLink:Yell()
 		end
 		if spellId == 331172 then
@@ -188,8 +190,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 322563 then
 		if args:IsPlayer() then
-			specWarnMarkedPrey:Show()
-			specWarnMarkedPrey:Play("targetyou")
+			warnMarkedPreyYou:Show()
+			warnMarkedPreyYou:Play("targetyou")
 		else
 			warnMarkedPrey:Show(args.destName)
 		end
@@ -210,8 +212,8 @@ function mod:SPELL_AURA_REMOVED(args)
 			timerCoalescingPoisonCD:Start(26, self.vb.poisonCount+1)
 		end
 	elseif spellId == 322527 then--Gorging Shield
---		specWarnConsumptionKick:Show(args.destName)
---		specWarnConsumptionKick:Play("kickcast")
+--		warnConsumptionKick:Show(args.destName)
+--		warnConsumptionKick:Play("kickcast")
 		if self.Options.InfoFrame then
 			DBM.InfoFrame:Hide()
 		end
@@ -220,8 +222,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 326309 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

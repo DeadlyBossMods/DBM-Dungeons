@@ -21,8 +21,8 @@ else
 		"SPELL_CAST_SUCCESS 10887 14099"
 	)
 
-	local warningCrowdPummel		= mod:NewSpellAnnounce(10887, 2)
-	local warningMightyBlow			= mod:NewSpellAnnounce(14099, 2, nil, "Tank", 2)
+	local warningCrowdPummel		= mod:Warning({type = "spell", spellId = 10887, color = 1, legacyOption = "announce10887spell"})
+	local warningMightyBlow			= mod:Warning({type = "spell", spellId = 14099, color = 1, optionDefault = "Tank", optionVersion = 2, legacyOption = "announce14099spell2"})
 
 	local timerCrowdPummelCD		= mod:NewAITimer(180, 10887, nil, nil, nil, 2)
 	local timerMightyBlowCD			= mod:NewAITimer(180, 14099, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)

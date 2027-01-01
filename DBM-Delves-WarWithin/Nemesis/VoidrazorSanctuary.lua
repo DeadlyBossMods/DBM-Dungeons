@@ -47,12 +47,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 1245203 1244462 1245582 1245240 1244600"
 )
 
-local warnInvokeTheShadows				= mod:NewCountAnnounce(1244462, 3)
+local warnInvokeTheShadows				= mod:Warning({type = "count", spellId = 1244462, color = 2, legacyOption = "announce1244462count"})
 
-local specWarnDarkMassacre				= mod:NewSpecialWarningCount(1245203, nil, nil, nil, 2, 2, nil, nil, "ghostsoon")
-local specWarnNetherRift				= mod:NewSpecialWarningCount(1245582, nil, nil, nil, 2, 12, nil, nil, "pullin")
-local specWarnNexusDaggers				= mod:NewSpecialWarningDodgeCount(1245240, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-local specWarnShadowEruption			= mod:NewSpecialWarningSpell(1244600, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+local warnDarkMassacre				= mod:Warning({type = "count", spellId = 1245203, color = 2, special = true, voiceVersion = 2, voice = "ghostsoon", legacyOption = "SpecWarn1245203count"})
+local warnNetherRift				= mod:Warning({type = "count", spellId = 1245582, color = 2, special = true, voiceVersion = 12, voice = "pullin", legacyOption = "SpecWarn1245582count"})
+local warnNexusDaggers				= mod:Warning({type = "dodgecount", spellId = 1245240, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn1245240dodgecount"})
+local warnShadowEruption			= mod:Warning({type = "spell", spellId = 1244600, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1244600spell"})
 
 local timerDarkMassacreCD				= mod:NewCDCountTimer(27.9, 1245203, nil, nil, nil, 5)
 local timerInvokeTheShadowsCD			= mod:NewCDCountTimer(20.0, 1244462, nil, nil, nil, 1)
@@ -114,8 +114,8 @@ function mod:SPELL_CAST_START(args)
 	--"Dark Massacre-1245203-npc:244752-00003DD595 = pull:20.1, 30.0, 60.0, 30.0, 60.1, 30.0, 59.9",
 	if args.spellId == 1245203 then
 		self.vb.darkMassacreCount = self.vb.darkMassacreCount + 1
-		specWarnDarkMassacre:Show(self.vb.darkMassacreCount)
-		specWarnDarkMassacre:Play("ghostsoon")
+		warnDarkMassacre:Show(self.vb.darkMassacreCount)
+		warnDarkMassacre:Play("ghostsoon")
 		local cd = 30
 		if self.vb.darkMassacreCount % 2 == 0 then
 			cd = 59.9
@@ -131,8 +131,8 @@ function mod:SPELL_CAST_START(args)
 	--"Nether Rift-1245582-npc:244752-00003DD595 = pull:5.2, 30.0, 59.9, 30.0, 60.1, 30.0, 59.9",
 	elseif args.spellId == 1245582 then
 		self.vb.netherRiftCount = self.vb.netherRiftCount + 1
-		specWarnNetherRift:Show(self.vb.netherRiftCount)
-		specWarnNetherRift:Play("pullin")
+		warnNetherRift:Show(self.vb.netherRiftCount)
+		warnNetherRift:Play("pullin")
 		local cd = 30
 		if self.vb.netherRiftCount % 2 == 0 then
 			cd = 59.9
@@ -143,14 +143,14 @@ function mod:SPELL_CAST_START(args)
 	--"Nexus Daggers-1245240-npc:244752-00003DD595 = pull:0.2, 29.9, 30.0, 30.1, 29.9, 30.0, 30.1, 29.9, 60.1, 29.9",
 	elseif args.spellId == 1245240 and (args:GetSrcCreatureID() == 244752 or args:GetSrcCreatureID() == 244753) then
 		self.vb.daggersCount = self.vb.daggersCount + 1
-		specWarnNexusDaggers:Show(self.vb.daggersCount)
-		specWarnNexusDaggers:Play("farfromline")
+		warnNexusDaggers:Show(self.vb.daggersCount)
+		warnNexusDaggers:Play("farfromline")
 		timerNexusDaggersCD:Start(29.9, self.vb.daggersCount+1)
 		self:Unschedule(checkForSkippedDaggers)
 		self:Schedule(10, checkForSkippedDaggers, self)
 	elseif args.spellId == 1244600 and self:AntiSpam(5, 1) then
-		specWarnShadowEruption:Show()
-		specWarnShadowEruption:Play("aesoon")
+		warnShadowEruption:Show()
+		warnShadowEruption:Play("aesoon")
 	end
 end
 --]]

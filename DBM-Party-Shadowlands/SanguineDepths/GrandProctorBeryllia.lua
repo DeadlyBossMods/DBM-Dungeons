@@ -10,10 +10,10 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnIronSpikes		= mod:NewSpecialWarningCount(325254, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnRiteOfSupremacy	= mod:NewSpecialWarningCount(325791, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnAgonize			= mod:NewSpecialWarningCount(328593, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnEndlessTorment	= mod:NewSpecialWarningCount(326039, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnIronSpikes		= mod:Warning({type = "count", spellId = 325254, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnRiteOfSupremacy	= mod:Warning({type = "count", spellId = 325791, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnAgonize			= mod:Warning({type = "count", spellId = 328593, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnEndlessTorment	= mod:Warning({type = "count", spellId = 326039, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerIronSpikesCD		= mod:NewCDCountTimer(20.5, 325254, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -31,10 +31,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnIronSpikes:SetAlert(1069, "placeholder", 2, 2)
-			--specWarnRiteOfSupremacy:SetAlert(1070, "placeholder", 2, 2)
-			--specWarnAgonize:SetAlert(1071, "placeholder", 2, 2)
-			--specWarnEndlessTorment:SetAlert(1072, "placeholder", 2, 2)
+			--warnIronSpikes:SetAlert(1069, "placeholder", 2, 2)
+			--warnRiteOfSupremacy:SetAlert(1070, "placeholder", 2, 2)
+			--warnAgonize:SetAlert(1071, "placeholder", 2, 2)
+			--warnEndlessTorment:SetAlert(1072, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -100,11 +100,13 @@ else
 	--TODO, more info needed, like how many people can get protection and how much, and how to show it, infoframe?
 	--TODO, fine tune range frame to not show when endless torment isn't being cast
 	--TODO, more timer data verification
-	local warnRiteofSupremacy			= mod:NewCastAnnounce(325360, 4)
+	--Regular Warnings
+	local warnRiteofSupremacy			= mod:Warning({type = "cast", spellId = 325360, color = 3, legacyOption = "announce325360cast"})
 
-	local specWarnIronSpikes			= mod:NewSpecialWarningDefensive(325254, nil, nil, 2, 1, 2, nil, nil, "defensive")
-	local specWarnEndlessTorment		= mod:NewSpecialWarningMoveAway(326039, nil, nil, nil, 2, 2, nil, nil, "range5")
-	--local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+	--Special Warnings
+	local warnIronSpikes			= mod:Warning({type = "defensive", spellId = 325254, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn325254defensive2"})
+	local warnEndlessTorment		= mod:Warning({type = "moveaway", spellId = 326039, color = 2, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn326039moveaway"})
+	--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 
 	local timerIronSpikesCD				= mod:NewCDTimer(31.6, 325254, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--Change to next if the custom rule for 2nd cast works out good
 	local timerRiteofSupremacyCD		= mod:NewNextCountTimer(34.5, 325360, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -134,8 +136,8 @@ else
 		if spellId == 325254 then
 			self.vb.spikesCast = self.vb.spikesCast + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnIronSpikes:Show()
-				specWarnIronSpikes:Play("defensive")
+				warnIronSpikes:Show()
+				warnIronSpikes:Play("defensive")
 			end
 			local timer = spikesTimers[self.vb.spikesCast+1] or 32.7
 			timerIronSpikesCD:Start(timer)
@@ -147,8 +149,8 @@ else
 			timerRiteofSupremacyCD:Start(timer, self.vb.riteCast + 1)
 		elseif spellId == 326039 then
 			self.vb.tormentCast = self.vb.tormentCast + 1
-			specWarnEndlessTorment:Show()
-			specWarnEndlessTorment:Play("range5")
+			warnEndlessTorment:Show()
+			warnEndlessTorment:Play("range5")
 			local timer = tormentTimers[self.vb.tormentCast+1] or 11.3
 			timerEndlessTormentCD:Start(timer)
 		end

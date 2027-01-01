@@ -26,12 +26,14 @@ mod:RegisterEventsInCombat(
  or target.id = 100818 and type = "death"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnStrikeofMountain			= mod:NewTargetAnnounce(216290, 2)
-local warnBellowofDeeps				= mod:NewSpellAnnounce(193375, 2)--Change to special warning if they become important enough to switch to
-local warnStanceofMountain			= mod:NewCountAnnounce(216249, 2)
+--Regular Warnings
+local warnStrikeofMountain			= mod:Warning({type = "target", spellId = 216290, color = 1, legacyOption = "announce216290target"})
+local warnBellowofDeeps				= mod:Warning({type = "spell", spellId = 193375, color = 1, legacyOption = "announce193375spell"})--Change to special warning if they become important enough to switch to
+local warnStanceofMountain			= mod:Warning({type = "count", spellId = 216249, color = 1, legacyOption = "announce216249count"})
 
-local specWarnSunder				= mod:NewSpecialWarningDefensive(198496, nil, nil, 2, 1, 2, nil, nil, "defensive")
-local specWarnStrikeofMountain		= mod:NewSpecialWarningDodge(216290, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnSunder				= mod:Warning({type = "defensive", spellId = 198496, color = 1, special = true, optionVersion = 2, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn198496defensive2"})
+local warnStrikeofMountainDodge		= mod:Warning({type = "dodge", spellId = 216290, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn216290dodge"})
 --local yellStrikeofMountain			= mod:NewYell(216290)
 
 local timerSunderCD					= mod:NewCDTimer(7.5, 198496, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -73,14 +75,14 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 198496 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnSunder:Show()
-			specWarnSunder:Play("defensive")
+			warnSunder:Show()
+			warnSunder:Play("defensive")
 		end
 		timerSunderCD:Start()
 		updateAllTimers(self, 4.8)
 	elseif spellId == 198428 then
-		specWarnStrikeofMountain:Show()
-		specWarnStrikeofMountain:Play("watchstep")
+		warnStrikeofMountainDodge:Show()
+		warnStrikeofMountainDodge:Play("watchstep")
 		timerStrikeCD:Start()
 		updateAllTimers(self, 4.8)
 	elseif spellId == 193375 then
@@ -95,8 +97,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 216290 then
 		if args:IsPlayer() then
-			specWarnStrikeofMountain:Show()
-			specWarnStrikeofMountain:Play("targetyou")
+			warnStrikeofMountainDodge:Show()
+			warnStrikeofMountainDodge:Play("targetyou")
 			yellStrikeofMountain:Yell()
 		else
 			warnStrikeofMountain:Show(args.destName)

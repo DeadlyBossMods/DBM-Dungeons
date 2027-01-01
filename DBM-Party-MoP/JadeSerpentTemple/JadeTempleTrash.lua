@@ -20,29 +20,31 @@ mod:RegisterEvents(
 (ability.id = 395872 or ability.id = 395859 or ability.id = 397914 or ability.id = 397889 or ability.id = 398300) and type = "begincast"
 --]]
 --TODO, add https://www.wowhead.com/spell=110125/shattered-resolve when i better understand if ground stuff is on applied or removed
-local warnSurgingDeluge						= mod:NewSpellAnnounce(397881, 2)
-local warnTidalburst						= mod:NewCastAnnounce(397889, 3)
-local warnHauntingScream					= mod:NewCastAnnounce(395859, 4)
-local warnSleepySililoquy					= mod:NewCastAnnounce(395872, 3)
-local warnCatNap							= mod:NewCastAnnounce(396073, 3)
-local warnFitofRage							= mod:NewCastAnnounce(396018, 3)
-local warnDefilingMists						= mod:NewCastAnnounce(397914, 3)
-local warnHauntingGaze						= mod:NewCastAnnounce(114646, 3, nil, nil, "Tank|Healer")
-local warnDarkClaw							= mod:NewCastAnnounce(397931, 4, nil, nil, "Tank|Healer")
-local warnGoldenBarrier						= mod:NewTargetNoFilterAnnounce(396020, 2)
+--Regular Warnings
+local warnSurgingDeluge						= mod:Warning({type = "spell", spellId = 397881, color = 1, legacyOption = "announce397881spell"})
+local warnTidalburst						= mod:Warning({type = "cast", spellId = 397889, color = 2, legacyOption = "announce397889cast"})
+local warnHauntingScream					= mod:Warning({type = "cast", spellId = 395859, color = 3, legacyOption = "announce395859cast"})
+local warnSleepySililoquy					= mod:Warning({type = "cast", spellId = 395872, color = 2, legacyOption = "announce395872cast"})
+local warnCatNap							= mod:Warning({type = "cast", spellId = 396073, color = 2, legacyOption = "announce396073cast"})
+local warnFitofRage							= mod:Warning({type = "cast", spellId = 396018, color = 2, legacyOption = "announce396018cast"})
+local warnDefilingMists						= mod:Warning({type = "cast", spellId = 397914, color = 2, legacyOption = "announce397914cast"})
+local warnHauntingGaze						= mod:Warning({type = "cast", spellId = 114646, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce114646cast"})
+local warnDarkClaw							= mod:Warning({type = "cast", spellId = 397931, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce397931cast"})
+local warnGoldenBarrier						= mod:Warning({type = "target", spellId = 396020, color = 1, noFilter = true, legacyOption = "announce396020target"})
 
-local specWarnTaintedRipple					= mod:NewSpecialWarningMoveTo(397878, nil, nil, nil, 2, 13, nil, nil, "breaklos")
-local specWarnFlamesofDoubt					= mod:NewSpecialWarningDodge(398300, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnLegSweep						= mod:NewSpecialWarningDodge(397899, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTerritorialDisplay			= mod:NewSpecialWarningDodge(396001, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnShatterResolve				= mod:NewSpecialWarningDodge(110125, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+--Special Warnings
+local warnTaintedRipple					= mod:Warning({type = "moveto", spellId = 397878, color = 2, special = true, voiceVersion = 13, voice = "breaklos", legacyOption = "SpecWarn397878moveto"})
+local warnFlamesofDoubt					= mod:Warning({type = "dodge", spellId = 398300, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn398300dodge"})
+local warnLegSweep						= mod:Warning({type = "dodge", spellId = 397899, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn397899dodge"})
+local warnTerritorialDisplay			= mod:Warning({type = "dodge", spellId = 396001, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn396001dodge"})
+local warnShatterResolve				= mod:Warning({type = "dodge", spellId = 110125, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn110125dodge"})
 --local yellConcentrateAnima					= mod:NewYell(339525)
 --local yellConcentrateAnimaFades				= mod:NewShortFadesYell(339525)
-local specWarnFitOfRage						= mod:NewSpecialWarningDispel(396018, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnHauntingScream				= mod:NewSpecialWarningInterrupt(395859, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSleepySililoquy				= mod:NewSpecialWarningInterrupt(395872, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDefilingMists					= mod:NewSpecialWarningInterrupt(397914, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnTidalburst					= mod:NewSpecialWarningInterrupt(397889, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnFitOfRage						= mod:Warning({type = "dispel", spellId = 396018, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn396018dispel"})
+local warnHauntingScreamInterrupt				= mod:Warning({type = "interrupt", spellId = 395859, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn395859interrupt"})
+local warnSleepySililoquyInterrupt				= mod:Warning({type = "interrupt", spellId = 395872, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn395872interrupt"})
+local warnDefilingMistsInterrupt					= mod:Warning({type = "interrupt", spellId = 397914, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn397914interrupt"})
+local warnTidalburstInterrupt					= mod:Warning({type = "interrupt", spellId = 397889, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn397889interrupt"})
 
 local timerTaintedRippleCD					= mod:NewCDNPTimer(14.5, 397878, nil, nil, nil, 2, nil, DBM_COMMON_L.HEALER_ICON)
 local timerTidalburstCD						= mod:NewCDNPTimer(16.6, 397889, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -62,28 +64,28 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 398300 then
 		timerFlamesofDoubtCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnFlamesofDoubt:Show()
-			specWarnFlamesofDoubt:Play("shockwave")
+			warnFlamesofDoubt:Show()
+			warnFlamesofDoubt:Play("shockwave")
 		end
 	elseif spellId == 397899 and self:AntiSpam(3, 2) then
-		specWarnLegSweep:Show()
-		specWarnLegSweep:Play("watchstep")
+		warnLegSweep:Show()
+		warnLegSweep:Play("watchstep")
 	elseif spellId == 396001 and self:AntiSpam(3, 2) then
-		specWarnTerritorialDisplay:Show()
-		specWarnTerritorialDisplay:Play("watchstep")
+		warnTerritorialDisplay:Show()
+		warnTerritorialDisplay:Play("watchstep")
 	elseif spellId == 395859 then
 		timerHauntingScreamCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn395859interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHauntingScream:Show(args.sourceName)
-			specWarnHauntingScream:Play("kickcast")
+		if (warnHauntingScreamInterrupt.option and self.Options[warnHauntingScreamInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnHauntingScreamInterrupt:Show(args.sourceName)
+			warnHauntingScreamInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnHauntingScream:Show()
 		end
 	elseif spellId == 395872 then
 		timerSleepySililoquyCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn395872interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSleepySililoquy:Show(args.sourceName)
-			specWarnSleepySililoquy:Play("kickcast")
+		if (warnSleepySililoquyInterrupt.option and self.Options[warnSleepySililoquyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnSleepySililoquyInterrupt:Show(args.sourceName)
+			warnSleepySililoquyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnSleepySililoquy:Show()
 		end
@@ -91,17 +93,17 @@ function mod:SPELL_CAST_START(args)
 		warnSurgingDeluge:Show()
 	elseif spellId == 397889 then
 		timerTidalburstCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn397889interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTidalburst:Show(args.sourceName)
-			specWarnTidalburst:Play("kickcast")
+		if (warnTidalburstInterrupt.option and self.Options[warnTidalburstInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnTidalburstInterrupt:Show(args.sourceName)
+			warnTidalburstInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnTidalburst:Show()
 		end
 	elseif spellId == 397914 then
 		timerDefilingMistsCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn397914interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDefilingMists:Show(args.sourceName)
-			specWarnDefilingMists:Play("kickcast")
+		if (warnDefilingMistsInterrupt.option and self.Options[warnDefilingMistsInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDefilingMistsInterrupt:Show(args.sourceName)
+			warnDefilingMistsInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDefilingMists:Show()
 		end
@@ -119,8 +121,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 397878 then
 		timerTaintedRippleCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnTaintedRipple:Show(DBM_COMMON_L.BREAK_LOS)
-			specWarnTaintedRipple:Play("breaklos")
+			warnTaintedRipple:Show(DBM_COMMON_L.BREAK_LOS)
+			warnTaintedRipple:Play("breaklos")
 		end
 	end
 end
@@ -132,8 +134,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 396020 then
 		warnGoldenBarrier:Show(args.destName)
 	elseif spellId == 396018 and self:AntiSpam(3, 3) then
-		specWarnFitOfRage:Show(args.destName)
-		specWarnFitOfRage:Play("enrage")
+		warnFitOfRage:Show(args.destName)
+		warnFitOfRage:Play("enrage")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
@@ -168,7 +170,7 @@ end
 
 function mod:UNIT_SPELLCAST_SUCCEEDED_UNFILTERED(uId, _, spellId)
 	if spellId == 397928 and self:AntiSpam(3, 2) then
-		specWarnShatterResolve:Show()
-		specWarnShatterResolve:Play("watchstep")
+		warnShatterResolve:Show()
+		warnShatterResolve:Play("watchstep")
 	end
 end

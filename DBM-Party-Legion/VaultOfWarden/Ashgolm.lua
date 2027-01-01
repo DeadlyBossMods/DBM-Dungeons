@@ -14,10 +14,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 192522 192631 192621"
 )
 
-local warnVolcano					= mod:NewSpellAnnounce(192621, 3, nil, nil, nil, nil, nil, 2)
+--Regular Warnings
+local warnVolcano					= mod:Warning({type = "spell", spellId = 192621, color = 2, voiceVersion = 2, legacyOption = "announce192621spell"})
 
-local specWarnLavaWreath			= mod:NewSpecialWarningDodge(192631, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFissure				= mod:NewSpecialWarningSpell(192522, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")--Not dogable, just so we aim it correctly
+--Special Warnings
+local warnLavaWreath			= mod:Warning({type = "dodge", spellId = 192631, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn192631dodge"})
+local warnFissure				= mod:Warning({type = "spell", spellId = 192522, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn192522spell"})--Not dogable, just so we aim it correctly
 
 local timerVolcanoCD				= mod:NewCDTimer(20, 192621, nil, nil, nil, 1)--20-22 unless delayed by brittle
 local timerLavaWreathCD				= mod:NewCDTimer(42.5, 192631, nil, nil, nil, 3)--42 unless delayed by brittle
@@ -32,12 +34,12 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 192522 then
-		specWarnFissure:Show()
-		specWarnFissure:Play("shockwave")
+		warnFissure:Show()
+		warnFissure:Play("shockwave")
 		timerFissureCD:Start()
 	elseif spellId == 192631 then
-		specWarnLavaWreath:Show()
-		specWarnLavaWreath:Play("watchstep")
+		warnLavaWreath:Show()
+		warnLavaWreath:Play("watchstep")
 		timerLavaWreathCD:Start()
 	elseif spellId == 192621 then
 		warnVolcano:Show()

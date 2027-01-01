@@ -22,9 +22,11 @@ else
 		"SPELL_CAST_SUCCESS 8286"
 	)
 
-	local warningSummonBoar		= mod:NewSpellAnnounce(8286, 2)
+	--Regular Warnings
+	local warningSummonBoar		= mod:Warning({type = "spell", spellId = 8286, color = 1, legacyOption = "announce8286spell"})
 
-	local specWarnHeal			= mod:NewSpecialWarningInterrupt(14900, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnHeal			= mod:Warning({type = "interrupt", spellId = 14900, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn14900interrupt"})
 
 	local timerSummonBoarCD		= mod:NewAITimer(180, 8286, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 	local timerHealCD			= mod:NewAITimer(180, 14900, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -38,8 +40,8 @@ else
 		if args:IsSpell(14900) and args:IsSrcTypeHostile() then
 			timerHealCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHeal:Show(args.sourceName)
-				specWarnHeal:Play("kickcast")
+				warnHeal:Show(args.sourceName)
+				warnHeal:Play("kickcast")
 			end
 		end
 	end

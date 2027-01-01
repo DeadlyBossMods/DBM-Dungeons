@@ -18,8 +18,8 @@ end
 
 mod:RegisterCombat("combat")
 
-local warnReinforcementsNow		= mod:NewSpellAnnounce(34803, 1)
-local warnReinforcementsSoon	= mod:NewSoonAnnounce(34803, 3)
+local warnReinforcementsNow		= mod:Warning({type = "spell", spellId = 34803, color = 0, legacyOption = "announce34803spell"})
+local warnReinforcementsSoon	= mod:Warning({type = "soon", spellId = 34803, color = 2, legacyOption = "announce34803soon"})
 
 local timerReinforcements		= mod:NewCDTimer(60, 34803, nil, nil, nil, 2)
 

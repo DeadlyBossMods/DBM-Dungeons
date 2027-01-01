@@ -15,11 +15,13 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH"
 )
 
-local warnAstralRain	= mod:NewSpellAnnounce(74134, 3)
-local warnVeilSky		= mod:NewSpellAnnounce(74133, 3)
-local warnSplitSoon		= mod:NewAnnounce("WarnSplitSoon", 3)
+--Regular Warnings
+local warnAstralRain	= mod:Warning({type = "spell", spellId = 74134, color = 2, legacyOption = "announce74134spell"})
+local warnVeilSky		= mod:Warning({type = "spell", spellId = 74133, color = 2, legacyOption = "announce74133spell"})
+local warnSplitSoon		= mod:Warning({type = "text", text = "WarnSplitSoon", color = 2})
 
-local specWarnSupernova	= mod:NewSpecialWarningLookAway(74136, nil, nil, nil, 1, 2, nil, nil, "turnaway")
+--Special Warnings
+local warnSupernova	= mod:Warning({type = "lookaway", spellId = 74136, color = 1, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn74136lookaway"})
 
 local timerAstralRain	= mod:NewBuffActiveTimer(8, 74134, nil, nil, nil, 2)
 local timerSupernova	= mod:NewCastTimer(3, 74136, nil, nil, nil, 2)
@@ -41,8 +43,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 74136 then
-		specWarnSupernova:Show(args.sourceName)
-		specWarnSupernova:Play("turnaway")
+		warnSupernova:Show(args.sourceName)
+		warnSupernova:Play("turnaway")
 		timerSupernova:Start()
 	end
 end

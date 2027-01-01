@@ -21,10 +21,10 @@ mod:RegisterEventsInCombat(
 	"SPELL_PERIODIC_MISSED"
 )
 
-local warnCleave				= mod:NewSpellAnnounce(104903, 2)
-local warnStarfall				= mod:NewSpellAnnounce(26540, 3)
+local warnCleave				= mod:Warning({type = "spell", spellId = 104903, color = 1, legacyOption = "announce104903spell"})
+local warnStarfall				= mod:Warning({type = "spell", spellId = 26540, color = 2, legacyOption = "announce26540spell"})
 
-local specWarnStarfall			= mod:NewSpecialWarningMove(26540)
+local warnStarfallMove			= mod:Warning({type = "move", spellId = 26540, color = 1, special = true, legacyOption = "SpecWarn26540move"})
 
 local timerCleaveCD				= mod:NewCDTimer(8.5, 104903, nil, nil, nil, 6)
 local timerStarfallCD			= mod:NewCDTimer(15, 26540, nil, nil, nil, 2)
@@ -51,7 +51,7 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 26540 and destGUID == UnitGUID("player") and self:AntiSpam(3) then
-		specWarnStarfall:Show()
+		warnStarfallMove:Show()
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

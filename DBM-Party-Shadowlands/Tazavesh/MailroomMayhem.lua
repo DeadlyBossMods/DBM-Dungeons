@@ -42,16 +42,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 346962"
 )
 
-local warnHazardousLiquids			= mod:NewSpellAnnounce(346286, 2)
-local warnAlchemicalResidue			= mod:NewTargetNoFilterAnnounce(346844, 2, nil, false, 2)
-local warnUnstableGoods				= mod:NewTargetNoFilterAnnounce(369133, 2)--Holding package
+local warnHazardousLiquids			= mod:Warning({type = "spell", spellId = 346286, color = 1, legacyOption = "announce346286spell"})
+local warnAlchemicalResidue			= mod:Warning({type = "target", spellId = 346844, color = 1, optionDefault = false, optionVersion = 2, noFilter = true, legacyOption = "announce346844target2"})
+local warnUnstableGoods				= mod:Warning({type = "target", spellId = 369133, color = 1, noFilter = true, legacyOption = "announce369133target"})--Holding package
 
-local specWarnUnstableGoods			= mod:NewSpecialWarningCount(346947, nil, nil, nil, 1, 2, nil, nil, "specialsoon")
-local specWarnFanMail				= mod:NewSpecialWarningCount(346293, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnMoneyOrder			= mod:NewSpecialWarningMoveTo(346962, nil, nil, nil, 1, 2, nil, nil, "gathershare")
+local warnUnstableGoodsCount			= mod:Warning({type = "count", spellId = 346947, color = 1, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn346947count"})
+local warnFanMail				= mod:Warning({type = "count", spellId = 346293, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn346293count"})
+local warnMoneyOrder			= mod:Warning({type = "moveto", spellId = 346962, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn346962moveto"})
 local yellMoneyOrder				= mod:NewYell(346962, nil, nil, nil, "YELL")
 local yellMoneyOrderFades			= mod:NewShortFadesYell(346962, nil, nil, nil, "YELL")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(346329, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 346329, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn346329gtfo"})
 
 local timerUnstableGoodsCD			= mod:NewCDCountTimer(42.5, 346947, nil, nil, nil, 5)
 local timerHazardousLiquidsCD		= mod:NewCDCountTimer(42.5, 346286, nil, nil, nil, 3)
@@ -78,8 +78,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 346947 then
 		self.vb.goodsCount = self.vb.goodsCount + 1
-		specWarnUnstableGoods:Show(self.vb.goodsCount)
-		specWarnUnstableGoods:Play("specialsoon")
+		warnUnstableGoodsCount:Show(self.vb.goodsCount)
+		warnUnstableGoodsCount:Play("specialsoon")
 		--"Unstable Goods-346947-npc:175646-00000FBFBE = pull:35.2, 43.7, 43.8",
 		timerUnstableGoodsCD:Start(nil, self.vb.goodsCount+1)
 	elseif spellId == 346286 then
@@ -89,8 +89,8 @@ function mod:SPELL_CAST_START(args)
 		timerHazardousLiquidsCD:Start(nil, self.vb.liquidsCount+1)
 	elseif spellId == 346742 or spellId == 346293 then--Which one used? or maybe it's hard and non hard?
 		self.vb.fanCount = self.vb.fanCount + 1
-		specWarnFanMail:Show(self.vb.fanCount)
-		specWarnFanMail:Play("aesoon")
+		warnFanMail:Show(self.vb.fanCount)
+		warnFanMail:Play("aesoon")
 		timerFanMailCD:Start(nil, self.vb.fanCount+1)
 	end
 end
@@ -109,17 +109,17 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 346844 then
 		warnAlchemicalResidue:CombinedShow(1, args.destName)
 	elseif spellId == 346329 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 346962 then
 		if args:IsPlayer() then
-			specWarnMoneyOrder:Show(DBM_COMMON_L.ALLIES)
+			warnMoneyOrder:Show(DBM_COMMON_L.ALLIES)
 			yellMoneyOrder:Yell()
 			yellMoneyOrderFades:Countdown(spellId)
 		else
-			specWarnMoneyOrder:Show(args.destName)
+			warnMoneyOrder:Show(args.destName)
 		end
-		specWarnMoneyOrder:Play("gathershare")
+		warnMoneyOrder:Play("gathershare")
 	elseif spellId == 369133 or spellId == 356374 or spellId == 346403 then--369133 confirmed, other 2 unknown
 		warnUnstableGoods:Show(args.destName)
 	end

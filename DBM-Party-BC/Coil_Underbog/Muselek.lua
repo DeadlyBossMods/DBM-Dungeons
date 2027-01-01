@@ -23,8 +23,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 34971"
 )
 
-local warnRoar		= mod:NewSpellAnnounce(31429, 2)
-local warnFrenzy	= mod:NewSpellAnnounce(34971, 4)
+local warnRoar		= mod:Warning({type = "spell", spellId = 31429, color = 1, legacyOption = "announce31429spell"})
+local warnFrenzy	= mod:Warning({type = "spell", spellId = 34971, color = 3, legacyOption = "announce34971spell"})
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 31429 then

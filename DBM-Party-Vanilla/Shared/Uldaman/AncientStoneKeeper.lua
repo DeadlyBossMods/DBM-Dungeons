@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 10132 10094"
 	)
 
-	local warningSandStorms				= mod:NewSpellAnnounce(10132, 2)
+	local warningSandStorms				= mod:Warning({type = "spell", spellId = 10132, color = 1, legacyOption = "announce10132spell"})
 
 	local timerSandStormsCD				= mod:NewAITimer(180, 10132, nil, nil, nil, 3)
 

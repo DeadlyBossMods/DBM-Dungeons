@@ -14,10 +14,10 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnPiercingThrow			= mod:NewSpellAnnounce(114021, 2)
-local warnDeathBlossom			= mod:NewSpellAnnounce(114242, 3)
-local warnCallDog				= mod:NewSpellAnnounce(114259, 4)
-local warnBloodyRage			= mod:NewSpellAnnounce(116140, 4)
+local warnPiercingThrow			= mod:Warning({type = "spell", spellId = 114021, color = 1, legacyOption = "announce114021spell"})
+local warnDeathBlossom			= mod:Warning({type = "spell", spellId = 114242, color = 2, legacyOption = "announce114242spell"})
+local warnCallDog				= mod:Warning({type = "spell", spellId = 114259, color = 3, legacyOption = "announce114259spell"})
+local warnBloodyRage			= mod:Warning({type = "spell", spellId = 116140, color = 3, legacyOption = "announce116140spell"})
 
 local timerPiercingThrowCD		= mod:NewNextTimer(6, 114021, nil, nil, nil, 3)
 local timerDeathBlossomCD		= mod:NewNextTimer(6, 114242, nil, nil, nil, 3)

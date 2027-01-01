@@ -16,7 +16,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 59529 52237"
 )
 
-local warningStomp	= mod:NewSpellAnnounce(52237, 3)
+local warningStomp	= mod:Warning({type = "spell", spellId = 52237, color = 2, legacyOption = "announce52237spell"})
 
 local timerStompCD	= mod:NewCDTimer(30, 52237, nil, nil, nil, 2)
 

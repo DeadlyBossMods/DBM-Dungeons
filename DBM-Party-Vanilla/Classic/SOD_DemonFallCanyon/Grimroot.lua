@@ -55,9 +55,9 @@ else
 		"SPELL_AURA_REMOVED 460703"
 	)
 
-	local specWarnGTFO		= mod:NewSpecialWarningGTFO(460512, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnGloom		= mod:NewSpecialWarningInterrupt(460727, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnFrenzy	= mod:NewSpecialWarningDispel(460703, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "trannow")
+	local warnGTFO		= mod:Warning({type = "gtfo", spellId = 460512, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn460512gtfo"})
+	local warnGloom		= mod:Warning({type = "interrupt", spellId = 460727, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn460727interrupt"})
+	local warnFrenzy	= mod:Warning({type = "dispel", spellId = 460703, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "trannow", legacyOption = "SpecWarn460703dispel"})
 
 	local yellTears			= mod:NewIconRepeatYell(460512)
 
@@ -73,8 +73,8 @@ else
 
 	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 460512 and destGUID == playerGuid and self:AntiSpam(2.5, 1) then -- Spam every 3 ticks
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_MISSED = mod.SPELL_DAMAGE
@@ -94,15 +94,15 @@ else
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpellID(460727) then
 			timerGloom:Start()
-			specWarnGloom:Show(args.sourceName)
-			specWarnGloom:Play("kickcast")
+			warnGloom:Show(args.sourceName)
+			warnGloom:Play("kickcast")
 		end
 	end
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(460703) then
-			specWarnFrenzy:Show(args.destName)
-			specWarnFrenzy:Play("trannow")
+			warnFrenzy:Show(args.destName)
+			warnFrenzy:Play("trannow")
 			timerFrenzy:Start()
 		end
 	end

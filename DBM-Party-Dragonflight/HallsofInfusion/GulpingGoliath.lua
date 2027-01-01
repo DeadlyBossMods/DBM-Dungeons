@@ -27,15 +27,17 @@ mod:RegisterEventsInCombat(
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
 --TODO, actually detect gulp target or is it no one specific?
-local warnHangry								= mod:NewSpellAnnounce(385743, 2, nil, "Tank|Healer")
-local warnBodySlam								= mod:NewTargetNoFilterAnnounce(385531, 3)
-local warnToxicEff								= mod:NewCountAnnounce(385442, 3)
+--Regular Warnings
+local warnHangry								= mod:Warning({type = "spell", spellId = 385743, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce385743spell"})
+local warnBodySlam								= mod:Warning({type = "target", spellId = 385531, color = 2, noFilter = true, legacyOption = "announce385531target"})
+local warnToxicEff								= mod:Warning({type = "count", spellId = 385442, color = 2, legacyOption = "announce385442count"})
 
-local specWarnGulpSwogToxin						= mod:NewSpecialWarningStack(374389, nil, 8, nil, nil, 1, 6, nil, nil, "stackhigh")
-local specWarnGulp								= mod:NewSpecialWarningRunCount(385551, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnHangry							= mod:NewSpecialWarningDispel(385743, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnOverpoweringCroak					= mod:NewSpecialWarningDodgeCount(385187, nil, nil, nil, 2, 2, nil, nil, "aesoon")--385181 is cast but lacks tooltip, so damage Id used for tooltip/option
-local specWarnBodySlam							= mod:NewSpecialWarningMoveAway(385531, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnGulpSwogToxin						= mod:Warning({type = "stackyou", spellId = 374389, color = 1, special = true, stacks = 8, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn374389stack"})
+local warnGulp								= mod:Warning({type = "runcount", spellId = 385551, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn385551runcount"})
+local warnHangryDispel							= mod:Warning({type = "dispel", spellId = 385743, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn385743dispel"})
+local warnOverpoweringCroak					= mod:Warning({type = "dodgecount", spellId = 385187, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn385187dodgecount"})--385181 is cast but lacks tooltip, so damage Id used for tooltip/option
+local warnBodySlamMoveAway							= mod:Warning({type = "moveaway", spellId = 385531, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn385531moveaway"})
 local yellBodySlam								= mod:NewYell(385531)
 
 local timerGulpCD								= mod:NewCDCountTimer(38.8, 385551, nil, nil, nil, 3)
@@ -54,8 +56,8 @@ mod.vb.toxicCount = 0
 function mod:BodySlamTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnBodySlam:Show()
-		specWarnBodySlam:Play("runout")
+		warnBodySlamMoveAway:Show()
+		warnBodySlamMoveAway:Play("runout")
 		yellBodySlam:Yell()
 	else
 		warnBodySlam:Show(targetname)
@@ -87,14 +89,14 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 385551 then
 		self.vb.gulpCount = self.vb.gulpCount + 1
-		specWarnGulp:Show(self.vb.gulpCount)
-		specWarnGulp:Play("justrun")
+		warnGulp:Show(self.vb.gulpCount)
+		warnGulp:Play("justrun")
 		timerGulpCD:Start(self.vb.gulpCount == 1 and 47.3 or 37.6, self.vb.gulpCount+1)
 	elseif spellId == 385181 then
 		self.vb.croakCount = self.vb.croakCount + 1
-		specWarnOverpoweringCroak:Show(self.vb.croakCount)
-		specWarnOverpoweringCroak:Play("aesoon")
-		specWarnOverpoweringCroak:ScheduleVoice(2, "watchstep")
+		warnOverpoweringCroak:Show(self.vb.croakCount)
+		warnOverpoweringCroak:Play("aesoon")
+		warnOverpoweringCroak:ScheduleVoice(2, "watchstep")
 		timerOverpoweringCroakCD:Start(nil, self.vb.croakCount+1)
 	elseif spellId == 385531 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "BodySlamTarget", 0.1, 6, true)
@@ -109,9 +111,9 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 385743 then
-		if self.Options.SpecWarn385743dispel then
-			specWarnHangry:Show(args.destName)
-			specWarnHangry:Play("enrage")
+		if (warnHangryDispel.option and self.Options[warnHangryDispel.option]) then
+			warnHangryDispel:Show(args.destName)
+			warnHangryDispel:Play("enrage")
 		else
 			warnHangry:Show()
 		end
@@ -122,8 +124,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			DBM.InfoFrame:UpdateTable(toxinStacks)
 		end
 		if args:IsPlayer() and amount >= 8 then
-			specWarnGulpSwogToxin:Show(amount)
-			specWarnGulpSwogToxin:Play("stackhigh")
+			warnGulpSwogToxin:Show(amount)
+			warnGulpSwogToxin:Play("stackhigh")
 		end
 	end
 end

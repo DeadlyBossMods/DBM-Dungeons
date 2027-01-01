@@ -17,10 +17,10 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH boss1"
 )
 
-local warnWoundingStrike	= mod:NewTargetNoFilterAnnounce(75571, 2, nil, "Tank|Healer", 2)
-local warnQuake				= mod:NewSpellAnnounce(75272, 3)
-local warnChainsWoeSoon		= mod:NewSoonAnnounce(75539, 3)
-local warnChainsWoe			= mod:NewSpellAnnounce(75539, 4)
+local warnWoundingStrike	= mod:Warning({type = "target", spellId = 75571, color = 1, optionDefault = "Tank|Healer", optionVersion = 2, noFilter = true, legacyOption = "announce75571target2"})
+local warnQuake				= mod:Warning({type = "spell", spellId = 75272, color = 2, legacyOption = "announce75272spell"})
+local warnChainsWoeSoon		= mod:Warning({type = "soon", spellId = 75539, color = 2, legacyOption = "announce75539soon"})
+local warnChainsWoe			= mod:Warning({type = "spell", spellId = 75539, color = 3, legacyOption = "announce75539spell"})
 
 local timerWoundingStrike	= mod:NewTargetTimer(6, 75571, nil, "Healer|Tank", nil, 3)
 local timerQuake			= mod:NewCastTimer(3, 75272, nil, nil, nil, 2)

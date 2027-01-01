@@ -21,7 +21,7 @@ else
 		"SPELL_AURA_APPLIED 6742"
 	)
 
-	local warningBloodLust		= mod:NewTargetNoFilterAnnounce(6742, 2)
+	local warningBloodLust		= mod:Warning({type = "target", spellId = 6742, color = 1, noFilter = true, legacyOption = "announce6742target"})
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(6742) and args:IsDestTypeHostile() then

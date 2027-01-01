@@ -15,7 +15,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 114078"
 )
 
-local warnTeeth				= mod:NewTargetAnnounce(114078, 4)
+local warnTeeth				= mod:Warning({type = "target", spellId = 114078, color = 3, legacyOption = "announce114078target"})
 
 local yellTeeth				= mod:NewYell(114078)
 

@@ -16,14 +16,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 257777"
 )
 
-local warnSmokePowder				= mod:NewSpellAnnounce(257793, 2)
-local warnMotivatingCry				= mod:NewTargetNoFilterAnnounce(257827, 2)
-local warnViciousMauling			= mod:NewTargetNoFilterAnnounce(260067, 4)
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2)
+--Regular Warnings
+local warnSmokePowder				= mod:Warning({type = "spell", spellId = 257793, color = 1, legacyOption = "announce257793spell"})
+local warnMotivatingCry				= mod:Warning({type = "target", spellId = 257827, color = 1, noFilter = true, legacyOption = "announce257827target"})
+local warnViciousMauling			= mod:Warning({type = "target", spellId = 260067, color = 3, noFilter = true, legacyOption = "announce260067target"})
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
 
-local specWarnCripShiv				= mod:NewSpecialWarningDispel(257777, "RemovePoison", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnHowlingFear			= mod:NewSpecialWarningInterrupt(257791, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnFlashingDagger		= mod:NewSpecialWarningMoveTo(257785, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnCripShiv				= mod:Warning({type = "dispel", spellId = 257777, color = 1, special = true, optionDefault = "RemovePoison", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn257777dispel"})
+local warnHowlingFear			= mod:Warning({type = "interrupt", spellId = 257791, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn257791interrupt"})
+local warnFlashingDagger		= mod:Warning({type = "moveto", spellId = 257785, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn257785moveto"})
 
 local timerCripShivCD				= mod:NewCDTimer(16.1, 257777, nil, "Healer|RemovePoison", nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.POISON_ICON)
 local timerHowlingFearCD			= mod:NewCDTimer(13.4, 257791, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -38,8 +40,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 257777 and self:CheckDispelFilter("poison") then
-		specWarnCripShiv:Show(args.destName)
-		specWarnCripShiv:Play("helpdispel")
+		warnCripShiv:Show(args.destName)
+		warnCripShiv:Play("helpdispel")
 	elseif spellId == 257827 then
 		warnMotivatingCry:Show(args.destName)
 	elseif spellId == 260067 then
@@ -62,8 +64,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 257791 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHowlingFear:Show(args.sourceName)
-			specWarnHowlingFear:Play("kickcast")
+			warnHowlingFear:Show(args.sourceName)
+			warnHowlingFear:Play("kickcast")
 		end
 		timerHowlingFearCD:Start()
 	elseif spellId == 257793 then
@@ -72,8 +74,8 @@ function mod:SPELL_CAST_START(args)
 		timerCripShivCD:Stop()
 		timerFlashingDaggerCD:Stop()
 	elseif spellId == 257785 then
-		specWarnFlashingDagger:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnFlashingDagger:Play("findshelter")
+		warnFlashingDagger:Show(DBM_COMMON_L.BREAK_LOS)
+		warnFlashingDagger:Play("findshelter")
 		timerFlashingDaggerCD:Start()
 	end
 end

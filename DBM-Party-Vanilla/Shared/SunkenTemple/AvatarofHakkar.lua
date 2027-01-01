@@ -22,8 +22,8 @@ else
 		"SPELL_AURA_APPLIED 12889 12888"
 	)
 
-	local warningCurseofTongues			= mod:NewTargetNoFilterAnnounce(12889, 2, nil, "RemoveCurse")
-	local warningCauseInsanity			= mod:NewTargetNoFilterAnnounce(12888, 4)
+	local warningCurseofTongues			= mod:Warning({type = "target", spellId = 12889, color = 1, optionDefault = "RemoveCurse", noFilter = true, legacyOption = "announce12889target"})
+	local warningCauseInsanity			= mod:Warning({type = "target", spellId = 12888, color = 3, noFilter = true, legacyOption = "announce12888target"})
 
 	local timerCurseofTonguesCD			= mod:NewAITimer(180, 12889, nil, nil, nil, 3, nil, DBM_COMMON_L.CURSE_ICON)
 	local timerCauseInsanityCD			= mod:NewAITimer(180, 12888, nil, nil, nil, 3)

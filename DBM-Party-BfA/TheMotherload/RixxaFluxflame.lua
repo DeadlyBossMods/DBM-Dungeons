@@ -18,11 +18,13 @@ mod:RegisterEventsInCombat(
 
 --TODO, video fight to figure out whats going on with azerite and gushing and what makes them diff.
 --TODO, more work on timers. Need longer pulls
-local warnAxeriteCatalyst			= mod:NewCountAnnounce(259022, 2)--Cast often, so general warning not special
-local warnPoropellantBlast			= mod:NewTargetNoFilterAnnounce(259940, 2)
+--Regular Warnings
+local warnAxeriteCatalyst			= mod:Warning({type = "count", spellId = 259022, color = 1, legacyOption = "announce259022count"})--Cast often, so general warning not special
+local warnPoropellantBlast			= mod:Warning({type = "target", spellId = 259940, color = 1, noFilter = true, legacyOption = "announce259940target"})
 
-local specWarnChemBurn				= mod:NewSpecialWarningDispel(259853, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnPoropellantBlast		= mod:NewSpecialWarningYou(259940, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnChemBurn				= mod:Warning({type = "dispel", spellId = 259853, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn259853dispel2"})
+local warnPoropellantBlastYou		= mod:Warning({type = "you", spellId = 259940, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn259940you"})
 local yellPoropellantBlast			= mod:NewYell(259940)
 
 local timerAxeriteCatalystCD		= mod:NewCDCountTimer(53, 259022, nil, nil, nil, 3)
@@ -38,8 +40,8 @@ mod.vb.propellantBlastCast = 0
 function mod:BlastTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnPoropellantBlast:Show()
-		specWarnPoropellantBlast:Play("targetyou")
+		warnPoropellantBlastYou:Show()
+		warnPoropellantBlastYou:Play("targetyou")
 		yellPoropellantBlast:Yell()
 	else
 		warnPoropellantBlast:Show(targetname)
@@ -107,7 +109,7 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 259853 and self:CheckDispelFilter("magic") then
-		specWarnChemBurn:CombinedShow(1, args.destName)
-		specWarnChemBurn:ScheduleVoice(1, "dispelnow")
+		warnChemBurn:CombinedShow(1, args.destName)
+		warnChemBurn:ScheduleVoice(1, "dispelnow")
 	end
 end

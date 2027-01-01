@@ -16,8 +16,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 112992 112944"
 )
 
-local specWarnFurlwind		= mod:NewSpecialWarningRun(112992, "Melee", nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnCarrotBreath	= mod:NewSpecialWarningDodge(112944, nil, nil, nil, 2, 2, nil, nil, "shockwave")--Evaluate, my memory fuzzy
+local warnFurlwind		= mod:Warning({type = "run", spellId = 112992, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn112992run"})
+local warnCarrotBreath	= mod:Warning({type = "dodge", spellId = 112944, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn112944dodge"})--Evaluate, my memory fuzzy
 
 local timerFurlwind			= mod:NewBuffActiveTimer(9.5, 112992, nil, nil, nil, 5)
 local timerFurlwindCD		= mod:NewNextTimer(25, 112992, nil, nil, nil, 2)--True CD, 43 seconds, but triggering off alternating abilities reduces timer spam.
@@ -37,13 +37,13 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 112992 then
-		specWarnFurlwind:Show()
-		specWarnFurlwind:Play("justrun")
+		warnFurlwind:Show()
+		warnFurlwind:Play("justrun")
 		timerFurlwind:Start()
 		timerBreathCD:Start()--Always 18 seconds after Furlwind
 	elseif args.spellId == 112944 then
-		specWarnCarrotBreath:Show()
-		specWarnCarrotBreath:Play("shockwave")
+		warnCarrotBreath:Show()
+		warnCarrotBreath:Play("shockwave")
 		timerBreath:Start()
 		timerFurlwindCD:Start()--Always 25 seconds after Carrot Breath
 	end

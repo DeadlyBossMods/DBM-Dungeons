@@ -34,15 +34,17 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
  --Note, most ability timers not consistent enough for decent timers, so disabled on purpose. They'd be misleading and non constructive
-local warnSharkToss					= mod:NewTargetNoFilterAnnounce(256358, 4)
-local warnGreasy					= mod:NewCountAnnounce(257829, 2)
-local warnRearm						= mod:NewSpellAnnounce(256489, 4)
+--Regular Warnings
+local warnSharkToss					= mod:Warning({type = "target", spellId = 256358, color = 3, noFilter = true, legacyOption = "announce256358target"})
+local warnGreasy					= mod:Warning({type = "count", spellId = 257829, color = 1, legacyOption = "announce257829count"})
+local warnRearm						= mod:Warning({type = "spell", spellId = 256489, color = 3, legacyOption = "announce256489spell"})
 
-local specWarnSharkToss				= mod:NewSpecialWarningYou(256358, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnSharkTossYou				= mod:Warning({type = "you", spellId = 256358, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn256358you"})
 local yellSharkToss					= mod:NewYell(256358)
-local specWarnSharknado				= mod:NewSpecialWarningRun(256405, nil, nil, nil, 4, 2, nil, nil, "justrun")
---local specWarnRearm					= mod:NewSpecialWarningDodge(256489, nil, nil, nil, 2, 2)
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(256552, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnSharknado				= mod:Warning({type = "run", spellId = 256405, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn256405run"})
+--local warnRearmDodge					= mod:Warning({type = "dodge", spellId = 256489, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn256489dodge"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 256552, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn256552gtfo"})
 
 local timerRP						= mod:NewRPTimer(68)
 --local timerSharkTossCD			= mod:NewCDTimer(31.5, 194956, nil, nil, nil, 3)--Disabled until more data, seems highly variable, even pull to pull
@@ -59,8 +61,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 256405 then
-		specWarnSharknado:Show()
-		specWarnSharknado:Play("justrun")
+		warnSharknado:Show()
+		warnSharknado:Play("justrun")
 		timerSharknadoCD:Start()
 	elseif spellId == 256489 or spellId == 256494 then
 		if self:AntiSpam(3, 3) then
@@ -77,8 +79,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 256358 then--Shark toss from boss, gives target of Sawtooth Shark
 		if args:IsPlayer() then
-			specWarnSharkToss:Show()
-			specWarnSharkToss:Play("runaway")
+			warnSharkTossYou:Show()
+			warnSharkTossYou:Play("runaway")
 			yellSharkToss:Yell()
 		else
 			warnSharkToss:Show(args.destName)
@@ -105,16 +107,16 @@ function mod:SPELL_DAMAGE(sourceGUID, _, _, _, destGUID, destName, _, _, spellId
 		local cid = self:GetCIDFromGUID(sourceGUID)
 		if cid == 129448 then--Hammer Shark hitting a player on spawn
 			if destGUID == UnitGUID("player") then
-				specWarnSharkToss:Show()
-				specWarnSharkToss:Play("runaway")
+				warnSharkTossYou:Show()
+				warnSharkTossYou:Play("runaway")
 				yellSharkToss:Yell()
 			else
 				warnSharkToss:Show(destName)
 			end
 		end
 	elseif spellId == 256552 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

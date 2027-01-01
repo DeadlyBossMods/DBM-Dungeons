@@ -14,8 +14,8 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH boss1"
 )
 
-local warningDecayFleshSoon		= mod:NewSoonAnnounce(49356, 2)
-local warningCloud 				= mod:NewSpellAnnounce(49548, 3)
+local warningDecayFleshSoon		= mod:Warning({type = "soon", spellId = 49356, color = 1, legacyOption = "announce49356soon"})
+local warningCloud 				= mod:Warning({type = "spell", spellId = 49548, color = 2, legacyOption = "announce49548spell"})
 
 mod.vb.warnedDecay = false
 

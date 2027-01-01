@@ -28,9 +28,9 @@ else
 		"SPELL_AURA_APPLIED 7399 6713"
 	)
 
-	local warningFear			= mod:NewTargetNoFilterAnnounce(7399, 2)
-	local warningDisarm			= mod:NewTargetNoFilterAnnounce(6713, 2)
-	local warningEjectSneed		= mod:NewSpellAnnounce(5141, 2)
+	local warningFear			= mod:Warning({type = "target", spellId = 7399, color = 1, noFilter = true, legacyOption = "announce7399target"})
+	local warningDisarm			= mod:Warning({type = "target", spellId = 6713, color = 1, noFilter = true, legacyOption = "announce6713target"})
+	local warningEjectSneed		= mod:Warning({type = "spell", spellId = 5141, color = 1, legacyOption = "announce5141spell"})
 
 	local timerFearCD			= mod:NewAITimer(180, 7399, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 	local timerDisarmCD			= mod:NewAITimer(180, 6713, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)

@@ -13,10 +13,12 @@ mod:RegisterCombat("combat")
 
 --https://www.wowhead.com/beta/spell=1253907/fire-breath is a private aura but it's hidden but keep an eye on it
 --https://www.wowhead.com/beta/spell=470212/flaming-twisters is a private aura but it's impractical to add a sound for
-local warnFlamingUpdraft			= mod:NewCountAnnounce(466556, 3)
+--Regular Warnings
+local warnFlamingUpdraft			= mod:Warning({type = "count", spellId = 466556, color = 2, legacyOption = "announce466556count"})
 
-local specWarnSearingBeak			= mod:NewSpecialWarningCount(466064, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnBurningGale			= mod:NewSpecialWarningCount(465904, nil, nil, nil, 2, 13, nil, nil, "pushbackincoming")
+--Special Warnings
+local warnSearingBeak			= mod:Warning({type = "count", spellId = 466064, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn466064count"})
+local warnBurningGale			= mod:Warning({type = "count", spellId = 465904, color = 2, special = true, voiceVersion = 13, voice = "pushbackincoming", legacyOption = "SpecWarn465904count"})
 
 local timerSearingBeakCD			= mod:NewCDCountTimer(10, 466064, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerFlamingUpdraftCD			= mod:NewCDCountTimer(6, 466556, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
@@ -37,9 +39,9 @@ local badStateDetected = false
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnSearingBeak:SetAlert(239, "defensive", 2)
+			warnSearingBeak:SetAlert(239, "defensive", 2)
 		end
-		specWarnBurningGale:SetAlert(242, "pushbackincoming", 13)
+		warnBurningGale:SetAlert(242, "pushbackincoming", 13)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -125,14 +127,14 @@ do
 			if eventType and eventCount then
 				if eventType == "beak" then
 					if self:IsTank() then
-						specWarnSearingBeak:Show(eventCount)
-						specWarnSearingBeak:Play("defensive")
+						warnSearingBeak:Show(eventCount)
+						warnSearingBeak:Play("defensive")
 					end
 				elseif eventType == "updraft" then
 					warnFlamingUpdraft:Show(eventCount)
 				elseif eventType == "gale" then
-					specWarnBurningGale:Show(eventCount)
-					specWarnBurningGale:Play("pushbackincoming")
+					warnBurningGale:Show(eventCount)
+					warnBurningGale:Play("pushbackincoming")
 				end
 			end
 		elseif eventState == 3 then

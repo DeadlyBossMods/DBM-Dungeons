@@ -13,13 +13,15 @@ mod:RegisterCombat("combat")
 mod:SetReCombatTime(20, 5)--Basically killing of recombat restriction. mage tower lets you spam retry, we want the mod to let you
 
 if DBM:IsRestricted() then
-	--local warnPhase				= mod:NewPhaseChangeAnnounce()
-	--local warnRisingDragon		= mod:NewSpellAnnounce(235426, 3)
+	--Regular Warnings
+	--local warnPhase				= mod:Warning({type = "stagechange", spellId = 0, color = 1})
+	--local warnRisingDragon		= mod:Warning({type = "spell", spellId = 235426, color = 2})
 
-	--local specWarnFixate			= mod:NewSpecialWarningRun(202081, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	--local specWarnGrasp			= mod:NewSpecialWarningInterrupt(235578, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	--local specWarnRift			= mod:NewSpecialWarningSwitch(235446, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	--local specWarnRune			= mod:NewSpecialWarningMoveTo(236460, nil, nil, nil, 1, 12, nil, nil, "getinyellowrunes")
+	--Special Warnings
+	--local warnFixate			= mod:Warning({type = "run", spellId = 202081, color = 4, special = true, voiceVersion = 2, voice = "justrun"})
+	--local warnGrasp			= mod:Warning({type = "interrupt", spellId = 235578, color = 1, special = true, voiceVersion = 2, voice = "kickcast"})
+	--local warnRift			= mod:Warning({type = "switch", spellId = 235446, color = 1, special = true, voiceVersion = 2, voice = "killmob"})
+	--local warnRune			= mod:Warning({type = "moveto", spellId = 236460, color = 1, special = true, voiceVersion = 12, voice = "getinyellowrunes"})
 
 	--local timerRisingDragonCD		= mod:NewCDCountTimer(0, 235426, nil, nil, nil, 2)
 	--local timerHandCD				= mod:NewCDCountTimer(0, 235580, nil, nil, nil, 1, 235578, DBM_COMMON_L.DAMAGE_ICON)
@@ -28,10 +30,10 @@ if DBM:IsRestricted() then
 	local badStateDetected = false
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnFixate:SetAlert(0, "justrun", 2)
-			--specWarnGrasp:SetAlert(0, "kickcast", 2)
-			--specWarnRift:SetAlert(0, "killmob", 2)
-			--specWarnRune:SetAlert(0, "getinyellowrunes", 2)
+			--warnFixate:SetAlert(0, "justrun", 2)
+			--warnGrasp:SetAlert(0, "kickcast", 2)
+			--warnRift:SetAlert(0, "killmob", 2)
+			--warnRune:SetAlert(0, "getinyellowrunes", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--timerRisingDragonCD:SetTimeline(0, onlyColor)
@@ -73,16 +75,16 @@ else
 	)
 
 	--General
-	local warnPhase					= mod:NewPhaseChangeAnnounce()
+	local warnPhase					= mod:Warning({type = "stagechange", spellId = 0, color = 1, legacyOption = "announce0stagechange"})
 	--Karam
-	local warnRisingDragon			= mod:NewSpellAnnounce(235426, 3)
+	local warnRisingDragon			= mod:Warning({type = "spell", spellId = 235426, color = 2, legacyOption = "announce235426spell"})
 
 	--Karam
-	local specWarnFixate			= mod:NewSpecialWarningRun(202081, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnFixate			= mod:Warning({type = "run", spellId = 202081, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn202081run"})
 	--Raest
-	local specWarnGrasp				= mod:NewSpecialWarningInterrupt(235578, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnRift				= mod:NewSpecialWarningSwitch(235446, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnRune				= mod:NewSpecialWarningMoveTo(236460, nil, nil, nil, 1, 12, nil, nil, "getinyellowrunes")
+	local warnGrasp				= mod:Warning({type = "interrupt", spellId = 235578, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn235578interrupt"})
+	local warnRift				= mod:Warning({type = "switch", spellId = 235446, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn235446switch"})
+	local warnRune				= mod:Warning({type = "moveto", spellId = 236460, color = 1, special = true, voiceVersion = 12, voice = "getinyellowrunes", legacyOption = "SpecWarn236460moveto"})
 
 	--Karam
 	local timerRisingDragonCD		= mod:NewCDTimer(35, 235426, nil, nil, nil, 2)
@@ -108,8 +110,8 @@ else
 				timerHandCD:Stop()
 			end
 		elseif spellId == 235578 then--Grasp from Beyond
-			specWarnGrasp:Show(args.sourceName)
-			specWarnGrasp:Play("kickcast")
+			warnGrasp:Show(args.sourceName)
+			warnGrasp:Play("kickcast")
 			timerGraspCD:Start(15, args.sourceGUID)
 		end
 	end
@@ -135,9 +137,9 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 202081 then--Fixate (Karam Magespear returning in phase 3 and 5)
-			specWarnFixate:Show()
-			specWarnFixate:Play("justrun")
-			specWarnFixate:ScheduleVoice(1.5, "keepmove")
+			warnFixate:Show()
+			warnFixate:Play("justrun")
+			warnFixate:ScheduleVoice(1.5, "keepmove")
 			if self.vb.phase >= 2 then--Should filter fixate done on pull
 				self.vb.phase = self.vb.phase + 1
 				timerHandCD:Start(9)
@@ -152,12 +154,12 @@ else
 		elseif spellId == 235580 then--Hand from Beyond
 			timerHandCD:Start()
 		elseif spellId == 236468 then--Rune of Summoning
-			specWarnRune:Show(RUNES)
-			specWarnRune:Play("getinyellowrunes")
+			warnRune:Show(RUNES)
+			warnRune:Play("getinyellowrunes")
 			timerRuneCD:Start()
 		elseif spellId == 235525 then--Tear Rift (about 3 seconds after Dismiss)
-			specWarnRift:Show()
-			specWarnRift:Play("killmob")
+			warnRift:Show()
+			warnRift:Play("killmob")
 		end
 	end
 

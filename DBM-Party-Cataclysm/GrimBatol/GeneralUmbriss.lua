@@ -29,9 +29,9 @@ if mod:IsRetail() then
 	(ability.id = 448847 or ability.id = 448877 or ability.id = 447261) and type = "begincast"
 	or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local specWarnCommandingRoar	= mod:NewSpecialWarningCount(448847, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnRockSpike			= mod:NewSpecialWarningCount(448877, nil, nil, nil, 2, 2, nil, nil, "bait")
-	local specWarnSkullsplitter		= mod:NewSpecialWarningDefensive(447261, nil, nil, nil, 1, 2, nil, nil, "defensive")
+	local warnCommandingRoar	= mod:Warning({type = "count", spellId = 448847, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn448847count"})
+	local warnRockSpike			= mod:Warning({type = "count", spellId = 448877, color = 2, special = true, voiceVersion = 2, voice = "bait", legacyOption = "SpecWarn448877count"})
+	local warnSkullsplitter		= mod:Warning({type = "defensive", spellId = 447261, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn447261defensive"})
 
 	local timerCommandingRoarCD		= mod:NewNextCountTimer(25, 448847, nil, nil, nil, 3)
 	local timerRockSpikeCD			= mod:NewNextCountTimer(25, 448877, nil, nil, nil, 3)
@@ -56,20 +56,20 @@ if mod:IsRetail() then
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 448847 then
 			self.vb.roarCount = self.vb.roarCount + 1
-			specWarnCommandingRoar:Show(self.vb.roarCount)
-			specWarnCommandingRoar:Play("aesoon")
-			specWarnCommandingRoar:ScheduleVoice(3, "breathsoon")
+			warnCommandingRoar:Show(self.vb.roarCount)
+			warnCommandingRoar:Play("aesoon")
+			warnCommandingRoar:ScheduleVoice(3, "breathsoon")
 			timerCommandingRoarCD:Start(nil, self.vb.roarCount+1)
 		elseif args.spellId == 448877 then
 			self.vb.spikeCount = self.vb.spikeCount + 1
-			specWarnRockSpike:Show(self.vb.spikeCount)
-			specWarnRockSpike:Play("bait")
+			warnRockSpike:Show(self.vb.spikeCount)
+			warnRockSpike:Play("bait")
 			timerRockSpikeCD:Start(nil, self.vb.spikeCount+1)
 		elseif args.spellId == 447261 then
 			self.vb.skullCount = self.vb.skullCount + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnSkullsplitter:Show()
-				specWarnSkullsplitter:Play("defensive")
+				warnSkullsplitter:Show()
+				warnSkullsplitter:Play("defensive")
 			end
 			timerSkullsplitterCD:Start(nil, self.vb.skullCount+1)
 		end
@@ -101,18 +101,20 @@ else
 
 	--TODO, ground siege? 21-31 variation, too much to add timer at this time
 	--TODO, review start timer placement for wound
-	local warnBleedingWound		= mod:NewTargetNoFilterAnnounce(74846, 4, nil, "Tank|Healer")
-	local warnMalady			= mod:NewTargetAnnounce(74837, 2)
-	local warnFrenzySoon		= mod:NewSoonAnnounce(74853, 2, nil, "Tank|Healer")
-	local warnFrenzy			= mod:NewSpellAnnounce(74853, 3, nil, "Tank|Healer")
-	local warnBlitz				= mod:NewTargetNoFilterAnnounce(74670, 3)
+	--Regular Warnings
+	local warnBleedingWound		= mod:Warning({type = "target", spellId = 74846, color = 3, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce74846target"})
+	local warnMalady			= mod:Warning({type = "target", spellId = 74837, color = 1, legacyOption = "announce74837target"})
+	local warnFrenzySoon		= mod:Warning({type = "soon", spellId = 74853, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce74853soon"})
+	local warnFrenzy			= mod:Warning({type = "spell", spellId = 74853, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce74853spell"})
+	local warnBlitz				= mod:Warning({type = "target", spellId = 74670, color = 2, noFilter = true, legacyOption = "announce74670target"})
 
-	local specWarnMalice		= mod:NewSpecialWarningDefensive(90170, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnGroundSiege	= mod:NewSpecialWarningDodge(74634, "Melee", nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnBlitz			= mod:NewSpecialWarningYou(74670, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnMalice		= mod:Warning({type = "defensive", spellId = 90170, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn90170defensive"})
+	local warnGroundSiege	= mod:Warning({type = "dodge", spellId = 74634, color = 2, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn74634dodge"})
+	local warnBlitzYou			= mod:Warning({type = "you", spellId = 74670, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn74670you"})
 	local yellBlitz				= mod:NewYell(74670)
 
-	local specWarnSummonSkardyn	= mod:NewSpecialWarningAdds(74859, "Dps", nil, nil, 1, 2, nil, nil, "killmob")--Seems health based, pull,and 50%?
+	local warnSummonSkardyn	= mod:Warning({type = "adds", spellId = 74859, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn74859adds"})--Seems health based, pull,and 50%?
 
 	local timerBleedingWoundCD	= mod:NewCDCountTimer(20.5, 74846, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerBlitz			= mod:NewCDCountTimer(21.8, 74670, nil, nil, nil, 3)
@@ -140,8 +142,8 @@ else
 			warnMalady:CombinedShow(0.3, args.destName)
 		elseif spellId == 90170 then
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnMalice:Show()
-				specWarnMalice:Play("defensive")
+				warnMalice:Show()
+				warnMalice:Play("defensive")
 			end
 			timerMalice:Start()
 		end
@@ -149,8 +151,8 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 74634 then
-			specWarnGroundSiege:Show()
-			specWarnGroundSiege:Play("watchstep")
+			warnGroundSiege:Show()
+			warnGroundSiege:Play("watchstep")
 		end
 	end
 
@@ -161,8 +163,8 @@ else
 			if not target then return end
 			target = DBM:GetUnitFullName(target) or target
 			if target == UnitName("player") then
-				specWarnBlitz:Show()
-				specWarnBlitz:Play("targetyou")
+				warnBlitzYou:Show()
+				warnBlitzYou:Play("targetyou")
 				yellBlitz:Yell()
 			else
 				warnBlitz:Show(target)
@@ -180,8 +182,8 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 74859 then
-			specWarnSummonSkardyn:Show()
-			specWarnSummonSkardyn:Play("killmob")
+			warnSummonSkardyn:Show()
+			warnSummonSkardyn:Play("killmob")
 		end
 	end
 end

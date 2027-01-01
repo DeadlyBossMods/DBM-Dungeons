@@ -13,8 +13,8 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 32686"
 )
 
-local warnCharge			= mod:NewSpellAnnounce(32637, 3)
-local warnQuake				= mod:NewSpellAnnounce(32686, 3)
+local warnCharge			= mod:Warning({type = "spell", spellId = 32637, color = 2, legacyOption = "announce32637spell"})
+local warnQuake				= mod:Warning({type = "spell", spellId = 32686, color = 2, legacyOption = "announce32686spell"})
 
 local timerChargeCD			= mod:NewCDTimer(42, 32637, nil, nil, nil, 3)
 local timerQuakeCD			= mod:NewCDTimer(52, 32686, nil, nil, nil, 2)

@@ -17,14 +17,16 @@ if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1303327, DBM_COMMON_L.SPREADDEBUFFS)--Quaking Leap --> Spread Debuffs
 	DBM:RegisterAltSpellName(1303115, DBM_COMMON_L.SPREADDEBUFFS)--Aerial Smash --> Spread Debuffs
 	--Hardcode Note. Boss phases at 80% health and changes attack pattern. Signal for this is hunting leap being canceled (replaced by quaking leap in stage 2)
-	local warnAerialSmash				= mod:NewCountAnnounce(1303115, 3)--Upgrade to generic special warning if aura sound doesn't work
-	local warnHuntingLeap				= mod:NewCountAnnounce(269230, 3)--Upgrade to generic special warning if aura sound doesn't work
-	local warnSavageMaul				= mod:NewCountAnnounce(1303488, 3)--Upgrade to generic special warning if aura sound doesn't work
+	--Regular Warnings
+	local warnAerialSmash				= mod:Warning({type = "count", spellId = 1303115, color = 2, legacyOption = "announce1303115count"})--Upgrade to generic special warning if aura sound doesn't work
+	local warnHuntingLeap				= mod:Warning({type = "count", spellId = 269230, color = 2, legacyOption = "announce269230count"})--Upgrade to generic special warning if aura sound doesn't work
+	local warnSavageMaul				= mod:Warning({type = "count", spellId = 1303488, color = 2, legacyOption = "announce1303488count"})--Upgrade to generic special warning if aura sound doesn't work
 
-	local specWarnBladeCombo			= mod:NewSpecialWarningDefensive(268586, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnGildedDestruction		= mod:NewSpecialWarningCount(1303267, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnDeadlyRoar			= mod:NewSpecialWarningCount(269369, nil, nil, nil, 2, 2, nil, nil, "kickcast")
-	local specWarnQuakingLeap			= mod:NewSpecialWarningBlizzYou(1303327, nil, nil, nil, 1, 2, nil, nil, "scatter")
+	--Special Warnings
+	local warnBladeCombo			= mod:Warning({type = "defensive", spellId = 268586, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn268586defensive"})
+	local warnGildedDestruction		= mod:Warning({type = "count", spellId = 1303267, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1303267count"})
+	local warnDeadlyRoar			= mod:Warning({type = "count", spellId = 269369, color = 2, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn269369count"})
+	local warnQuakingLeap			= mod:Warning({type = "blizzyou", spellId = 1303327, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1303327blizzyou"})
 
 	local timerAerialSmashCD			= mod:NewCDCountTimer(0, 1303115, nil, nil, nil, 3)
 	local timerBladeComboCD				= mod:NewCDCountTimer(0, 268586, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -52,11 +54,11 @@ if DBM:IsRestricted() then
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnBladeCombo:SetAlert(832, "defensive", 2, 2)
+				warnBladeCombo:SetAlert(832, "defensive", 2, 2)
 			end
-			specWarnGildedDestruction:SetAlert(833, "aesoon", 2, 2)
-			specWarnDeadlyRoar:SetAlert(835, "fearsoon", 2, 2)
-			specWarnQuakingLeap:SetAlert(836, "scatter", 2, 2)
+			warnGildedDestruction:SetAlert(833, "aesoon", 2, 2)
+			warnDeadlyRoar:SetAlert(835, "fearsoon", 2, 2)
+			warnQuakingLeap:SetAlert(836, "scatter", 2, 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerAerialSmashCD:SetTimeline(831, onlyColor)
@@ -101,7 +103,7 @@ if DBM:IsRestricted() then
 
 	do
 		local function QuakingLeapCheck(self, eventCount)
-			specWarnQuakingLeap:Show(eventCount, "scatter", 3)
+			warnQuakingLeap:Show(eventCount, "scatter", 3)
 		end
 
 		---@param self DBMMod
@@ -171,17 +173,17 @@ if DBM:IsRestricted() then
 					warnAerialSmash:Show(eventCount)
 				elseif eventType == "bladeCombo" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnBladeCombo:Show()
-						specWarnBladeCombo:Play("defensive")
+						warnBladeCombo:Show()
+						warnBladeCombo:Play("defensive")
 					end
 				elseif eventType == "gildedDestruction" and eventCount then
-					specWarnGildedDestruction:Show(eventCount)
-					specWarnGildedDestruction:Play("aesoon")
+					warnGildedDestruction:Show(eventCount)
+					warnGildedDestruction:Play("aesoon")
 				elseif eventType == "huntingLeap" and eventCount then
 					warnHuntingLeap:Show(eventCount)
 				elseif eventType == "deadlyRoar" and eventCount then
-					specWarnDeadlyRoar:Show(eventCount)
-					specWarnDeadlyRoar:Play("kickcast")
+					warnDeadlyRoar:Show(eventCount)
+					warnDeadlyRoar:Play("kickcast")
 				elseif eventType == "savageMaul" and eventCount then
 					warnSavageMaul:Show(eventCount)
 				end
@@ -206,18 +208,20 @@ else
 
 	--(ability.id = 268932 or ability.id = 268403 or ability.id = 268586) and type = "begincast"
 	--TODO:  pull:12.0, 42.3, 19.7, 23.2 (wtf?)
-	local warnGaleSlash					= mod:NewSpellAnnounce(268403, 2)
-	local warnQuakingLeap				= mod:NewTargetAnnounce(268932, 2)
+	--Regular Warnings
+	local warnGaleSlash					= mod:Warning({type = "spell", spellId = 268403, color = 1, legacyOption = "announce268403spell"})
+	local warnQuakingLeap				= mod:Warning({type = "target", spellId = 268932, color = 1, legacyOption = "announce268932target"})
 
-	local specWarnQuakingLeap			= mod:NewSpecialWarningYou(268932, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnQuakingLeapYou			= mod:Warning({type = "you", spellId = 268932, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn268932you"})
 	local yellQuakingLeap				= mod:NewYell(268932)
-	local specWarnBladeCombo			= mod:NewSpecialWarningDefensive(268586, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnImpalingSpear			= mod:NewSpecialWarningDodge(268796, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	local warnBladeCombo			= mod:Warning({type = "defensive", spellId = 268586, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn268586defensive"})
+	local warnImpalingSpear			= mod:Warning({type = "dodge", spellId = 268796, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn268796dodge"})
 	----ADDS
-	local specWarnHuntingLeap			= mod:NewSpecialWarningYou(269231, nil, nil, nil, 1, 2, nil, nil, "runaway")
+	local warnHuntingLeapYou			= mod:Warning({type = "you", spellId = 269231, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn269231you"})
 	local yellHuntingLeap				= mod:NewYell(269231)
-	local specWarnDeadlyRoar			= mod:NewSpecialWarningSpell(269369, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
-	--local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+	local warnDeadlyRoar			= mod:Warning({type = "spell", spellId = 269369, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn269369spell"})
+	--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 	local timerGaleSlashCD				= mod:NewCDTimer(13, 268403, nil, nil, nil, 3)
 	local timerQuakingLeapCD			= mod:NewCDTimer(19.3, 268932, nil, nil, nil, 3)
@@ -258,8 +262,8 @@ else
 	function mod:LeapTarget(targetname)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnQuakingLeap:Show()
-			specWarnQuakingLeap:Play("targetyou")
+			warnQuakingLeapYou:Show()
+			warnQuakingLeapYou:Play("targetyou")
 			yellQuakingLeap:Yell()
 		else
 			warnQuakingLeap:Show(targetname)
@@ -290,15 +294,15 @@ else
 			updateAllTimers(self, 4.5)
 		elseif spellId == 268586 then
 			if self:IsTanking("player", "boss1", nil, true) and self:AntiSpam(3, 1) then
-				specWarnBladeCombo:Show()
-				specWarnBladeCombo:Play("defensive")
+				warnBladeCombo:Show()
+				warnBladeCombo:Play("defensive")
 			end
 			timerBladeComboCD:Stop()
 			timerBladeComboCD:Start()
 			updateAllTimers(self, 5)
 		elseif spellId == 269369 then
-			specWarnDeadlyRoar:Show()
-			specWarnDeadlyRoar:Play("fearsoon")
+			warnDeadlyRoar:Show()
+			warnDeadlyRoar:Play("fearsoon")
 			timerDeathlyRoarCD:Start()
 		end
 	end
@@ -307,8 +311,8 @@ else
 		local spellId = args.spellId
 		if spellId == 269231 then
 			if args:IsPlayer() then
-				specWarnHuntingLeap:Show()
-				specWarnHuntingLeap:Play("runaway")
+				warnHuntingLeapYou:Show()
+				warnHuntingLeapYou:Play("runaway")
 				yellHuntingLeap:Yell()
 			end
 			timerHuntingLeapCD:Start()
@@ -342,8 +346,8 @@ else
 
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 269377 then--Spokey Pattern Controller
-			specWarnImpalingSpear:Show()
-			specWarnImpalingSpear:Play("watchstep")
+			warnImpalingSpear:Show()
+			warnImpalingSpear:Play("watchstep")
 		end
 	end
 end

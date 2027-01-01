@@ -20,11 +20,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 47340 47442 51413"
 )
 
-local warnDisarm			= mod:NewCastAnnounce(47310, 2, nil, nil, "Melee")
-local warnBarrel			= mod:NewTargetAnnounce(47442, 4)
+--Regular Warnings
+local warnDisarm			= mod:Warning({type = "cast", spellId = 47310, color = 1, optionDefault = "Melee", legacyOption = "announce47310cast"})
+local warnBarrel			= mod:Warning({type = "target", spellId = 47442, color = 3, legacyOption = "announce47442target"})
 
-local specWarnBrew			= mod:NewSpecialWarning("specWarnBrew", nil, nil, nil, 1, 7, nil, nil, nil, nil, "useitem")
-local specWarnBrewStun		= mod:NewSpecialWarning("specWarnBrewStun")
+--Special Warnings
+local warnBrew				= mod:Warning({type = "text", text = "specWarnBrew", color = 1, special = true, voiceVersion = 7, voice = "useitem"})
+local warnBrewStun			= mod:Warning({type = "text", text = "specWarnBrewStun", color = 1, special = true})
 local yellBarrel			= mod:NewYell(47442, L.YellBarrel, "Tank")
 
 local timerBarrel			= mod:NewTargetTimer(8, 47442, nil, nil, nil, 3)
@@ -42,13 +44,13 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 47376 then											-- Brew
 		if args:IsPlayer() then
-			specWarnBrew:Show()
-			specWarnBrew:Play("useitem")
+			warnBrew:Show()
+			warnBrew:Play("useitem")
 		end
 	elseif spellId == 47340 then										-- Brew Stun
 		timerBrewStun:Start(args.destName)
 		if args:IsPlayer() then
-			specWarnBrewStun:Show()
+			warnBrewStun:Show()
 		end
 	elseif args:IsSpellID(47442, 51413) then								-- Barreled!
 		warnBarrel:Show(args.destName)

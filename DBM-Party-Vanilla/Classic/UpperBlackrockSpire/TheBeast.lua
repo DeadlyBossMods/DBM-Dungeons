@@ -21,7 +21,7 @@ else
 		"SPELL_CAST_SUCCESS 14100"
 	)
 
-	local warnRoar		= mod:NewSpellAnnounce(14100, 2)
+	local warnRoar		= mod:Warning({type = "spell", spellId = 14100, color = 1, legacyOption = "announce14100spell"})
 
 	local timerRoarCD		= mod:NewAITimer(180, 14100, nil, nil, nil, 2)
 

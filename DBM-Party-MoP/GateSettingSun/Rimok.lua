@@ -19,8 +19,8 @@ mod:RegisterEventsInCombat(
 )
 
 --This mod needs more stuff involving adds later.
-local specWarnFrenziedAssault	= mod:NewSpecialWarningDodge(107120, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnViscousFluid		= mod:NewSpecialWarningGTFO(107122, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnFrenziedAssault	= mod:Warning({type = "dodge", spellId = 107120, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn107120dodge"})
+local warnViscousFluid		= mod:Warning({type = "gtfo", spellId = 107122, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn107122gtfo"})
 
 local timerFrenziedAssault		= mod:NewBuffActiveTimer(6, 107120)
 local timerFrenziedAssaultCD	= mod:NewNextTimer(17, 107120, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -31,8 +31,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 107122 and args:IsPlayer() and self:AntiSpam(3) then
-		specWarnViscousFluid:Show()
-		specWarnViscousFluid:Play("watchfeet")
+		warnViscousFluid:Show()
+		warnViscousFluid:Play("watchfeet")
 	elseif args.spellId == 107120 then
 		timerFrenziedAssault:Start()
 		timerFrenziedAssaultCD:Start()
@@ -42,7 +42,7 @@ mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 107120 then
-		specWarnFrenziedAssault:Show()
-		specWarnFrenziedAssault:Play("shockwave")
+		warnFrenziedAssault:Show()
+		warnFrenziedAssault:Play("shockwave")
 	end
 end

@@ -32,14 +32,16 @@ mod:RegisterEventsInCombat(
 --]]
 --Stage One: Balakar's Might
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25185))
-local warnSavageStrike							= mod:NewSpellAnnounce(375929, 4, nil, "Tank|Healer")
-local warnIronSpear								= mod:NewTargetAnnounce(376634, 2)
+--Regular Warnings
+local warnSavageStrike							= mod:Warning({type = "spell", spellId = 375929, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce375929spell"})
+local warnIronSpear								= mod:Warning({type = "target", spellId = 376634, color = 1, legacyOption = "announce376634target"})
 
-local specWarnIronSpear							= mod:NewSpecialWarningMoveAway(376634, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnIronSpearMoveAway							= mod:Warning({type = "moveaway", spellId = 376634, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn376634moveaway"})
 local yellIronSpear								= mod:NewYell(376634)
 local yellIronSpearFades						= mod:NewShortFadesYell(376634)
-local specWarnUpheaval							= mod:NewSpecialWarningDodge(375943, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRendingStrike						= mod:NewSpecialWarningDefensive(375937, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnUpheaval							= mod:Warning({type = "dodge", spellId = 375943, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn375943dodge"})
+local warnRendingStrike						= mod:Warning({type = "defensive", spellId = 375937, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn375937defensive"})
 
 local timerIronSpearCD							= mod:NewCDTimer(37, 376634, nil, nil, nil, 3)--Need more data
 local timerUpheavalCD							= mod:NewCDTimer(37, 375943, nil, nil, nil, 3)--Need data at all
@@ -47,23 +49,27 @@ local timerRendingStrikeCD						= mod:NewCDCountTimer(21.9, 375937, nil, nil, ni
 
 --Intermission: Stormwinds
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25192))
-local warnStormwinds							= mod:NewSpellAnnounce(376730, 2)
+--Regular Warnings
+local warnStormwinds							= mod:Warning({type = "spell", spellId = 376730, color = 1, legacyOption = "announce376730spell"})
 
-local specWarnStormBolt							= mod:NewSpecialWarningInterrupt(376725, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnStormBolt							= mod:Warning({type = "interrupt", spellId = 376725, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn376725interrupt"})
 
 --Stage Two: The Storm Unleashed
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25187))
-local warnPhase2								= mod:NewPhaseAnnounce(2, 2)
-local warnStaticSpear							= mod:NewTargetAnnounce(376864, 2)
-local warnThunderStrike							= mod:NewSpellAnnounce(376829, 4, nil, "Tank|Healer")
+--Regular Warnings
+local warnPhase2								= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnStaticSpear							= mod:Warning({type = "target", spellId = 376864, color = 1, legacyOption = "announce376864target"})
+local warnThunderStrike							= mod:Warning({type = "spell", spellId = 376829, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce376829spell"})
 
-local specWarnStaticSpear						= mod:NewSpecialWarningMoveAway(376864, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnStaticSpearMoveAway						= mod:Warning({type = "moveaway", spellId = 376864, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn376864moveaway"})
 local yellStaticSpear							= mod:NewYell(376864)
 local yellStaticSpearFades						= mod:NewShortFadesYell(376864)
-local specWarnCracklingUpheaval					= mod:NewSpecialWarningDodge(376892, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnConductiveStrike					= mod:NewSpecialWarningDefensive(376827, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnConductiveStrikeDispel			= mod:NewSpecialWarningDispel(376827, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(376899, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnCracklingUpheaval					= mod:Warning({type = "dodge", spellId = 376892, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn376892dodge"})
+local warnConductiveStrike					= mod:Warning({type = "defensive", spellId = 376827, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn376827defensive"})
+local warnConductiveStrikeDispel			= mod:Warning({type = "dispel", spellId = 376827, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn376827dispel"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 376899, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn376899gtfo"})
 
 local timerStaticSpearCD						= mod:NewCDTimer(38.3, 376864, nil, nil, nil, 3)
 local timerCracklingUpheavalCD					= mod:NewCDTimer(38.3, 376892, nil, nil, nil, 3)
@@ -84,22 +90,22 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 375943 then
-		specWarnUpheaval:Show()
-		specWarnUpheaval:Play("watchstep")
+		warnUpheaval:Show()
+		warnUpheaval:Play("watchstep")
 --		timerUpheavalCD:Start()
 	elseif spellId == 376892 then
-		specWarnCracklingUpheaval:Show()
+		warnCracklingUpheaval:Show()
 		if self:IsMythic() then
-			specWarnCracklingUpheaval:Play("runout")
+			warnCracklingUpheaval:Play("runout")
 		else
-			specWarnCracklingUpheaval:Play("watchstep")
+			warnCracklingUpheaval:Play("watchstep")
 		end
 		timerCracklingUpheavalCD:Start()
 	elseif spellId == 375937 then
 		self.vb.comboCount = self.vb.comboCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnRendingStrike:Show()
-			specWarnRendingStrike:Play("defensive")
+			warnRendingStrike:Show()
+			warnRendingStrike:Play("defensive")
 		end
 		--Now alternates again
 		local timer = (self.vb.comboCount % 2 == 0) and 15 or 22
@@ -107,8 +113,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 376827 then
 		self.vb.comboCount = self.vb.comboCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnConductiveStrike:Show()
-			specWarnConductiveStrike:Play("defensive")
+			warnConductiveStrike:Show()
+			warnConductiveStrike:Play("defensive")
 		end
 		local timer = (self.vb.comboCount % 2 == 0) and 17 or 22
 		timerConductiveStrikeCD:Start(timer, self.vb.comboCount+1)
@@ -124,8 +130,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 376723 then--Adds casting Transfer Power
 		self.vb.addsLeft = self.vb.addsLeft + 1
 	elseif spellId == 376725 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnStormBolt:Show(args.sourceName)
-		specWarnStormBolt:Play("kickcast")
+		warnStormBolt:Show(args.sourceName)
+		warnStormBolt:Play("kickcast")
 	end
 end
 
@@ -144,8 +150,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 376634 then
 		if args:IsPlayer() then
-			specWarnIronSpear:Show()
-			specWarnIronSpear:Play("runout")
+			warnIronSpearMoveAway:Show()
+			warnIronSpearMoveAway:Play("runout")
 			yellIronSpear:Yell()
 			yellIronSpearFades:Countdown(spellId)
 		else
@@ -153,16 +159,16 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 376864 then
 		if args:IsPlayer() then
-			specWarnStaticSpear:Show()
-			specWarnStaticSpear:Play("runout")
+			warnStaticSpearMoveAway:Show()
+			warnStaticSpearMoveAway:Play("runout")
 			yellStaticSpear:Yell()
 			yellStaticSpearFades:Countdown(spellId)
 		else
 			warnStaticSpear:Show(args.destName)
 		end
 	elseif spellId == 376827 and self:CheckDispelFilter("magic") then
-		specWarnConductiveStrikeDispel:Show(args.destName)
-		specWarnConductiveStrikeDispel:Play("helpdispel")
+		warnConductiveStrikeDispel:Show(args.destName)
+		warnConductiveStrikeDispel:Play("helpdispel")
 	end
 end
 
@@ -192,8 +198,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 376899 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

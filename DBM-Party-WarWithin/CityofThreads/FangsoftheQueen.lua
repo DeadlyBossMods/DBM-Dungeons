@@ -37,26 +37,30 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
 --General
-local warnSynergicStep						= mod:NewCountAnnounce(439989, 3)
+local warnSynergicStep						= mod:Warning({type = "count", spellId = 439989, color = 2, legacyOption = "announce439989count"})
 
 local timerRP								= mod:NewRPTimer(8)
 local timerNextSwapCD						= mod:NewCDCountTimer(44.9, 439989, nil, nil, nil, 6)
 --Nx Active (Vx support)
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(28876))
-local warnIceSickles						= mod:NewTargetNoFilterAnnounce(440238, 3, nil, "RemoveMagic")
+--Regular Warnings
+local warnIceSickles						= mod:Warning({type = "target", spellId = 440238, color = 2, optionDefault = "RemoveMagic", noFilter = true, legacyOption = "announce440238target"})
 
-local specWarnShadeSlash					= mod:NewSpecialWarningDodgeCount(439621, nil, nil, nil, 1, 15, nil, nil, "frontal")
-local specWarnDuskbringer					= mod:NewSpecialWarningDodgeCount(439692, nil, nil, nil, 2, 15, nil, nil, "aesoon")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnShadeSlash					= mod:Warning({type = "dodgecount", spellId = 439621, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn439621dodgecount"})
+local warnDuskbringer					= mod:Warning({type = "dodgecount", spellId = 439692, color = 2, special = true, voiceVersion = 15, voice = "aesoon", legacyOption = "SpecWarn439692dodgecount"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerShadeSlashCD						= mod:NewCDCountTimer(7.8, 439621, nil, "Tank|Healer", nil, 5)
 local timerDuskbringerCD					= mod:NewCDCountTimer(33.9, 439692, nil, nil, nil, 2)
 local timerIceSicklesCD						= mod:NewCDCountTimer(33.9, 440218, nil, nil, nil, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 --Vx Active (Nx support)
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(28875))
-local warnFrozenSolid						= mod:NewTargetNoFilterAnnounce(458741, 4)--Failing freezing blood
+--Regular Warnings
+local warnFrozenSolid						= mod:Warning({type = "target", spellId = 458741, color = 3, noFilter = true, legacyOption = "announce458741target"})--Failing freezing blood
 
-local specWarnRimeDagger					= mod:NewSpecialWarningDefensive(440468, nil, nil, nil, 1, 2, nil, nil, "frontal")
+--Special Warnings
+local warnRimeDagger					= mod:Warning({type = "defensive", spellId = 440468, color = 1, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn440468defensive"})
 local yellFreezingBlood						= mod:NewYell(441298, nil, nil, nil, "YELL")
 
 local timerRimeDaggerCD						= mod:NewCDCountTimer(13.3, 440468, nil, nil, nil, 5)
@@ -120,8 +124,8 @@ function mod:SPELL_CAST_START(args)
 			timerShadeSlashCD:Start(9.4, self.vb.tankCount+1)
 		end
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnShadeSlash:Show(self.vb.tankCount)
-			specWarnShadeSlash:Play("frontal")
+			warnShadeSlash:Show(self.vb.tankCount)
+			warnShadeSlash:Play("frontal")
 		end
 	elseif spellId == 440468 then
 		self.vb.tankCount = self.vb.tankCount + 1
@@ -130,14 +134,14 @@ function mod:SPELL_CAST_START(args)
 			timerRimeDaggerCD:Start(9.4, self.vb.tankCount+1)
 		end
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnRimeDagger:Show()
-			specWarnRimeDagger:Play("frontal")
+			warnRimeDagger:Show()
+			warnRimeDagger:Play("frontal")
 		end
 	elseif spellId == 439692 then
 		self.vb.duskCount = self.vb.duskCount + 1
-		specWarnDuskbringer:Show(self.vb.duskCount)
-		specWarnDuskbringer:Play("aesoon")
-		specWarnDuskbringer:ScheduleVoice(1.5, "watchstep")
+		warnDuskbringer:Show(self.vb.duskCount)
+		warnDuskbringer:Play("aesoon")
+		warnDuskbringer:ScheduleVoice(1.5, "watchstep")
 		--timerDuskbringerCD:Start(nil, self.vb.duskCount+1)--Not started here, one cast per phase
 	elseif spellId == 440218 then
 		self:Unschedule(buggedIceSicklesCast)
@@ -163,8 +167,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

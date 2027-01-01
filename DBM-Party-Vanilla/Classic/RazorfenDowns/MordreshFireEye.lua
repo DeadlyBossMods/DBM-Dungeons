@@ -22,9 +22,11 @@ else
 		"SPELL_CAST_SUCCESS 12470"
 	)
 
-	local warningFireNova			= mod:NewSpellAnnounce(12470, 2)
+	--Regular Warnings
+	local warningFireNova			= mod:Warning({type = "spell", spellId = 12470, color = 1, legacyOption = "announce12470spell"})
 
-	local specWarnFireball			= mod:NewSpecialWarningInterrupt(12466, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnFireball			= mod:Warning({type = "interrupt", spellId = 12466, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12466interrupt"})
 
 	local timerFireballCD			= mod:NewAITimer(180, 12466, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerFireNovaCD			= mod:NewAITimer(180, 12470, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -38,8 +40,8 @@ else
 		if args:IsSpell(12466) and args:IsSrcTypeHostile() then
 			timerFireballCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFireball:Show(args.sourceName)
-				specWarnFireball:Play("kickcast")
+				warnFireball:Show(args.sourceName)
+				warnFireball:Play("kickcast")
 			end
 		end
 	end

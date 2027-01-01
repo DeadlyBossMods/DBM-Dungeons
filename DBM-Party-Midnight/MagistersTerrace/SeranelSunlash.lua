@@ -12,12 +12,14 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnRunicMark						= mod:NewCountAnnounce(1225787, 3)
+--Regular Warnings
+local warnRunicMark						= mod:Warning({type = "count", spellId = 1225787, color = 2, legacyOption = "announce1225787count"})
 
-local specWarnSuppressionZone			= mod:NewSpecialWarningCount(1224903, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnHasteningWard				= mod:NewSpecialWarningCount(1248689, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnWaveOfSilence				= mod:NewSpecialWarningCount(1225193, nil, nil, nil, 2, 15, nil, nil, "findshield")
-local specWarnRunicMark					= mod:NewSpecialWarningBlizzYou(1225787, nil, nil, nil, 1, 17, nil, nil, "debuffyou")
+--Special Warnings
+local warnSuppressionZone			= mod:Warning({type = "count", spellId = 1224903, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1224903count"})
+local warnHasteningWard				= mod:Warning({type = "count", spellId = 1248689, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn1248689count"})
+local warnWaveOfSilence				= mod:Warning({type = "count", spellId = 1225193, color = 2, special = true, voiceVersion = 15, voice = "findshield", legacyOption = "SpecWarn1225193count"})
+local warnRunicMarkBlizzYou					= mod:Warning({type = "blizzyou", spellId = 1225787, color = 1, special = true, voiceVersion = 17, voice = "debuffyou", legacyOption = "SpecWarn1225787blizzyou"})
 
 local timerSuppressionZoneCD			= mod:NewCDCountTimer(20.5, 1224903, nil, nil, nil, 3)
 local timerHasteningWardCD				= mod:NewCDCountTimer(20.5, 1248689, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON..DBM_COMMON_L.TANK_ICON)
@@ -34,10 +36,10 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnSuppressionZone:SetAlert(93, "watchstep", 2)
-		specWarnHasteningWard:SetAlert(94, "dispelboss", 2)
-		specWarnWaveOfSilence:SetAlert(96, "findshield", 15)
-		specWarnRunicMark:SetAlert(95, "debuffyou", 17, 2, 0)
+		warnSuppressionZone:SetAlert(93, "watchstep", 2)
+		warnHasteningWard:SetAlert(94, "dispelboss", 2)
+		warnWaveOfSilence:SetAlert(96, "findshield", 15)
+		warnRunicMarkBlizzYou:SetAlert(95, "debuffyou", 17, 2, 0)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerSuppressionZoneCD:SetTimeline(93, onlyColor)
@@ -128,16 +130,16 @@ else
 				if eventType and eventCount then
 					if eventType == "mark" then
 						warnRunicMark:Show(eventCount)
-						specWarnRunicMark:Show(eventCount, "debuffyou")
+						warnRunicMarkBlizzYou:Show(eventCount, "debuffyou")
 					elseif eventType == "zone" then
-						specWarnSuppressionZone:Show(eventCount)
-						specWarnSuppressionZone:Play("watchstep")
+						warnSuppressionZone:Show(eventCount)
+						warnSuppressionZone:Play("watchstep")
 					elseif eventType == "ward" then
-						specWarnHasteningWard:Show(eventCount)
-						specWarnHasteningWard:Play("dispelboss")
+						warnHasteningWard:Show(eventCount)
+						warnHasteningWard:Play("dispelboss")
 					elseif eventType == "wave" then
-						specWarnWaveOfSilence:Show(eventCount)
-						specWarnWaveOfSilence:Play("findshield")
+						warnWaveOfSilence:Show(eventCount)
+						warnWaveOfSilence:Play("findshield")
 					end
 				end
 			end

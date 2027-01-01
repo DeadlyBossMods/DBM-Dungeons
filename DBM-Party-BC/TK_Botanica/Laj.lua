@@ -24,7 +24,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 34697"
 )
 
-local warnAllergic       = mod:NewTargetNoFilterAnnounce(34697, 2)
+local warnAllergic       = mod:Warning({type = "target", spellId = 34697, color = 1, noFilter = true, legacyOption = "announce34697target"})
 
 local timerAllergic      = mod:NewTargetTimer(18, 34697, nil, nil, nil, 3)
 

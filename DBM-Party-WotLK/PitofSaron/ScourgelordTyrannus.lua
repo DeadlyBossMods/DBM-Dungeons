@@ -20,13 +20,15 @@ mod:RegisterCombat("combat")
 
 --TODO, some actual custom sounds and timer disables when apis added
 if DBM:IsRestricted() then
-	local warnRimeBlast					= mod:NewCountAnnounce(1262772, 3)
-	local warnBoneInfusion				= mod:NewCountAnnounce(1276648, 3)
+	--Regular Warnings
+	local warnRimeBlast					= mod:Warning({type = "count", spellId = 1262772, color = 2, legacyOption = "announce1262772count"})
+	local warnBoneInfusion				= mod:Warning({type = "count", spellId = 1276648, color = 2, legacyOption = "announce1276648count"})
 
-	local specWarnScourgelordsBrand		= mod:NewSpecialWarningCount(1262582, nil, nil, nil, 1, 2, nil, nil, "carefly")
-	local specWarnArmyOfTheDead			= mod:NewSpecialWarningCount(1263406, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-	local specWarnDeathsGrasp			= mod:NewSpecialWarningDodgeCount(1263756, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnIcyBarrage			= mod:NewSpecialWarningDodgeCount(1276948, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnScourgelordsBrand		= mod:Warning({type = "count", spellId = 1262582, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1262582count"})
+	local warnArmyOfTheDead			= mod:Warning({type = "count", spellId = 1263406, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1263406count"})
+	local warnDeathsGrasp			= mod:Warning({type = "dodgecount", spellId = 1263756, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1263756dodgecount"})
+	local warnIcyBarrage			= mod:Warning({type = "dodgecount", spellId = 1276948, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1276948dodgecount"})
 
 	local timerScourgelordsBrandCD		= mod:NewCDCountTimer(20.5, 1262582, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerArmyOfTheDeadCD			= mod:NewCDCountTimer(20.5, 1263406, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -56,11 +58,11 @@ if DBM:IsRestricted() then
 		--Blizz API fallbacks
 		if not dontSetAlerts then
 			if self:IsTank() then
-				specWarnScourgelordsBrand:SetAlert(164, "carefly", 2)
+				warnScourgelordsBrand:SetAlert(164, "carefly", 2)
 			end
-			specWarnArmyOfTheDead:SetAlert(165, "mobsoon", 2)
-			specWarnDeathsGrasp:SetAlert(168, "watchstep", 2)
-			specWarnIcyBarrage:SetAlert(375, "watchstep", 2)
+			warnArmyOfTheDead:SetAlert(165, "mobsoon", 2)
+			warnDeathsGrasp:SetAlert(168, "watchstep", 2)
+			warnIcyBarrage:SetAlert(375, "watchstep", 2)
 		end
 		timerScourgelordsBrandCD:SetTimeline(164, onlyColor)
 		timerArmyOfTheDeadCD:SetTimeline(165, onlyColor)
@@ -162,18 +164,18 @@ if DBM:IsRestricted() then
 				if eventType and eventCount then
 					if eventType == "brand" then
 						if self:IsTank() then
-							specWarnScourgelordsBrand:Show(eventCount)
-							specWarnScourgelordsBrand:Play("carefly")
+							warnScourgelordsBrand:Show(eventCount)
+							warnScourgelordsBrand:Play("carefly")
 						end
 					elseif eventType == "army" then
-						specWarnArmyOfTheDead:Show(eventCount)
-						specWarnArmyOfTheDead:Play("mobsoon")
+						warnArmyOfTheDead:Show(eventCount)
+						warnArmyOfTheDead:Play("mobsoon")
 					elseif eventType == "grasp" then
-						specWarnDeathsGrasp:Show(eventCount)
-						specWarnDeathsGrasp:Play("watchstep")
+						warnDeathsGrasp:Show(eventCount)
+						warnDeathsGrasp:Play("watchstep")
 					elseif eventType == "barrage" then
-						specWarnIcyBarrage:Show(eventCount)
-						specWarnIcyBarrage:Play("watchstep")
+						warnIcyBarrage:Show(eventCount)
+						warnIcyBarrage:Play("watchstep")
 					elseif eventType == "rime" then
 						warnRimeBlast:Show(eventCount)
 					elseif eventType == "bone" then
@@ -201,15 +203,17 @@ else
 		"UNIT_DIED"
 	)
 
-	local warnForcefulSmash			= mod:NewSpellAnnounce(69155, 2, nil, "Tank")
-	local warnOverlordsBrand		= mod:NewTargetAnnounce(69172, 4)
-	local warnHoarfrost				= mod:NewTargetAnnounce(69246, 2)
+	--Regular Warnings
+	local warnForcefulSmash			= mod:Warning({type = "spell", spellId = 69155, color = 1, optionDefault = "Tank", legacyOption = "announce69155spell"})
+	local warnOverlordsBrand		= mod:Warning({type = "target", spellId = 69172, color = 3, legacyOption = "announce69172target"})
+	local warnHoarfrost				= mod:Warning({type = "target", spellId = 69246, color = 1, legacyOption = "announce69246target"})
 
-	local specWarnHoarfrost			= mod:NewSpecialWarningMoveAway(69246, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnHoarfrostMoveAway			= mod:Warning({type = "moveaway", spellId = 69246, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn69246moveaway"})
 	local yellHoarfrost				= mod:NewYell(69246)
-	local specWarnIcyBlast			= mod:NewSpecialWarningMove(69238, nil, nil, nil, 1, 2, nil, nil, "runaway")
-	local specWarnOverlordsBrand	= mod:NewSpecialWarningReflect(69172, nil, nil, nil, 3, 2, nil, nil, "stopattack")
-	local specWarnUnholyPower		= mod:NewSpecialWarningSpell(69167, nil, nil, nil, 1, 2, nil, nil, "justrun")--Spell for now. may change to run away if damage is too high for defensive
+	local warnIcyBlast			= mod:Warning({type = "move", spellId = 69238, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn69238move"})
+	local warnOverlordsBrandReflect	= mod:Warning({type = "reflect", spellId = 69172, color = 3, special = true, voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn69172reflect"})
+	local warnUnholyPower		= mod:Warning({type = "spell", spellId = 69167, color = 1, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn69167spell"})--Spell for now. may change to run away if damage is too high for defensive
 
 	local timerCombatStart			= mod:NewCombatTimer(31)
 	local timerOverlordsBrandCD		= mod:NewCDTimer(12, 69172, nil, nil, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -232,8 +236,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 69167 then					-- Unholy Power
 			if self:IsTanking("player", nil, nil, true, args.sourceGUID) then--GUID used because #nochanges clasic won't enable boss unit IDs in dungeons
-				specWarnUnholyPower:Show()
-				specWarnUnholyPower:Play("justrun")
+				warnUnholyPower:Show()
+				warnUnholyPower:Play("justrun")
 			end
 			timerUnholyPower:Start()
 		end
@@ -251,8 +255,8 @@ else
 			timerOverlordsBrandCD:Start()
 			timerOverlordsBrand:Start(args.destName)
 			if args:IsPlayer() then
-				specWarnOverlordsBrand:Show(args.sourceName)
-				specWarnOverlordsBrand:Play("stopattack")
+				warnOverlordsBrandReflect:Show(args.sourceName)
+				warnOverlordsBrandReflect:Play("stopattack")
 			else
 				warnOverlordsBrand:Show(args.destName)
 			end
@@ -267,8 +271,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if spellId == 69238 and destGUID == UnitGUID("player") and self:AntiSpam() then		-- Icy Blast, MOVE!
-			specWarnIcyBlast:Show()
-			specWarnIcyBlast:Play("runaway")
+			warnIcyBlast:Show()
+			warnIcyBlast:Play("runaway")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -285,8 +289,8 @@ else
 			timerHoarfrostCD:Start()
 			target = DBM:GetUnitFullName(target) or target
 			if target == UnitName("player") then
-				specWarnHoarfrost:Show()
-				specWarnHoarfrost:Play("targetyou")
+				warnHoarfrostMoveAway:Show()
+				warnHoarfrostMoveAway:Play("targetyou")
 				yellHoarfrost:Yell()
 			else
 				warnHoarfrost:Show(target)

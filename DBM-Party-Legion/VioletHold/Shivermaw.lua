@@ -16,11 +16,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 202062 201379"
 )
 
-local warnBreath					= mod:NewSpellAnnounce(201379, 2, nil, "Tank")
+--Regular Warnings
+local warnBreath					= mod:Warning({type = "spell", spellId = 201379, color = 1, optionDefault = "Tank", legacyOption = "announce201379spell"})
 
-local specWarnRelentlessStorm		= mod:NewSpecialWarningDodge(201672, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFrigidWinds			= mod:NewSpecialWarningMoveAway(201672, nil, nil, nil, 1, 2, nil, nil, "scatter")
-local specWarnIceBomb				= mod:NewSpecialWarningDodge(201960, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+--Special Warnings
+local warnRelentlessStorm		= mod:Warning({type = "dodge", spellId = 201672, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn201672dodge"})
+local warnFrigidWinds			= mod:Warning({type = "moveaway", spellId = 201672, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn201672moveaway"})
+local warnIceBomb				= mod:Warning({type = "dodge", spellId = 201960, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn201960dodge"})
 
 local timerRelentlessStormCD		= mod:NewNextTimer(14, 201672, nil, nil, nil, 3)--14, 47 alternating
 local timerFrigidWindsCD			= mod:NewNextTimer(61, 202062, nil, nil, nil, 3, nil, DBM_COMMON_L.HEROIC_ICON)
@@ -60,8 +62,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 202062 and args:IsPlayer() then
-		specWarnFrigidWinds:Show()
-		specWarnFrigidWinds:Play("scatter")
+		warnFrigidWinds:Show()
+		warnFrigidWinds:Play("scatter")
 	end
 end
 
@@ -69,16 +71,16 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 201672 then
 		self.vb.stormCount = self.vb.stormCount + 1
-		specWarnRelentlessStorm:Show()
-		specWarnRelentlessStorm:Play("watchstep")
+		warnRelentlessStorm:Show()
+		warnRelentlessStorm:Play("watchstep")
 		if self.vb.stormCount % 2 == 0 then
 			timerRelentlessStormCD:Start(47)
 		else
 			timerRelentlessStormCD:Start(14)
 		end
 	elseif spellId == 201960 then
-		specWarnIceBomb:Show()
-		specWarnIceBomb:Play("findshelter")
+		warnIceBomb:Show()
+		warnIceBomb:Play("findshelter")
 		timerIceBombCD:Start()
 	end
 end

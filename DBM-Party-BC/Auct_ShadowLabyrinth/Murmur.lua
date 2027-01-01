@@ -22,10 +22,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 33923 38796"
 )
 
-local warnTouch         = mod:NewTargetAnnounce(33711, 3)
+--Regular Warnings
+local warnTouch         = mod:Warning({type = "target", spellId = 33711, color = 2, legacyOption = "announce33711target"})
 
-local specWarnBoom		= mod:NewSpecialWarningRun(33923, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnTouch		= mod:NewSpecialWarningMoveAway(33711, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnBoom		= mod:Warning({type = "run", spellId = 33923, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn33923run"})
+local warnTouchMoveAway		= mod:Warning({type = "moveaway", spellId = 33711, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn33711moveaway"})
 
 local timerBoomCast     = mod:NewCastTimer(5, 33923, nil, nil, nil, 2)
 local timerTouch        = mod:NewTargetTimer(14, 33711, nil, nil, nil, 3)
@@ -34,8 +36,8 @@ mod:AddSetIconOption("SetIconOnTouchTarget", 33711, true, 0, {8})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 33923 or args.spellId == 38796 then
-		specWarnBoom:Show()
-		specWarnBoom:Play("justrun")
+		warnBoom:Show()
+		warnBoom:Play("justrun")
 		timerBoomCast:Start()
 	end
 end
@@ -47,8 +49,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, 8)
 		end
 		if args:IsPlayer() then
-            specWarnTouch:Show()
-            specWarnTouch:Play("runout")
+            warnTouchMoveAway:Show()
+            warnTouchMoveAway:Play("runout")
         else
 			warnTouch:Show(args.destName)
         end

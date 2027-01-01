@@ -18,14 +18,16 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warnShock			= mod:NewTargetNoFilterAnnounce(43303, 3, nil, "Healer", 2)
-local warnEnrage		= mod:NewTargetAnnounce(43139, 3)
-local warnSpirit		= mod:NewAnnounce("WarnSpirit", 4, 39414)
-local warnNormal		= mod:NewAnnounce("WarnNormal", 4, 39414)
+--Regular Warnings
+local warnShock			= mod:Warning({type = "target", spellId = 43303, color = 2, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce43303target2"})
+local warnEnrage		= mod:Warning({type = "target", spellId = 43139, color = 2, legacyOption = "announce43139target"})
+local warnSpirit		= mod:Warning({type = "text", text = "WarnSpirit", color = 3, icon = 39414})
+local warnNormal		= mod:Warning({type = "text", text = "WarnNormal", color = 3, icon = 39414})
 
-local specWarnTotem		= mod:NewSpecialWarningSwitch(43302, nil, nil, nil, 1, 2, nil, nil, "attacktotem")
-local specWarnTotemWater= mod:NewSpecialWarningMove(97499, "Tank", nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnEnrage	= mod:NewSpecialWarningDispel(43139, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
+--Special Warnings
+local warnTotem		= mod:Warning({type = "switch", spellId = 43302, color = 1, special = true, voiceVersion = 2, voice = "attacktotem", legacyOption = "SpecWarn43302switch"})
+local warnTotemWater= mod:Warning({type = "move", spellId = 97499, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn97499move"})
+local warnEnrageDispel	= mod:Warning({type = "dispel", spellId = 43139, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn43139dispel"})
 
 local timerShock		= mod:NewTargetTimer(12, 43303, nil, "Healer", 2, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 
@@ -40,9 +42,9 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnShock:Show(args.destName)
 		timerShock:Show(args.destName)
 	elseif args.spellId == 43139 then
-		if self.Options.SpecWarn43139dispel then
-			specWarnEnrage:Show(args.destName)
-			specWarnEnrage:Play("enrage")
+		if (warnEnrageDispel.option and self.Options[warnEnrageDispel.option]) then
+			warnEnrageDispel:Show(args.destName)
+			warnEnrageDispel:Play("enrage")
 		else
 			warnEnrage:Show(args.destName)
 		end
@@ -57,11 +59,11 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 43302 then
-		specWarnTotem:Show()
-		specWarnTotem:Play("attacktotem")
+		warnTotem:Show()
+		warnTotem:Play("attacktotem")
 	elseif args.spellId == 97499 then
-		specWarnTotemWater:Show()
-		specWarnTotemWater:Play("moveboss")
+		warnTotemWater:Show()
+		warnTotemWater:Play("moveboss")
 	end
 end
 

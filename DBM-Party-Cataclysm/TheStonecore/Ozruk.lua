@@ -12,10 +12,10 @@ mod:SetZone(725)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnElementiumBulwark	= mod:NewSpecialWarningCount(1323840, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnPetrifyingAura		= mod:NewSpecialWarningCount(1230565, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnTectonicStomp		= mod:NewSpecialWarningCount(1323957, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnShatteringSlam		= mod:NewSpecialWarningCount(1324942, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnElementiumBulwark	= mod:Warning({type = "count", spellId = 1323840, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnPetrifyingAura		= mod:Warning({type = "count", spellId = 1230565, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnTectonicStomp		= mod:Warning({type = "count", spellId = 1323957, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnShatteringSlam		= mod:Warning({type = "count", spellId = 1324942, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerElementiumBulwarkCD	= mod:NewCDCountTimer(20.5, 1323840, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON..DBM_COMMON_L.IMPORTANT_ICON)
@@ -35,10 +35,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnElementiumBulwark:SetAlert(1126, "placeholder", 2, 2)
-			--specWarnPetrifyingAura:SetAlert(1127, "placeholder", 2, 2)
-			--specWarnTectonicStomp:SetAlert(1128, "placeholder", 2, 2)
-			--specWarnShatteringSlam:SetAlert(1139, "placeholder", 2, 2)
+			--warnElementiumBulwark:SetAlert(1126, "placeholder", 2, 2)
+			--warnPetrifyingAura:SetAlert(1127, "placeholder", 2, 2)
+			--warnTectonicStomp:SetAlert(1128, "placeholder", 2, 2)
+			--warnShatteringSlam:SetAlert(1139, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -96,13 +96,15 @@ else
 		"UNIT_HEALTH boss1"
 	)
 
-	local warnShatterSoon		= mod:NewSoonAnnounce(78807, 3)
-	local warnBulwark			= mod:NewSpellAnnounce(78939, 3)
-	local warnEnrage			= mod:NewSpellAnnounce(80467, 3, nil, "Tank")
-	local warnEnrageSoon		= mod:NewSoonAnnounce(80467, 2, nil, "Tank")
+	--Regular Warnings
+	local warnShatterSoon		= mod:Warning({type = "soon", spellId = 78807, color = 2, legacyOption = "announce78807soon"})
+	local warnBulwark			= mod:Warning({type = "spell", spellId = 78939, color = 2, legacyOption = "announce78939spell"})
+	local warnEnrage			= mod:Warning({type = "spell", spellId = 80467, color = 2, optionDefault = "Tank", legacyOption = "announce80467spell"})
+	local warnEnrageSoon		= mod:Warning({type = "soon", spellId = 80467, color = 1, optionDefault = "Tank", legacyOption = "announce80467soon"})
 
-	local specWarnGroundSlam	= mod:NewSpecialWarningDodge(78903, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-	local specWarnShatter		= mod:NewSpecialWarningRun(78807, "Melee", nil, 2, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	local warnGroundSlam	= mod:Warning({type = "dodge", spellId = 78903, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn78903dodge"})
+	local warnShatter		= mod:Warning({type = "run", spellId = 78807, color = 4, special = true, optionDefault = "Melee", optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn78807run2"})
 
 	--local timerShatterCD		= mod:NewCDTimer(19, 78807)
 	local timerBulwark			= mod:NewBuffActiveTimer(10, 78939, nil, nil, nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -135,13 +137,13 @@ else
 		if args.spellId == 78807 then
 			timerShatter:Start()
 	--		timerShatterCD:Start()
-			specWarnShatter:Show()
-			specWarnShatter:Play("justrun")
+			warnShatter:Show()
+			warnShatter:Play("justrun")
 		elseif args.spellId == 92426 then
 			warnShatterSoon:Show()
 		elseif args.spellId == 78903 then
-			specWarnGroundSlam:Show()
-			specWarnGroundSlam:Play("shockwave")
+			warnGroundSlam:Show()
+			warnGroundSlam:Play("shockwave")
 		end
 	end
 

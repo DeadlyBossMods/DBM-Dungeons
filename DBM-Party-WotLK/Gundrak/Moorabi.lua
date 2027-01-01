@@ -17,7 +17,7 @@ mod:RegisterEventsInCombat(
 	"UNIT_HEALTH boss1"
 )
 
-local specWarnTransform		= mod:NewSpecialWarningInterruptCount(55098, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+local warnTransform		= mod:Warning({type = "interruptcount", spellId = 55098, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn55098interruptcount"})
 
 local timerTransform		= mod:NewCDTimer(10, 55098, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--experimental
 
@@ -32,8 +32,8 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 55098 then
 		self.vb.kickCount = self.vb.kickCount + 1
-		specWarnTransform:Show(args.sourceName, self.vb.kickCount)
-		specWarnTransform:Play("kickcast")
+		warnTransform:Show(args.sourceName, self.vb.kickCount)
+		warnTransform:Play("kickcast")
 		if self.vb.lowHealth then
 			timerTransform:Start(5) --cast every 5 seconds below 50% health
 		else

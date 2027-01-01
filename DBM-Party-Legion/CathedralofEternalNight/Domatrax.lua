@@ -19,11 +19,13 @@ mod:RegisterEventsInCombat(
 
 --TODO, other warnings? portal spawns/phases?
 --TODO, announce portal guardians, they fire UNIT_TARGETABLE_CHANGED (maybe other things?)
-local warnApproachingDoom			= mod:NewCastAnnounce(241622, 2)
+--Regular Warnings
+local warnApproachingDoom			= mod:Warning({type = "cast", spellId = 241622, color = 1, legacyOption = "announce241622cast"})
 
-local specWarnFelsoulCleave			= mod:NewSpecialWarningDodge(236543, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnChaoticEnergy			= mod:NewSpecialWarningMoveTo(234107, nil, nil, nil, 2, 2, nil, nil, "findshield")
-local specWarnAdds					= mod:NewSpecialWarningAdds(200597, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+--Special Warnings
+local warnFelsoulCleave			= mod:Warning({type = "dodge", spellId = 236543, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn236543dodge"})
+local warnChaoticEnergy			= mod:Warning({type = "moveto", spellId = 234107, color = 2, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn234107moveto"})
+local warnAdds					= mod:Warning({type = "adds", spellId = 200597, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn200597adds"})
 
 local timerFelsoulCleaveCD			= mod:NewCDTimer(20, 236543, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerChaoticEnergyCD			= mod:NewCDTimer(30, 234107, nil, nil, nil, 2, nil, nil, nil, 1, 4)
@@ -51,12 +53,12 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 236543 then
-		specWarnFelsoulCleave:Show()
-		specWarnFelsoulCleave:Play("shockwave")
+		warnFelsoulCleave:Show()
+		warnFelsoulCleave:Play("shockwave")
 		timerFelsoulCleaveCD:Start()
 	elseif spellId == 234107 then
-		specWarnChaoticEnergy:Show(shield)
-		specWarnChaoticEnergy:Play("findshield")
+		warnChaoticEnergy:Show(shield)
+		warnChaoticEnergy:Play("findshield")
 	elseif spellId == 241622 then
 		if self:AntiSpam(2, 1) then
 			warnApproachingDoom:Show()
@@ -81,7 +83,7 @@ end
 
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 235822 or spellId == 235862 then--Start Wave 01/Start Wave 02
-		specWarnAdds:Show()
-		specWarnAdds:Play("killmob")
+		warnAdds:Show()
+		warnAdds:Play("killmob")
 	end
 end

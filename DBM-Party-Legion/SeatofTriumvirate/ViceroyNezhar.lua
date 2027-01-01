@@ -13,12 +13,14 @@ DBM:RegisterAltSpellName(1277358, DBM_COMMON_L.ORBS)--Gates of the Abyss -> Orbs
 
 if DBM:IsRestricted() then
 	--NOTE: Repulse being cast signals a restart of the ability sequence
-	local warnMindBlast					= mod:NewCountAnnounce(244750, 2, nil, "HasInterrupt")
-	local warnMassVoidInfusion			= mod:NewCountAnnounce(1263542, 2)
+	--Regular Warnings
+	local warnMindBlast					= mod:Warning({type = "count", spellId = 244750, color = 1, optionDefault = "HasInterrupt", legacyOption = "announce244750count"})
+	local warnMassVoidInfusion			= mod:Warning({type = "count", spellId = 1263542, color = 1, legacyOption = "announce1263542count"})
 
-	local specWarnUmbralTentacles		= mod:NewSpecialWarningCount(1263538, nil, nil, nil, 1, 2, nil, nil, "mobsoon")
-	local specWarnRepulse				= mod:NewSpecialWarningCount(1263528, nil, nil, nil, 2, 2, nil, nil, "carefly")
-	local specWarnGatesOfAbyss			= mod:NewSpecialWarningCount(1277358, nil, nil, nil, 2, 2, nil, nil, "watchorb")
+	--Special Warnings
+	local warnUmbralTentacles		= mod:Warning({type = "count", spellId = 1263538, color = 1, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn1263538count"})
+	local warnRepulse				= mod:Warning({type = "count", spellId = 1263528, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1263528count"})
+	local warnGatesOfAbyss			= mod:Warning({type = "count", spellId = 1277358, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn1277358count"})
 
 	local timerMindBlastCD				= mod:NewCDCountTimer(20.5, 244750, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.TANK_ICON)
 	local timerMassVoidCD				= mod:NewCDCountTimer(20.5, 1263542, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
@@ -43,9 +45,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnUmbralTentacles:SetAlert(246, "mobsoon", 1, 2)
-			specWarnRepulse:SetAlert(247, "carefly", 2, 2)
-			specWarnGatesOfAbyss:SetAlert(376, "watchorb", 2, 2)
+			warnUmbralTentacles:SetAlert(246, "mobsoon", 1, 2)
+			warnRepulse:SetAlert(247, "carefly", 2, 2)
+			warnGatesOfAbyss:SetAlert(376, "watchorb", 2, 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -141,16 +143,16 @@ if DBM:IsRestricted() then
 					elseif eventType == "massvoid" then
 						warnMassVoidInfusion:Show(eventCount)
 					elseif eventType == "umbraltentacles" then
-						specWarnUmbralTentacles:Show(eventCount)
-						specWarnUmbralTentacles:Play("mobsoon")
+						warnUmbralTentacles:Show(eventCount)
+						warnUmbralTentacles:Play("mobsoon")
 					elseif eventType == "repulse" then
 						d6Cycle = 0
 						d12Cycle = 0
-						specWarnRepulse:Show(eventCount)
-						specWarnRepulse:Play("carefly")
+						warnRepulse:Show(eventCount)
+						warnRepulse:Play("carefly")
 					elseif eventType == "gatesofabyss" then
-						specWarnGatesOfAbyss:Show(eventCount)
-						specWarnGatesOfAbyss:Play("watchorb")
+						warnGatesOfAbyss:Show(eventCount)
+						warnGatesOfAbyss:Play("watchorb")
 					end
 				end
 			elseif eventState == 3 then
@@ -170,13 +172,15 @@ else
 	--TODO, power gain rate consistent?
 	--TODO, special warning to switch to tentacles once know for sure how to tell empowered apart from non empowered?
 	--TODO, More work on guard timers, with an english log that's actually captured properly (stared and stopped between pulls)
-	local warnEternalTwilight				= mod:NewCastAnnounce(248736, 4)
-	local warnAddsLeft						= mod:NewAddsLeftAnnounce(-16424, 2)
-	local warnTentacles						= mod:NewSpellAnnounce(244769, 2)
+	local warnEternalTwilight				= mod:Warning({type = "cast", spellId = 248736, color = 3, legacyOption = "announce248736cast"})
+	local warnAddsLeft						= mod:Warning({type = "addsleft", spellId = -16424, color = 1, legacyOption = "announce-16424addsleft"})
+	--Regular Warnings
+	local warnTentacles						= mod:Warning({type = "spell", spellId = 244769, color = 1, legacyOption = "announce244769spell"})
 
-	local specWarnHowlingDark				= mod:NewSpecialWarningInterrupt(244751, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnEntropicForce				= mod:NewSpecialWarningSpell(246324, nil, nil, nil, 1, 2, nil, nil, "keepmove")
-	local specWarnAdds						= mod:NewSpecialWarningAdds(249336, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+	--Special Warnings
+	local warnHowlingDark				= mod:Warning({type = "interrupt", spellId = 244751, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn244751interrupt"})
+	local warnEntropicForce				= mod:Warning({type = "spell", spellId = 246324, color = 1, special = true, voiceVersion = 2, voice = "keepmove", legacyOption = "SpecWarn246324spell"})
+	local warnAdds						= mod:Warning({type = "adds", spellId = 249336, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn249336adds"})
 
 	local timerUmbralTentaclesCD			= mod:NewCDTimer(30.4, 244769, nil, nil, nil, 1)
 	local timerHowlingDarkCD				= mod:NewCDTimer(28.0, 244751, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -200,8 +204,8 @@ else
 		local spellId = args.spellId
 		if spellId == 244751 then
 			timerHowlingDarkCD:Start()
-			specWarnHowlingDark:Show(args.sourceName)
-			specWarnHowlingDark:Play("kickcast")
+			warnHowlingDark:Show(args.sourceName)
+			warnHowlingDark:Play("kickcast")
 		elseif spellId == 248736 and self:AntiSpam(3, 1) then
 			warnEternalTwilight:Show()
 			timerEternalTwilight:Start()
@@ -211,8 +215,8 @@ else
 	function mod:SPELL_CAST_SUCCESS(args)
 		local spellId = args.spellId
 		if spellId == 246324 then
-			specWarnEntropicForce:Show()
-			specWarnEntropicForce:Play("keepmove")
+			warnEntropicForce:Show()
+			warnEntropicForce:Play("keepmove")
 			timerEntropicForceCD:Start()
 		end
 	end
@@ -241,8 +245,8 @@ else
 			warnTentacles:Show()
 			timerUmbralTentaclesCD:Start()
 		elseif spellId == 249336 then--or 249335
-			specWarnAdds:Show()
-			specWarnAdds:Play("killmob")
+			warnAdds:Show()
+			warnAdds:Play("killmob")
 			timerAddsCD:Start()
 		end
 	end

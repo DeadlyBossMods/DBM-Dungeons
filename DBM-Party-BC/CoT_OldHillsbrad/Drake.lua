@@ -19,17 +19,19 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 33792"
 )
 
-local warnShot				= mod:NewTargetNoFilterAnnounce(33792)
-local warningMortalStrike	= mod:NewTargetNoFilterAnnounce(31911, 1, nil, "Tank|Healer")
+--Regular Warnings
+local warnShot				= mod:Warning({type = "target", spellId = 33792, color = 2, noFilter = true, legacyOption = "announce33792target"})
+local warningMortalStrike	= mod:Warning({type = "target", spellId = 31911, color = 0, optionDefault = "Tank|Healer", noFilter = true, legacyOption = "announce31911target"})
 
-local specWarnWhirlwind		= mod:NewSpecialWarningRun(31909, nil, nil, nil, 4, 2, nil, nil, "justrun")
+--Special Warnings
+local warnWhirlwind		= mod:Warning({type = "run", spellId = 31909, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn31909run"})
 
 local timerShot				= mod:NewTargetTimer(6, 33792, nil, nil, nil, 3)
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 31909 or args.spellId == 21910 then
-		specWarnWhirlwind:Show()
-		specWarnWhirlwind:Play("justrun")
+		warnWhirlwind:Show()
+		warnWhirlwind:Play("justrun")
 	end
 end
 

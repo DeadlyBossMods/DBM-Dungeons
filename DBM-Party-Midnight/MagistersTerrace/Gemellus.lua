@@ -12,8 +12,8 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnCosmicSting					= mod:NewCountAnnounce(1223958, 3)
-local warnNeuralLink					= mod:NewCountAnnounce(1253709, 3)
+local warnCosmicSting					= mod:Warning({type = "count", spellId = 1223958, color = 2, legacyOption = "announce1223958count"})
+local warnNeuralLink					= mod:Warning({type = "count", spellId = 1253709, color = 2, legacyOption = "announce1253709count"})
 
 local timerTriplicateCD					= mod:NewCDCountTimer(20.5, 1223847, nil, nil, nil, 5)
 local timerCosmicStingCD				= mod:NewCDCountTimer(20.5, 1223958, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)

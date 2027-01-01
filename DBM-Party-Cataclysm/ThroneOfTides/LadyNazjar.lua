@@ -36,18 +36,20 @@ if (wowToc >= 100200) then
 	--TODO, CD of honor guards Trident Flurry for nameplate timers
 	--TODO, add auto marking?
 	--TODO, longer pulls, boss feels kinda undertuned even on 20s to even see geyers or shock blast get used twice
-	local warnShockBlast								= mod:NewTargetNoFilterAnnounce(428054, 3)
-	local warnGeyser									= mod:NewSpellAnnounce(427771, 2)
-	local warnFocusedTempest							= mod:NewTargetNoFilterAnnounce(428374, 3)
+	--Regular Warnings
+	local warnShockBlast								= mod:Warning({type = "target", spellId = 428054, color = 2, noFilter = true, legacyOption = "announce428054target"})
+	local warnGeyser									= mod:Warning({type = "spell", spellId = 427771, color = 1, legacyOption = "announce427771spell"})
+	local warnFocusedTempest							= mod:Warning({type = "target", spellId = 428374, color = 2, noFilter = true, legacyOption = "announce428374target"})
 
-	local specWarnShockBlast							= mod:NewSpecialWarningMoveAway(428054, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnShockBlastMoveAway						= mod:Warning({type = "moveaway", spellId = 428054, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn428054moveaway"})
 	local yellShockBlast								= mod:NewShortYell(428054)
-	local specWarnFocusedTempest						= mod:NewSpecialWarningCount(428374, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnWaterbolt								= mod:NewSpecialWarningInterrupt(428263, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnTridentFlurry							= mod:NewSpecialWarningDodge(428293, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-	local specWarnFrostbolt								= mod:NewSpecialWarningInterrupt(428103, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnIcyVeins								= mod:NewSpecialWarningDispel(428329, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-	--local specWarnGTFO								= mod:NewSpecialWarningGTFO(409058, nil, nil, nil, 1, 8)
+	local warnFocusedTempestCount						= mod:Warning({type = "count", spellId = 428374, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn428374count"})
+	local warnWaterbolt								= mod:Warning({type = "interrupt", spellId = 428263, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn428263interrupt"})
+	local warnTridentFlurry							= mod:Warning({type = "dodge", spellId = 428293, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn428293dodge"})
+	local warnFrostbolt								= mod:Warning({type = "interrupt", spellId = 428103, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn428103interrupt"})
+	local warnIcyVeins								= mod:Warning({type = "dispel", spellId = 428329, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn428329dispel"})
+	--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 409058, color = 1, special = true, voiceVersion = 8})
 
 	local timerShockBlastCD								= mod:NewCDTimer(49, 428054, nil, nil, nil, 3)
 	local timerGeyserCD									= mod:NewCDTimer(49, 427771, nil, nil, nil, 3)
@@ -61,8 +63,8 @@ if (wowToc >= 100200) then
 	function mod:ShockBlastTarget(targetname, uId)
 		if not targetname then return end
 		if targetname == UnitName("player") then
-			specWarnShockBlast:Show()
-			specWarnShockBlast:Play("runout")
+			warnShockBlastMoveAway:Show()
+			warnShockBlastMoveAway:Play("runout")
 			yellShockBlast:Yell()
 		else
 			warnShockBlast:Show(targetname)
@@ -93,22 +95,22 @@ if (wowToc >= 100200) then
 --			timerGeyserCD:Start()
 		elseif spellId == 428374 then
 			self.vb.tempestCount = self.vb.tempestCount + 1
-			specWarnFocusedTempest:Show(self.vb.tempestCount)
-			specWarnFocusedTempest:Play("aesoon")
+			warnFocusedTempestCount:Show(self.vb.tempestCount)
+			warnFocusedTempestCount:Play("aesoon")
 			timerFocusedTempestCD:Start()
 		elseif spellId == 428263 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnWaterbolt:Show(args.sourceName)
-				specWarnWaterbolt:Play("kickcast")
+				warnWaterbolt:Show(args.sourceName)
+				warnWaterbolt:Play("kickcast")
 			end
 		elseif spellId == 428103 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFrostbolt:Show(args.sourceName)
-				specWarnFrostbolt:Play("kickcast")
+				warnFrostbolt:Show(args.sourceName)
+				warnFrostbolt:Play("kickcast")
 			end
 		elseif spellId == 428293 then
-			specWarnTridentFlurry:Show()
-			specWarnTridentFlurry:Play("shockwave")
+			warnTridentFlurry:Show()
+			warnTridentFlurry:Play("shockwave")
 			--timerTridentFlurryCD:Start(nil, args.sourceGUID)
 		end
 	end
@@ -116,8 +118,8 @@ if (wowToc >= 100200) then
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 428329 and not args:IsDestTypePlayer() and self:AntiSpam(3, 1) then
-			specWarnIcyVeins:Show(args.destName)
-			specWarnIcyVeins:Play("helpdispel")
+			warnIcyVeins:Show(args.destName)
+			warnIcyVeins:Play("helpdispel")
 		end
 	end
 
@@ -147,12 +149,14 @@ else
 		"UNIT_HEALTH boss1"
 	)
 
-	local warnWaterspout		= mod:NewSpellAnnounce(75863, 3)
-	local warnWaterspoutSoon	= mod:NewSoonAnnounce(75863, 2)
-	local warnGeyser			= mod:NewSpellAnnounce(75722, 3)
-	local warnFungalSpores		= mod:NewTargetNoFilterAnnounce(80564, 3, nil, "RemoveDisease", 2)
+	--Regular Warnings
+	local warnWaterspout		= mod:Warning({type = "spell", spellId = 75863, color = 2, legacyOption = "announce75863spell"})
+	local warnWaterspoutSoon	= mod:Warning({type = "soon", spellId = 75863, color = 1, legacyOption = "announce75863soon"})
+	local warnGeyser			= mod:Warning({type = "spell", spellId = 75722, color = 2, legacyOption = "announce75722spell"})
+	local warnFungalSpores		= mod:Warning({type = "target", spellId = 80564, color = 2, optionDefault = "RemoveDisease", optionVersion = 2, noFilter = true, legacyOption = "announce80564target2"})
 
-	local specWarnShockBlast	= mod:NewSpecialWarningInterrupt(76008, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnShockBlast		= mod:Warning({type = "interrupt", spellId = 76008, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn76008interrupt"})
 
 	local timerWaterspout		= mod:NewBuffActiveTimer(60, 75863, nil, nil, nil, 6)
 	local timerShockBlastCD		= mod:NewCDTimer(13, 76008, nil, "HasInterrupt", 2, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -203,8 +207,8 @@ else
 			timerShockBlastCD:Cancel()
 		elseif args.spellId == 76008 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true, true) then
-				specWarnShockBlast:Show(args.sourceName)
-				specWarnShockBlast:Play("kickcast")
+				warnShockBlast:Show(args.sourceName)
+				warnShockBlast:Play("kickcast")
 			end
 			timerShockBlastCD:Start()
 		end

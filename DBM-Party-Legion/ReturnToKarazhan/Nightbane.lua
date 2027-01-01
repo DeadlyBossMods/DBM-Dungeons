@@ -27,16 +27,18 @@ mod:RegisterEventsInCombat(
 --TODO, Infernal Power http://www.wowhead.com/spell=228792/infernal-power
 --TODO, Absorb Vitality? http://www.wowhead.com/spell=228835/absorb-vitality
 --TODO, tweak breath warning?
-local warnIgniteSoul				= mod:NewTargetAnnounce(228796, 4)
-local warnBreath					= mod:NewSpellAnnounce(228785, 3)
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2)
-local warnPhase3					= mod:NewPhaseAnnounce(3, 2)
+--Regular Warnings
+local warnIgniteSoul				= mod:Warning({type = "target", spellId = 228796, color = 3, legacyOption = "announce228796target"})
+local warnBreath					= mod:Warning({type = "spell", spellId = 228785, color = 2, legacyOption = "announce228785spell"})
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnPhase3					= mod:Warning({type = "stage", spellId = 3, color = 1, legacyOption = "announce3stage"})
 
-local specWarnReverbShadows			= mod:NewSpecialWarningInterruptCount(229307, "HasInterrupt", nil, nil, 1, 3, nil, nil, "kick2r")
-local specWarnCharredEarth			= mod:NewSpecialWarningGTFO(228808, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnIgniteSoul			= mod:NewSpecialWarningMoveTo(228796, nil, nil, nil, 3, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnReverbShadows			= mod:Warning({type = "interruptcount", spellId = 229307, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 3, voice = "kick2r", legacyOption = "SpecWarn229307interruptcount"})
+local warnCharredEarth			= mod:Warning({type = "gtfo", spellId = 228808, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn228808gtfo"})
+local warnIgniteSoulMoveTo			= mod:Warning({type = "moveto", spellId = 228796, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn228796moveto"})
 local yellIgniteSoul				= mod:NewShortFadesYell(228796)
-local specWarnFear					= mod:NewSpecialWarningSpell(228837, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
+local warnFear					= mod:Warning({type = "spell", spellId = 228837, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn228837spell"})
 
 local timerReverbShadowsCD			= mod:NewCDTimer(12, 229307, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--12-16
 local timerBreathCD					= mod:NewCDTimer(23, 228785, nil, "Tank", nil, 5)--23-35
@@ -86,8 +88,8 @@ function mod:SPELL_CAST_START(args)
 		timerReverbShadowsCD:Stop()
 		timerBreathCD:Stop()
 	elseif spellId == 228837 then
-		specWarnFear:Show()
-		specWarnFear:Play("fearsoon")
+		warnFear:Show()
+		warnFear:Play("fearsoon")
 		timerFearCD:Start()
 	elseif spellId == 228785 then
 		warnBreath:Show()
@@ -95,11 +97,11 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 229307 then
 		self.vb.interruptCount = self.vb.interruptCount + 1
 		timerReverbShadowsCD:Start()
-		specWarnReverbShadows:Show(args.sourceName, self.vb.interruptCount)
+		warnReverbShadows:Show(args.sourceName, self.vb.interruptCount)
 		if self.vb.interruptCount == 1 then
-			specWarnReverbShadows:Play("kick1r")
+			warnReverbShadows:Play("kick1r")
 		elseif self.vb.interruptCount == 2 then
-			specWarnReverbShadows:Play("kick2r")
+			warnReverbShadows:Play("kick2r")
 			self.vb.interruptCount = 0
 		end
 	end
@@ -118,8 +120,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 228796 then
 		if args:IsPlayer() then
-			specWarnIgniteSoul:Show(charredEarth)
-			specWarnIgniteSoul:Play("targetyou")
+			warnIgniteSoulMoveTo:Show(charredEarth)
+			warnIgniteSoulMoveTo:Play("targetyou")
 			--Yes a 5 count (not typical 3). This debuff is pretty much EVERYTHING
 			yellIgniteSoul:Countdown(spellId, 5)
 		else
@@ -145,8 +147,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 228808 and destGUID == UnitGUID("player") and not DBM:UnitDebuff("player", filteredDebuff) and self:AntiSpam(2, 1) then
-		specWarnCharredEarth:Show()
-		specWarnCharredEarth:Play("watchfeet")
+		warnCharredEarth:Show()
+		warnCharredEarth:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

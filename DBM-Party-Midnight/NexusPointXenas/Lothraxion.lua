@@ -11,12 +11,14 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnBrilliantRadiance			= mod:NewCountAnnounce(1255503, 2)
+--Regular Warnings
+local warnBrilliantRadiance			= mod:Warning({type = "count", spellId = 1255503, color = 1, legacyOption = "announce1255503count"})
 
-local specWarnSearingRend			= mod:NewSpecialWarningCount(1255335, "Melee", nil, nil, 1, 2, nil, nil, "frontal")
-local specWarnDivineGuile			= mod:NewSpecialWarningCount(1257567, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnFlicker				= mod:NewSpecialWarningDodgeCount(1255531, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBrilliantDispersion	= mod:NewSpecialWarningBlizzYou(1255503, nil, nil, nil, 1, 18, nil, nil, "poolyou")
+--Special Warnings
+local warnSearingRend			= mod:Warning({type = "count", spellId = 1255335, color = 1, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1255335count"})
+local warnDivineGuile			= mod:Warning({type = "count", spellId = 1257567, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn1257567count"})
+local warnFlicker				= mod:Warning({type = "dodgecount", spellId = 1255531, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1255531dodgecount"})
+local warnBrilliantDispersion	= mod:Warning({type = "blizzyou", spellId = 1255503, color = 1, special = true, voiceVersion = 18, voice = "poolyou", legacyOption = "SpecWarn1255503blizzyou"})
 
 local timerSearingRendCD			= mod:NewCDCountTimer(26, 1255335, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerBrilliantDispersionCD	= mod:NewCDCountTimer(25, 1255503, nil, nil, nil, 3)
@@ -41,11 +43,11 @@ local badStateDetected = false
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		warnBrilliantRadiance:SetAlert(109, "scattersoon", 2)
-		specWarnDivineGuile:SetAlert(110, "phasechange", 2)
+		warnDivineGuile:SetAlert(110, "phasechange", 2)
 		if self:IsMelee() then
-			specWarnSearingRend:SetAlert(111, "frontal", 15)
+			warnSearingRend:SetAlert(111, "frontal", 15)
 		end
-		specWarnFlicker:SetAlert(112, "watchstep", 2)
+		warnFlicker:SetAlert(112, "watchstep", 2)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -126,17 +128,17 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "searingRend" then
-					specWarnSearingRend:Show(eventCount)
-					specWarnSearingRend:Play("frontal")
+					warnSearingRend:Show(eventCount)
+					warnSearingRend:Play("frontal")
 				elseif eventType == "brilliantDispersion" then
 					warnBrilliantRadiance:Show(eventCount)
-					specWarnBrilliantDispersion:Show(eventCount, "poolyou")
+					warnBrilliantDispersion:Show(eventCount, "poolyou")
 				elseif eventType == "divineGuile" then
-					specWarnDivineGuile:Show(eventCount)
-					specWarnDivineGuile:Play("phasechange")
+					warnDivineGuile:Show(eventCount)
+					warnDivineGuile:Play("phasechange")
 				elseif eventType == "flicker" then
-					specWarnFlicker:Show(eventCount)
-					specWarnFlicker:Play("watchstep")
+					warnFlicker:Show(eventCount)
+					warnFlicker:Play("watchstep")
 				end
 			end
 		elseif eventState == 3 then

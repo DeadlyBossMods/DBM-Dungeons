@@ -21,14 +21,16 @@ mod:RegisterEventsInCombat(
 	"UNIT_DIED"
 )
 
-local warnDecapitate		= mod:NewTargetAnnounce(96684, 2)
-local warnBloodletting		= mod:NewTargetAnnounce(96776, 3)
-local warnOhgan				= mod:NewSpellAnnounce(96724, 4)
-local warnFrenzy			= mod:NewSpellAnnounce(96800, 3)
-local warnRevive 			= mod:NewAnnounce("WarnRevive", 2, 96484, false)
+--Regular Warnings
+local warnDecapitate		= mod:Warning({type = "target", spellId = 96684, color = 1, legacyOption = "announce96684target"})
+local warnBloodletting		= mod:Warning({type = "target", spellId = 96776, color = 2, legacyOption = "announce96776target"})
+local warnOhgan				= mod:Warning({type = "spell", spellId = 96724, color = 3, legacyOption = "announce96724spell"})
+local warnFrenzy			= mod:Warning({type = "spell", spellId = 96800, color = 2, legacyOption = "announce96800spell"})
+local warnRevive 			= mod:Warning({type = "text", text = "WarnRevive", color = 1, icon = 96484, optionDefault = false})
 
-local specWarnSlam			= mod:NewSpecialWarningDodge(96740, nil, nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnOhgan			= mod:NewSpecialWarning("SpecWarnOhgan", nil, nil, nil, 1, 2, nil, nil, nil, nil, "bigmob")
+--Special Warnings
+local warnSlam			= mod:Warning({type = "dodge", spellId = 96740, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn96740dodge"})
+local warnOhganSpecial			= mod:Warning({type = "text", text = "SpecWarnOhgan", color = 1, special = true, voiceVersion = 2, voice = "bigmob"})
 
 local timerSummonOhgan		= mod:NewNextTimer(20, 96717, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--Engage only
 local timerResOhgan			= mod:NewCDTimer(40, 96724, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)--rez cd
@@ -63,8 +65,8 @@ function mod:SPELL_CAST_START(args)
 		self.vb.reviveCounter = self.vb.reviveCounter - 1
 		warnRevive:Show(self.vb.reviveCounter)
 	elseif args.spellId == 96740 then
-		specWarnSlam:Show()
-		specWarnSlam:Play("shockwave")
+		warnSlam:Show()
+		warnSlam:Play("shockwave")
 	elseif args.spellId == 96724 then
 		warnOhgan:Show()
 		timerOhgan:Start()
@@ -81,8 +83,8 @@ end
 
 function mod:SPELL_HEAL(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 96724 then
-		specWarnOhgan:Show()
-		specWarnOhgan:Play("bigmob")
+		warnOhganSpecial:Show()
+		warnOhganSpecial:Play("bigmob")
 		if self.Options.SetIconOnOhgan then
 			self:ScanForMobs(destGUID, 0, 8, 1, nil, 10, "SetIconOnOhgan")
 		end

@@ -23,11 +23,13 @@ mod:RegisterEventsInCombat(
 )
 
 --134170 Some Random Orc Icon. Could not find red fel orc icon. Only green orcs or brown orcs. Brown closer to red than green is.
-local warnHeathenGuard			= mod:NewAnnounce("warnHeathen", 2, 134170)--(-5927)
-local warnReaverGuard			= mod:NewAnnounce("warnReaver", 2, 134170)--(-5930)
-local warnSharpShooterGuard		= mod:NewAnnounce("warnSharpShooter", 2, 134170)--(-5934)
+--Regular Warnings
+local warnHeathenGuard			= mod:Warning({type = "text", text = "warnHeathen", color = 1, icon = 134170})--(-5927)
+local warnReaverGuard			= mod:Warning({type = "text", text = "warnReaver", color = 1, icon = 134170})--(-5930)
+local warnSharpShooterGuard		= mod:Warning({type = "text", text = "warnSharpShooter", color = 1, icon = 134170})--(-5934)
 
-local specWarnBladeDance		= mod:NewSpecialWarningSpell(30739, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnBladeDance		= mod:Warning({type = "spell", spellId = 30739, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn30739spell"})
 
 local timerHeathenCD			= mod:NewTimer(21, "timerHeathen", 134170, nil, nil, 1)--(-5927)
 local timerReaverCD				= mod:NewTimer(21, "timerReaver", 134170, nil, nil, 1)--(-5930)
@@ -71,8 +73,8 @@ end
 
 function mod:OnSync(msg)
 	if msg == "BladeDance" then
-		specWarnBladeDance:Show()
+		warnBladeDance:Show()
 		timerBladeDanceCD:Start()
-		specWarnBladeDance:Play("aesoon")
+		warnBladeDance:Play("aesoon")
 	end
 end

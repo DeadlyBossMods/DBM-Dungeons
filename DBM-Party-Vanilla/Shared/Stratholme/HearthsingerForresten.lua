@@ -22,9 +22,11 @@ else
 		"SPELL_AURA_APPLIED 16798"
 	)
 
-	local warningEnchantingLullaby		= mod:NewTargetNoFilterAnnounce(16798, 2)
+	--Regular Warnings
+	local warningEnchantingLullaby		= mod:Warning({type = "target", spellId = 16798, color = 1, noFilter = true, legacyOption = "announce16798target"})
 
-	local specWarnEnchantingLullaby		= mod:NewSpecialWarningInterrupt(16798, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnEnchantingLullaby		= mod:Warning({type = "interrupt", spellId = 16798, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn16798interrupt"})
 
 	local timerEnchantingLullabyCD		= mod:NewAITimer(180, 16798, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON..DBM_COMMON_L.MAGIC_ICON)
 
@@ -37,8 +39,8 @@ else
 		if args:IsSpell(16798) then
 			timerEnchantingLullabyCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnEnchantingLullaby:Show(args.sourceName)
-				specWarnEnchantingLullaby:Play("kickcast")
+				warnEnchantingLullaby:Show(args.sourceName)
+				warnEnchantingLullaby:Play("kickcast")
 			end
 		end
 	end

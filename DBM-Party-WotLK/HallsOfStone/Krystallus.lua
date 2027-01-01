@@ -12,7 +12,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 50833"
 )
 
-local warningShatter	= mod:NewSpellAnnounce(50810, 3)
+local warningShatter	= mod:Warning({type = "spell", spellId = 50810, color = 2, legacyOption = "announce50810spell"})
 
 local timerShatterCD	= mod:NewCDTimer(25, 50810, nil, nil, nil, 2)
 

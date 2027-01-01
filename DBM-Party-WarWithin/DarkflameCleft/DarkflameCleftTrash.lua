@@ -31,34 +31,36 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 208456) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 208456)
 --]]
-local warnCrudeWeapons						= mod:NewStackAnnounce(425555, 2, nil, "Tank|Healer")
-local warnQuenchingBlast					= mod:NewSpellAnnounce(430171, 2)
-local warnMoleFrenzy						= mod:NewCastAnnounce(425536, 3)--High Prio Interrupt
-local warnFlamingTether						= mod:NewCastAnnounce(426295, 3)--High Prio Interrupt
-local warnExplosiveFlame					= mod:NewCastAnnounce(424322, 3)--High Prio Interrupt
-local warnBonk								= mod:NewCastAnnounce(426883, 4, nil, nil, "Tank|Healer")
-local warnOverpoweringRoar					= mod:NewCastAnnounce(428066, 3)
-local warnDrainLight						= mod:NewCastAnnounce(422541, 3)--High Prio Interrupt
-local warnOHHeadlock						= mod:NewTargetNoFilterAnnounce(426619, 4)
+--Regular Warnings
+local warnCrudeWeapons						= mod:Warning({type = "stack", spellId = 425555, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce425555stack"})
+local warnQuenchingBlast					= mod:Warning({type = "spell", spellId = 430171, color = 1, legacyOption = "announce430171spell"})
+local warnMoleFrenzy						= mod:Warning({type = "cast", spellId = 425536, color = 2, legacyOption = "announce425536cast"})--High Prio Interrupt
+local warnFlamingTether						= mod:Warning({type = "cast", spellId = 426295, color = 2, legacyOption = "announce426295cast"})--High Prio Interrupt
+local warnExplosiveFlame					= mod:Warning({type = "cast", spellId = 424322, color = 2, legacyOption = "announce424322cast"})--High Prio Interrupt
+local warnBonk								= mod:Warning({type = "cast", spellId = 426883, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce426883cast"})
+local warnOverpoweringRoar					= mod:Warning({type = "cast", spellId = 428066, color = 2, legacyOption = "announce428066cast"})
+local warnDrainLight						= mod:Warning({type = "cast", spellId = 422541, color = 2, legacyOption = "announce422541cast"})--High Prio Interrupt
+local warnOHHeadlock						= mod:Warning({type = "target", spellId = 426619, color = 3, noFilter = true, legacyOption = "announce426619target"})
 
-local specWarnMassiveStomp					= mod:NewSpecialWarningSpell(1218117, nil, nil, nil, 2, 2, nil, nil, "carefly")
-local specWarnWildWallop					= mod:NewSpecialWarningDodge(423501, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnCeaselessFlame				= mod:NewSpecialWarningDodge(426261, nil, nil, nil, 2, 15, nil, nil, "frontal")
+--Special Warnings
+local warnMassiveStomp					= mod:Warning({type = "spell", spellId = 1218117, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn1218117spell"})
+local warnWildWallop					= mod:Warning({type = "dodge", spellId = 423501, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn423501dodge"})
+local warnCeaselessFlame				= mod:Warning({type = "dodge", spellId = 426261, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn426261dodge"})
 local yellCeaselessFlame					= mod:NewYell(426261)
---local specWarnShadowSmash					= mod:NewSpecialWarningDodge(422414, nil, nil, nil, 2, 15)
-local specWarnSurgingFlame					= mod:NewSpecialWarningDodge(440652, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBurningCandles				= mod:NewSpecialWarningDodge(1218131, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnPyroPummel					= mod:NewSpecialWarningDodge(426260, nil, nil, nil, 2, 15, nil, nil, "frontal")--Not CD based, conditional based, so no NP timer
-local specWarnOHHeadlock					= mod:NewSpecialWarningYou(426619, nil, nil, nil, 1, 2, nil, nil, "targetyou")
---local specWarnStormshield					= mod:NewSpecialWarningDispel(386223, "MagicDispeller", nil, nil, 1, 2)
-local specWarnMoleFrenzy					= mod:NewSpecialWarningInterrupt(425536, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specWarnFlamingTether					= mod:NewSpecialWarningInterrupt(426295, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specWarnExplosiveFlame				= mod:NewSpecialWarningInterrupt(424322, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specwarnWicklighterBolt				= mod:NewSpecialWarningInterrupt(423479, false, nil, nil, 1, 2, nil, nil, "kickcast")--Spammed ability, so off by default
-local specWarnFlamebolt						= mod:NewSpecialWarningInterrupt(428563, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Spammed ability, so off by default
-local specWarnDrainLight					= mod:NewSpecialWarningInterrupt(422541, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Prio Interrupt
-local specwarnFlashpoint					= mod:NewSpecialWarningDispel(428019, "RemoveMagic", nil, nil, 1, 2, nil, nil, "dispelnow")
-local specwarnPanicked						= mod:NewSpecialWarningDispel(424650, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
+--local warnShadowSmash					= mod:Warning({type = "dodge", spellId = 422414, color = 2, special = true, voiceVersion = 15, legacyOption = "SpecWarn422414dodge"})
+local warnSurgingFlame					= mod:Warning({type = "dodge", spellId = 440652, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn440652dodge"})
+local warnBurningCandles				= mod:Warning({type = "dodge", spellId = 1218131, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1218131dodge"})
+local warnPyroPummel					= mod:Warning({type = "dodge", spellId = 426260, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn426260dodge"})--Not CD based, conditional based, so no NP timer
+local warnOHHeadlockYou					= mod:Warning({type = "you", spellId = 426619, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn426619you"})
+--local warnStormshield					= mod:Warning({type = "dispel", spellId = 386223, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2})
+local warnMoleFrenzyInterrupt					= mod:Warning({type = "interrupt", spellId = 425536, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn425536interrupt"})--High Prio Interrupt
+local warnFlamingTetherInterrupt					= mod:Warning({type = "interrupt", spellId = 426295, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn426295interrupt"})--High Prio Interrupt
+local warnExplosiveFlameInterrupt				= mod:Warning({type = "interrupt", spellId = 424322, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn424322interrupt"})--High Prio Interrupt
+local warnWicklighterBolt				= mod:Warning({type = "interrupt", spellId = 423479, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn423479interrupt"})--Spammed ability, so off by default
+local warnFlamebolt						= mod:Warning({type = "interrupt", spellId = 428563, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn428563interrupt"})--Spammed ability, so off by default
+local warnDrainLightInterrupt					= mod:Warning({type = "interrupt", spellId = 422541, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn422541interrupt"})--High Prio Interrupt
+local warnFlashpoint					= mod:Warning({type = "dispel", spellId = 428019, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn428019dispel"})
+local warnPanicked						= mod:Warning({type = "dispel", spellId = 424650, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn424650dispel"})
 
 local timerWildWallopCD						= mod:NewCDNPTimer(21, 423501, nil, nil, nil, 3)--S2 value
 local timerOverpoweringRoarCD				= mod:NewCDNPTimer(23, 428066, nil, nil, nil, 2)--S2 value
@@ -90,8 +92,8 @@ end
 function mod:OHHeadlockTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnOHHeadlock:Show()
-		specWarnOHHeadlock:Play("targetyou")
+		warnOHHeadlockYou:Show()
+		warnOHHeadlockYou:Play("targetyou")
 	else
 		warnOHHeadlock:Show(targetname)
 	end
@@ -102,29 +104,29 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 425536 then
-		if self.Options.SpecWarn425536interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMoleFrenzy:Show(args.sourceName)
-			specWarnMoleFrenzy:Play("kickcast")
+		if (warnMoleFrenzyInterrupt.option and self.Options[warnMoleFrenzyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMoleFrenzyInterrupt:Show(args.sourceName)
+			warnMoleFrenzyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnMoleFrenzy:Show()
 		end
 	elseif spellId == 426295 then
-		if self.Options.SpecWarn426295interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFlamingTether:Show(args.sourceName)
-			specWarnFlamingTether:Play("kickcast")
+		if (warnFlamingTetherInterrupt.option and self.Options[warnFlamingTetherInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnFlamingTetherInterrupt:Show(args.sourceName)
+			warnFlamingTetherInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnFlamingTether:Show()
 		end
 	elseif spellId == 424322 then
-		if self.Options.SpecWarn424322interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnExplosiveFlame:Show(args.sourceName)
-			specWarnExplosiveFlame:Play("kickcast")
+		if (warnExplosiveFlameInterrupt.option and self.Options[warnExplosiveFlameInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnExplosiveFlameInterrupt:Show(args.sourceName)
+			warnExplosiveFlameInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnExplosiveFlame:Show()
 		end
 	elseif spellId == 423479 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specwarnWicklighterBolt:Show(args.sourceName)
-		specwarnWicklighterBolt:Play("kickcast")
+		warnWicklighterBolt:Show(args.sourceName)
+		warnWicklighterBolt:Play("kickcast")
 	elseif spellId == 430171 then
 		if self:AntiSpam(3, 4) then
 			warnQuenchingBlast:Show()
@@ -139,29 +141,29 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 423501 then
 		timerWildWallopCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnWildWallop:Show()
-			specWarnWildWallop:Play("watchstep")
+			warnWildWallop:Show()
+			warnWildWallop:Play("watchstep")
 		end
 	elseif spellId == 426261 then
 		timerCeaselessFlameCD:Start(nil, args.sourceGUID)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "CeaseTarget", 0.1, 6)
 		if self:AntiSpam(3, 2) then
-			specWarnCeaselessFlame:Show()
-			specWarnCeaselessFlame:Play("frontal")
+			warnCeaselessFlame:Show()
+			warnCeaselessFlame:Play("frontal")
 		end
 	elseif spellId == 426619 then
 		timerOHHeadlockCD:Start(nil, args.sourceGUID)
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "OHHeadlockTarget", 0.1, 6)
 	--elseif spellId == 422414 then
 	--	if self:AntiSpam(3, 2) then
-	--		specWarnShadowSmash:Show()
-	--		specWarnShadowSmash:Play("frontal")
+	--		warnShadowSmash:Show()
+	--		warnShadowSmash:Play("frontal")
 	--	end
 	elseif spellId == 440652 then
 		timerSurgingFlameCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnSurgingFlame:Show()
-			specWarnSurgingFlame:Play("watchstep")
+			warnSurgingFlame:Show()
+			warnSurgingFlame:Play("watchstep")
 		end
 	elseif spellId == 428066 then
 		timerOverpoweringRoarCD:Start(nil, args.sourceGUID)
@@ -169,25 +171,25 @@ function mod:SPELL_CAST_START(args)
 			warnOverpoweringRoar:Show()
 		end
 	elseif spellId == 428563 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnFlamebolt:Show(args.sourceName)
-		specWarnFlamebolt:Play("kickcast")
+		warnFlamebolt:Show(args.sourceName)
+		warnFlamebolt:Play("kickcast")
 	elseif spellId == 1218117 then
 		timerMassiveStompCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnMassiveStomp:Show()
-			specWarnMassiveStomp:Play("carefly")
+			warnMassiveStomp:Show()
+			warnMassiveStomp:Play("carefly")
 		end
 	elseif spellId == 422541 then
-		if self.Options.SpecWarn422541interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDrainLight:Show(args.sourceName)
-			specWarnDrainLight:Play("kickcast")
+		if (warnDrainLightInterrupt.option and self.Options[warnDrainLightInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnDrainLightInterrupt:Show(args.sourceName)
+			warnDrainLightInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnDrainLight:Show()
 		end
 	elseif spellId == 426260 then
 		if self:AntiSpam(3, 2) then
-			specWarnPyroPummel:Show()
-			specWarnPyroPummel:Play("frontal")
+			warnPyroPummel:Show()
+			warnPyroPummel:Play("frontal")
 		end
 	end
 end
@@ -212,8 +214,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerFlamingTetherCD:Start(36.7, args.sourceGUID)
 	elseif spellId == 1218131 and self:AntiSpam(3, 9) then
 		if self:AntiSpam(3, 2) then
-			specWarnBurningCandles:Show()
-			specWarnBurningCandles:Play("watchstep")
+			warnBurningCandles:Show()
+			warnBurningCandles:Play("watchstep")
 		end
 		timerBurningCandlesCD:Start(17, args.sourceGUID)
 	end
@@ -240,11 +242,11 @@ function mod:SPELL_AURA_APPLIED(args)
 			warnCrudeWeapons:Show(args.destName, amount)
 		end
 	elseif spellId == 428019 and self:CheckDispelFilter("magic") then
-		specwarnFlashpoint:Show(args.destName)
-		specwarnFlashpoint:Play("dispelnow")
+		warnFlashpoint:Show(args.destName)
+		warnFlashpoint:Play("dispelnow")
 	elseif spellId == 424650 then
-		specwarnPanicked:Show(args.destName)
-		specwarnPanicked:Play("enrage")
+		warnPanicked:Show(args.destName)
+		warnPanicked:Play("enrage")
 	end
 end
 mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

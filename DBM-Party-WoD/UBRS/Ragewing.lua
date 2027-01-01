@@ -19,16 +19,18 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnBurningRage		= mod:NewStackAnnounce(155620, 3, nil, "RemoveEnrage|Tank")
-local warnSwirlingWinds		= mod:NewSpellAnnounce(167203, 2)
-local warnMagmaSpit			= mod:NewTargetNoFilterAnnounce(155051, 3)
+--Regular Warnings
+local warnBurningRage		= mod:Warning({type = "stack", spellId = 155620, color = 2, optionDefault = "RemoveEnrage|Tank", legacyOption = "announce155620stack"})
+local warnSwirlingWinds		= mod:Warning({type = "spell", spellId = 167203, color = 1, legacyOption = "announce167203spell"})
+local warnMagmaSpit			= mod:Warning({type = "target", spellId = 155051, color = 2, noFilter = true, legacyOption = "announce155051target"})
 
-local specWarnBurningRage	= mod:NewSpecialWarningDispel(155620, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")
-local specWarnMagmaSpit		= mod:NewSpecialWarningMove(155051, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnMagmaSpitYou	= mod:NewSpecialWarningYou(155051, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnBurningRageDispel	= mod:Warning({type = "dispel", spellId = 155620, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn155620dispel"})
+local warnMagmaSpitMove		= mod:Warning({type = "move", spellId = 155051, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn155051move"})
+local warnMagmaSpitYou	= mod:Warning({type = "you", spellId = 155051, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn155051you"})
 local yellMagmaSpit			= mod:NewYell(155051)
-local specWarnMagmaPool		= mod:NewSpecialWarningMove(155057, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnEngulfingFire	= mod:NewSpecialWarningDodge(154996, nil, nil, nil, 3, 2, nil, nil, "breathsoon")
+local warnMagmaPool		= mod:Warning({type = "move", spellId = 155057, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn155057move"})
+local warnEngulfingFire	= mod:Warning({type = "dodge", spellId = 154996, color = 3, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn154996dodge"})
 
 local timerEngulfingFireCD	= mod:NewCDTimer(24, 154996, nil, nil, nil, 3)
 local timerSwirlingWinds	= mod:NewBuffActiveTimer(20, 167203, nil, nil, nil, 6)
@@ -38,8 +40,8 @@ mod.vb.firstBreath = false
 function mod:MagmaSpitTarget(targetname, uId)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnMagmaSpitYou:Show()
-		specWarnMagmaSpitYou:Play("targetyou")
+		warnMagmaSpitYou:Show()
+		warnMagmaSpitYou:Play("targetyou")
 		yellMagmaSpit:Yell()
 	else
 		warnMagmaSpit:Show(targetname)
@@ -55,8 +57,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 155620 then
 		warnBurningRage:Show(args.destName, args.amount or 1)
-		specWarnBurningRage:Show(args.destName)
-		specWarnBurningRage:Play("enrage")
+		warnBurningRageDispel:Show(args.destName)
+		warnBurningRageDispel:Play("enrage")
 	elseif spellId == 167203 then
 		warnSwirlingWinds:Show()
 		timerSwirlingWinds:Start()
@@ -73,16 +75,16 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 155051 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then--Goriona's Void zones
-		specWarnMagmaSpit:Show()
-		specWarnMagmaSpit:Play("watchfeet")
+		warnMagmaSpitMove:Show()
+		warnMagmaSpitMove:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 155057 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then--Goriona's Void zones
-		specWarnMagmaPool:Show()
-		specWarnMagmaPool:Play("watchfeet")
+		warnMagmaPool:Show()
+		warnMagmaPool:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE
@@ -90,8 +92,8 @@ mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE
 --This boss actually does fire IEEU so boss1 works
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 154996 then
-		specWarnEngulfingFire:Show()
-		specWarnEngulfingFire:Play("breathsoon")
+		warnEngulfingFire:Show()
+		warnEngulfingFire:Play("breathsoon")
 		if not self.vb.firstBreath then
 			self.vb.firstBreath = true
 			timerEngulfingFireCD:Start()

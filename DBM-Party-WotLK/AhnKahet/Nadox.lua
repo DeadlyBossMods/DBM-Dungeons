@@ -17,7 +17,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 56130 59467"
 )
 
-local warningPlague	= mod:NewTargetNoFilterAnnounce(56130, 2, nil, "Healer")
+local warningPlague	= mod:Warning({type = "target", spellId = 56130, color = 1, optionDefault = "Healer", noFilter = true, legacyOption = "announce56130target"})
 
 local timerPlague	= mod:NewTargetTimer(30, 56130, nil, "Healer", nil, 3)
 

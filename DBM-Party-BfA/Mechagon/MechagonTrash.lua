@@ -11,7 +11,7 @@ mod.isTrashMod = true
 mod.isTrashModBossFightAllowed = true
 
 mod:RegisterEvents(
-	"SPELL_CAST_START 300687 300764 300777 300650 300159 300177 300171 300087 300188 300207 299475 300414 300514 300436 300424 301681 301667 301629 284219 301088 294290 294349 293854 293986 1215409 293827 1215411 1215412 297128",--294324
+	"SPELL_CAST_START 300687 300764 300777 300650 300159 300177 300171 300087 300188 300207 299475 300414 300514 300436 300424 301681 301667 301629 284219 301088 294290 294349 293986 1215409 293827 1215411 1215412 297128",--294324
 	"SPELL_CAST_SUCCESS 299525 295169 301088 1217819 293683 293729 294103 294073 1215412 293854 294195 293930",--294015
 	"SPELL_INTERRUPT",
 	"SPELL_AURA_APPLIED 300650 299588 293930 300414 301629 284219 303941 294195 297133",--294180
@@ -34,65 +34,65 @@ mod:RegisterEvents(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp and source.id = 144295) or (target.type = "NPC" and target.firstSeen = timestamp and target.id = 144295)
 --]]
-local warnSummonSquirrel			= mod:NewSpellAnnounce(293854, 4)
-local warnExhaust					= mod:NewSpellAnnounce(300177, 2)--Heavy Scrapbot
-local warnScrapGrenade				= mod:NewSpellAnnounce(299525, 3)--Pistonhead Blaster (upgrade to specwarn/yell if target scan possible)
-local warnFlyingPeck				= mod:NewSpellAnnounce(294073, 3, nil, "Tank|Healer")
-local warnSquirrel					= mod:NewSpellAnnounce(293854, 2)
-local warnCharge					= mod:NewCastAnnounce(301681, 3)--Mechagon Cavalry
-local warnVolatileWaste				= mod:NewCastAnnounce(294349, 4)--Living Waste
-local warnPuncture					= mod:NewCastAnnounce(1215411, 3)
-local warnSledgehammer				= mod:NewStackAnnounce(299438, 2, nil, "Tank|Healer")--Pistonhead Scrapper
-local warnRippingSlash				= mod:NewStackAnnounce(299474, 2, nil, "Tank|Healer")--Saurolisk Bonenipper
-local warnNanoslicer				= mod:NewStackAnnounce(299502, 2, nil, "Tank|Healer")--Mechagon Trooper
-local warnChainblade				= mod:NewStackAnnounce(293670, 2, nil, "Tank|Healer")--Workshop Defender
-local warnShrunk					= mod:NewTargetNoFilterAnnounce(284219, 1)
-local FieryJaws						= mod:NewTargetNoFilterAnnounce(1217819, 2, nil, false, 2)--(S2 confirmed). Spammy so off by default
-local warnCorrosiveGunk				= mod:NewSpellAnnounce(1215412, 2)--(S2 confirmed)
+local warnExhaust					= mod:Warning({type = "spell", spellId = 300177, color = 1, legacyOption = "announce300177spell"})--Heavy Scrapbot
+local warnScrapGrenade				= mod:Warning({type = "spell", spellId = 299525, color = 2, legacyOption = "announce299525spell"})--Pistonhead Blaster (upgrade to specwarn/yell if target scan possible)
+local warnFlyingPeck				= mod:Warning({type = "spell", spellId = 294073, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce294073spell"})
+--Regular Warnings
+local warnSquirrel					= mod:Warning({type = "spell", spellId = 293854, color = 1, legacyOption = "announce293854spell"})
+local warnCharge					= mod:Warning({type = "cast", spellId = 301681, color = 2, legacyOption = "announce301681cast"})--Mechagon Cavalry
+local warnVolatileWaste				= mod:Warning({type = "cast", spellId = 294349, color = 3, legacyOption = "announce294349cast"})--Living Waste
+local warnPuncture					= mod:Warning({type = "cast", spellId = 1215411, color = 2, legacyOption = "announce1215411cast"})
+local warnSledgehammer				= mod:Warning({type = "stack", spellId = 299438, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce299438stack"})--Pistonhead Scrapper
+local warnRippingSlash				= mod:Warning({type = "stack", spellId = 299474, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce299474stack"})--Saurolisk Bonenipper
+local warnNanoslicer				= mod:Warning({type = "stack", spellId = 299502, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce299502stack"})--Mechagon Trooper
+local warnChainblade				= mod:Warning({type = "stack", spellId = 293670, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce293670stack"})--Workshop Defender
+local warnShrunk					= mod:Warning({type = "target", spellId = 284219, color = 0, noFilter = true, legacyOption = "announce284219target"})
+local FieryJaws						= mod:Warning({type = "target", spellId = 1217819, color = 1, optionDefault = false, optionVersion = 2, noFilter = true, legacyOption = "announce1217819target2"})--(S2 confirmed). Spammy so off by default
+local warnCorrosiveGunk				= mod:Warning({type = "spell", spellId = 1215412, color = 1, legacyOption = "announce1215412spell"})--(S2 confirmed)
 
-local specWarnMegaDrill				= mod:NewSpecialWarningSpell(1215409, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Waste Processing Unit (294324 old version) (S2 confirmed, "aesoon")
-local specWarnProcessWaste			= mod:NewSpecialWarningSpell(294290, nil, nil, nil, 1, 15, nil, nil, "frontal")--Waste Processing Unit
-local specWarnShockCoil				= mod:NewSpecialWarningSpell(300207, nil, nil, nil, 2, 2, nil, nil, "aesoon")--Weaponized Crawler
-local specWarnShortOut				= mod:NewSpecialWarningSpell(297128, nil, nil, nil, 2, 2, nil, nil, "aesoon")--(S2 confirmed, "aesoon")
-local specWarnSlimewave				= mod:NewSpecialWarningDodge(300777, nil, nil, nil, 2, 2, nil, nil, "chargemove")--Slime Elemental
-local specWarnScrapCannon			= mod:NewSpecialWarningDodge(300188, nil, nil, nil, 2, 15, nil, nil, "frontal")--Weaponized Crawler
+--Special Warnings
+local warnMegaDrill				= mod:Warning({type = "spell", spellId = 1215409, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1215409spell"})--Waste Processing Unit (294324 old version) (S2 confirmed, "aesoon")
+local warnProcessWaste			= mod:Warning({type = "spell", spellId = 294290, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn294290spell"})--Waste Processing Unit
+local warnShockCoil				= mod:Warning({type = "spell", spellId = 300207, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn300207spell"})--Weaponized Crawler
+local warnShortOut				= mod:Warning({type = "spell", spellId = 297128, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn297128spell"})--(S2 confirmed, "aesoon")
+local warnSlimewave				= mod:Warning({type = "dodge", spellId = 300777, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn300777dodge"})--Slime Elemental
+local warnScrapCannon			= mod:Warning({type = "dodge", spellId = 300188, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn300188dodge"})--Weaponized Crawler
 local yellScrapCannon				= mod:NewYell(300188)--Weaponized Crawler
-local specWarnBORK					= mod:NewSpecialWarningDodge(299475, nil, nil, nil, 2, 15, nil, nil, "frontal")--Scraphound
+local warnBORK					= mod:Warning({type = "dodge", spellId = 299475, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn299475dodge"})--Scraphound
 local yellBORK						= mod:NewYell(299475)--Scraphound
-local specWarnShockwave				= mod:NewSpecialWarningDodge(300424, nil, nil, nil, 2, 15, nil, nil, "frontal")--Scrapbone Bully
-local specWarnRapidFire				= mod:NewSpecialWarningDodge(301667, nil, nil, nil, 2, 15, nil, nil, "frontal")--Mechagon Cavalry
-local specWarnRocketBarrage			= mod:NewSpecialWarningDodge(294103, nil, nil, nil, 2, 2, nil, nil, "watchstep")--Rocket Tonk
-local specWarnSonicPulse			= mod:NewSpecialWarningDodge(293986, nil, nil, nil, 2, 2, nil, nil, "farfromline")--Blastatron X-80/Spider Tank (S2 confirmed, "farfromline")
---local specWarnLaunchHERockets		= mod:NewSpecialWarningDodge(294015, nil, nil, nil, 2, 2)--Blastatron X-80/Spider Tank (S2 confirmed, but not logged, passive 4 second repeater)
-local specWarnCapacitorDischarge	= mod:NewSpecialWarningDodge(295169, nil, nil, nil, 3, 2, nil, nil, "watchstep")--Blastatron X-80 (S2 confirmed, "watchstep")
---local specwarnCorrosiveGunk		= mod:NewSpecialWarningMoveTo(1215412, nil, nil, nil, 12, 2)
-local specWarnConsume				= mod:NewSpecialWarningRun(300687, nil, nil, nil, 4, 2, nil, nil, "justrun")--Toxic Monstrosity
-local specWarnGyroScrap				= mod:NewSpecialWarningRun(300159, "Melee", nil, nil, 4, 2, nil, nil, "justrun")--Heavy Scrapbot
-local specWarnShrinkYou				= mod:NewSpecialWarningYou(284219, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnShockwave				= mod:Warning({type = "dodge", spellId = 300424, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn300424dodge"})--Scrapbone Bully
+local warnRapidFire				= mod:Warning({type = "dodge", spellId = 301667, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn301667dodge"})--Mechagon Cavalry
+local warnRocketBarrage			= mod:Warning({type = "dodge", spellId = 294103, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn294103dodge"})--Rocket Tonk
+local warnSonicPulse			= mod:Warning({type = "dodge", spellId = 293986, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn293986dodge"})--Blastatron X-80/Spider Tank (S2 confirmed, "farfromline")
+--local warnLaunchHERockets		= mod:Warning({type = "dodge", spellId = 294015, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn294015dodge"})--Blastatron X-80/Spider Tank (S2 confirmed, but not logged, passive 4 second repeater)
+local warnCapacitorDischarge	= mod:Warning({type = "dodge", spellId = 295169, color = 3, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn295169dodge"})--Blastatron X-80 (S2 confirmed, "watchstep")
+local warnConsume				= mod:Warning({type = "run", spellId = 300687, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn300687run"})--Toxic Monstrosity
+local warnGyroScrap				= mod:Warning({type = "run", spellId = 300159, color = 4, special = true, optionDefault = "Melee", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn300159run"})--Heavy Scrapbot
+local warnShrinkYou				= mod:Warning({type = "you", spellId = 284219, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn284219you"})
 local yellShrunk					= mod:NewShortYell(284219)--Shrunk will just say with white letters
 local yellShrunkRepeater			= mod:NewPlayerRepeatYell(284219)
-local specWarnShieldGenerator		= mod:NewSpecialWarningMove(293683, nil, nil, nil, 1, 2, nil, nil, "moveboss")
-local specWarnSlimeBolt				= mod:NewSpecialWarningInterrupt(300764, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Slime Elemental
-local specWarnSuffocatingSmog		= mod:NewSpecialWarningInterrupt(300650, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Toxic Lurker
-local specWarnRepairProtocol		= mod:NewSpecialWarningInterrupt(300171, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Heavy Scrapbot
-local specWarnRepair				= mod:NewSpecialWarningInterrupt(300087, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Pistonhead Mechanic
-local specWarnEnrage				= mod:NewSpecialWarningInterrupt(300414, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Scrapbone Grinder/Scrapbone Bully
-local specWarnStoneskin				= mod:NewSpecialWarningInterrupt(300514, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Scrapbone Shaman
-local specWarnGraspingHex			= mod:NewSpecialWarningInterrupt(300436, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Scrapbone Shaman
-local specWarnEnlarge				= mod:NewSpecialWarningInterrupt(301629, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Mechagon Renormalizer
-local specWarnShrink				= mod:NewSpecialWarningInterrupt(284219, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Mechagon Renormalizer
-local specWarnDetonate				= mod:NewSpecialWarningInterrupt(301088, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Bomb Tonk (High Prio) (S2 confirmed, "kickcast")
-local specWarnTuneUp				= mod:NewSpecialWarningInterrupt(293729, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specwarnGigaWallop			= mod:NewSpecialWarningInterrupt(293827, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--No cooldown, so no nampelate timer (S2 confirmed, "kickcast")
-local specWarnSuffocatingSmogDispel	= mod:NewSpecialWarningDispel(300650, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")--Toxic Lurker
-local specWarnOverclockDispel		= mod:NewSpecialWarningDispel(293930, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")--Pistonhead Mechanic/Mechagon Mechanic
-local specWarnEnlargeDispel			= mod:NewSpecialWarningDispel(301629, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")--Mechagon Renormalizer
-local specWarnDefensiveCounter		= mod:NewSpecialWarningDispel(297133, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")--Anodized Coilbearer/Defense Bot Mk III
---local specWarnShrinkDispel		= mod:NewSpecialWarningDispel(284219, "RemoveMagic", nil, nil, 1, 2)--Mechagon Renormalizer
---local specWarnFlamingRefuseDispel	= mod:NewSpecialWarningDispel(294180, "RemoveMagic", nil, nil, 1, 2)--Junkyard D.0.G. (Likely Deprecated)
-local specWarnArcingZap				= mod:NewSpecialWarningDispel(294195, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")--Defense Bot Mk I/Defense Bot Mk III (S2 confirmed)
-local specWarnEnrageDispel			= mod:NewSpecialWarningDispel(300414, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")--Scrapbone Grinder/Scrapbone Bully
---local specWarnRiotShield			= mod:NewSpecialWarningReflect(258317, "CasterDps", nil, nil, 1, 2)
+local warnShieldGenerator		= mod:Warning({type = "move", spellId = 293683, color = 1, special = true, voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn293683move"})
+local warnSlimeBolt				= mod:Warning({type = "interrupt", spellId = 300764, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300764interrupt"})--Slime Elemental
+local warnSuffocatingSmog		= mod:Warning({type = "interrupt", spellId = 300650, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300650interrupt"})--Toxic Lurker
+local warnRepairProtocol		= mod:Warning({type = "interrupt", spellId = 300171, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300171interrupt"})--Heavy Scrapbot
+local warnRepair				= mod:Warning({type = "interrupt", spellId = 300087, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300087interrupt"})--Pistonhead Mechanic
+local warnEnrage				= mod:Warning({type = "interrupt", spellId = 300414, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300414interrupt"})--Scrapbone Grinder/Scrapbone Bully
+local warnStoneskin				= mod:Warning({type = "interrupt", spellId = 300514, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300514interrupt"})--Scrapbone Shaman
+local warnGraspingHex			= mod:Warning({type = "interrupt", spellId = 300436, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn300436interrupt"})--Scrapbone Shaman
+local warnEnlarge				= mod:Warning({type = "interrupt", spellId = 301629, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn301629interrupt"})--Mechagon Renormalizer
+local warnShrink				= mod:Warning({type = "interrupt", spellId = 284219, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn284219interrupt"})--Mechagon Renormalizer
+local warnDetonate				= mod:Warning({type = "interrupt", spellId = 301088, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn301088interrupt"})--Bomb Tonk (High Prio) (S2 confirmed, "kickcast")
+local warnTuneUp				= mod:Warning({type = "interrupt", spellId = 293729, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn293729interrupt"})
+local warnGigaWallop			= mod:Warning({type = "interrupt", spellId = 293827, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn293827interrupt"})--No cooldown, so no nampelate timer (S2 confirmed, "kickcast")
+local warnSuffocatingSmogDispel	= mod:Warning({type = "dispel", spellId = 300650, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn300650dispel"})--Toxic Lurker
+local warnOverclockDispel		= mod:Warning({type = "dispel", spellId = 293930, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn293930dispel"})--Pistonhead Mechanic/Mechagon Mechanic
+local warnEnlargeDispel			= mod:Warning({type = "dispel", spellId = 301629, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn301629dispel"})--Mechagon Renormalizer
+local warnDefensiveCounter		= mod:Warning({type = "dispel", spellId = 297133, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn297133dispel"})--Anodized Coilbearer/Defense Bot Mk III
+--local warnShrinkDispel		= mod:Warning({type = "dispel", spellId = 284219, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn284219dispel"})--Mechagon Renormalizer
+--local warnFlamingRefuseDispel	= mod:Warning({type = "dispel", spellId = 294180, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, legacyOption = "SpecWarn294180dispel"})--Junkyard D.0.G. (Likely Deprecated)
+local warnArcingZap				= mod:Warning({type = "dispel", spellId = 294195, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn294195dispel"})--Defense Bot Mk I/Defense Bot Mk III (S2 confirmed)
+local warnEnrageDispel			= mod:Warning({type = "dispel", spellId = 300414, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn300414dispel"})--Scrapbone Grinder/Scrapbone Bully
+--local warnRiotShield			= mod:Warning({type = "reflect", spellId = 258317, color = 1, special = true, optionDefault = "CasterDps", voiceVersion = 2})
 
 local timerConsumeCD				= mod:NewCDNPTimer(20, 300687, nil, nil, nil, 2)--Toxic Monstrosity. 20 second based on guide, not actual log. might need fixing
 local timerDetonateCD				= mod:NewCDPNPTimer(22.5, 301088, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--Small sample
@@ -137,100 +137,98 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 300687 and self:IsValidWarning(args.sourceGUID) then
 		if self:AntiSpam(3, 1) then
-			specWarnConsume:Show()
-			specWarnConsume:Play("justrun")
+			warnConsume:Show()
+			warnConsume:Play("justrun")
 		end
 		timerConsumeCD:Start(20, args.sourceGUID)
 	elseif spellId == 300159 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 1) then
-		specWarnGyroScrap:Show()
-		specWarnGyroScrap:Play("justrun")
+		warnGyroScrap:Show()
+		warnGyroScrap:Play("justrun")
 	elseif spellId == 300777 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 2) then
-		specWarnSlimewave:Show()
-		specWarnSlimewave:Play("chargemove")
+		warnSlimewave:Show()
+		warnSlimewave:Play("chargemove")
 	elseif spellId == 300764 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSlimeBolt:Show(args.sourceName)
-		specWarnSlimeBolt:Play("kickcast")
+		warnSlimeBolt:Show(args.sourceName)
+		warnSlimeBolt:Play("kickcast")
 	elseif spellId == 300650 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSuffocatingSmog:Show(args.sourceName)
-		specWarnSuffocatingSmog:Play("kickcast")
+		warnSuffocatingSmog:Show(args.sourceName)
+		warnSuffocatingSmog:Play("kickcast")
 	elseif spellId == 300171 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRepairProtocol:Show(args.sourceName)
-		specWarnRepairProtocol:Play("kickcast")
+		warnRepairProtocol:Show(args.sourceName)
+		warnRepairProtocol:Play("kickcast")
 	elseif spellId == 300087 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnRepair:Show(args.sourceName)
-		specWarnRepair:Play("kickcast")
+		warnRepair:Show(args.sourceName)
+		warnRepair:Play("kickcast")
 	elseif spellId == 300414 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnEnrage:Show(args.sourceName)
-		specWarnEnrage:Play("kickcast")
+		warnEnrage:Show(args.sourceName)
+		warnEnrage:Play("kickcast")
 	elseif spellId == 300514 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnStoneskin:Show(args.sourceName)
-		specWarnStoneskin:Play("kickcast")
+		warnStoneskin:Show(args.sourceName)
+		warnStoneskin:Play("kickcast")
 	elseif spellId == 300436 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnGraspingHex:Show(args.sourceName)
-		specWarnGraspingHex:Play("kickcast")
+		warnGraspingHex:Show(args.sourceName)
+		warnGraspingHex:Play("kickcast")
 	elseif spellId == 301629 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnEnlarge:Show(args.sourceName)
-		specWarnEnlarge:Play("kickcast")
+		warnEnlarge:Show(args.sourceName)
+		warnEnlarge:Play("kickcast")
 	elseif spellId == 293827 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specwarnGigaWallop:Show(args.sourceName)
-		specwarnGigaWallop:Play("kickcast")
+		warnGigaWallop:Show(args.sourceName)
+		warnGigaWallop:Play("kickcast")
 	elseif spellId == 284219 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnShrink:Show(args.sourceName)
-		specWarnShrink:Play("kickcast")
+		warnShrink:Show(args.sourceName)
+		warnShrink:Play("kickcast")
 	elseif spellId == 301088 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDetonate:Show(args.sourceName)
-			specWarnDetonate:Play("kickcast")
+			warnDetonate:Show(args.sourceName)
+			warnDetonate:Play("kickcast")
 		end
 	elseif spellId == 300177 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 6) then
 		warnExhaust:Show()
 	elseif spellId == 300188 and self:IsValidWarning(args.sourceGUID) then
 		if self:AntiSpam(3, 2) then
-			specWarnScrapCannon:Show()
-			specWarnScrapCannon:Play("frontal")
+			warnScrapCannon:Show()
+			warnScrapCannon:Play("frontal")
 		end
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "Scraptarget", 0.1, 8)
 	elseif spellId == 299475 and self:IsValidWarning(args.sourceGUID) then
 		if self:AntiSpam(3, 2) then
-			specWarnBORK:Show()
-			specWarnBORK:Play("frontal")
+			warnBORK:Show()
+			warnBORK:Play("frontal")
 		end
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "BORKtarget", 0.1, 8)
 	elseif spellId == 300424 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 2) then
-		specWarnShockwave:Show()
-		specWarnShockwave:Play("frontal")
+		warnShockwave:Show()
+		warnShockwave:Play("frontal")
 	elseif spellId == 300207 and self:IsValidWarning(args.sourceGUID) and self:AntiSpam(3, 4) then
-		specWarnShockCoil:Show()
-		specWarnShockCoil:Play("aesoon")
+		warnShockCoil:Show()
+		warnShockCoil:Play("aesoon")
 	elseif spellId == 301681 and self:AntiSpam(3, 6) then
 		warnCharge:Show()
 	elseif spellId == 301667 and self:AntiSpam(3, 2) then
-		specWarnRapidFire:Show()
-		specWarnRapidFire:Play("frontal")--Or watchstep?
+		warnRapidFire:Show()
+		warnRapidFire:Play("frontal")--Or watchstep?
 	elseif spellId == 1215409 then
 		timerMegaDrillCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnMegaDrill:Show()
-			specWarnMegaDrill:Play("aesoon")
+			warnMegaDrill:Show()
+			warnMegaDrill:Play("aesoon")
 		end
 	elseif spellId == 294290 and self:AntiSpam(3, 5) then
-		specWarnProcessWaste:Show()
+		warnProcessWaste:Show()
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnProcessWaste:Play("defensive")
+			warnProcessWaste:Play("defensive")
 		else
-			specWarnProcessWaste:Play("frontal")
+			warnProcessWaste:Play("frontal")
 		end
 	elseif spellId == 294349 and self:AntiSpam(5, 4) then
 		warnVolatileWaste:Show()
-	elseif spellId == 293854 and self:AntiSpam(3, 6) then
-		warnSummonSquirrel:Show()
 	elseif spellId == 293986 then
 		local cid = self:GetCIDFromGUID(args.sourceGUID)
 		local timer = (cid == 144296) and 13.3 or 6.0
 		timerSonicPulseCD:Start(timer, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnSonicPulse:Show()
-			specWarnSonicPulse:Play("farfromline")
+			warnSonicPulse:Show()
+			warnSonicPulse:Play("farfromline")
 		end
 	elseif spellId == 1215411 then
 		timerPunctureCD:Start(nil, args.sourceGUID)
@@ -239,15 +237,13 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 1215412 then
 		if self:AntiSpam(3, 6) then
-			--specwarnCorrosiveGunk:Show(DBM_COMMON_L.BREAK_LOS)
-			--specwarnCorrosiveGunk:Play("breaklos")
 			warnCorrosiveGunk:Show()
 		end
 	elseif spellId == 297128 then
 		timerShortOutCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnShortOut:Show()
-			specWarnShortOut:Play("aesoon")
+			warnShortOut:Show()
+			warnShortOut:Play("aesoon")
 		end
 	end
 end
@@ -258,13 +254,13 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 299525 and self:AntiSpam(3, 2) then
 		warnScrapGrenade:Show()--SUCCESS, because this needs to be dodged when it hits ground, not when it's traveling toward a target that's moving
 	--elseif spellId == 294015 and self:AntiSpam(3, 2) then
-	--	specWarnLaunchHERockets:Show()
-	--	specWarnLaunchHERockets:Play("watchstep")
+	--	warnLaunchHERockets:Show()
+	--	warnLaunchHERockets:Play("watchstep")
 	elseif spellId == 295169 then
 		timerCapacitorDischargeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnCapacitorDischarge:Show()
-			specWarnCapacitorDischarge:Play("watchstep")
+			warnCapacitorDischarge:Show()
+			warnCapacitorDischarge:Play("watchstep")
 		end
 	elseif spellId == 301088 then
 		timerDetonateCD:Start(22.5, args.sourceGUID)
@@ -274,20 +270,20 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 293683 then
 		timerShieldGeneratorCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnShieldGenerator:Show()
-			specWarnShieldGenerator:Play("moveboss")
+			warnShieldGenerator:Show()
+			warnShieldGenerator:Play("moveboss")
 		end
 	elseif spellId == 293729 then
 		timerTuneUpCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnTuneUp:Show(args.sourceName)
-			specWarnTuneUp:Play("kickcast")
+			warnTuneUp:Show(args.sourceName)
+			warnTuneUp:Play("kickcast")
 		end
 	elseif spellId == 294103 then
 		timerRocketBarrageCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRocketBarrage:Show()
-			specWarnRocketBarrage:Play("watchstep")
+			warnRocketBarrage:Show()
+			warnRocketBarrage:Play("watchstep")
 		end
 	elseif spellId == 294073 then--Other spellids are just duplicate events, not needed
 		timerFlyingPeckCD:Start(nil, args.sourceGUID)
@@ -318,41 +314,41 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 300650 and args:IsDestTypePlayer() and self:CheckDispelFilter("disease") and self:AntiSpam(5, 3) then
-		specWarnSuffocatingSmogDispel:Show(args.destName)
-		specWarnSuffocatingSmogDispel:Play("helpdispel")
+		warnSuffocatingSmogDispel:Show(args.destName)
+		warnSuffocatingSmogDispel:Play("helpdispel")
 	elseif (spellId == 299588 or spellId == 293930) and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnOverclockDispel:Show(args.destName)
-		specWarnOverclockDispel:Play("helpdispel")
+		warnOverclockDispel:Show(args.destName)
+		warnOverclockDispel:Play("helpdispel")
 	elseif spellId == 301629 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnEnlargeDispel:Show(args.destName)
-		specWarnEnlargeDispel:Play("helpdispel")
+		warnEnlargeDispel:Show(args.destName)
+		warnEnlargeDispel:Play("helpdispel")
 	elseif (spellId == 303941 or spellId == 297133) and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnDefensiveCounter:Show(args.destName)
-		specWarnDefensiveCounter:Play("helpdispel")
+		warnDefensiveCounter:Show(args.destName)
+		warnDefensiveCounter:Play("helpdispel")
 	elseif spellId == 300414 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnEnrageDispel:Show(args.destName)
-		specWarnEnrageDispel:Play("enrage")
+		warnEnrageDispel:Show(args.destName)
+		warnEnrageDispel:Play("enrage")
 	elseif spellId == 284219 then
 		if args:IsPlayer() then
-			specWarnShrinkYou:Show()
-			specWarnShrinkYou:Play("targetyou")
+			warnShrinkYou:Show()
+			warnShrinkYou:Play("targetyou")
 			yellShrunk:Yell()
 			if self:IsMythic() then--Only repeat yell on mythic and mythic+
 				self:Unschedule(shrunkYellRepeater)
 				self:Schedule(2, shrunkYellRepeater, self)
 			end
---		elseif self.Options.SpecWarn284219dispel and self:CheckDispelFilter() then
---			specWarnShrinkDispel:Show(args.destName)
---			specWarnShrinkDispel:Play("helpdispel")
+--		elseif (warnShrinkDispel.option and self.Options[warnShrinkDispel.option]) and self:CheckDispelFilter() then
+--			warnShrinkDispel:Show(args.destName)
+--			warnShrinkDispel:Play("helpdispel")
 		else
 			warnShrunk:Show(args.destName)
 		end
 	--elseif spellId == 294180 and self:CheckDispelFilter("magic") then
-	--	specWarnFlamingRefuseDispel:Show(args.destName)
-	--	specWarnFlamingRefuseDispel:Play("helpdispel")
+	--	warnFlamingRefuseDispel:Show(args.destName)
+	--	warnFlamingRefuseDispel:Play("helpdispel")
 	elseif spellId == 294195 and self:CheckDispelFilter("magic") then
-		specWarnArcingZap:CombinedShow(1, args.destName)
-		specWarnArcingZap:ScheduleVoice(1, "helpdispel")
+		warnArcingZap:CombinedShow(1, args.destName)
+		warnArcingZap:ScheduleVoice(1, "helpdispel")
 	end
 end
 

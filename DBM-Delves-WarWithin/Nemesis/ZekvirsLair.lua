@@ -30,22 +30,22 @@ mod:RegisterEventsInCombat(
 	"UNIT_DIED"
 )
 
-local warnEnfeeblingSpittle					= mod:NewCountAnnounce(450505, 2)
-local warnHatchingEgg						= mod:NewCastAnnounce(453937, 3)
-local warnWebBlast							= mod:NewCastAnnounce(450597, 4)
-local warnBlackBlood						= mod:NewSpellAnnounce(451003, 2)
-local warnBlackBloodEnd						= mod:NewEndAnnounce(451003, 2)
+local warnEnfeeblingSpittle					= mod:Warning({type = "count", spellId = 450505, color = 1, legacyOption = "announce450505count"})
+local warnHatchingEgg						= mod:Warning({type = "cast", spellId = 453937, color = 2, legacyOption = "announce453937cast"})
+local warnWebBlast							= mod:Warning({type = "cast", spellId = 450597, color = 3, legacyOption = "announce450597cast"})
+local warnBlackBlood						= mod:Warning({type = "spell", spellId = 451003, color = 1, legacyOption = "announce451003spell"})
+local warnBlackBloodEnd						= mod:Warning({type = "ends", spellId = 451003, color = 1, legacyOption = "announce451003ends"})
 
-local specWarnCallWebTerror					= mod:NewSpecialWarningSwitchCount(450568, nil, nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnAnglersWeb					= mod:NewSpecialWarningDodgeCount(450519, nil, nil, nil, 2, 15, nil, nil, "frontal")
-local specWarnClawSmash						= mod:NewSpecialWarningDodgeCount(450451, nil, nil, nil, 3, 15, nil, nil, "frontal")
-local specWarnUnendingSpines				= mod:NewSpecialWarningDodgeCount(450872, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnEnfeeblingSpittleInterrupt	= mod:NewSpecialWarningInterruptCount(450505, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnRegeneratingCarapace			= mod:NewSpecialWarningInterruptCount(450449, nil, nil, nil, 1, 2, 4, nil, "kickcast")--Stage 1
-local specWarnBloodInfusedCarapace			= mod:NewSpecialWarningInterruptCount(450914, nil, nil, nil, 1, 2, 4, nil, "kickcast")--Stage 2
-local specWarnEnfeeblingSpittleDispel		= mod:NewSpecialWarningDispel(450505, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnHorrendousRoar				= mod:NewSpecialWarningRunCount(450492, nil, nil, nil, 4, 2, nil, nil, "fearsoon")
-local specWarnInfiniteHorror				= mod:NewSpecialWarningRunCount(451782, nil, nil, nil, 4, 2, 4, nil, "fearsoon")--Stage 2 version of Roar on mythic
+local warnCallWebTerror					= mod:Warning({type = "switchcount", spellId = 450568, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn450568switchcount"})
+local warnAnglersWeb					= mod:Warning({type = "dodgecount", spellId = 450519, color = 2, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn450519dodgecount"})
+local warnClawSmash						= mod:Warning({type = "dodgecount", spellId = 450451, color = 3, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn450451dodgecount"})
+local warnUnendingSpines				= mod:Warning({type = "dodgecount", spellId = 450872, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn450872dodgecount"})
+local warnEnfeeblingSpittleInterrupt	= mod:Warning({type = "interruptcount", spellId = 450505, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn450505interruptcount"})
+local warnRegeneratingCarapace			= mod:Warning({type = "interruptcount", spellId = 450449, color = 1, special = true, voiceVersion = 2, difficulty = 4, voice = "kickcast", legacyOption = "SpecWarn450449interruptcount"})--Stage 1
+local warnBloodInfusedCarapace			= mod:Warning({type = "interruptcount", spellId = 450914, color = 1, special = true, voiceVersion = 2, difficulty = 4, voice = "kickcast", legacyOption = "SpecWarn450914interruptcount"})--Stage 2
+local warnEnfeeblingSpittleDispel		= mod:Warning({type = "dispel", spellId = 450505, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn450505dispel"})
+local warnHorrendousRoar				= mod:Warning({type = "runcount", spellId = 450492, color = 4, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn450492runcount"})
+local warnInfiniteHorror				= mod:Warning({type = "runcount", spellId = 451782, color = 4, special = true, voiceVersion = 2, difficulty = 4, voice = "fearsoon", legacyOption = "SpecWarn451782runcount"})--Stage 2 version of Roar on mythic
 
 local timerAnglersWebCD						= mod:NewCDCountTimer(21.8, 450519, nil, nil, nil, 5)
 local timerCallWebTerrorCD					= mod:NewCDCountTimer(38.9, 450568, nil, nil, nil, 1)
@@ -100,37 +100,37 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 450519 then
 		self.vb.AnglersCount = self.vb.AnglersCount + 1
-		specWarnAnglersWeb:Show(self.vb.AnglersCount)
-		specWarnAnglersWeb:Play("frontal")
+		warnAnglersWeb:Show(self.vb.AnglersCount)
+		warnAnglersWeb:Play("frontal")
 		timerAnglersWebCD:Start(nil, self.vb.AnglersCount+1)
 	elseif args.spellId == 450568 or args.spellId == 472159 then
 		self.vb.AddCount = self.vb.AddCount + 1
-		specWarnCallWebTerror:Show(self.vb.AddCount)
-		specWarnCallWebTerror:Play("killmob")
+		warnCallWebTerror:Show(self.vb.AddCount)
+		warnCallWebTerror:Play("killmob")
 		timerCallWebTerrorCD:Start(nil, self.vb.AddCount+1)
 	elseif args.spellId == 450451 then
 		self.vb.smashCount = self.vb.smashCount + 1
-		specWarnClawSmash:Show(self.vb.smashCount)
-		specWarnClawSmash:Play("frontal")
+		warnClawSmash:Show(self.vb.smashCount)
+		warnClawSmash:Play("frontal")
 		timerClawSmashCD:Start(nil, self.vb.smashCount+1)
 	elseif args.spellId == 450505 or args.spellId == 472128 then
 		self.vb.enfeeblingSpittleCount = self.vb.enfeeblingSpittleCount + 1
-		if self.Options.SpecWarn450505interruptcount and self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-			specWarnEnfeeblingSpittleInterrupt:Show(args.sourceName, self.vb.enfeeblingSpittleCount)
-			specWarnEnfeeblingSpittleInterrupt:Play("kickcast")
+		if (warnEnfeeblingSpittleInterrupt.option and self.Options[warnEnfeeblingSpittleInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, nil, true) then
+			warnEnfeeblingSpittleInterrupt:Show(args.sourceName, self.vb.enfeeblingSpittleCount)
+			warnEnfeeblingSpittleInterrupt:Play("kickcast")
 		else
 			warnEnfeeblingSpittle:Show(self.vb.enfeeblingSpittleCount)
 		end
 		timerEnfeeblingSpittleCD:Start(nil, self.vb.enfeeblingSpittleCount+1)
 	elseif args.spellId == 450492 then
 		self.vb.roarCount = self.vb.roarCount + 1
-		specWarnHorrendousRoar:Show(self.vb.roarCount)
-		specWarnHorrendousRoar:Play("fearsoon")
+		warnHorrendousRoar:Show(self.vb.roarCount)
+		warnHorrendousRoar:Play("fearsoon")
 		timerHorrendousRoarCD:Start(nil, self.vb.roarCount+1)
 	elseif args.spellId == 451782 then
 		self.vb.roarCount = self.vb.roarCount + 1
-		specWarnInfiniteHorror:Show(self.vb.roarCount)
-		specWarnInfiniteHorror:Play("fearsoon")
+		warnInfiniteHorror:Show(self.vb.roarCount)
+		warnInfiniteHorror:Play("fearsoon")
 		timerInfiniteHorrorCD:Start(nil, self.vb.roarCount+1)
 	elseif args.spellId == 450597 then
 		warnWebBlast:Show()
@@ -140,18 +140,18 @@ function mod:SPELL_CAST_START(args)
 		timerHatchingEgg:Start(nil, args.sourceGUID)
 	elseif args.spellId == 450449 then
 		self.vb.regenCount = self.vb.regenCount + 1
-		specWarnRegeneratingCarapace:Show(args.sourceName, self.vb.regenCount)
-		specWarnRegeneratingCarapace:Play("kickcast")
+		warnRegeneratingCarapace:Show(args.sourceName, self.vb.regenCount)
+		warnRegeneratingCarapace:Play("kickcast")
 		timerRegeneratingCarapaceCD:Start(nil, self.vb.regenCount+1)
 	elseif args.spellId == 450914 then
 		self.vb.regenCount = self.vb.regenCount + 1
-		specWarnBloodInfusedCarapace:Show(args.sourceName, self.vb.regenCount)
-		specWarnBloodInfusedCarapace:Play("kickcast")
+		warnBloodInfusedCarapace:Show(args.sourceName, self.vb.regenCount)
+		warnBloodInfusedCarapace:Play("kickcast")
 		timerBloodInfusedCarapaceCD:Start(nil, args.sourceGUID)
 	elseif args.spellId == 450872 then
 		self.vb.spinesCount = self.vb.spinesCount + 1
-		specWarnUnendingSpines:Show(self.vb.spinesCount)
-		specWarnUnendingSpines:Play("watchstep")
+		warnUnendingSpines:Show(self.vb.spinesCount)
+		warnUnendingSpines:Play("watchstep")
 		timerUnendingSpinesCD:Start(nil, self.vb.spinesCount+1)
 	elseif args.spellId == 451003 then
 		self:SetStage(2)
@@ -177,8 +177,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 450505 or args.spellId == 472128 then
 		if self:CheckDispelFilter("magic") then
-			specWarnEnfeeblingSpittleDispel:Show(args.destName)
-			specWarnEnfeeblingSpittleDispel:Play("helpdispel")
+			warnEnfeeblingSpittleDispel:Show(args.destName)
+			warnEnfeeblingSpittleDispel:Play("helpdispel")
 		end
 	end
 end

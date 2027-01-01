@@ -15,12 +15,14 @@ DBM:RegisterAltSpellName(1300876, DBM_COMMON_L.LINE .. " " .. DBM_COMMON_L.GROUP
 DBM:RegisterAltSpellName(1301413, DBM_COMMON_L.LINE .. " " .. DBM_COMMON_L.AVOID)--Boneslicer --> Line Avoid
 DBM:RegisterAltSpellName(1301111, DBM_COMMON_L.FRONTAL)--Axegrinder --> Frontal
 DBM:RegisterAltSpellName(1301350, DBM_COMMON_L.TANKBUSTER)--Chop Down --> Tank Buster
---local warnRecklessLeap			= mod:NewCountAnnounce(1283247, 2)
+--Regular Warnings
+--local warnRecklessLeap			= mod:Warning({type = "count", spellId = 1283247, color = 1})
 
-local specWarnBoneslicer			= mod:NewSpecialWarningCount(1301413, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-local specWarnRitualoftheFang		= mod:NewSpecialWarningSoakCount(1300876, nil, nil, nil, 2, 17, nil, nil, "soakbeam")
-local specWarnAxegrinder			= mod:NewSpecialWarningCount(1301111, nil, nil, nil, 2, 3, nil, nil, "watchstep")
-local specWarnChopDown				= mod:NewSpecialWarningDefensive(1301350, nil, nil, nil, 1, 3, nil, nil, "defensive")
+--Special Warnings
+local warnBoneslicer			= mod:Warning({type = "count", spellId = 1301413, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn1301413count"})
+local warnRitualoftheFang		= mod:Warning({type = "soakcount", spellId = 1300876, color = 2, special = true, voiceVersion = 17, voice = "soakbeam", legacyOption = "SpecWarn1300876soakcount"})
+local warnAxegrinder			= mod:Warning({type = "count", spellId = 1301111, color = 2, special = true, voiceVersion = 3, voice = "watchstep", legacyOption = "SpecWarn1301111count"})
+local warnChopDown				= mod:Warning({type = "defensive", spellId = 1301350, color = 1, special = true, voiceVersion = 3, voice = "defensive", legacyOption = "SpecWarn1301350defensive"})
 
 local timerBoneslicerCD				= mod:NewCDCountTimer(8, 1301413, nil, nil, nil, 3)
 local timerRitualoftheFangCD		= mod:NewCDCountTimer(8, 1300876, nil, nil, nil, 5)
@@ -41,11 +43,11 @@ mod.vb.ChopDownCount = 0
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnChopDown:SetAlert(824, "defensive", 2)
+			warnChopDown:SetAlert(824, "defensive", 2)
 		end
-		specWarnBoneslicer:SetAlert(821, "farfromline", 2, 3)
-		specWarnRitualoftheFang:SetAlert(822, "soakbeam", 17, 3)
-		specWarnAxegrinder:SetAlert(823, "watchstep", 2, 3)
+		warnBoneslicer:SetAlert(821, "farfromline", 2, 3)
+		warnRitualoftheFang:SetAlert(822, "soakbeam", 17, 3)
+		warnAxegrinder:SetAlert(823, "watchstep", 2, 3)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -125,17 +127,17 @@ do
 			local eventType, eventCount = self:TLCountFinish(eventID)
 			if eventType and eventCount then
 				if eventType == "boneslicer" then
-					specWarnBoneslicer:Show(eventCount)
-					specWarnBoneslicer:Play("farfromline")
+					warnBoneslicer:Show(eventCount)
+					warnBoneslicer:Play("farfromline")
 				elseif eventType == "ritualoftheFang" then
-					specWarnRitualoftheFang:Show(eventCount)
-					specWarnRitualoftheFang:Play("soakbeam")
+					warnRitualoftheFang:Show(eventCount)
+					warnRitualoftheFang:Play("soakbeam")
 				elseif eventType == "axegrinder" then
-					specWarnAxegrinder:Show(eventCount)
-					specWarnAxegrinder:Play("watchstep")
+					warnAxegrinder:Show(eventCount)
+					warnAxegrinder:Play("watchstep")
 				elseif eventType == "chopDown" and self:IsTanking("player", "boss1", nil, true) then
-					specWarnChopDown:Show()
-					specWarnChopDown:Play("defensive")
+					warnChopDown:Show()
+					warnChopDown:Play("defensive")
 				end
 			end
 		elseif eventState == 3 then

@@ -10,9 +10,9 @@ mod:SetZone(2284)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnWickedRush		= mod:NewSpecialWarningCount(323845, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnPiercingBlur	= mod:NewSpecialWarningCount(323821, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnGloomSquall	= mod:NewSpecialWarningCount(322895, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnWickedRush		= mod:Warning({type = "count", spellId = 323845, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnPiercingBlur	= mod:Warning({type = "count", spellId = 323821, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnGloomSquall	= mod:Warning({type = "count", spellId = 322895, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerWickedRushCD		= mod:NewCDCountTimer(20.5, 323845, nil, nil, nil, 3)
@@ -28,9 +28,9 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnWickedRush:SetAlert({1062, 1076}, "placeholder", 2, 2)
-			--specWarnPiercingBlur:SetAlert(1077, "placeholder", 2, 2)
-			--specWarnGloomSquall:SetAlert(1078, "placeholder", 2, 2)
+			--warnWickedRush:SetAlert({1062, 1076}, "placeholder", 2, 2)
+			--warnPiercingBlur:SetAlert(1077, "placeholder", 2, 2)
+			--warnGloomSquall:SetAlert(1078, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -95,16 +95,18 @@ else
 	(ability.id = 323821 or ability.id = 322903) and type = "begincast"
 	 or ability.id = 323845 and type = "cast"
 	--]]
-	local warnWickedRush				= mod:NewTargetAnnounce(323845, 3)
-	local warnShiningRadiance			= mod:NewTargetNoFilterAnnounce(324086, 1)
+	--Regular Warnings
+	local warnWickedRush				= mod:Warning({type = "target", spellId = 323845, color = 2, legacyOption = "announce323845target"})
+	local warnShiningRadiance			= mod:Warning({type = "target", spellId = 324086, color = 0, noFilter = true, legacyOption = "announce324086target"})
 
-	local specWarnWickedRush			= mod:NewSpecialWarningMoveAway(323845, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnWickedRushMoveAway			= mod:Warning({type = "moveaway", spellId = 323845, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn323845moveaway"})
 	local yellWickedRush				= mod:NewYell(323845)
 	local yellWickedRushFades			= mod:NewShortFadesYell(323845)
 	local yellShiningRadiance			= mod:NewYell(324086, nil, nil, nil, "YELL")
-	local specWarnPiercingBlur			= mod:NewSpecialWarningDodge(323810, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnGloomSquall			= mod:NewSpecialWarningMoveTo(322903, nil, nil, nil, 3, 2, nil, nil, "findshelter")--Trash version, boss version is 324103
-	--local specWarnGTFO					= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+	local warnPiercingBlur			= mod:Warning({type = "dodge", spellId = 323810, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn323810dodge"})
+	local warnGloomSquall			= mod:Warning({type = "moveto", spellId = 322903, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn322903moveto"})--Trash version, boss version is 324103
+	--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn257274gtfo"})
 
 	local timerWickedRushCD				= mod:NewCDTimer(15.8, 323845, nil, nil, nil, 3)--5.7, 15.8, 20.7, 15.8
 	local timerPiercingBlurCD			= mod:NewCDTimer(9.3, 323810, nil, nil, nil, 3)--9.3 now? (17-25.4 old)
@@ -127,15 +129,15 @@ else
 		local spellId = args.spellId
 		if spellId == 323821 then
 			self.vb.blurCast = self.vb.blurCast + 1
-			specWarnPiercingBlur:Show()
-			specWarnPiercingBlur:Play("watchstep")
+			warnPiercingBlur:Show()
+			warnPiercingBlur:Play("watchstep")
 			timerPiercingBlurCD:Start()
 		elseif spellId == 322903 then
 			--Each ability cast twice between glooms, then sequence starts over
 			self.vb.rushCast = 0
 			self.vb.blurCast = 0
-			specWarnGloomSquall:Show(shelter)
-			specWarnGloomSquall:Play("findshelter")
+			warnGloomSquall:Show(shelter)
+			warnGloomSquall:Play("findshelter")
 			timerGloomSquallCD:Start()
 		end
 	end
@@ -159,8 +161,8 @@ else
 		if spellId == 323845 then
 			warnWickedRush:CombinedShow(0.3, args.destName)
 			if args:IsPlayer() then
-				specWarnWickedRush:Show()
-				specWarnWickedRush:Play("runout")
+				warnWickedRushMoveAway:Show()
+				warnWickedRushMoveAway:Play("runout")
 				yellWickedRush:Yell()
 				yellWickedRushFades:Countdown(spellId)
 			end
@@ -179,8 +181,8 @@ else
 	--[[
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 309991 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

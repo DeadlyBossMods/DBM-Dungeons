@@ -23,29 +23,29 @@ mod:RegisterEvents(
  or ability.id = 388984 and type = "cast"
 --]]
 --TODO: add https://www.wowhead.com/spell=386026/surge ?
---local warnManavoid								= mod:NewCastAnnounce(388863, 3)
---local warnMonotonousLecture						= mod:NewCastAnnounce(388392, 2)
---local warnViciousAmbush							= mod:NewTargetAnnounce(388984, 3)
---local warnCalloftheFlock						= mod:NewCastAnnounce(377389, 3)
---local warnMysticBlast							= mod:NewCastAnnounce(396812, 3)
---local warnAstralWhirlwind						= mod:NewCastAnnounce(387910, 3)
---local warnAstralBomb							= mod:NewCastAnnounce(387843, 3)
---local warnAstralBombTargets						= mod:NewTargetAnnounce(387843, 3)
+--local warnManavoid								= mod:Warning({type = "cast", spellId = 388863, color = 2, legacyOption = "announce388863cast"})
+--local warnMonotonousLecture						= mod:Warning({type = "cast", spellId = 388392, color = 1, legacyOption = "announce388392cast"})
+--local warnViciousAmbush							= mod:Warning({type = "target", spellId = 388984, color = 2, legacyOption = "announce388984target"})
+--local warnCalloftheFlock						= mod:Warning({type = "cast", spellId = 377389, color = 2, legacyOption = "announce377389cast"})
+--local warnMysticBlast							= mod:Warning({type = "cast", spellId = 396812, color = 2, legacyOption = "announce396812cast"})
+--local warnAstralWhirlwind						= mod:Warning({type = "cast", spellId = 387910, color = 2, legacyOption = "announce387910cast"})
+--local warnAstralBomb							= mod:Warning({type = "cast", spellId = 387843, color = 2, legacyOption = "announce387843cast"})
+--local warnAstralBombTargets						= mod:Warning({type = "target", spellId = 387843, color = 2, legacyOption = "announce387843target"})
 --
---local specWarnExpelIntruders					= mod:NewSpecialWarningRun(377912, nil, nil, nil, 4, 2)
---local specWarnDetonateSeeds						= mod:NewSpecialWarningDodge(390915, nil, nil, nil, 2, 2)
---local specWarnDeadlyWinds						= mod:NewSpecialWarningDodge(378003, nil, nil, nil, 2, 2)
---local specWarnRiftbreath						= mod:NewSpecialWarningDodge(388976, nil, nil, nil, 2, 2)
---local specWarnGust								= mod:NewSpecialWarningDodge(377383, nil, nil, nil, 2, 2)
+--local warnExpelIntruders					= mod:Warning({type = "run", spellId = 377912, color = 4, special = true, voiceVersion = 2, legacyOption = "SpecWarn377912run"})
+--local warnDetonateSeeds						= mod:Warning({type = "dodge", spellId = 390915, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn390915dodge"})
+--local warnDeadlyWinds						= mod:Warning({type = "dodge", spellId = 378003, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn378003dodge"})
+--local warnRiftbreath						= mod:Warning({type = "dodge", spellId = 388976, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn388976dodge"})
+--local warnGust								= mod:Warning({type = "dodge", spellId = 377383, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn377383dodge"})
 --local yellGust									= mod:NewYell(377383)
---local specWarnViciousAmbush						= mod:NewSpecialWarningYou(388984, nil, nil, nil, 1, 2)--You warning not move away, because some strategies involve actually baiting charge into melee instead of out
+--local warnViciousAmbushYou						= mod:Warning({type = "you", spellId = 388984, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn388984you"})--You warning not move away, because some strategies involve actually baiting charge into melee instead of out
 --local yellnViciousAmbush						= mod:NewYell(388984)
---local specWarnAstralBomb						= mod:NewSpecialWarningMoveTo(387843, nil, nil, nil, 2, 2)
+--local warnAstralBombMoveTo						= mod:Warning({type = "moveto", spellId = 387843, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn387843moveto"})
 --local yellAstralBomb							= mod:NewYell(387843)
 --local yellAstralBombFades						= mod:NewShortFadesYell(387843)
---local specWarnMonotonousLecture					= mod:NewSpecialWarningInterrupt(388392, "HasInterrupt", nil, nil, 1, 2)
---local specWarnMysticBlast						= mod:NewSpecialWarningInterrupt(396812, "HasInterrupt", nil, nil, 1, 2)
---local specWarnCalloftheFlock					= mod:NewSpecialWarningInterrupt(377389, "HasInterrupt", nil, nil, 1, 2)
+--local warnMonotonousLectureInterrupt					= mod:Warning({type = "interrupt", spellId = 388392, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn388392interrupt"})
+--local warnMysticBlastInterrupt						= mod:Warning({type = "interrupt", spellId = 396812, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn396812interrupt"})
+--local warnCalloftheFlockInterrupt					= mod:Warning({type = "interrupt", spellId = 377389, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn377389interrupt"})
 --
 --local timerMonotonousLectureCD					= mod:NewCDNPTimer(15.8, 388392, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 --local timerMysticBlastCD						= mod:NewCDNPTimer(20.6, 396812, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -89,48 +89,48 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 388392 then
 		timerMonotonousLectureCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn388392interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMonotonousLecture:Show(args.sourceName)
-			specWarnMonotonousLecture:Play("kickcast")
+		if (warnMonotonousLectureInterrupt.option and self.Options[warnMonotonousLectureInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMonotonousLectureInterrupt:Show(args.sourceName)
+			warnMonotonousLectureInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnMonotonousLecture:Show()
 		end
 	elseif spellId == 377389 then
 		timerCalloftheFlockCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn377389interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCalloftheFlock:Show(args.sourceName)
-			specWarnCalloftheFlock:Play("kickcast")
+		if (warnCalloftheFlockInterrupt.option and self.Options[warnCalloftheFlockInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnCalloftheFlockInterrupt:Show(args.sourceName)
+			warnCalloftheFlockInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnCalloftheFlock:Show()
 		end
 	elseif spellId == 396812 then
 		timerMysticBlastCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn396812interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMysticBlast:Show(args.sourceName)
-			specWarnMysticBlast:Play("kickcast")
+		if (warnMysticBlastInterrupt.option and self.Options[warnMysticBlastInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnMysticBlastInterrupt:Show(args.sourceName)
+			warnMysticBlastInterrupt:Play("kickcast")
 		elseif self:AntiSpam(2, 5) then
 			warnMysticBlast:Show()
 		end
 	elseif spellId == 377383 then
 		if self:AntiSpam(3, 2) then
-			specWarnGust:Show()
-			specWarnGust:Play("shockwave")
+			warnGust:Show()
+			warnGust:Play("shockwave")
 		end
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "GustTarget", 0.1, 8)
 	elseif spellId == 378003 then
 		timerDeadlyWindsCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnDeadlyWinds:Show()
-			specWarnDeadlyWinds:Play("watchstep")
+			warnDeadlyWinds:Show()
+			warnDeadlyWinds:Play("watchstep")
 		end
 	elseif spellId == 388976 and self:AntiSpam(3, 2) then
-		specWarnRiftbreath:Show()
-		specWarnRiftbreath:Play("shockwave")
+		warnRiftbreath:Show()
+		warnRiftbreath:Play("shockwave")
 	elseif spellId == 377912 then
 		timerExpelIntrudersCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnExpelIntruders:Show()
-			specWarnExpelIntruders:Play("justrun")
+			warnExpelIntruders:Show()
+			warnExpelIntruders:Play("justrun")
 		end
 	elseif spellId == 389054 then
 		timerVicousLungeCD:Start(nil, args.sourceGUID)
@@ -145,8 +145,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 390915 and self:AntiSpam(3, 2) then
-		specWarnDetonateSeeds:Show()
-		specWarnDetonateSeeds:Play("watchstep")
+		warnDetonateSeeds:Show()
+		warnDetonateSeeds:Play("watchstep")
 	elseif spellId == 388984 then
 		timerViciousAmbushCD:Start(nil, args.sourceGUID)
 	end
@@ -159,15 +159,15 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 388984 then
 		warnViciousAmbush:Show(args.destName)
 		if args:IsPlayer() then
-			specWarnViciousAmbush:Show()
-			specWarnViciousAmbush:Play("targetyou")
+			warnViciousAmbushYou:Show()
+			warnViciousAmbushYou:Play("targetyou")
 			yellnViciousAmbush:Yell()
 		end
 	elseif spellId == 387843 then
 		warnAstralBombTargets:CombinedShow(1, args.destName)
 		if args:IsPlayer() then
-			specWarnAstralBomb:Show(DBM_COMMON_L.ADDS)
-			specWarnAstralBomb:Play("targetyou")
+			warnAstralBombMoveTo:Show(DBM_COMMON_L.ADDS)
+			warnAstralBombMoveTo:Play("targetyou")
 			yellAstralBomb:Yell()
 			yellAstralBombFades:Countdown(spellId, 2)
 		end

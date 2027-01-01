@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED boss1"
 )
 
-local warnAdds			= mod:NewAnnounce("WarnAdds", 3)
+--Regular Warnings
+local warnAdds			= mod:Warning({type = "text", text = "WarnAdds", color = 2})
 
-local specWarnServant	= mod:NewSpecialWarningSpell(102334, nil, nil, nil, 2, 2, nil, nil, "findmc")
-local specWarnObedience	= mod:NewSpecialWarningInterrupt(103241, nil, nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnServant	= mod:Warning({type = "spell", spellId = 102334, color = 2, special = true, voiceVersion = 2, voice = "findmc", legacyOption = "SpecWarn102334spell"})
+local warnObedience	= mod:Warning({type = "interrupt", spellId = 103241, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn103241interrupt"})
 
 local timerServantCD	= mod:NewCDTimer(26, 102334, nil, nil, nil, 3)--Still don't have good logs, and encounter bugs a lot so i can't get any reliable timers except for first casts on engage.
 local timerObedienceCD	= mod:NewCDTimer(37, 103241, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -47,16 +49,16 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 103241 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnObedience:Show(args.sourceName)
-		specWarnObedience:Play("kickcast")
+		warnObedience:Show(args.sourceName)
+		warnObedience:Play("kickcast")
 --		timerObedienceCD:Start()
 	end
 end
 
 function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 102334 then
-		specWarnServant:Show()
-		specWarnServant:Play("findmc")
+		warnServant:Show()
+		warnServant:Play("findmc")
 --		timerServantCD:Start()
 	end
 end

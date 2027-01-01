@@ -20,14 +20,14 @@ else
 		"SPELL_MISSED 460249"
 	)
 
-	local specWarnGTFO = mod:NewSpecialWarningGTFO(460249, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnGTFO = mod:Warning({type = "gtfo", spellId = 460249, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn460249gtfo"})
 
 
 	local playerGuid = UnitGUID("player")
 	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 460249 and destGUID == playerGuid and self:AntiSpam(4, 1) then -- Spam less often than others, you get hit by this a lot
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_MISSED = mod.SPELL_DAMAGE

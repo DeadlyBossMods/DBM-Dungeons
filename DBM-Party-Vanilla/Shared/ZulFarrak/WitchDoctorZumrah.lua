@@ -22,10 +22,12 @@ else
 		"SPELL_CAST_SUCCESS 11086"
 	)
 
-	local warningWardZumrah				= mod:NewSpellAnnounce(11086, 2)
+	--Regular Warnings
+	local warningWardZumrah				= mod:Warning({type = "spell", spellId = 11086, color = 1, legacyOption = "announce11086spell"})
 
-	local specWarnHealingWave			= mod:NewSpecialWarningInterrupt(12491, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-	local specWarnShadowBoltVolley		= mod:NewSpecialWarningInterrupt(15245, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnHealingWave			= mod:Warning({type = "interrupt", spellId = 12491, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn12491interrupt"})
+	local warnShadowBoltVolley		= mod:Warning({type = "interrupt", spellId = 15245, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn15245interrupt"})
 
 	local timerWardZumrahCD				= mod:NewAITimer(180, 11086, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 	local timerHealingWaveCD			= mod:NewAITimer(180, 12491, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -41,14 +43,14 @@ else
 		if args:IsSpell(12491) and args:IsSrcTypeHostile() then
 			timerHealingWaveCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnHealingWave:Show(args.sourceName)
-				specWarnHealingWave:Play("kickcast")
+				warnHealingWave:Show(args.sourceName)
+				warnHealingWave:Play("kickcast")
 			end
 		elseif args:IsSpell(15245) and args:IsSrcTypeHostile() then
 			timerShadowBoltVolleyCD:Start()
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnShadowBoltVolley:Show(args.sourceName)
-				specWarnShadowBoltVolley:Play("kickcast")
+				warnShadowBoltVolley:Show(args.sourceName)
+				warnShadowBoltVolley:Play("kickcast")
 			end
 		end
 	end

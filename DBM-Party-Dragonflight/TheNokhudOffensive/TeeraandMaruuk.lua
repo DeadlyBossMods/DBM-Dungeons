@@ -29,11 +29,13 @@ mod:RegisterEventsInCombat(
 local timerRP									= mod:NewRPTimer(34.4)
 --Teera
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25552))
-local warnRepel									= mod:NewCountAnnounce(386547, 3, nil, nil, nil, nil, nil, 2)
-local warnSpiritLeap							= mod:NewSpellAnnounce(385434, 3)
+--Regular Warnings
+local warnRepel									= mod:Warning({type = "count", spellId = 386547, color = 2, voiceVersion = 2, legacyOption = "announce386547count"})
+local warnSpiritLeap							= mod:Warning({type = "spell", spellId = 385434, color = 2, legacyOption = "announce385434spell"})
 
-local specWarnGaleArrow							= mod:NewSpecialWarningDodgeCount(382670, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnGuardianWind						= mod:NewSpecialWarningInterrupt(384808, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnGaleArrow							= mod:Warning({type = "dodgecount", spellId = 382670, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn382670dodgecount"})
+local warnGuardianWind						= mod:Warning({type = "interrupt", spellId = 384808, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn384808interrupt"})
 
 local timerGaleArrowCD							= mod:NewCDCountTimer(57.4, 382670, nil, nil, nil, 3)
 local timerRepelCD								= mod:NewCDCountTimer(57.4, 386547, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -41,11 +43,13 @@ local timerSpiritLeapCD							= mod:NewCDCountTimer(20.4, 385434, nil, nil, nil,
 
 --Maruuk
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(25546))
-local warnFrightfulRoar							= mod:NewCastAnnounce(386063, 3, nil, nil, nil, nil, nil, 2)--Not a special warning, since I don't want to layer 2 special warings for same pair
+--Regular Warnings
+local warnFrightfulRoar							= mod:Warning({type = "cast", spellId = 386063, color = 2, voiceVersion = 2, legacyOption = "announce386063cast"})--Not a special warning, since I don't want to layer 2 special warings for same pair
 
-local specWarnEarthsplitter						= mod:NewSpecialWarningDodgeCount(385339, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFrightfulRoar						= mod:NewSpecialWarningRun(386063, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnBrutalize							= mod:NewSpecialWarningDefensive(382836, nil, nil, nil, 1, 2, nil, nil, "defensive")
+--Special Warnings
+local warnEarthsplitter						= mod:Warning({type = "dodgecount", spellId = 385339, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn385339dodgecount"})
+local warnFrightfulRoarRun						= mod:Warning({type = "run", spellId = 386063, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn386063run"})
+local warnBrutalize							= mod:Warning({type = "defensive", spellId = 382836, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn382836defensive"})
 
 local timerEarthSplitterCD						= mod:NewCDCountTimer(57.4, 385339, nil, false, nil, 3, nil, DBM_COMMON_L.DEADLY_ICON)--Off by default since it should always be cast immediately after Repel)
 local timerFrightfulRoarCD						= mod:NewCDCountTimer(30.4, 386063, nil, nil, nil, 2, nil, DBM_COMMON_L.MAGIC_ICON)--New timer unknown
@@ -112,15 +116,15 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 382670 then
 		self.vb.galeCount = self.vb.galeCount + 1
-		specWarnGaleArrow:Show(self.vb.galeCount)
-		specWarnGaleArrow:Play("watchstep")
+		warnGaleArrow:Show(self.vb.galeCount)
+		warnGaleArrow:Play("watchstep")
 		timerGaleArrowCD:Start(nil, self.vb.galeCount+1, args.sourceGUID)
 	elseif spellId == 386063 then
 		self.vb.roarCount = self.vb.roarCount + 1
-		if self.Options.SpecWarn386063run then
-			specWarnFrightfulRoar:Show()
-			specWarnFrightfulRoar:Play("justrun")
-			specWarnFrightfulRoar:ScheduleVoice(1, "fearsoon")
+		if (warnFrightfulRoarRun.option and self.Options[warnFrightfulRoarRun.option]) then
+			warnFrightfulRoarRun:Show()
+			warnFrightfulRoarRun:Play("justrun")
+			warnFrightfulRoarRun:ScheduleVoice(1, "fearsoon")
 		else
 			warnFrightfulRoar:Show()
 			warnFrightfulRoar:Play("fearsoon")
@@ -135,8 +139,8 @@ function mod:SPELL_CAST_START(args)
 		timerFrightfulRoarCD:Start(timer, self.vb.roarCount+1, args.sourceGUID)
 	elseif spellId == 385339 then
 		self.vb.splitterCount = self.vb.splitterCount + 1
-		specWarnEarthsplitter:Show(self.vb.splitterCount)
-		specWarnEarthsplitter:Play("watchstep")
+		warnEarthsplitter:Show(self.vb.splitterCount)
+		warnEarthsplitter:Play("watchstep")
 		timerEarthSplitterCD:Start(nil, self.vb.splitterCount+1, args.sourceGUID)
 	elseif spellId == 386547 then
 		self.vb.repelCount = self.vb.repelCount + 1
@@ -160,8 +164,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 382836 then
 		self.vb.brutalizeCount = self.vb.brutalizeCount + 1
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) then
-			specWarnBrutalize:Show()
-			specWarnBrutalize:Play("defensive")
+			warnBrutalize:Show()
+			warnBrutalize:Play("defensive")
 		end
 		local timer
 		--Brutalize: 13.5, 7.4, 15.9, 34.0, 7.4, 15.9, 34.0, 7.5, 15.9
@@ -179,8 +183,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 384808 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnGuardianWind:Show(args.sourceName)
-		specWarnGuardianWind:Play("kickcast")
+		warnGuardianWind:Show(args.sourceName)
+		warnGuardianWind:Play("kickcast")
 	elseif spellId == 392198 then
 		if self.Options.NPAuraOnAncestralBond then
 			DBM.Nameplate:Show(true, args.destGUID, spellId)

@@ -12,12 +12,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 456281 456112",
 	"SPELL_AURA_APPLIED 456291 456112"
 )
-local warnGrowingAnger			= mod:NewTargetNoFilterAnnounce(456112, 4)--Mind control trigger
-local warnAggressiveBehavior	= mod:NewTargetAnnounce(456291, 4)--Actual mind control targets
-local warnUnleashedWrath		= mod:NewSpellAnnounce(456281, 3)
+--Regular Warnings
+local warnGrowingAnger			= mod:Warning({type = "target", spellId = 456112, color = 3, noFilter = true, legacyOption = "announce456112target"})--Mind control trigger
+local warnAggressiveBehavior	= mod:Warning({type = "target", spellId = 456291, color = 3, legacyOption = "announce456291target"})--Actual mind control targets
+local warnUnleashedWrath		= mod:Warning({type = "spell", spellId = 456281, color = 2, legacyOption = "announce456281spell"})
 
-local specWarnGrowingAnger		= mod:NewSpecialWarningYou(456112, nil, nil, nil, 1, 2, nil, nil, "findmc")
---local specWarnGTFO			= mod:NewSpecialWarningGTFO(119610, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnGrowingAngerYou		= mod:Warning({type = "you", spellId = 456112, color = 1, special = true, voiceVersion = 2, voice = "findmc", legacyOption = "SpecWarn456112you"})
+--local warnGTFO			= mod:Warning({type = "gtfo", spellId = 119610, color = 1, special = true, voiceVersion = 8})
 
 local timerGrowingAngerCD		= mod:NewAITimer(32, 456112, nil, nil, nil, 3)
 local timerUnleashedWrathCD	    = mod:NewAITimer(53, 456281, nil, nil, nil, 2)
@@ -38,8 +40,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 456112 then
 		warnGrowingAnger:CombinedShow(1.2, args.destName)
 		if args:IsPlayer() then
-			specWarnGrowingAnger:Show()
-			specWarnGrowingAnger:Play("findmc")
+			warnGrowingAngerYou:Show()
+			warnGrowingAngerYou:Play("findmc")
 		end
 	elseif spellId == 456291 then
 		warnAggressiveBehavior:CombinedShow(2.5, args.destName)

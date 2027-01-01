@@ -30,13 +30,15 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  or (source.type = "NPC" and source.firstSeen = timestamp) or (target.type = "NPC" and target.firstSeen = timestamp)
 --]]
-local warnVoidCorruption					= mod:NewFadesAnnounce(427329, 1, nil, nil, nil, nil, nil, 2)
+--Regular Warnings
+local warnVoidCorruption					= mod:Warning({type = "fades", spellId = 427329, color = 0, voiceVersion = 2, legacyOption = "announce427329fades"})
 
-local specWarnVoidCorruption				= mod:NewSpecialWarning("specWarnVoidCorruption", nil, nil, nil, 1, 15, nil, nil, 427329, nil, "riftdispel")
-local specWarnEntropicReckoning				= mod:NewSpecialWarningMoveAwayCount(427852, nil, nil, nil, 1, 15, nil, nil, "scatter")
-local specWarnUnbridledVoid					= mod:NewSpecialWarningDodgeCount(427869, nil, nil, nil, 1, 15, nil, nil, "frontal")
+--Special Warnings
+local warnVoidCorruptionSpecial			= mod:Warning({type = "text", text = "specWarnVoidCorruption", spellId = 427329, icon = "136116", color = 1, special = true, voiceVersion = 15, voice = "riftdispel"})
+local warnEntropicReckoning				= mod:Warning({type = "moveawaycount", spellId = 427852, color = 1, special = true, voiceVersion = 15, voice = "scatter", legacyOption = "SpecWarn427852moveawaycount"})
+local warnUnbridledVoid					= mod:Warning({type = "dodgecount", spellId = 427869, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn427869dodgecount"})
 --local yellSomeAbility						= mod:NewYell(372107)
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 local timerVoidCorruptionCD					= mod:NewCDCountTimer(29.1, 427329, nil, nil, nil, 3)--Medium priority, some delays
 local timerEntropicReckoningCD				= mod:NewCDCountTimer(24.2, 427852, nil, nil, nil, 3)--Lowest priority, biggest delays
@@ -92,14 +94,14 @@ function mod:SPELL_CAST_START(args)
 		updateAllTimers(self, 3.6)
 	elseif spellId == 427852 then
 		self.vb.reckoningCount = self.vb.reckoningCount + 1
-		specWarnEntropicReckoning:Show(self.vb.reckoningCount)
-		specWarnEntropicReckoning:Play("scatter")
+		warnEntropicReckoning:Show(self.vb.reckoningCount)
+		warnEntropicReckoning:Play("scatter")
 		timerEntropicReckoningCD:Start(nil, self.vb.reckoningCount+1)--Now 24-28
 		updateAllTimers(self, 6)
 	elseif spellId == 427869 then
 		self.vb.unbridledCount = self.vb.unbridledCount + 1
-		specWarnUnbridledVoid:Show(self.vb.unbridledCount)
-		specWarnUnbridledVoid:Play("frontal")
+		warnUnbridledVoid:Show(self.vb.unbridledCount)
+		warnUnbridledVoid:Play("frontal")
 		timerUnbfridledVoidCD:Start(nil, self.vb.unbridledCount+1)
 		updateAllTimers(self, 4.8)
 	end
@@ -118,8 +120,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 427329 then
 		if args:IsPlayer() then
-			specWarnVoidCorruption:Show()
-			specWarnVoidCorruption:Play("riftdispel")
+			warnVoidCorruptionSpecial:Show()
+			warnVoidCorruptionSpecial:Play("riftdispel")
 		end
 	end
 end
@@ -136,8 +138,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

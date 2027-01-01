@@ -21,16 +21,18 @@ mod:RegisterEvents(
 	"SPELL_AURA_REMOVED 96466 96477"
 )
 
-local warnWordHethiss		= mod:NewSpellAnnounce(96560, 2)
-local warnBreathHethiss		= mod:NewSpellAnnounce(96509, 3)
-local warnToxicLink			= mod:NewTargetNoFilterAnnounce(96477, 4)
-local warnBlessing			= mod:NewSpellAnnounce(96512, 3)
+--Regular Warnings
+local warnWordHethiss		= mod:Warning({type = "spell", spellId = 96560, color = 1, legacyOption = "announce96560spell"})
+local warnBreathHethiss		= mod:Warning({type = "spell", spellId = 96509, color = 2, legacyOption = "announce96509spell"})
+local warnToxicLink			= mod:Warning({type = "target", spellId = 96477, color = 3, noFilter = true, legacyOption = "announce96477target"})
+local warnBlessing			= mod:Warning({type = "spell", spellId = 96512, color = 2, legacyOption = "announce96512spell"})
 
-local specWarnWhisperHethiss= mod:NewSpecialWarningInterrupt(96466, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnToxicLink		= mod:NewSpecialWarningYou(96477, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnBloodvenom	= mod:NewSpecialWarningSpell(96842, nil, nil, nil, 2, 2, nil, nil, "runaway")
-local specWarnPoolAcridTears= mod:NewSpecialWarningMove(96521, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
-local specWarnEffusion		= mod:NewSpecialWarningMove(96680, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
+--Special Warnings
+local warnWhisperHethiss= mod:Warning({type = "interrupt", spellId = 96466, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn96466interrupt"})
+local warnToxicLinkYou		= mod:Warning({type = "you", spellId = 96477, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn96477you"})
+local warnBloodvenom	= mod:Warning({type = "spell", spellId = 96842, color = 2, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn96842spell"})
+local warnPoolAcridTears= mod:Warning({type = "move", spellId = 96521, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn96521move"})
+local warnEffusion		= mod:Warning({type = "move", spellId = 96680, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn96680move"})
 
 local timerWhisperHethiss	= mod:NewTargetTimer(8, 96466, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 local timerBreathHethiss	= mod:NewNextTimer(12, 96509, nil, nil, nil, 3)
@@ -70,8 +72,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			timerToxicLinkCD:Start()
 		end
 		if args:IsPlayer() then
-			specWarnToxicLink:Show()
-			specWarnToxicLink:Play("targetyou")
+			warnToxicLinkYou:Show()
+			warnToxicLinkYou:Play("targetyou")
 		end
 		if self.Options.SetIconOnToxicLink then
 			self:SetIcon(args.destName, self.vb.toxicLinkIcon, 10)
@@ -87,8 +89,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif args.spellId == 96466 and args:IsDestTypePlayer() then
 		timerWhisperHethiss:Start(args.destName)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWhisperHethiss:Show(args.sourceName)
-			specWarnWhisperHethiss:Play("kickcast")
+			warnWhisperHethiss:Show(args.sourceName)
+			warnWhisperHethiss:Play("kickcast")
 		end
 	end
 end
@@ -105,18 +107,18 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 96842 then
-		specWarnBloodvenom:Show()
-		specWarnBloodvenom:Play("runaway")
+		warnBloodvenom:Show()
+		warnBloodvenom:Play("runaway")
 	end
 end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 96685 and self:AntiSpam(3, 1) and destGUID == UnitGUID("player") then
-		specWarnEffusion:Show()
-		specWarnEffusion:Play("watchfeet")
+		warnEffusion:Show()
+		warnEffusion:Play("watchfeet")
 	elseif spellId == 96521 and self:AntiSpam(3, 2) and destGUID == UnitGUID("player") then
-		specWarnPoolAcridTears:Show()
-		specWarnPoolAcridTears:Play("watchfeet")
+		warnPoolAcridTears:Show()
+		warnPoolAcridTears:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

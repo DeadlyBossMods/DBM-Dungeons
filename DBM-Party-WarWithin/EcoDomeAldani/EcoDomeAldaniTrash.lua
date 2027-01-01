@@ -27,32 +27,34 @@ mod:RegisterEvents(
 --TODO, target scan some of these? WCL doesn't reveal that kind of info
 --TODO, add Shatter Conduit?
 --https://docs.google.com/spreadsheets/d/14lo7XeMrTRsIYXf9_TYfzCDvx53dL56hM1TR40NYRKs/edit?gid=269490265#gid=269490265
-local warnFarstalkersLeap					= mod:NewSpellAnnounce(1221679, 2)--Non special because it's instant cast so it's not like you can really avoid it
-local warnArcaneSlash						= mod:NewCastAnnounce(1235368, 3, nil, nil, "Tank|Healer")
-local warnGloomBite							= mod:NewCastAnnounce(1222341, 2, nil, nil, "Tank|Healer")
-local warnAlacrity							= mod:NewTargetNoFilterAnnounce(1231608, 2, nil, "Tank|MagicDispeller")
-local warnKareshiSurge						= mod:NewYouAnnounce(1239229, 1)
+--Regular Warnings
+local warnFarstalkersLeap					= mod:Warning({type = "spell", spellId = 1221679, color = 1, legacyOption = "announce1221679spell"})--Non special because it's instant cast so it's not like you can really avoid it
+local warnArcaneSlash						= mod:Warning({type = "cast", spellId = 1235368, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce1235368cast"})
+local warnGloomBite							= mod:Warning({type = "cast", spellId = 1222341, color = 1, optionDefault = "Tank|Healer", legacyOption = "announce1222341cast"})
+local warnAlacrity							= mod:Warning({type = "target", spellId = 1231608, color = 1, optionDefault = "Tank|MagicDispeller", noFilter = true, legacyOption = "announce1231608target"})
+local warnKareshiSurge						= mod:Warning({type = "you", spellId = 1239229, color = 0, legacyOption = "announce1239229you"})
 
-local specWarnGorgingSmash					= mod:NewSpecialWarningSpell(426893, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specErraticRitual						= mod:NewSpecialWarningSpell(1221532, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnStingingSandstorm				= mod:NewSpecialWarningSpell(1237220, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnConsumeSpirit					= mod:NewSpecialWarningSwitch(1226306, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnGluttonousMiasma				= mod:NewSpecialWarningMoveAway(1221190, nil, nil, nil, 2, 2, nil, nil, "scatter")
-local specWarnVolatileEjection				= mod:NewSpecialWarningYou(1226111, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnGorgingSmash					= mod:Warning({type = "spell", spellId = 426893, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn426893spell"})
+local specErraticRitual						= mod:Warning({type = "spell", spellId = 1221532, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1221532spell"})
+local warnStingingSandstorm				= mod:Warning({type = "spell", spellId = 1237220, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1237220spell"})
+local warnConsumeSpirit					= mod:Warning({type = "switch", spellId = 1226306, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn1226306switch"})
+local warnGluttonousMiasma				= mod:Warning({type = "moveaway", spellId = 1221190, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn1221190moveaway"})
+local warnVolatileEjection				= mod:Warning({type = "you", spellId = 1226111, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn1226111you"})
 local yellVolatileEjection					= mod:NewShortYell(1226111)
-local specWarnVolatileEjectionOther			= mod:NewSpecialWarningTarget(1226111, nil, nil, nil, 2, 2, nil, nil, "frontal")
-local specWarnWarp							= mod:NewSpecialWarningDodge(1222356, nil, nil, nil, 2, 2, nil, nil, "farfromline")
-local specWarnBurrowingEruption				= mod:NewSpecialWarningDodge(1223007, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnBurrowCharge					= mod:NewSpecialWarningDodge(1237195, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnEarthCrusher					= mod:NewSpecialWarningDodge(1215850, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnArcingEnergy					= mod:NewSpecialWarningMoveAway(1221483, nil, nil, nil, 1, 2, nil, nil, "range5")
+local warnVolatileEjectionOther			= mod:Warning({type = "target", spellId = 1226111, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn1226111target"})
+local warnWarp							= mod:Warning({type = "dodge", spellId = 1222356, color = 2, special = true, voiceVersion = 2, voice = "farfromline", legacyOption = "SpecWarn1222356dodge"})
+local warnBurrowingEruption				= mod:Warning({type = "dodge", spellId = 1223007, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1223007dodge"})
+local warnBurrowCharge					= mod:Warning({type = "dodge", spellId = 1237195, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1237195dodge"})
+local warnEarthCrusher					= mod:Warning({type = "dodge", spellId = 1215850, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1215850dodge"})
+local warnArcingEnergy					= mod:Warning({type = "moveaway", spellId = 1221483, color = 1, special = true, voiceVersion = 2, voice = "range5", legacyOption = "SpecWarn1221483moveaway"})
 local yellArcingEnergy						= mod:NewShortYell(1221483)
-local specWarnGorge							= mod:NewSpecialWarningInterrupt(1229474, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--More or less spammed so no timer
-local specWarnArcingZap						= mod:NewSpecialWarningInterrupt(1229510, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Important
-local specWarnArcaneBolt					= mod:NewSpecialWarningInterrupt(1222815, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--More or less spammed so no timer
-local specWarnHungeringRage					= mod:NewSpecialWarningDispel(1221133, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")--No clear CD, probably only cast once at a health threshold
-local specWarnArcingEnergyDispel			= mod:NewSpecialWarningDispel(1221483, "RemoveMagic", nil, nil, 1, 2, nil, nil, "dispelnow")
-local specWarnEmbraceOfKaresh				= mod:NewSpecialWarningDispel(1223000, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelnow")
+local warnGorge							= mod:Warning({type = "interrupt", spellId = 1229474, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1229474interrupt"})--More or less spammed so no timer
+local warnArcingZap						= mod:Warning({type = "interrupt", spellId = 1229510, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1229510interrupt"})--Important
+local warnArcaneBolt					= mod:Warning({type = "interrupt", spellId = 1222815, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn1222815interrupt"})--More or less spammed so no timer
+local warnHungeringRage					= mod:Warning({type = "dispel", spellId = 1221133, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn1221133dispel"})--No clear CD, probably only cast once at a health threshold
+local warnArcingEnergyDispel			= mod:Warning({type = "dispel", spellId = 1221483, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn1221483dispel"})
+local warnEmbraceOfKaresh				= mod:Warning({type = "dispel", spellId = 1223000, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn1223000dispel"})
 
 local timerGorgingSmashCD					= mod:NewCDNPTimer(16.4, 426893, nil, nil, nil, 3)--18.2 but cast time adjusted
 local timerGluttonousMiasmaCD				= mod:NewCDNPTimer(15.2, 1221190, nil, nil, nil, 3)--18.2 but cast time adjusted
@@ -79,14 +81,14 @@ function mod:VolatileTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
 		if self:AntiSpam(4, 5) then
-			specWarnVolatileEjection:Show()
-			specWarnVolatileEjection:Play("targetyou")
+			warnVolatileEjection:Show()
+			warnVolatileEjection:Play("targetyou")
 		end
 		yellVolatileEjection:Yell()
 	else
 		if self:AntiSpam(3, 2) then
-			specWarnVolatileEjectionOther:Show(targetname)
-			specWarnVolatileEjectionOther:Play("frontal")
+			warnVolatileEjectionOther:Show(targetname)
+			warnVolatileEjectionOther:Play("frontal")
 		end
 	end
 end
@@ -96,12 +98,12 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 1229474 and self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-		specWarnGorge:Show(args.sourceName)
-		specWarnGorge:Play("kickcast")
+		warnGorge:Show(args.sourceName)
+		warnGorge:Play("kickcast")
 	elseif spellId == 426893 then
 		if self:AntiSpam(3, 4) then
-			specWarnGorgingSmash:Show()
-			specWarnGorgingSmash:Play("aesoon")
+			warnGorgingSmash:Show()
+			warnGorgingSmash:Play("aesoon")
 		end
 	elseif spellId == 1226111 then
 		self:ScheduleMethod(0.1, "BossTargetScanner", args.sourceGUID, "VolatileTarget", 0.1, 4)
@@ -111,17 +113,17 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 1222356 then
 		if self:AntiSpam(3.5, 2) then
-			specWarnWarp:Show()
-			specWarnWarp:Play("farfromline")
+			warnWarp:Show()
+			warnWarp:Play("farfromline")
 		end
 	elseif spellId == 1229510 then
 		if self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-			specWarnArcingZap:Show(args.sourceName)
-			specWarnArcingZap:Play("kickcast")
+			warnArcingZap:Show(args.sourceName)
+			warnArcingZap:Play("kickcast")
 		end
 	elseif spellId == 1222815 and self:CheckInterruptFilter(args.sourceGUID, nil, true) then
-		specWarnArcaneBolt:Show(args.sourceName)
-		specWarnArcaneBolt:Play("kickcast")
+		warnArcaneBolt:Show(args.sourceName)
+		warnArcaneBolt:Play("kickcast")
 	elseif spellId == 1221532 then
 		if self:AntiSpam(3, 2) then
 			specErraticRitual:Show()
@@ -130,8 +132,8 @@ function mod:SPELL_CAST_START(args)
 		timerErraticRitualCD:Start(nil, args.sourceGUID)
 	elseif spellId == 1226306 then
 		if self:AntiSpam(3, 2) then
-			specWarnConsumeSpirit:Show()
-			specWarnConsumeSpirit:Play("killmob")
+			warnConsumeSpirit:Show()
+			warnConsumeSpirit:Play("killmob")
 		end
 		timerConsumeSpiritCD:Start(nil, args.sourceGUID)
 	elseif spellId == 1222341 then
@@ -140,26 +142,26 @@ function mod:SPELL_CAST_START(args)
 		end
 	elseif spellId == 1223007 then
 		if self:AntiSpam(3, 2) then
-			specWarnBurrowingEruption:Show()
-			specWarnBurrowingEruption:Play("watchstep")
+			warnBurrowingEruption:Show()
+			warnBurrowingEruption:Play("watchstep")
 		end
 		timerBurrowingEruptionCD:Start(nil, args.sourceGUID)
 	elseif spellId == 1237195 then
 		if self:AntiSpam(3, 2) then
-			specWarnBurrowCharge:Show()
-			specWarnBurrowCharge:Play("watchstep")
+			warnBurrowCharge:Show()
+			warnBurrowCharge:Play("watchstep")
 		end
 		timerBurrowChargeCD:Start(nil, args.sourceGUID)
 	elseif spellId == 1237220 then
 		if self:AntiSpam(3, 2) then
-			specWarnStingingSandstorm:Show()
-			specWarnStingingSandstorm:Play("aesoon")
+			warnStingingSandstorm:Show()
+			warnStingingSandstorm:Play("aesoon")
 		end
 		timerStingingSandstormCD:Start(nil, args.sourceGUID)
 	elseif spellId == 1215850 then
 		if self:AntiSpam(3, 2) then
-			specWarnEarthCrusher:Show()
-			specWarnEarthCrusher:Play("aesoon")
+			warnEarthCrusher:Show()
+			warnEarthCrusher:Play("aesoon")
 		end
 		timerEarthCrusherCD:Start(nil, args.sourceGUID)
 	end
@@ -208,29 +210,29 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 1221133 then
 		if self:AntiSpam(3, 3) then
-			specWarnHungeringRage:Show(args.destName)
-			specWarnHungeringRage:Play("enrage")
+			warnHungeringRage:Show(args.destName)
+			warnHungeringRage:Play("enrage")
 		end
 	elseif spellId == 1221483 then
-		if self.Options.SpecWarn1221483dispel and self:CheckDispelFilter("magic") then
-			specWarnArcingEnergyDispel:Show(args.destName)
-			specWarnArcingEnergyDispel:Play("dispelnow")
+		if (warnArcingEnergyDispel.option and self.Options[warnArcingEnergyDispel.option]) and self:CheckDispelFilter("magic") then
+			warnArcingEnergyDispel:Show(args.destName)
+			warnArcingEnergyDispel:Play("dispelnow")
 		elseif args:IsPlayer() then
-			specWarnArcingEnergy:Show()
-			specWarnArcingEnergy:Play("range5")
+			warnArcingEnergy:Show()
+			warnArcingEnergy:Play("range5")
 			yellArcingEnergy:Yell()
 		end
 	elseif spellId == 1231608 and self:AntiSpam(3, 3) then
 		warnAlacrity:Show(args.destName)
 	elseif spellId == 1223000 and self:AntiSpam(3, 3) then
-		specWarnEmbraceOfKaresh:Show(args.destName)
-		specWarnEmbraceOfKaresh:Play("dispelnow")
+		warnEmbraceOfKaresh:Show(args.destName)
+		warnEmbraceOfKaresh:Play("dispelnow")
 	elseif spellId == 1239229 and args:IsPlayer() then
 		warnKareshiSurge:Show()
 	elseif spellId == 1221190 and args:IsPlayer() then
 		if self:AntiSpam(3, 1) then
-			specWarnGluttonousMiasma:Show()
-			specWarnGluttonousMiasma:Play("scatter")
+			warnGluttonousMiasma:Show()
+			warnGluttonousMiasma:Play("scatter")
 		end
 	end
 end

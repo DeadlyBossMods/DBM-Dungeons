@@ -18,15 +18,17 @@ mod:RegisterEventsInCombat(
 	"SPELL_SUMMON 84547 84553 84554"
 )
 
-local warnStaticShock		= mod:NewCountAnnounce(84547, 4)	-- Summons a "Servant of Siamat"
-local warnThunderCrash		= mod:NewCastAnnounce(84522, 3)
-local warnDeflectingWinds	= mod:NewSpellAnnounce(84589, 3)
-local warnWailingWinds		= mod:NewSpellAnnounce(83066, 3)--Useful?
-local warnAbsorbStorms		= mod:NewSpellAnnounce(83151, 2, nil, false, 2)
-local warnGatheredStorms	= mod:NewSpellAnnounce(84982, 3)
-local warnLightningCharge	= mod:NewCastAnnounce(91872, 3)
+--Regular Warnings
+local warnStaticShock		= mod:Warning({type = "count", spellId = 84547, color = 3, legacyOption = "announce84547count"})	-- Summons a "Servant of Siamat"
+local warnThunderCrash		= mod:Warning({type = "cast", spellId = 84522, color = 2, legacyOption = "announce84522cast"})
+local warnDeflectingWinds	= mod:Warning({type = "spell", spellId = 84589, color = 2, legacyOption = "announce84589spell"})
+local warnWailingWinds		= mod:Warning({type = "spell", spellId = 83066, color = 2, legacyOption = "announce83066spell"})--Useful?
+local warnAbsorbStorms		= mod:Warning({type = "spell", spellId = 83151, color = 1, optionDefault = false, optionVersion = 2, legacyOption = "announce83151spell2"})
+local warnGatheredStorms	= mod:Warning({type = "spell", spellId = 84982, color = 2, legacyOption = "announce84982spell"})
+local warnLightningCharge	= mod:Warning({type = "cast", spellId = 91872, color = 2, legacyOption = "announce91872cast"})
 
-local specWarnPhase2Soon	= mod:NewSpecialWarning("specWarnPhase2Soon", true, nil, nil, 2, 2, nil, nil, nil, nil, "ptwo")
+--Special Warnings
+local warnPhase2Soon		= mod:Warning({type = "text", text = "specWarnPhase2Soon", color = 2, special = true, optionDefault = true, voiceVersion = 2, voice = "ptwo"})
 
 local timerThunderCrash		= mod:NewCastTimer(3, 84522, nil, nil, nil, 3)
 local timerWailingWinds		= mod:NewBuffActiveTimer(6, 83066, nil, nil, nil, 3)
@@ -58,8 +60,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 91872 then
 		warnLightningCharge:Show()
 		if args.sourceGUID == self.vb.thirdServant then--Third add to have spawned is dying and casting Lightning Charge
-			specWarnPhase2Soon:Show()
-			specWarnPhase2Soon:Play("ptwo")
+			warnPhase2Soon:Show()
+			warnPhase2Soon:Play("ptwo")
 			timerPhase2Start:Start()--Phase 2 starts 5 seconds after 3rd add casts static charge regardless of whether or not other adds are dead.
 		end
 	end

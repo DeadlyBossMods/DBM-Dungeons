@@ -26,11 +26,13 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local WarnShockBarrior		= mod:NewTargetNoFilterAnnounce(46165, 3)
-local WarnGravityLapse		= mod:NewSpellAnnounce(44224, 2)
+--Regular Warnings
+local WarnShockBarrior		= mod:Warning({type = "target", spellId = 46165, color = 2, noFilter = true, legacyOption = "announce46165target"})
+local WarnGravityLapse		= mod:Warning({type = "spell", spellId = 44224, color = 1, legacyOption = "announce44224spell"})
 
-local specwarnPyroblast		= mod:NewSpecialWarningInterrupt(36819, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
-local specwarnPhoenix		= mod:NewSpecialWarningSwitch(44194, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+--Special Warnings
+local warnPyroblast		= mod:Warning({type = "interrupt", spellId = 36819, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn36819interrupt2"})
+local warnPhoenix		= mod:Warning({type = "switch", spellId = 44194, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn44194switch"})
 
 local timerPyroblast		= mod:NewCastTimer(4, 36819, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 local timerShockBarrior		= mod:NewNextTimer(60, 46165, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -67,8 +69,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 44194 then
-		specwarnPhoenix:Show()
-		specwarnPhoenix:Play("killmob")
+		warnPhoenix:Show()
+		warnPhoenix:Play("killmob")
 		timerPhoenix:Start()
 	elseif args.spellId == 36819 then
 		self.vb.interruptable = false
@@ -84,8 +86,8 @@ end
 
 function mod:SPELL_AURA_REMOVED(args)
 	if args.spellId == 46165 and self.vb.interruptable then
-        specwarnPyroblast:Show(args.destName)
-        specwarnPyroblast:Play("kickcast")
+        warnPyroblast:Show(args.destName)
+        warnPyroblast:Play("kickcast")
 	end
 end
 

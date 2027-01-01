@@ -20,19 +20,21 @@ mod:RegisterEventsInCombat(
 	"SPELL_MISSED 43217"
 )
 
-local warnThrow				= mod:NewTargetNoFilterAnnounce(43093, 3)
-local warnWhirlwind			= mod:NewSpellAnnounce(17207, 3)
-local warnBear				= mod:NewSpellAnnounce(42594, 3)
-local warnEagle				= mod:NewSpellAnnounce(42606, 3)
-local warnLynx				= mod:NewSpellAnnounce(42607, 3)
-local warnDragonhawk		= mod:NewSpellAnnounce(42608, 3)
-local warnParalysis			= mod:NewSpellAnnounce(43095, 4)--Bear Form
-local warnSurge				= mod:NewTargetNoFilterAnnounce(42402, 3)--Bear Form
-local warnClawRage			= mod:NewTargetNoFilterAnnounce(43150, 3)--Lynx Form
-local warnLightningTotem	= mod:NewSpellAnnounce(97930, 4)--Eagle Form
+--Regular Warnings
+local warnThrow				= mod:Warning({type = "target", spellId = 43093, color = 2, noFilter = true, legacyOption = "announce43093target"})
+local warnWhirlwind			= mod:Warning({type = "spell", spellId = 17207, color = 2, legacyOption = "announce17207spell"})
+local warnBear				= mod:Warning({type = "spell", spellId = 42594, color = 2, legacyOption = "announce42594spell"})
+local warnEagle				= mod:Warning({type = "spell", spellId = 42606, color = 2, legacyOption = "announce42606spell"})
+local warnLynx				= mod:Warning({type = "spell", spellId = 42607, color = 2, legacyOption = "announce42607spell"})
+local warnDragonhawk		= mod:Warning({type = "spell", spellId = 42608, color = 2, legacyOption = "announce42608spell"})
+local warnParalysis			= mod:Warning({type = "spell", spellId = 43095, color = 3, legacyOption = "announce43095spell"})--Bear Form
+local warnSurge				= mod:Warning({type = "target", spellId = 42402, color = 2, noFilter = true, legacyOption = "announce42402target"})--Bear Form
+local warnClawRage			= mod:Warning({type = "target", spellId = 43150, color = 2, noFilter = true, legacyOption = "announce43150target"})--Lynx Form
+local warnLightningTotem	= mod:Warning({type = "spell", spellId = 97930, color = 3, legacyOption = "announce97930spell"})--Eagle Form
 
-local specWarnFlameBreath	= mod:NewSpecialWarningMove(97497, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
-local specWarnBurn			= mod:NewSpecialWarningMove(43217, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
+--Special Warnings
+local warnFlameBreath	= mod:Warning({type = "move", spellId = 97497, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn97497move"})
+local warnBurn			= mod:Warning({type = "move", spellId = 43217, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn43217move"})
 
 local timerThrow			= mod:NewNextTimer(15, 43093, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON)
 local timerParalysisCD		= mod:NewNextTimer(27, 43095, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
@@ -66,8 +68,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			self:SetIcon(args.destName, 8, 5)
 		end
 	elseif args.spellId == 97497 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnFlameBreath:Show()
-		specWarnFlameBreath:Play("watchfeet")
+		warnFlameBreath:Show()
+		warnFlameBreath:Play("watchfeet")
 	elseif args.spellId == 42402 then
 		warnSurge:Show(args.destName)
 		timerSurgeCD:Start()
@@ -128,8 +130,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 43217 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnBurn:Show()
-		specWarnBurn:Play("watchfeet")
+		warnBurn:Show()
+		warnBurn:Play("watchfeet")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

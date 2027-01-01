@@ -13,27 +13,29 @@ mod:RegisterEvents(
 	"SPELL_AURA_APPLIED 202615 193069"
 )
 
-local warnTorment				= mod:NewTargetAnnounce(202615, 3)
-local warnNightmares			= mod:NewTargetAnnounce(193069, 4)
+--Regular Warnings
+local warnTorment				= mod:Warning({type = "target", spellId = 202615, color = 2, legacyOption = "announce202615target"})
+local warnNightmares			= mod:Warning({type = "target", spellId = 193069, color = 3, legacyOption = "announce193069target"})
 
-local specWarnUnleashedFury		= mod:NewSpecialWarningSpell(196799, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnNightmares		= mod:NewSpecialWarningInterrupt(193069, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnUnleashedFury		= mod:Warning({type = "spell", spellId = 196799, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn196799spell"})
+local warnNightmaresInterrupt		= mod:Warning({type = "interrupt", spellId = 193069, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn193069interrupt"})
 local yellNightmares			= mod:NewYell(193069)
 local yellTorment				= mod:NewYell(202615)
-local specWarnMeteor			= mod:NewSpecialWarningSpell(196249, nil, nil, nil, 1, 2, nil, nil, "gathershare")
+local warnMeteor			= mod:Warning({type = "spell", spellId = 196249, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn196249spell"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 196799 and self:AntiSpam(4, 1) then
-		specWarnUnleashedFury:Show()
-		specWarnUnleashedFury:Play("aesoon")
+		warnUnleashedFury:Show()
+		warnUnleashedFury:Play("aesoon")
 	elseif spellId == 193069 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnNightmares:Show(args.sourceName)
-		specWarnNightmares:Play("kickcast")
+		warnNightmaresInterrupt:Show(args.sourceName)
+		warnNightmaresInterrupt:Play("kickcast")
 	elseif spellId == 196249 then
-		specWarnMeteor:Show()
-		specWarnMeteor:Play("gathershare")
+		warnMeteor:Show()
+		warnMeteor:Play("gathershare")
 	end
 end
 

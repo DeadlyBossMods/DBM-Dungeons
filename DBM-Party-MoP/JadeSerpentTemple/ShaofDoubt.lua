@@ -27,14 +27,16 @@ mod:RegisterEventsInCombat(
 --]]
 --NOTE, 106736 no longer in combat log
 --TODO, verify bounds of reality on more logs, including non mythic+
---local warnWitherWill					= mod:NewSpellAnnounce(106736, 3, nil, false, 2)
-local warnBoundsOfReality				= mod:NewSpellAnnounce(117665, 3)
-local warnTouchofNothingness			= mod:NewTargetAnnounce(106113, 3)
+--local warnWitherWill					= mod:Warning({type = "spell", spellId = 106736, color = 2, optionDefault = false, optionVersion = 2, legacyOption = "announce106736spell2"})
+--Regular Warnings
+local warnBoundsOfReality				= mod:Warning({type = "spell", spellId = 117665, color = 2, legacyOption = "announce117665spell"})
+local warnTouchofNothingness			= mod:Warning({type = "target", spellId = 106113, color = 2, legacyOption = "announce106113target"})
 
-local specWarnTouchOfNothingness		= mod:NewSpecialWarningMoveAway(106113, nil, nil, nil, 2, 2, nil, nil, "scatter")
+--Special Warnings
+local warnTouchOfNothingness		= mod:Warning({type = "moveaway", spellId = 106113, color = 2, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn106113moveaway"})
 local yellTouchOfNothingness			= mod:NewYell(106113)
-local specWarnTouchOfNothingnessDispel	= mod:NewSpecialWarningDispel(106113, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnShadowsOfDoubt			= mod:NewSpecialWarningGTFO(110099, nil, nil, nil, 1, 8, nil, nil, "watchfeet")--Actually used by his trash, but in a speed run, you tend to pull it all together
+local warnTouchOfNothingnessDispel	= mod:Warning({type = "dispel", spellId = 106113, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn106113dispel"})
+local warnShadowsOfDoubt			= mod:Warning({type = "gtfo", spellId = 110099, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn110099gtfo"})--Actually used by his trash, but in a speed run, you tend to pull it all together
 
 local timerTouchofNothingnessCD			= mod:NewCDTimer(20.2, 106113, nil, nil, 3, 3, nil, DBM_COMMON_L.MAGIC_ICON)--15.5~20 second variations.
 local timerTouchofNothingness			= mod:NewTargetTimer(30, 106113, nil, false, 2, 5, nil, DBM_COMMON_L.MAGIC_ICON)
@@ -67,18 +69,18 @@ function mod:SPELL_AURA_APPLIED(args)
 --			timerTouchofNothingnessCD:Start()
 --		end
 		if args:IsPlayer() then
-			specWarnTouchOfNothingness:Show()
-			specWarnTouchOfNothingness:Play("scatter")
+			warnTouchOfNothingness:Show()
+			warnTouchOfNothingness:Play("scatter")
 			yellTouchOfNothingness:Yell()
 		elseif self:CheckDispelFilter("magic") then
-			specWarnTouchOfNothingnessDispel:CombinedShow(1, args.destName)
-			specWarnTouchOfNothingnessDispel:ScheduleVoice(1, "helpdispel")
+			warnTouchOfNothingnessDispel:CombinedShow(1, args.destName)
+			warnTouchOfNothingnessDispel:ScheduleVoice(1, "helpdispel")
 		end
 		warnTouchofNothingness:CombinedShow(0.8, args.destName)
 		timerTouchofNothingness:Start(args.destName)
 	elseif args.spellId == 110099 and args:IsPlayer() then
-		specWarnShadowsOfDoubt:Show(args.spellName)
-		specWarnShadowsOfDoubt:Play("watchfeet")
+		warnShadowsOfDoubt:Show(args.spellName)
+		warnShadowsOfDoubt:Play("watchfeet")
 	end
 end
 

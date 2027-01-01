@@ -25,32 +25,32 @@ mod:RegisterEvents(
 (ability.id = 391136 or ability.id = 370764 or ability.id = 386526 or ability.id = 387564 or ability.id = 377105 or ability.id = 370766 or ability.id = 386546 or ability.id = 387067 or ability.id = 377488 or ability.id = 396991 or ability.id = 389804) and type = "begincast"
  or (ability.id = 374885 or ability.id = 371358 or ability.id = 375652 or ability.id = 375596 or ability.id = 391136) and type = "cast"
 --]]
---local warnNullStomp							= mod:NewCastAnnounce(386526, 2)
---local warnShoulderSlam						= mod:NewCastAnnounce(391136, 2)
---local warnPiercingShards					= mod:NewCastAnnounce(370764, 4)
---local warnIceCutter							= mod:NewCastAnnounce(377105, 4, nil, nil, "Tank|Healer")
---local warnIcyBindings						= mod:NewCastAnnounce(377488, 3)
---local warnWakingBane						= mod:NewCastAnnounce(386546, 3)
---local warnBestialRoar						= mod:NewCastAnnounce(396991, 3)
---local warnSplinteringShards					= mod:NewTargetAnnounce(371007, 2)
---local warScornfulHaste						= mod:NewTargetNoFilterAnnounce(395492, 2)
---local warnErraticGrowth						= mod:NewTargetNoFilterAnnounce(375596, 2)
+--local warnNullStomp							= mod:Warning({type = "cast", spellId = 386526, color = 1, legacyOption = "announce386526cast"})
+--local warnShoulderSlam						= mod:Warning({type = "cast", spellId = 391136, color = 1, legacyOption = "announce391136cast"})
+--local warnPiercingShards					= mod:Warning({type = "cast", spellId = 370764, color = 3, legacyOption = "announce370764cast"})
+--local warnIceCutter							= mod:Warning({type = "cast", spellId = 377105, color = 3, optionDefault = "Tank|Healer", legacyOption = "announce377105cast"})
+--local warnIcyBindings						= mod:Warning({type = "cast", spellId = 377488, color = 2, legacyOption = "announce377488cast"})
+--local warnWakingBane						= mod:Warning({type = "cast", spellId = 386546, color = 2, legacyOption = "announce386546cast"})
+--local warnBestialRoar						= mod:Warning({type = "cast", spellId = 396991, color = 2, legacyOption = "announce396991cast"})
+--local warnSplinteringShards					= mod:Warning({type = "target", spellId = 371007, color = 1, legacyOption = "announce371007target"})
+--local warScornfulHaste						= mod:Warning({type = "target", spellId = 395492, color = 1, noFilter = true, legacyOption = "announce395492target"})
+--local warnErraticGrowth						= mod:Warning({type = "target", spellId = 375596, color = 1, noFilter = true, legacyOption = "announce375596target"})
 --
---local specWarnUnstablePower					= mod:NewSpecialWarningDodge(374885, nil, nil, nil, 2, 2)
---local specWarnForbiddenKnowledge			= mod:NewSpecialWarningDodge(371358, nil, nil, nil, 2, 2)
---local specWarnNullStomp						= mod:NewSpecialWarningDodge(386526, false, nil, 2, 2, 2)
---local specWarnShoulderSlam					= mod:NewSpecialWarningDodge(391136, false, nil, nil, 2, 2)
---local specWarnCrystallineRupture			= mod:NewSpecialWarningDodge(370766, nil, nil, nil, 2, 2)
---local specWarnWildEruption					= mod:NewSpecialWarningDodge(375652, nil, nil, nil, 2, 2)
---local specWarnArcaneBash					= mod:NewSpecialWarningDodge(387067, nil, nil, nil, 2, 2)
---local specWarnSplinteringShards				= mod:NewSpecialWarningMoveAway(371007, nil, nil, nil, 1, 2)
+--local warnUnstablePower					= mod:Warning({type = "dodge", spellId = 374885, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn374885dodge"})
+--local warnForbiddenKnowledge			= mod:Warning({type = "dodge", spellId = 371358, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn371358dodge"})
+--local warnNullStompDodge						= mod:Warning({type = "dodge", spellId = 386526, color = 2, special = true, optionDefault = false, optionVersion = 2, voiceVersion = 2, legacyOption = "SpecWarn386526dodge2"})
+--local warnShoulderSlamDodge					= mod:Warning({type = "dodge", spellId = 391136, color = 2, special = true, optionDefault = false, voiceVersion = 2, legacyOption = "SpecWarn391136dodge"})
+--local warnCrystallineRupture			= mod:Warning({type = "dodge", spellId = 370766, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn370766dodge"})
+--local warnWildEruption					= mod:Warning({type = "dodge", spellId = 375652, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn375652dodge"})
+--local warnArcaneBash					= mod:Warning({type = "dodge", spellId = 387067, color = 2, special = true, voiceVersion = 2, legacyOption = "SpecWarn387067dodge"})
+--local warnSplinteringShardsMoveAway				= mod:Warning({type = "moveaway", spellId = 371007, color = 1, special = true, voiceVersion = 2, legacyOption = "SpecWarn371007moveaway"})
 --local yellSplinteringShards					= mod:NewYell(371007)
 --local yellErraticGrowth						= mod:NewYell(375596)
---local specWarnIcyBindings					= mod:NewSpecialWarningInterrupt(377488, "HasInterrupt", nil, nil, 1, 2)
---local specWarnMysticVapors					= mod:NewSpecialWarningInterrupt(387564, "HasInterrupt", nil, nil, 1, 2)
---local specWarnWakingBane					= mod:NewSpecialWarningInterrupt(386546, "HasInterrupt", nil, nil, 1, 2)
---local specWarnHeavyTome						= mod:NewSpecialWarningInterrupt(389804, "HasInterrupt", nil, nil, 1, 2)
---local specWarnBrilliantScales				= mod:NewSpecialWarningDispel(374778, "MagicDispeller", nil, nil, 1, 2)
+--local warnIcyBindingsInterrupt					= mod:Warning({type = "interrupt", spellId = 377488, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn377488interrupt"})
+--local warnMysticVapors					= mod:Warning({type = "interrupt", spellId = 387564, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn387564interrupt"})
+--local warnWakingBaneInterrupt					= mod:Warning({type = "interrupt", spellId = 386546, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn386546interrupt"})
+--local warnHeavyTome						= mod:Warning({type = "interrupt", spellId = 389804, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, legacyOption = "SpecWarn389804interrupt"})
+--local warnBrilliantScales				= mod:Warning({type = "dispel", spellId = 374778, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, legacyOption = "SpecWarn374778dispel"})
 --
 --local timerIcyBindingsCD					= mod:NewCDNPTimer(14, 377488, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--16.6 now?
 --local timerWakingBaneCD						= mod:NewCDNPTimer(18.2, 386546, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -77,9 +77,9 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end
 	if spellId == 391136 then
 		if self:AntiSpam(3, 2) then
-			if self.Options.SpecWarn391136dodge then
-				specWarnShoulderSlam:Show()
-				specWarnShoulderSlam:Play("watchstep")
+			if (warnShoulderSlamDodge.option and self.Options[warnShoulderSlamDodge.option]) then
+				warnShoulderSlamDodge:Show()
+				warnShoulderSlamDodge:Play("watchstep")
 			else
 				warnShoulderSlam:Show()
 			end
@@ -99,49 +99,49 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 386526 then
 		timerNullStompCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			if self.Options.SpecWarn386526dodge then
-				specWarnNullStomp:Show()
-				specWarnNullStomp:Play("watchstep")
+			if warnNullStompDodge.option and self.Options[warnNullStompDodge.option] then
+				warnNullStompDodge:Show()
+				warnNullStompDodge:Play("watchstep")
 			else
 				warnNullStomp:Show()
 			end
 		end
 	elseif spellId == 370766 and self:AntiSpam(3, 2) then
-		specWarnCrystallineRupture:Show()
-		specWarnCrystallineRupture:Play("watchstep")
+		warnCrystallineRupture:Show()
+		warnCrystallineRupture:Play("watchstep")
 	elseif spellId == 387564 then
 		timerMysticVaporsCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMysticVapors:Show(args.sourceName)
-			specWarnMysticVapors:Play("kickcast")
+			warnMysticVapors:Show(args.sourceName)
+			warnMysticVapors:Play("kickcast")
 		end
 	elseif spellId == 389804 then
 		timerHeavyTomeCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnHeavyTome:Show(args.sourceName)
-			specWarnHeavyTome:Play("kickcast")
+			warnHeavyTome:Show(args.sourceName)
+			warnHeavyTome:Play("kickcast")
 		end
 	elseif spellId == 386546 then
 		timerWakingBaneCD:Start(nil, args.sourceGUID)
-		if self.Options.SpecWarn386546interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnWakingBane:Show(args.sourceName)
-			specWarnWakingBane:Play("kickcast")
+		if (warnWakingBaneInterrupt.option and self.Options[warnWakingBaneInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnWakingBaneInterrupt:Show(args.sourceName)
+			warnWakingBaneInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 5) then
 			warnWakingBane:Show()
 		end
 	elseif spellId == 377488 then
 		timerIcyBindingsCD:Start(20, args.sourceGUID)
-		if self.Options.SpecWarn386546interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnIcyBindings:Show(args.sourceName)
-			specWarnIcyBindings:Play("kickcast")
+		if (warnIcyBindingsInterrupt.option and self.Options[warnIcyBindingsInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnIcyBindingsInterrupt:Show(args.sourceName)
+			warnIcyBindingsInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 5) then
 			warnIcyBindings:Show()
 		end
 	elseif spellId == 387067 then
 		timerArcaneBashCD:Start(18.2, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnArcaneBash:Show()
-			specWarnArcaneBash:Play("shockwave")
+			warnArcaneBash:Show()
+			warnArcaneBash:Play("shockwave")
 		end
 	elseif spellId == 374885 then
 		timerUnstablePowerCD:Start(nil, args.sourceGUID)
@@ -153,14 +153,14 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 374885 and self:AntiSpam(3, 2) then
-		specWarnUnstablePower:Show()
-		specWarnUnstablePower:Play("watchstep")
+		warnUnstablePower:Show()
+		warnUnstablePower:Play("watchstep")
 	elseif spellId == 371358 and self:AntiSpam(3, 2) then
-		specWarnForbiddenKnowledge:Show()
-		specWarnForbiddenKnowledge:Play("watchstep")
+		warnForbiddenKnowledge:Show()
+		warnForbiddenKnowledge:Play("watchstep")
 	elseif spellId == 375652 and self:AntiSpam(3, 2) then
-		specWarnWildEruption:Show()
-		specWarnWildEruption:Play("watchstep")
+		warnWildEruption:Show()
+		warnWildEruption:Play("watchstep")
 	elseif spellId == 375596 then
 		timerErraticGrowthCD:Start(21.5, args.sourceGUID)
 	elseif spellId == 391136 then
@@ -174,8 +174,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 371007 then
 		warnSplinteringShards:CombinedShow(0.5, args.destName)
 		if args:IsPlayer() then
-			specWarnSplinteringShards:Show()
-			specWarnSplinteringShards:Play("runout")
+			warnSplinteringShardsMoveAway:Show()
+			warnSplinteringShardsMoveAway:Play("runout")
 			yellSplinteringShards:Yell()
 		end
 	elseif spellId == 395492 then
@@ -186,8 +186,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			yellErraticGrowth:Yell()
 		end
 	elseif spellId == 374778 and not args:IsDestTypePlayer() and self:AntiSpam(3, 3) then
-		specWarnBrilliantScales:Show(args.destName)
-		specWarnBrilliantScales:Play("helpdispel")
+		warnBrilliantScales:Show(args.destName)
+		warnBrilliantScales:Play("helpdispel")
 	end
 end
 --mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED

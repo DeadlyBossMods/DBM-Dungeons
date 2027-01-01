@@ -22,9 +22,11 @@ else
 		"SPELL_AURA_APPLIED 12946 11442"
 	)
 
-	local warningWitheredTouch			= mod:NewTargetNoFilterAnnounce(11442, 2, nil, "RemoveDisease")
+	--Regular Warnings
+	local warningWitheredTouch			= mod:Warning({type = "target", spellId = 11442, color = 1, optionDefault = "RemoveDisease", noFilter = true, legacyOption = "announce11442target"})
 
-	local specWarnPutridStench			= mod:NewSpecialWarningDispel(12946, "RemoveDisease", nil, nil, 1, 2, nil, nil, "helpdispel")
+	--Special Warnings
+	local warnPutridStench			= mod:Warning({type = "dispel", spellId = 12946, color = 1, special = true, optionDefault = "RemoveDisease", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn12946dispel"})
 
 	local timerPutridStenchCD			= mod:NewAITimer(180, 12946, nil, nil, nil, 5, nil, DBM_COMMON_L.DISEASE_ICON)
 
@@ -40,8 +42,8 @@ else
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args:IsSpell(12946) and self:CheckDispelFilter("disease") then
-			specWarnPutridStench:Show(args.destName)
-			specWarnPutridStench:Play("helpdispel")
+			warnPutridStench:Show(args.destName)
+			warnPutridStench:Play("helpdispel")
 		elseif args:IsSpell(11442) and self:CheckDispelFilter("disease") then
 			warningWitheredTouch:Show(args.destName)
 		end

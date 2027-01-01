@@ -27,10 +27,12 @@ mod:RegisterEvents(
 --Stuff that might be used with more data--
 --4/6 12:57:22.825  UNIT_DISSIPATES,0x0000000000000000,nil,0x80000000,0x80000000,0xF130DEF800005B63,"Corrupted Scroll",0xa48,0x0
 -------------------------------------------
-local warnIntensity			= mod:NewStackAnnounce(113315, 3)
+--Regular Warnings
+local warnIntensity			= mod:Warning({type = "stack", spellId = 113315, color = 2, legacyOption = "announce113315stack"})
 
-local specWarnIntensity		= mod:NewSpecialWarning("SpecWarnIntensity", "-Healer", nil, 2, 1, 2, nil, nil, nil, nil, "targetchange")
-local specWarnUltimatePower	= mod:NewSpecialWarningTarget(113309, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnIntensitySpecial		= mod:Warning({type = "text", text = "SpecWarnIntensity", color = 1, special = true, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 2, voice = "targetchange"})
+local warnUltimatePower	= mod:Warning({type = "target", spellId = 113309, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn113309target"})
 
 local timerRP				= mod:NewCombatTimer(17.4)
 local timerUltimatePower	= mod:NewTargetTimer(15, 113309, nil, nil, nil, 5)
@@ -43,8 +45,8 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 113309 then
-		specWarnUltimatePower:Show(args.destName)
-		specWarnUltimatePower:Play("aesoon")
+		warnUltimatePower:Show(args.destName)
+		warnUltimatePower:Play("aesoon")
 		timerUltimatePower:Start(args.destName)
 	end
 end
@@ -64,8 +66,8 @@ end
 function mod:SPELL_AURA_APPLIED_DOSE(args)
 	if args.spellId == 113315 then
 		if args.amount == 7 then--Start point of special warnings subject to adjustment based on live tuning.
-			specWarnIntensity:Show(args.spellName, args.destName or "", args.amount)
-			specWarnIntensity:Play("targetchange")
+			warnIntensitySpecial:Show(args.spellName, args.destName or "", args.amount)
+			warnIntensitySpecial:Play("targetchange")
 		elseif args.amount % 2 == 0 then
 			warnIntensity:Show(args.destName or "", args.amount)
 		end

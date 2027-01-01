@@ -25,11 +25,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 39367 32863"
 )
 
-local warnVoid      = mod:NewSpellAnnounce(36119, 3)
+--Regular Warnings
+local warnVoid      = mod:Warning({type = "spell", spellId = 36119, color = 2, legacyOption = "announce36119spell"})
 
-local specwarnNova	= mod:NewSpecialWarningSpell(39005, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specwarnSoC	= mod:NewSpecialWarningDispel(39367, "RemoveMagic", nil, 2, 1, 2, nil, nil, "dispelnow")
-local specWarnGTFO	= mod:NewSpecialWarningGTFO(36121, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnNova	= mod:Warning({type = "spell", spellId = 39005, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn39005spell"})
+local warnSoC	= mod:Warning({type = "dispel", spellId = 39367, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "dispelnow", legacyOption = "SpecWarn39367dispel2"})
+local warnGTFO	= mod:Warning({type = "gtfo", spellId = 36121, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn36121gtfo"})
 
 local timerSoC      = mod:NewTargetTimer(18, 39367, nil, "Healer", 2, 3, nil, DBM_COMMON_L.MAGIC_ICON)
 
@@ -48,8 +50,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(36127, 39005) then
-		specwarnNova:Show()
-		specwarnNova:Play("aesoon")
+		warnNova:Show()
+		warnNova:Play("aesoon")
 	end
 end
 
@@ -63,8 +65,8 @@ do
 	local player = UnitGUID("player")
 	function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if (spellId == 36121 or spellId == 39004) and destGUID == player and self:AntiSpam(4, 1) then--Flame Crash
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_MISSED = mod.SPELL_DAMAGE
@@ -73,8 +75,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args:IsSpellID(39367, 32863) then
 		if self:CheckDispelFilter("magic") then
-			specwarnSoC:Show(args.destName)
-			specwarnSoC:Play("dispelnow")
+			warnSoC:Show(args.destName)
+			warnSoC:Play("dispelnow")
 		end
 		timerSoC:Start(args.destName)
 	end

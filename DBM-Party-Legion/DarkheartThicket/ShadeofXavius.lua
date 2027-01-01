@@ -31,15 +31,17 @@ mod:RegisterEventsInCombat(
  or (ability.id = 200182 or ability.id = 200238) and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnWakingNightmare			= mod:NewTargetAnnounce(200243, 3)
-local warnParanoia					= mod:NewTargetAnnounce(200289, 3)
-local warnApocNightmare				= mod:NewSpellAnnounce(200050, 4)
-local warnFeedOnTheWeak				= mod:NewTargetNoFilterAnnounce(200238, 2)
+--Regular Warnings
+local warnWakingNightmare			= mod:Warning({type = "target", spellId = 200243, color = 2, legacyOption = "announce200243target"})
+local warnParanoia					= mod:Warning({type = "target", spellId = 200289, color = 2, legacyOption = "announce200289target"})
+local warnApocNightmare				= mod:Warning({type = "spell", spellId = 200050, color = 3, legacyOption = "announce200050spell"})
+local warnFeedOnTheWeak				= mod:Warning({type = "target", spellId = 200238, color = 1, noFilter = true, legacyOption = "announce200238target"})
 
-local specWarnFesteringRip			= mod:NewSpecialWarningDispel(200182, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specWarnWakingNightmare		= mod:NewSpecialWarningMoveTo(200243, nil, nil, nil, 1, 2, nil, nil, "gathershare")
+--Special Warnings
+local warnFesteringRip			= mod:Warning({type = "dispel", spellId = 200182, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn200182dispel2"})
+local warnWakingNightmareMoveTo		= mod:Warning({type = "moveto", spellId = 200243, color = 1, special = true, voiceVersion = 2, voice = "gathershare", legacyOption = "SpecWarn200243moveto"})
 local yellWakingNightmare			= mod:NewYell(200243, nil, nil, nil, "YELL")--Yell is standard for grou up
-local specWarnParanoia				= mod:NewSpecialWarningMoveAway(200289, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnParanoiaMoveAway				= mod:Warning({type = "moveaway", spellId = 200289, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn200289moveaway"})
 local yellParanoia					= mod:NewYell(200289)--Say is standard for avoid
 
 local timerFesteringRipCD			= mod:NewCDCountTimer(17, 200182, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.MAGIC_ICON)--17-21
@@ -146,12 +148,12 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 200182 then
-		specWarnFesteringRip:Show(args.destName)
-		specWarnFesteringRip:Play("helpdispel")
+		warnFesteringRip:Show(args.destName)
+		warnFesteringRip:Play("helpdispel")
 	elseif spellId == 200243 then
 		if args:IsPlayer() then
-			specWarnWakingNightmare:Show(DBM_COMMON_L.ALLY)
-			specWarnWakingNightmare:Play("gathershare")
+			warnWakingNightmareMoveTo:Show(DBM_COMMON_L.ALLY)
+			warnWakingNightmareMoveTo:Play("gathershare")
 			yellWakingNightmare:Yell()
 		else
 			warnWakingNightmare:Show(args.destName)
@@ -162,8 +164,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 200289 then
 		if args:IsPlayer() then
-			specWarnParanoia:Show()
-			specWarnParanoia:Play("scatter")
+			warnParanoiaMoveAway:Show()
+			warnParanoiaMoveAway:Play("scatter")
 			yellParanoia:Yell()
 		else
 			warnParanoia:Show(args.destName)

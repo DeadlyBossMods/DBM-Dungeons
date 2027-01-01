@@ -18,10 +18,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 124283 119875"
 )
 
-local warnBladeRush			= mod:NewSpellAnnounce(124283, 3)
+--Regular Warnings
+local warnBladeRush			= mod:Warning({type = "spell", spellId = 124283, color = 2, legacyOption = "announce124283spell"})
 
-local specWarnTempest		= mod:NewSpecialWarningSpell(119875, "Healer", nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnBulwark		= mod:NewSpecialWarningSpell(119476, nil, nil, nil, 2, 2, nil, nil, "attackshield")
+--Special Warnings
+local warnTempest		= mod:Warning({type = "spell", spellId = 119875, color = 2, special = true, optionDefault = "Healer", voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn119875spell"})
+local warnBulwark		= mod:Warning({type = "spell", spellId = 119476, color = 2, special = true, voiceVersion = 2, voice = "attackshield", legacyOption = "SpecWarn119476spell"})
 
 local timerBladeRushCD		= mod:NewCDTimer(12, 124283, nil, nil, nil, 3)--12-20sec variation
 local timerTempestCD		= mod:NewCDTimer(43, 119875, nil, nil, nil, 2)--Tempest has a higher cast priority than blade rush, if it's do, it'll delay blade rush.
@@ -42,8 +44,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 119476 then
 		self:SetStage(2)
-		specWarnBulwark:Show()
-		specWarnBulwark:Play("attackshield")
+		warnBulwark:Show()
+		warnBulwark:Play("attackshield")
 		timerBladeRushCD:Cancel()
 		timerTempestCD:Cancel()
 		if self.Options.InfoFrame then
@@ -66,8 +68,8 @@ function mod:SPELL_CAST_START(args)
 		warnBladeRush:Show()
 		timerBladeRushCD:Start()
 	elseif args.spellId == 119875 then
-		specWarnTempest:Show()
-		specWarnTempest:Play("specialsoon")
+		warnTempest:Show()
+		warnTempest:Play("specialsoon")
 		timerBladeRushCD:Start(7)--always 7-7.5 seconds after tempest.
 		if self:GetStage(2) then
 			timerTempestCD:Start(33)--seems to be cast more often between 66-33% health. (might be 100-33 but didn't get 2 casts before first bulwark)

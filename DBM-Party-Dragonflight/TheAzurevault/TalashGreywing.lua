@@ -26,16 +26,18 @@ mod:RegisterEventsInCombat(
 (ability.id = 388008 or ability.id = 386781 or ability.id = 387151) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
---local warnStaggeringBarrage					= mod:NewSpellAnnounce(361018, 3)
+--Regular Warnings
+--local warnStaggeringBarrage					= mod:Warning({type = "spell", spellId = 361018, color = 2})
 
---local specWarnInfusedStrikes					= mod:NewSpecialWarningStack(361966, nil, 8, nil, nil, 1, 6)
-local specWarnFrostBomb							= mod:NewSpecialWarningMoveAway(386781, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+--local warnInfusedStrikes					= mod:Warning({type = "stackyou", spellId = 361966, color = 1, special = true, stacks = 8, voiceVersion = 6})
+local warnFrostBomb							= mod:Warning({type = "moveaway", spellId = 386781, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn386781moveaway"})
 local yellFrostBomb								= mod:NewYell(386781)
 local yellFrostBombFades						= mod:NewShortFadesYell(386781)
-local specWarnIcyDevastator						= mod:NewSpecialWarningMoveAway(387151, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnIcyDevastator						= mod:Warning({type = "moveaway", spellId = 387151, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn387151moveaway"})
 local yellIcyDevastator							= mod:NewYell(387151)
-local specWarAbsoluteZero						= mod:NewSpecialWarningMoveTo(388008, nil, nil, nil, 3, 2, nil, nil, "findshelter")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(387150, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local specWarAbsoluteZero						= mod:Warning({type = "moveto", spellId = 388008, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn388008moveto"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 387150, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn387150gtfo"})
 
 local timerFrostBombCD							= mod:NewCDTimer(15.3, 386781, nil, nil, nil, 3)--15-24 (mod should account for two  mechanics that cause these delays)
 local timerIcyDevastatorCD						= mod:NewCDTimer(22.6, 387151, nil, nil, nil, 3)
@@ -48,8 +50,8 @@ local vaultRuin = DBM:GetSpellName(388072)
 function mod:DevastatorTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnIcyDevastator:Show()
-		specWarnIcyDevastator:Play("runout")
+		warnIcyDevastator:Show()
+		warnIcyDevastator:Play("runout")
 		yellIcyDevastator:Yell()
 	end
 end
@@ -90,8 +92,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 386881 then
 		if args:IsPlayer() then
-			specWarnFrostBomb:Show()
-			specWarnFrostBomb:Play("runout")
+			warnFrostBomb:Show()
+			warnFrostBomb:Play("runout")
 			yellFrostBomb:Yell()
 			yellFrostBombFades:Countdown(spellId)
 		end
@@ -109,8 +111,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 387150 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

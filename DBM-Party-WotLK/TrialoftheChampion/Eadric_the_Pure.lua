@@ -15,17 +15,19 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnHammerofRighteous		= mod:NewSpellAnnounce(66867, 3)
-local warnVengeance             = mod:NewTargetNoFilterAnnounce(66889, 3)
+--Regular Warnings
+local warnHammerofRighteous		= mod:Warning({type = "spell", spellId = 66867, color = 2, legacyOption = "announce66867spell"})
+local warnVengeance             = mod:Warning({type = "target", spellId = 66889, color = 2, noFilter = true, legacyOption = "announce66889target"})
 
-local specwarnRadiance			= mod:NewSpecialWarningLookAway(66935, nil, nil, nil, 2, 2, nil, nil, "turnaway")
-local specwarnHammerofJustice	= mod:NewSpecialWarningDispel(66940, "RemoveMagic", nil, 2, 1, 2, nil, nil, "helpdispel")
-local specwarnHammerofRighteous	= mod:NewSpecialWarningYou(66905, nil, nil, nil, 1, 8, nil, nil, "useitem")
+--Special Warnings
+local warnRadiance			= mod:Warning({type = "lookaway", spellId = 66935, color = 2, special = true, voiceVersion = 2, voice = "turnaway", legacyOption = "SpecWarn66935lookaway"})
+local warnHammerofJustice	= mod:Warning({type = "dispel", spellId = 66940, color = 1, special = true, optionDefault = "RemoveMagic", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn66940dispel2"})
+local warnHammerofRighteousYou	= mod:Warning({type = "you", spellId = 66905, color = 1, special = true, voiceVersion = 8, voice = "useitem", legacyOption = "SpecWarn66905you"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 66935 then
-		specwarnRadiance:Show(args.sourceName)
-		specwarnRadiance:Play("turnaway")
+		warnRadiance:Show(args.sourceName)
+		warnRadiance:Play("turnaway")
 	elseif args.spellId == 66867 then
 		warnHammerofRighteous:Show()
 	end
@@ -33,12 +35,12 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 66940 and self:CheckDispelFilter("magic") then
-		specwarnHammerofJustice:Show(args.destName)
-		specwarnHammerofJustice:Play("helpdispel")
+		warnHammerofJustice:Show(args.destName)
+		warnHammerofJustice:Play("helpdispel")
 	elseif args.spellId == 66889 then
 		warnVengeance:Show(args.destName)
 	elseif args.spellId == 66905 and args:IsPlayer() then
-		specwarnHammerofRighteous:Show()
-		specwarnHammerofRighteous:Play("useitem")
+		warnHammerofRighteousYou:Show()
+		warnHammerofRighteousYou:Play("useitem")
 	end
 end

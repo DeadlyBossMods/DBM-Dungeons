@@ -29,13 +29,15 @@ mod:RegisterEventsInCombat(
  or ability.id = 441395 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnDarkPulsePreCast					= mod:NewCastAnnounce(441395, 3)
+--Regular Warnings
+local warnDarkPulsePreCast					= mod:Warning({type = "cast", spellId = 441395, color = 2, legacyOption = "announce441395cast"})
 
-local specWarnOozingSmash					= mod:NewSpecialWarningDefensive(461842, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnViscousDarkness				= mod:NewSpecialWarningCount(441216, nil, nil, nil, 2, 2, nil, nil, "helpsoak")
-local specWarnBloodSurge					= mod:NewSpecialWarningDodgeCount(445435, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnDarkPulse						= mod:NewSpecialWarningCount(441395, nil, nil, nil, 2, 2, nil, nil, "aesoon")
---local specWarnGTFO						= mod:NewSpecialWarningGTFO(372820, nil, nil, nil, 1, 8)
+--Special Warnings
+local warnOozingSmash					= mod:Warning({type = "defensive", spellId = 461842, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn461842defensive"})
+local warnViscousDarkness				= mod:Warning({type = "count", spellId = 441216, color = 2, special = true, voiceVersion = 2, voice = "helpsoak", legacyOption = "SpecWarn441216count"})
+local warnBloodSurge					= mod:Warning({type = "dodgecount", spellId = 445435, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn445435dodgecount"})
+local warnDarkPulse						= mod:Warning({type = "count", spellId = 441395, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn441395count"})
+--local warnGTFO						= mod:Warning({type = "gtfo", spellId = 372820, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn372820gtfo"})
 
 --All attacks are energy based and energy based timers are always subject to a swing due to blizzards energy code being shitty
 --(the ticks don't use realtime but rather onupdate tiks which causes desync)
@@ -72,8 +74,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 441289 or spellId == 447146 then
 		self.vb.viscousCount = self.vb.viscousCount + 1
-		specWarnViscousDarkness:Show(self.vb.viscousCount)
-		specWarnViscousDarkness:Play("helpsoak")
+		warnViscousDarkness:Show(self.vb.viscousCount)
+		warnViscousDarkness:Play("helpsoak")
 		--11.1, 21.8, 32.8
 		if spellId == 441289 then--First Cast
 			timerViscousDarknessCD:Start(21.8, self.vb.viscousCount+1)
@@ -83,14 +85,14 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 461842 or spellId == 461989 then
 		self.vb.oozingCount = self.vb.oozingCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnOozingSmash:Show()
-			specWarnOozingSmash:Play("defensive")
+			warnOozingSmash:Show()
+			warnOozingSmash:Play("defensive")
 		end
 		timerOozingSmashCD:Start(spellId == 461842 and 15 or 54.3, self.vb.oozingCount+1)
 	elseif spellId == 438658 or spellId == 461880 then
 		self.vb.surgeCount = self.vb.surgeCount + 1
-		specWarnBloodSurge:Show(self.vb.surgeCount)
-		specWarnBloodSurge:Play("watchstep")
+		warnBloodSurge:Show(self.vb.surgeCount)
+		warnBloodSurge:Play("watchstep")
 		timerBloodSurgeCD:Start(nil, self.vb.surgeCount+1)
 	elseif spellId == 441395 then
 		warnDarkPulsePreCast:Show()
@@ -101,8 +103,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 441395 then
 		self.vb.pulseCount = self.vb.pulseCount + 1
-		specWarnDarkPulse:Show(self.vb.pulseCount)
-		specWarnDarkPulse:Play("aesoon")
+		warnDarkPulse:Show(self.vb.pulseCount)
+		warnDarkPulse:Play("aesoon")
 		timerDarkPulseCD:Start(nil, self.vb.pulseCount+1)
 		--Make timers more precise with auto correction here
 		if timerViscousDarknessCD:GetRemaining(self.vb.viscousCount+1) < 15.2 then
@@ -136,8 +138,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 372820 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

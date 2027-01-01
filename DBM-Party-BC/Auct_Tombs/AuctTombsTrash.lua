@@ -12,10 +12,12 @@ mod:RegisterEvents(
 	"SPELL_CAST_START 34945 15785 34931"
 )
 
-local warningCurseOfImpotence	= mod:NewTargetNoFilterAnnounce(34925, 2)
+--Regular Warnings
+local warningCurseOfImpotence	= mod:Warning({type = "target", spellId = 34925, color = 1, noFilter = true, legacyOption = "announce34925target"})
 
-local specWarnHeal				= mod:NewSpecialWarningInterrupt(34945, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnManaBurn			= mod:NewSpecialWarningInterrupt(15785, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnHeal				= mod:Warning({type = "interrupt", spellId = 34945, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn34945interrupt"})
+local warnManaBurn			= mod:Warning({type = "interrupt", spellId = 15785, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn15785interrupt"})
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 34925 then
@@ -25,10 +27,10 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 34945 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHeal:Show(args.sourceName)
-		specWarnHeal:Play("kickcast")
+		warnHeal:Show(args.sourceName)
+		warnHeal:Play("kickcast")
 	elseif args:IsSpellID(15785, 34931) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnManaBurn:Show(args.sourceName)
-		specWarnManaBurn:Play("kickcast")
+		warnManaBurn:Show(args.sourceName)
+		warnManaBurn:Play("kickcast")
 	end
 end

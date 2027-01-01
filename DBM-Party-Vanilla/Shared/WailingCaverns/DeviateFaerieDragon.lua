@@ -21,15 +21,17 @@ else
 		"SPELL_AURA_APPLIED 8040"
 	)
 
-	local warningDruidSlumber			= mod:NewTargetNoFilterAnnounce(8040, 2)
+	--Regular Warnings
+	local warningDruidSlumber			= mod:Warning({type = "target", spellId = 8040, color = 1, noFilter = true, legacyOption = "announce8040target"})
 
-	local specWarnDruidsSlumber			= mod:NewSpecialWarningInterrupt(8040, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnDruidsSlumber			= mod:Warning({type = "interrupt", spellId = 8040, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn8040interrupt"})
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(8040) and args:IsSrcTypeHostile() then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnDruidsSlumber:Show(args.sourceName)
-				specWarnDruidsSlumber:Play("kickcast")
+				warnDruidsSlumber:Show(args.sourceName)
+				warnDruidsSlumber:Play("kickcast")
 			end
 		end
 	end

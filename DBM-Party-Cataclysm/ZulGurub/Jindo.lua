@@ -21,15 +21,17 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 97170"
 )
 
-local warnDeadzone				= mod:NewSpellAnnounce(97170, 3)
-local warnShadowsOfHakkar		= mod:NewCastAnnounce(97172, 4)
-local warnPhase2				= mod:NewPhaseAnnounce(2)
-local warnBarrierDown			= mod:NewAnnounce("WarnBarrierDown", 2)
-local warnBodySlam				= mod:NewTargetNoFilterAnnounce(97198, 2)
+--Regular Warnings
+local warnDeadzone				= mod:Warning({type = "spell", spellId = 97170, color = 2, legacyOption = "announce97170spell"})
+local warnShadowsOfHakkar		= mod:Warning({type = "cast", spellId = 97172, color = 3, legacyOption = "announce97172cast"})
+local warnPhase2				= mod:Warning({type = "stage", spellId = 2, color = 1, legacyOption = "announce2stage"})
+local warnBarrierDown			= mod:Warning({type = "text", text = "WarnBarrierDown", color = 1})
+local warnBodySlam				= mod:Warning({type = "target", spellId = 97198, color = 1, noFilter = true, legacyOption = "announce97198target"})
 
-local specWarnShadow			= mod:NewSpecialWarningMoveTo(97172, nil, nil, nil, 2, 2, nil, nil, "findshelter")
-local specWarnBodySlam			= mod:NewSpecialWarningYou(97198, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnSunderRift		= mod:NewSpecialWarningMove(97320, nil, nil, nil, 1, 2, nil, nil, "watchfeet")
+--Special Warnings
+local warnShadow			= mod:Warning({type = "moveto", spellId = 97172, color = 2, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn97172moveto"})
+local warnBodySlamYou			= mod:Warning({type = "you", spellId = 97198, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn97198you"})
+local warnSunderRift		= mod:Warning({type = "move", spellId = 97320, color = 1, special = true, voiceVersion = 2, voice = "watchfeet", legacyOption = "SpecWarn97320move"})
 
 local timerDeadzone				= mod:NewNextTimer(21, 97170, nil, nil, nil, 3)
 local timerShadowsOfHakkar		= mod:NewBuffActiveTimer(10, 97172, nil, nil, nil, 2)
@@ -47,17 +49,17 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 97172 then
-		specWarnShadow:Show(zoneName)
-		specWarnShadow:Play("findshelter")
+		warnShadow:Show(zoneName)
+		warnShadow:Play("findshelter")
 		timerShadowsOfHakkar:Start()
 		timerShadowsOfHakkarNext:Start()
 	elseif args.spellId == 97320 and args:IsPlayer() then
-		specWarnSunderRift:Show()
-		specWarnSunderRift:Play("watchfeet")
+		warnSunderRift:Show()
+		warnSunderRift:Play("watchfeet")
 	elseif args.spellId == 97597 then
 		if args:IsPlayer() then
-			specWarnBodySlam:Show()
-			specWarnBodySlam:Play("targetyou")
+			warnBodySlamYou:Show()
+			warnBodySlamYou:Play("targetyou")
 		else
 			warnBodySlam:Show(args.destName)
 		end

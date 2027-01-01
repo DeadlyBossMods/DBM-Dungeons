@@ -17,10 +17,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_PERIODIC_DAMAGE 59451"
 )
 
-local warningStone			= mod:NewSpellAnnounce(54878, 3)
-local warningElemental		= mod:NewSpellAnnounce(54850, 3)
+--Regular Warnings
+local warningStone			= mod:Warning({type = "spell", spellId = 54878, color = 2, legacyOption = "announce54878spell"})
+local warningElemental		= mod:Warning({type = "spell", spellId = 54850, color = 2, legacyOption = "announce54850spell"})
 
-local specWarnPurpleShit	= mod:NewSpecialWarningGTFO(59451, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnPurpleShit	= mod:Warning({type = "gtfo", spellId = 59451, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn59451gtfo"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 54850 then
@@ -32,7 +34,7 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 59451 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) and not self:IsTrivial() then
-		specWarnPurpleShit:Show(spellName)
-		specWarnPurpleShit:Play("watchfeet")
+		warnPurpleShit:Show(spellName)
+		warnPurpleShit:Play("watchfeet")
 	end
 end

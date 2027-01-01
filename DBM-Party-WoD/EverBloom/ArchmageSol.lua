@@ -37,12 +37,14 @@ if (wowToc >= 100200) then
 	--TODO, visit warning types for each type, just to avoid double special alerts for overlaps which basically
 	--TODO, target scan who the boss is targetting during arcane to see who furthest distance is?
 	--]]
-	local warnCinderboltStorm							= mod:NewSpellAnnounce(427899, 4)
+	--Regular Warnings
+	local warnCinderboltStorm							= mod:Warning({type = "spell", spellId = 427899, color = 3, legacyOption = "announce427899spell"})
 
-	local specWarnGlacialFusion							= mod:NewSpecialWarningDodge(428082, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-	local specWarnSpetialCompression					= mod:NewSpecialWarningCount(428139, nil, nil, nil, 2, 13, nil, nil, "pullin")
-	local specWarnFrostbolt								= mod:NewSpecialWarningInterrupt(427863, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Prio frostbolt interrupts over other two, because of slow
-	local specWarnGTFO									= mod:NewSpecialWarningGTFO(426991, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnGlacialFusion							= mod:Warning({type = "dodge", spellId = 428082, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn428082dodge"})
+	local warnSpetialCompression					= mod:Warning({type = "count", spellId = 428139, color = 2, special = true, voiceVersion = 13, voice = "pullin", legacyOption = "SpecWarn428139count"})
+	local warnFrostbolt								= mod:Warning({type = "interrupt", spellId = 427863, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn427863interrupt"})--Prio frostbolt interrupts over other two, because of slow
+	local warnGTFO									= mod:Warning({type = "gtfo", spellId = 426991, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn426991gtfo"})
 
 	local timerCinderboltStormCD						= mod:NewCDTimer(60, 427899, nil, nil, nil, 2)
 	local timerGlacialFusionCD							= mod:NewCDTimer(60, 428082, nil, nil, nil, 3)
@@ -123,8 +125,8 @@ if (wowToc >= 100200) then
 		local spellId = args.spellId
 		if spellId == 428139 then
 			self.vb.pullCount = self.vb.pullCount + 1
-			specWarnSpetialCompression:Show(self.vb.pullCount)
-			specWarnSpetialCompression:Play("pullin")
+			warnSpetialCompression:Show(self.vb.pullCount)
+			warnSpetialCompression:Play("pullin")
 			if self:IsMythic() then
 				if args:GetSrcCreatureID() == 82682 then--Source is Boss
 					comboHandler(self)
@@ -134,8 +136,8 @@ if (wowToc >= 100200) then
 			end
 		elseif spellId == 427863 then
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnFrostbolt:Show(args.sourceName)
-				specWarnFrostbolt:Play("kickcast")
+				warnFrostbolt:Show(args.sourceName)
+				warnFrostbolt:Play("kickcast")
 			end
 		end
 	end
@@ -152,8 +154,8 @@ if (wowToc >= 100200) then
 				timerCinderboltStormCD:Start(60)
 			end
 		elseif spellId == 428082 then
-			specWarnGlacialFusion:Show()
-			specWarnGlacialFusion:Play("watchorb")
+			warnGlacialFusion:Show()
+			warnGlacialFusion:Play("watchorb")
 			if self:IsMythic() then
 				if args:GetSrcCreatureID() == 82682 then--Source is Boss
 					comboHandler(self)
@@ -166,8 +168,8 @@ if (wowToc >= 100200) then
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 426991 and destGUID == UnitGUID("player") and self:AntiSpam(3, 2) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -179,12 +181,14 @@ else
 	)
 
 	--10.1.7 on retail, and classic if it happens (if it doesn't happen old version of mod will be retired)
-	local warnFrostPhase			= mod:NewSpellAnnounce(166476, 2, nil, nil, nil, nil, nil, 2)
-	local warnArcanePhase			= mod:NewSpellAnnounce(166477, 2, nil, nil, nil, nil, nil, 2)
+	--Regular Warnings
+	local warnFrostPhase			= mod:Warning({type = "spell", spellId = 166476, color = 1, voiceVersion = 2, legacyOption = "announce166476spell"})
+	local warnArcanePhase			= mod:Warning({type = "spell", spellId = 166477, color = 1, voiceVersion = 2, legacyOption = "announce166477spell"})
 
-	local specWarnParasiticGrowth	= mod:NewSpecialWarningCount(168885, "Tank")--No voice ideas for this
-	--local specWarnFireBloom			= mod:NewSpecialWarningSpell(166492, nil, nil, nil, 2)
-	local specWarnFrozenRainMove	= mod:NewSpecialWarningMove(166726, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnParasiticGrowth	= mod:Warning({type = "count", spellId = 168885, color = 1, special = true, optionDefault = "Tank", legacyOption = "SpecWarn168885count"})--No voice ideas for this
+	--local warnFireBloom				= mod:Warning({type = "spell", spellId = 166492, color = 2, special = true, voiceVersion = 2, voice = "firecircle", legacyOption = "SpecWarn166492spell"})
+	local warnFrozenRainMove	= mod:Warning({type = "move", spellId = 166726, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn166726move"})
 
 	local timerParasiticGrowthCD	= mod:NewCDCountTimer(11.5, 168885, nil, "Tank|Healer", 2, 5, nil, DBM_COMMON_L.TANK_ICON)--Every 12 seconds unless comes off cd during fireball/frostbolt, then cast immediately after.
 
@@ -199,7 +203,7 @@ else
 		local spellId = args.spellId
 		if spellId == 168885 then
 			self.vb.ParasiteCount = self.vb.ParasiteCount + 1
-			specWarnParasiticGrowth:Show(self.vb.ParasiteCount)
+			warnParasiticGrowth:Show(self.vb.ParasiteCount)
 			timerParasiticGrowthCD:Stop()
 			timerParasiticGrowthCD:Start(nil, self.vb.ParasiteCount+1)
 		end
@@ -208,11 +212,11 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		--if args:IsSpellID(166492, 166572) and self:AntiSpam(12) then--Because the dumb spell has no cast Id, we can only warn when someone gets hit by one of rings.
-			--specWarnFireBloom:Show()
-			--specWarnFireBloom:Play("firecircle")
+			--warnFireBloom:Show()
+			--warnFireBloom:Play("firecircle")
 		if spellId == 166726 and args:IsPlayer() and self:AntiSpam(2) then--Because dumb spell has no cast Id, we can only warn when people get debuff from standing in it.
-			specWarnFrozenRainMove:Show()
-			specWarnFrozenRainMove:Play("watchfeet")
+			warnFrozenRainMove:Show()
+			warnFrozenRainMove:Play("watchfeet")
 		elseif spellId == 166476 then
 			warnFrostPhase:Show()
 			warnFrostPhase:Play("ptwo")

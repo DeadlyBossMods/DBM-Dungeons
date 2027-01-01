@@ -18,23 +18,25 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnPowerConduitLeft			= mod:NewAddsLeftAnnounce(166168, 2)
+--Regular Warnings
+local warnPowerConduitLeft			= mod:Warning({type = "addsleft", spellId = 166168, color = 1, legacyOption = "announce166168addsleft"})
 
-local specWarnPowerConduit			= mod:NewSpecialWarningSpell(166168, nil, nil, nil, 2, 2, nil, nil, "phasechange")
-local specWarnPowerConduitEnded		= mod:NewSpecialWarningEnd(166168, nil, nil, nil, 1, 2, nil, nil, "phasechange")
-local specWarnShrapnelNova			= mod:NewSpecialWarningRun(154448, "-Tank", nil, nil, 1, 2, nil, nil, "justrun")
+--Special Warnings
+local warnPowerConduit			= mod:Warning({type = "spell", spellId = 166168, color = 2, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn166168spell"})
+local warnPowerConduitEnded		= mod:Warning({type = "ends", spellId = 166168, color = 1, special = true, voiceVersion = 2, voice = "phasechange", legacyOption = "SpecWarn166168ends"})
+local warnShrapnelNova			= mod:Warning({type = "run", spellId = 154448, color = 1, special = true, optionDefault = "-Tank", voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn154448run"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 154448 then
-		specWarnShrapnelNova:Show()
-		specWarnShrapnelNova:Play("justrun")
+		warnShrapnelNova:Show()
+		warnShrapnelNova:Play("justrun")
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 166168 and self:IsInCombat() then
-		specWarnPowerConduit:Show()
-		specWarnPowerConduit:Play("phasechange")
+		warnPowerConduit:Show()
+		warnPowerConduit:Play("phasechange")
 	end
 end
 function mod:SPELL_AURA_APPLIED_DOSE(args)
@@ -48,8 +50,8 @@ function mod:SPELL_AURA_REMOVED(args)
 	if args.spellId == 166168 and self:IsInCombat() then
 		local amount = args.amount or 0
 		if amount == 0 then
-			specWarnPowerConduitEnded:Show()
-			specWarnPowerConduitEnded:Play("phasechange")
+			warnPowerConduitEnded:Show()
+			warnPowerConduitEnded:Play("phasechange")
 		else
 			warnPowerConduitLeft:Show(amount)
 		end

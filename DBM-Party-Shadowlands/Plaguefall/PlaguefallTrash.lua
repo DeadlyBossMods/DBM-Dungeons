@@ -18,30 +18,30 @@ mod:RegisterEvents(
 
 --TODO, maybe auto icon marking/tracking of slimes summoned via 327598
 --Notable Globgrog Trash
-local warnFungistorm					= mod:NewSpellAnnounce(328177, 3, nil, "Healer")
-local warnBeckonSlime					= mod:NewCastAnnounce(327581, 2, 6)--Cast 3 seconds, plus 3 seconds til slime appears
+local warnFungistorm					= mod:Warning({type = "spell", spellId = 328177, color = 2, optionDefault = "Healer", legacyOption = "announce328177spell"})
+local warnBeckonSlime					= mod:Warning({type = "cast", spellId = 327581, color = 1, castTime = 6, legacyOption = "announce327581cast"})--Cast 3 seconds, plus 3 seconds til slime appears
 --Notable Doctor Ickus Trash
-local warnViolentDetonation				= mod:NewCastAnnounce(328986, 3)
+local warnViolentDetonation				= mod:Warning({type = "cast", spellId = 328986, color = 2, legacyOption = "announce328986cast"})
 --Notable Domina Venomblade
 --Unknown
-local warnEnvelopingWebbing				= mod:NewCastAnnounce(328475, 3)
+local warnEnvelopingWebbing				= mod:Warning({type = "cast", spellId = 328475, color = 2, legacyOption = "announce328475cast"})
 
 --General
-local specWarnGTFO						= mod:NewSpecialWarningGTFO(320072, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnGTFO						= mod:Warning({type = "gtfo", spellId = 320072, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn320072gtfo"})
 --Notable Globgrog Trash
-local specWarnWingBuffet				= mod:NewSpecialWarningDodge(330403, "Tank", nil, nil, 1, 8, nil, nil, "shockwave")
-local specWarnBelchPlague				= mod:NewSpecialWarningDodge(327233, nil, nil, nil, 1, 2, nil, nil, "shockwave")
+local warnWingBuffet				= mod:Warning({type = "dodge", spellId = 330403, color = 1, special = true, optionDefault = "Tank", voiceVersion = 8, voice = "shockwave", legacyOption = "SpecWarn330403dodge"})
+local warnBelchPlague				= mod:Warning({type = "dodge", spellId = 327233, color = 1, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn327233dodge"})
 --Notable Doctor Ickus Trash
-local specWarnFesteringBelch			= mod:NewSpecialWarningDodge(318949, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarCorrosiveGunk				= mod:NewSpecialWarningInterrupt(319070, false, nil, nil, 1, 2, nil, nil, "kickcast")--Spam cast. Even with Cd filter this may annoy users, off by default
+local warnFesteringBelch			= mod:Warning({type = "dodge", spellId = 318949, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn318949dodge"})
+local specWarCorrosiveGunk				= mod:Warning({type = "interrupt", spellId = 319070, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn319070interrupt"})--Spam cast. Even with Cd filter this may annoy users, off by default
 --Notable Domina Venomblade
-local specWarnBulwarkofMaldraxxus		= mod:NewSpecialWarningMove(336451, "Tank", nil, nil, 1, 10, nil, nil, "mobout")
+local warnBulwarkofMaldraxxus		= mod:Warning({type = "move", spellId = 336451, color = 1, special = true, optionDefault = "Tank", voiceVersion = 10, voice = "mobout", legacyOption = "SpecWarn336451move"})
 --Notable Margrave Stradama Trash
-local specWarnCallVenomfang				= mod:NewSpecialWarningInterrupt(328338, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnCallVenomfang				= mod:Warning({type = "interrupt", spellId = 328338, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328338interrupt"})
 --Unknown
-local specWarnWonderGrow				= mod:NewSpecialWarningInterrupt(328016, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnWonderGrowDispel			= mod:NewSpecialWarningDispel(328015, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
-local specWarnJaggedSpines				= mod:NewSpecialWarningDodge(320517, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnWonderGrow				= mod:Warning({type = "interrupt", spellId = 328016, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn328016interrupt"})
+local warnWonderGrowDispel			= mod:Warning({type = "dispel", spellId = 328015, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn328015dispel"})
+local warnJaggedSpines				= mod:Warning({type = "dodge", spellId = 320517, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn320517dodge"})
 
 local timerMetamorphosis				= mod:NewCastTimer(10, 322232, nil, nil, nil, 1)
 
@@ -64,27 +64,27 @@ function mod:SPELL_CAST_START(args)
 	if not self:IsValidWarning(args.sourceGUID) then return end--Filter all casts done by mobs in combat with npcs/other mobs.
 	local spellId = args.spellId
 	if spellId == 328016 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnWonderGrow:Show(args.sourceName)
-		specWarnWonderGrow:Play("kickcast")
+		warnWonderGrow:Show(args.sourceName)
+		warnWonderGrow:Play("kickcast")
 	elseif spellId == 319070 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
 		specWarCorrosiveGunk:Show(args.sourceName)
 		specWarCorrosiveGunk:Play("kickcast")
 	elseif spellId == 328338 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnCallVenomfang:Show(args.sourceName)
-		specWarnCallVenomfang:Play("kickcast")
+		warnCallVenomfang:Show(args.sourceName)
+		warnCallVenomfang:Play("kickcast")
 	elseif spellId == 328177 and self:AntiSpam(3, 4) then
 		warnFungistorm:Show()
 	elseif (spellId == 327584 or spellId == 327581) and self:AntiSpam(3, 6) then
 		warnBeckonSlime:Show()
 	elseif spellId == 330403 and self:AntiSpam(3, 2) then
-		specWarnWingBuffet:Show()
-		specWarnWingBuffet:Play("shockwave")
+		warnWingBuffet:Show()
+		warnWingBuffet:Play("shockwave")
 	elseif spellId == 327233 and self:AntiSpam(3, 2) then
-		specWarnBelchPlague:Show()
-		specWarnBelchPlague:Play("shockwave")
+		warnBelchPlague:Show()
+		warnBelchPlague:Play("shockwave")
 	elseif spellId == 318949 and self:AntiSpam(3, 2) then
-		specWarnFesteringBelch:Show()
-		specWarnFesteringBelch:Play("shockwave")
+		warnFesteringBelch:Show()
+		warnFesteringBelch:Play("shockwave")
 	elseif spellId == 328986 and self:AntiSpam(3, 6) then
 		warnViolentDetonation:Show()
 	elseif spellId == 328475 and self:AntiSpam(3, 6) then
@@ -99,8 +99,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 320517 and self:AntiSpam(3, 2) then
 		--Using success because it can be interrupted, so we don't want to warn to dodge it unless it's NOT interupted
-		specWarnJaggedSpines:Show()
-		specWarnJaggedSpines:Play("watchstep")
+		warnJaggedSpines:Show()
+		warnJaggedSpines:Play("watchstep")
 	end
 end
 
@@ -108,11 +108,11 @@ function mod:SPELL_AURA_APPLIED(args)
 	if not self.Options.Enabled then return end
 	local spellId = args.spellId
 	if spellId == 328015 and self:IsValidWarning(args.destGUID) then
-		specWarnWonderGrowDispel:CombinedShow(1, args.destName)
-		specWarnWonderGrowDispel:ScheduleVoice(1, "dispelboss")
+		warnWonderGrowDispel:CombinedShow(1, args.destName)
+		warnWonderGrowDispel:ScheduleVoice(1, "dispelboss")
 	elseif spellId == 320072 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 --	elseif spellId == 328015 and args:IsDestTypePlayer() and self:CheckDispelFilter() and self:AntiSpam(3, 5) then
 --		specWarnBestialWrath:Show(args.destName)
 --		specWarnBestialWrath:Play("helpdispel")
@@ -122,8 +122,8 @@ function mod:SPELL_AURA_APPLIED(args)
 			timerMetamorphosis:Start()
 		end
 	elseif spellId == 336451 and self:IsValidWarning(args.destGUID) and args:IsDestTypeHostile() and self:AntiSpam(3, 5) then
-		specWarnBulwarkofMaldraxxus:Show()
-		specWarnBulwarkofMaldraxxus:Play("mobout")
+		warnBulwarkofMaldraxxus:Show()
+		warnBulwarkofMaldraxxus:Play("mobout")
 	end
 end
 

@@ -18,14 +18,15 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 195791"
 )
 
-local warnSupression				= mod:NewTargetAnnounce(196070, 4)
-local warnQuarantine				= mod:NewTargetAnnounce(195804, 3)
+--Regular Warnings
+local warnSupression				= mod:Warning({type = "target", spellId = 196070, color = 3, legacyOption = "announce196070target"})
+local warnQuarantine				= mod:Warning({type = "target", spellId = 195804, color = 2, voiceVersion = 2, voice = "readyrescue"})
 
-local specWarnSupression			= mod:NewSpecialWarningRun(196070, nil, nil, nil, 4, 2, nil, nil, "runout")
+--Special Warnings
+local warnSupressionRun			= mod:Warning({type = "run", spellId = 196070, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn196070run"})
 local yellSupression				= mod:NewYell(196070)
-local specWarnQuarantine			= mod:NewSpecialWarningTarget(195804, false, nil, nil, 1, 2, nil, nil, "readyrescue")
 local yellQuarantine				= mod:NewYell(195804)
-local specWarnCleansing				= mod:NewSpecialWarningSpell(196115, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+local warnCleansing				= mod:Warning({type = "spell", spellId = 196115, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn196115spell"})
 
 local timerSupressionCD				= mod:NewNextTimer(46, 196070, nil, nil, nil, 3)
 local timerQuarantineCD				= mod:NewNextTimer(46, 195804, nil, nil, nil, 3)
@@ -44,18 +45,14 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 196068 then
 		warnSupression:Show(args.destName)
 		if args:IsPlayer() then
-			specWarnSupression:Show()
-			specWarnSupression:Play("runout")
-			specWarnSupression:ScheduleVoice(1, "keepmove")
+			warnSupressionRun:Show()
+			warnSupressionRun:Play("runout")
+			warnSupressionRun:ScheduleVoice(1, "keepmove")
 			yellSupression:Yell()
 		end
 	elseif spellId == 195804 then
-		if self.Options.SpecWarn196115target then
-			specWarnQuarantine:Show(args.destName)
-			specWarnQuarantine:Play("readyrescue")
-		else
-			warnQuarantine:Show(args.destName)
-		end
+		warnQuarantine:Show(args.destName)
+		warnQuarantine:Play("readyrescue")
 		if args:IsPlayer() then
 			yellQuarantine:Yell()
 		end
@@ -77,8 +74,8 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 196070 then
 		timerSupressionCD:Start()
 	elseif spellId == 196115 then
-		specWarnCleansing:Show()
-		specWarnCleansing:Play("aesoon")
+		warnCleansing:Show()
+		warnCleansing:Play("aesoon")
 		timerCleansingCD:Start()
 	end
 end

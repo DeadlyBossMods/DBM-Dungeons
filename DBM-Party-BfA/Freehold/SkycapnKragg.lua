@@ -31,15 +31,17 @@ mod:RegisterEventsInCombat(
  or ability.id = 181089
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
-local warnVilebombardment			= mod:NewSpellAnnounce(256005, 2, nil, false)--Every 6 seconds so off by default
-local warnPowderShot				= mod:NewSpellAnnounce(256106, 2)
+--Regular Warnings
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
+local warnVilebombardment			= mod:Warning({type = "spell", spellId = 256005, color = 1, optionDefault = false, legacyOption = "announce256005spell"})--Every 6 seconds so off by default
+local warnPowderShot				= mod:Warning({type = "spell", spellId = 256106, color = 1, legacyOption = "announce256106spell"})
 
-local specWarnCharge				= mod:NewSpecialWarningDodge(255952, nil, nil, nil, 2, 2, nil, nil, "chargemove")
-local specWarnDiveBomb				= mod:NewSpecialWarningDodge(272046, nil, nil, nil, 2, 2, nil, nil, "watchstep")
---local specWarnPowderShot			= mod:NewSpecialWarningSpell(256106, nil, nil, nil, 2, 2)--Dodge?
-local specWarnBrew					= mod:NewSpecialWarningInterrupt(256060, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGTFO					= mod:NewSpecialWarningGTFO(256016, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnCharge				= mod:Warning({type = "dodge", spellId = 255952, color = 2, special = true, voiceVersion = 2, voice = "chargemove", legacyOption = "SpecWarn255952dodge"})
+local warnDiveBomb				= mod:Warning({type = "dodge", spellId = 272046, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn272046dodge"})
+--local warnPowderShotSpecial			= mod:Warning({type = "spell", spellId = 256106, color = 2, special = true, voiceVersion = 2})--Dodge? Option collision with warnPowderShot; review before enabling.
+local warnBrew					= mod:Warning({type = "interrupt", spellId = 256060, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn256060interrupt"})
+local warnGTFO					= mod:Warning({type = "gtfo", spellId = 256016, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn256016gtfo"})
 
 local timerChargeCD					= mod:NewCDTimer(8.4, 255952, nil, nil, nil, 3)--8.4-11
 local timerDiveBombCD				= mod:NewCDTimer(13.1, 272046, nil, nil, nil, 3)
@@ -55,17 +57,17 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 255952 then
-		specWarnCharge:Show()
-		specWarnCharge:Play("chargemove")
+		warnCharge:Show()
+		warnCharge:Play("chargemove")
 		timerChargeCD:Start()
 	elseif spellId == 256106 then
 		warnPowderShot:Show()
-		--specWarnPowderShot:Show()
-		--specWarnPowderShot:Play("shockwave")--Review, I barely remember fight it died so fast
+		--warnPowderShotSpecial:Show()
+		--warnPowderShotSpecial:Play("shockwave")--Review, I barely remember fight it died so fast
 		timerPowderShotCD:Start(self:IsMythicPlus() and 10.9 or 9.5)
 	elseif spellId == 272046 then
-		specWarnDiveBomb:Show()
-		specWarnDiveBomb:Play("watchstep")
+		warnDiveBomb:Show()
+		warnDiveBomb:Play("watchstep")
 		timerDiveBombCD:Start(self:IsMythicPlus() and 16.9 or 13.1)
 	end
 end
@@ -76,8 +78,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		warnVilebombardment:Show()
 		timerVilebombardmentCD:Start(self:IsMythicPlus() and 17 or 5.9)
 	elseif spellId == 256060 then
-		specWarnBrew:Show(args.sourceName)
-		specWarnBrew:Play("kickcast")
+		warnBrew:Show(args.sourceName)
+		warnBrew:Play("kickcast")
 		timerBrewCD:Start()
 	end
 end
@@ -85,8 +87,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 256016 and args:IsPlayer() and self:AntiSpam(2, 1) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 181089 and self:GetStage(1) then--Spawn Parrot
 		self:SetStage(2)
 		timerChargeCD:Stop()
@@ -103,8 +105,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 256016 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

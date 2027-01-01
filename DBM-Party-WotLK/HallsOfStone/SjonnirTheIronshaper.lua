@@ -12,10 +12,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 59848 50840 59861 51849 50834 59846"
 )
 
-local warningCharge		= mod:NewTargetAnnounce(50834, 2)
-local warningRing		= mod:NewSpellAnnounce(50840, 3)
+--Regular Warnings
+local warningCharge		= mod:Warning({type = "target", spellId = 50834, color = 1, legacyOption = "announce50834target"})
+local warningRing		= mod:Warning({type = "spell", spellId = 50840, color = 2, legacyOption = "announce50840spell"})
 
-local specWarnCharge	= mod:NewSpecialWarningMoveAway(50834, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnCharge	= mod:Warning({type = "moveaway", spellId = 50834, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn50834moveaway"})
 local yellCharge		= mod:NewYell(50834)
 
 local timerChargeCD		= mod:NewCDTimer(25, 50834, nil, nil, nil, 3)
@@ -27,8 +29,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		timerRingCD:Start()
 	elseif args:IsSpellID(50834, 59846) then
 		if args:IsPlayer() then
-			specWarnCharge:Show()
-			specWarnCharge:Play("runout")
+			warnCharge:Show()
+			warnCharge:Play("runout")
 			yellCharge:Yell()
 		else
 			warningCharge:Show(args.destName)

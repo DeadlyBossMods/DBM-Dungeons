@@ -27,38 +27,40 @@ mod:RegisterEvents(
 --TODO, despite what two guides say, fel frenzy doesn't exist in any M+ logs at all
 --TODO, HIGH chance most nameplate timers are wrong in Legion Remix, if so they'll be disabled in remix with "not self:IsRemix()" checks
 --NOTE, trash uses 194966 just like boss, the expression will pick up both
-local warnSoulEchoes				= mod:NewTargetAnnounce(194966, 2)
-local warnSacrificeSoul				= mod:NewTargetNoFilterAnnounce(200105, 2)
-local warnSicBats					= mod:NewTargetNoFilterAnnounce(203163, 2)
-local warnArrowBarrage				= mod:NewSpellAnnounce(200343, 4, nil, "-Healer", 2, nil, nil, 3)
-local warnKnifeDance				= mod:NewSpellAnnounce(200291, 4, nil, "-Healer", 2, nil, nil, 3)
-local warnDrinkPotion				= mod:NewSpellAnnounce(200784, 4, nil, "-Healer", 2, nil, nil, 3)
-local warnBloodthirstyLeap			= mod:NewSpellAnnounce(225962, 2, nil, false)--Instant cast, announcing it already happened doesn't affect much agency to player
-local warnGlaiveToss				= mod:NewCastAnnounce(196916, 3)
-local warnPhasedExplosion			= mod:NewCastAnnounce(200256, 3, nil, nil, false)--They basically spam cast it, so off by default
-local warnFelFrenzy					= mod:NewCastAnnounce(227913, 4)--High prio off internet
-local warnSoulVenom					= mod:NewStackAnnounce(225909, 2)
+--Regular Warnings
+local warnSoulEchoes				= mod:Warning({type = "target", spellId = 194966, color = 1, legacyOption = "announce194966target"})
+local warnSacrificeSoul				= mod:Warning({type = "target", spellId = 200105, color = 1, noFilter = true, legacyOption = "announce200105target"})
+local warnSicBats					= mod:Warning({type = "target", spellId = 203163, color = 1, noFilter = true, legacyOption = "announce203163target"})
+local warnArrowBarrage				= mod:Warning({type = "spell", spellId = 200343, color = 3, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 3, legacyOption = "announce200343spell2"})
+local warnKnifeDance				= mod:Warning({type = "spell", spellId = 200291, color = 3, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 3, legacyOption = "announce200291spell2"})
+local warnDrinkPotion				= mod:Warning({type = "spell", spellId = 200784, color = 3, optionDefault = "-Healer", optionVersion = 2, voiceVersion = 3, legacyOption = "announce200784spell2"})
+local warnBloodthirstyLeap			= mod:Warning({type = "spell", spellId = 225962, color = 1, optionDefault = false, legacyOption = "announce225962spell"})--Instant cast, announcing it already happened doesn't affect much agency to player
+local warnGlaiveToss				= mod:Warning({type = "cast", spellId = 196916, color = 2, legacyOption = "announce196916cast"})
+local warnPhasedExplosion			= mod:Warning({type = "cast", spellId = 200256, color = 2, optionDefault = false, legacyOption = "announce200256cast"})--They basically spam cast it, so off by default
+local warnFelFrenzy					= mod:Warning({type = "cast", spellId = 227913, color = 3, legacyOption = "announce227913cast"})--High prio off internet
+local warnSoulVenom					= mod:Warning({type = "stack", spellId = 225909, color = 1, legacyOption = "announce225909stack"})
 
-local specWarnSicBats				= mod:NewSpecialWarningYou(203163, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnStrikeDown			= mod:NewSpecialWarningDefensive(225732, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnCoupdeGrace			= mod:NewSpecialWarningDefensive(214003, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnBrutalAssault			= mod:NewSpecialWarningDefensive(201139, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnBonebreakingStrike	= mod:NewSpecialWarningDodge(200261, nil, nil, nil, 2, 2, nil, nil, "shockwave")--Even tank can side step it, but tank can also aim it away from others
-local specWarnWhirlOfFlame			= mod:NewSpecialWarningDodge(221634, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnIndigestion			= mod:NewSpecialWarningDodge(200913, nil, nil, nil, 2, 2, nil, nil, "shockwave")
-local specWarnThrowArtifact			= mod:NewSpecialWarningDodge(201176, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnRavensDive			= mod:NewSpecialWarningDodge(214001, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnOverDetonation		= mod:NewSpecialWarningRun(221688, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnSoulEchos				= mod:NewSpecialWarningMoveAway(194966, nil, nil, nil, 1, 2, nil, nil, "runout")
+--Special Warnings
+local warnSicBatsYou				= mod:Warning({type = "you", spellId = 203163, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn203163you"})
+local warnStrikeDown			= mod:Warning({type = "defensive", spellId = 225732, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn225732defensive"})
+local warnCoupdeGrace			= mod:Warning({type = "defensive", spellId = 214003, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn214003defensive"})
+local warnBrutalAssault			= mod:Warning({type = "defensive", spellId = 201139, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn201139defensive"})
+local warnBonebreakingStrike	= mod:Warning({type = "dodge", spellId = 200261, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn200261dodge"})--Even tank can side step it, but tank can also aim it away from others
+local warnWhirlOfFlame			= mod:Warning({type = "dodge", spellId = 221634, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn221634dodge"})
+local warnIndigestion			= mod:Warning({type = "dodge", spellId = 200913, color = 2, special = true, voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn200913dodge"})
+local warnThrowArtifact			= mod:Warning({type = "dodge", spellId = 201176, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn201176dodge"})
+local warnRavensDive			= mod:Warning({type = "dodge", spellId = 214001, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn214001dodge"})
+local warnOverDetonation		= mod:Warning({type = "run", spellId = 221688, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn221688run"})
+local warnSoulEchos				= mod:Warning({type = "moveaway", spellId = 194966, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn194966moveaway"})
 local yellArrowBarrage				= mod:NewYell(200343)
-local specWarnSpiritBlast			= mod:NewSpecialWarningInterrupt(196883, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDarkMending			= mod:NewSpecialWarningInterrupt(225573, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSoulBlast				= mod:NewSpecialWarningInterrupt(199663, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnArcaneBlitz			= mod:NewSpecialWarningInterrupt(200248, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnFelFrenzy				= mod:NewSpecialWarningInterrupt(227913, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--High Priority
-local specWarnSoulBlade				= mod:NewSpecialWarningDispel(200084, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnDrainLife				= mod:NewSpecialWarningDispel(204896, "RemoveMagic", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnEnrage				= mod:NewSpecialWarningDispel(8599, "RemoveEnrage", nil, 2, 1, 2, nil, nil, "enrage")
+local warnSpiritBlast			= mod:Warning({type = "interrupt", spellId = 196883, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn196883interrupt"})
+local warnDarkMending			= mod:Warning({type = "interrupt", spellId = 225573, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn225573interrupt"})
+local warnSoulBlast				= mod:Warning({type = "interrupt", spellId = 199663, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn199663interrupt"})
+local warnArcaneBlitz			= mod:Warning({type = "interrupt", spellId = 200248, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn200248interrupt"})
+local warnFelFrenzyInterrupt				= mod:Warning({type = "interrupt", spellId = 227913, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn227913interrupt"})--High Priority
+local warnSoulBlade				= mod:Warning({type = "dispel", spellId = 200084, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn200084dispel"})
+local warnDrainLife				= mod:Warning({type = "dispel", spellId = 204896, color = 1, special = true, optionDefault = "RemoveMagic", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn204896dispel"})
+local warnEnrage				= mod:Warning({type = "dispel", spellId = 8599, color = 1, special = true, optionDefault = "RemoveEnrage", optionVersion = 2, voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn8599dispel2"})
 
 local timerRP						= mod:NewRPTimer(68)
 local timerSacrificeSoulCD			= mod:NewCDNPTimer(21.8, 200105, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -96,70 +98,70 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 200261 then
 		timerBonebreakingStrikeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnBonebreakingStrike:Show()
-			specWarnBonebreakingStrike:Play("shockwave")
+			warnBonebreakingStrike:Show()
+			warnBonebreakingStrike:Play("shockwave")
 		end
 	elseif spellId == 200913 and self:AntiSpam(3, 2) then
-		specWarnIndigestion:Show()
-		specWarnIndigestion:Play("shockwave")
+		warnIndigestion:Show()
+		warnIndigestion:Play("shockwave")
 	elseif spellId == 201176 and self:AntiSpam(3, 2) then
-		specWarnThrowArtifact:Show()
-		specWarnThrowArtifact:Play("watchstep")
+		warnThrowArtifact:Show()
+		warnThrowArtifact:Play("watchstep")
 	elseif spellId == 221634 then
 		if self:AntiSpam(3, 2) then
-			specWarnWhirlOfFlame:Show()
-			specWarnWhirlOfFlame:Play("watchstep")
+			warnWhirlOfFlame:Show()
+			warnWhirlOfFlame:Play("watchstep")
 		end
 	elseif spellId == 214001 then
 		timerRavensDiveCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 2) then
-			specWarnRavensDive:Show()
-			specWarnRavensDive:Play("watchstep")
+			warnRavensDive:Show()
+			warnRavensDive:Play("watchstep")
 		end
 	elseif spellId == 221688 then
 		if self:AntiSpam(3, 1) then
-			specWarnOverDetonation:Show()
-			specWarnOverDetonation:Play("justrun")
+			warnOverDetonation:Show()
+			warnOverDetonation:Play("justrun")
 		end
 	elseif spellId == 225573 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDarkMending:Show(args.sourceName)
-			specWarnDarkMending:Play("kickcast")
+			warnDarkMending:Show(args.sourceName)
+			warnDarkMending:Play("kickcast")
 		end
 	elseif spellId == 182118 or spellId == 227913 then
-		if self.Options.SpecWarn227913interrupt and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFelFrenzy:Show(args.sourceName)
-			specWarnFelFrenzy:Play("kickcast")
+		if (warnFelFrenzyInterrupt.option and self.Options[warnFelFrenzyInterrupt.option]) and self:CheckInterruptFilter(args.sourceGUID, false, true) then
+			warnFelFrenzyInterrupt:Show(args.sourceName)
+			warnFelFrenzyInterrupt:Play("kickcast")
 		elseif self:AntiSpam(3, 7) then
 			warnFelFrenzy:Show()
 		end
 	elseif spellId == 199663 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSoulBlast:Show(args.sourceName)
-			specWarnSoulBlast:Play("kickcast")
+			warnSoulBlast:Show(args.sourceName)
+			warnSoulBlast:Play("kickcast")
 		end
 	elseif spellId == 196883 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnSpiritBlast:Show(args.sourceName)
-			specWarnSpiritBlast:Play("kickcast")
+			warnSpiritBlast:Show(args.sourceName)
+			warnSpiritBlast:Play("kickcast")
 		end
 	elseif spellId == 200248 then
 		--Excessively throttle it cause ability is literally spammed so we check stacks, we check interrupt CD, and we even 3 second throttle it
 		if blitzStacks[args.destGUID] and blitzStacks[args.destGUID] >= 5 and self:CheckInterruptFilter(args.sourceGUID, false, true) and self:AntiSpam(3, 5) then
-			specWarnArcaneBlitz:Show(args.sourceName)
-			specWarnArcaneBlitz:Play("kickcast")
+			warnArcaneBlitz:Show(args.sourceName)
+			warnArcaneBlitz:Play("kickcast")
 		end
 	elseif spellId == 214003 then
 		timerCoupdeGraceCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnCoupdeGrace:Show()
-			specWarnCoupdeGrace:Play("defensive")
+			warnCoupdeGrace:Show()
+			warnCoupdeGrace:Play("defensive")
 		end
 	elseif spellId == 225732 then
 		timerStrikeDownCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnStrikeDown:Show()
-			specWarnStrikeDown:Play("defensive")
+			warnStrikeDown:Show()
+			warnStrikeDown:Play("defensive")
 		end
 	elseif spellId == 200105 then
 		timerSacrificeSoulCD:Start(nil, args.sourceGUID)
@@ -190,8 +192,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 201139 then
 		timerBrutalAssaultCD:Start(nil, args.sourceGUID)
 		if self:IsTanking("player", nil, nil, true, args.sourceGUID) and self:AntiSpam(3, 5) then
-			specWarnBrutalAssault:Show()
-			specWarnBrutalAssault:Play("defensive")
+			warnBrutalAssault:Show()
+			warnBrutalAssault:Play("defensive")
 		end
 	end
 end
@@ -219,8 +221,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	elseif spellId == 204896 then
 		timerDrainLifeCD:Start(nil, args.sourceGUID)
 		if self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnDrainLife:Show(args.destName)
-			specWarnDrainLife:Play("helpdispel")
+			warnDrainLife:Show(args.destName)
+			warnDrainLife:Play("helpdispel")
 		end
 	elseif spellId == 200784 then
 		--Starts 4.8 second recast timer on cast start
@@ -236,17 +238,17 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 194966 then
 		if args:IsPlayer() then
-			specWarnSoulEchos:Show()
-			specWarnSoulEchos:Play("runout")
-			specWarnSoulEchos:ScheduleVoice(1, "keepmove")
+			warnSoulEchos:Show()
+			warnSoulEchos:Play("runout")
+			warnSoulEchos:ScheduleVoice(1, "keepmove")
 		else
 			warnSoulEchoes:Show(args.destName)
 		end
 	elseif spellId == 200084 and args:IsDestTypePlayer() then
 		local amount = args.amount or 1
 		if amount % 2 == 0 and self:CheckDispelFilter("magic") and self:AntiSpam(3, 3) then
-			specWarnSoulBlade:Show(args.destName)
-			specWarnSoulBlade:Play("helpdispel")
+			warnSoulBlade:Show(args.destName)
+			warnSoulBlade:Play("helpdispel")
 		end
 	elseif spellId == 225909 and args:IsDestTypePlayer() then
 		local amount = args.amount or 1
@@ -258,12 +260,12 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif spellId == 200248 then
 		blitzStacks[args.destGUID] = args.amount or 1
 	elseif spellId == 8599 and self:AntiSpam(4, 3) then
-		specWarnEnrage:Show(args.destName)
-		specWarnEnrage:Play("enrage")
+		warnEnrage:Show(args.destName)
+		warnEnrage:Play("enrage")
 	elseif spellId == 203163 then
 		if args:IsPlayer() then
-			specWarnSicBats:Show()
-			specWarnSicBats:Play("targetyou")
+			warnSicBatsYou:Show()
+			warnSicBatsYou:Play("targetyou")
 		else
 			warnSicBats:Show(args.destName)
 		end

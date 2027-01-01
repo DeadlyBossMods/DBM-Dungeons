@@ -64,13 +64,13 @@ mod:RegisterEventsInCombat(
 --[[
 --Stage One: Final Preparations
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(23344))
-local warnCollapsingStar			= mod:NewCountAnnounce(353635, 3)
-local warnCollapsingEnergy			= mod:NewStackAnnounce(353635, 2)
-local warnCollapsingEnergyOver		= mod:NewFadesAnnounce(353635, 1)
+local warnCollapsingStar			= mod:Warning({type = "count", spellId = 353635, color = 2, legacyOption = "announce353635count"})
+local warnCollapsingEnergy			= mod:Warning({type = "stack", spellId = 353635, color = 1, legacyOption = "announce353635stack"})
+local warnCollapsingEnergyOver		= mod:Warning({type = "fades", spellId = 353635, color = 0, legacyOption = "announce353635fades"})
 
-local specWarnHyperlightSpark		= mod:NewSpecialWarningCount(350796, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnSummonAssassins		= mod:NewSpecialWarningSwitch(351124, "Dps", nil, nil, 1, 2, nil, nil, "mobsoon")
-local specWarnShurikenBlitz			= mod:NewSpecialWarningInterruptCount(351119, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
+local warnHyperlightSpark		= mod:Warning({type = "count", spellId = 350796, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn350796count"})
+local warnSummonAssassins		= mod:Warning({type = "switch", spellId = 351124, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn351124switch"})
+local warnShurikenBlitz			= mod:Warning({type = "interruptcount", spellId = 351119, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn351119interruptcount"})
 
 local timerHyperlightSparkCD		= mod:NewCDTimer(15.7, 350796, nil, nil, nil, 3)
 local timerCollapsingStarCD			= mod:NewNextTimer(60, 353635, nil, nil, nil, 5)
@@ -79,13 +79,13 @@ local timerSummonAssassinsCD		= mod:NewCDTimer(41.1, 351124, nil, nil, nil, 1, n
 mod:AddInfoFrameOption(357190, true)
 --Stage Two: Power Overwhelming
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(23340))
-local warnPhase2					= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
-local warnPowerOverwhelmingEnded	= mod:NewEndAnnounce(351086, 1)
-local warnHyperlightJolt			= mod:NewCountAnnounce(350875, 3)
+local warnPhase2					= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
+local warnPowerOverwhelmingEnded	= mod:Warning({type = "ends", spellId = 351086, color = 0, legacyOption = "announce351086ends"})
+local warnHyperlightJolt			= mod:Warning({type = "count", spellId = 350875, color = 2, legacyOption = "announce350875count"})
 
-local specWarnPowerOverwhelming		= mod:NewSpecialWarningSpell(351086, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
-local specWarnEnergyFragmentation	= mod:NewSpecialWarningDodge(351096, nil, nil, nil, 2, 2, nil, nil, "watchwave")
-local specWarnHyperlightNova		= mod:NewSpecialWarningDodge(351646, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+local warnPowerOverwhelming		= mod:Warning({type = "spell", spellId = 351086, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn351086spell"})
+local warnEnergyFragmentation	= mod:Warning({type = "dodge", spellId = 351096, color = 2, special = true, voiceVersion = 2, voice = "watchwave", legacyOption = "SpecWarn351096dodge"})
+local warnHyperlightNova		= mod:Warning({type = "dodge", spellId = 351646, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn351646dodge"})
 
 local timerPowerOverwhelmingCD		= mod:NewNextTimer(65, 351086, nil, nil, nil, 6)
 local timerEnergyFragmentationCD	= mod:NewCDTimer(38.8, 351096, nil, nil, nil, 3)
@@ -115,8 +115,8 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 350796 or spellId == 355922 then--350796 confirmed, maybe 355922 used on heroic or hard mode?
 		self.vb.hyperlightCount = self.vb.hyperlightCount + 1
-		specWarnHyperlightSpark:Show(self.vb.hyperlightCount)
-		specWarnHyperlightSpark:Play("specialsoon")
+		warnHyperlightSpark:Show(self.vb.hyperlightCount)
+		warnHyperlightSpark:Play("specialsoon")
 		timerHyperlightSparkCD:Start()
 	elseif spellId == 353635 then
 		self.vb.starCount = self.vb.starCount + 1
@@ -131,31 +131,31 @@ function mod:SPELL_CAST_START(args)
 		castsPerGUID[args.sourceGUID] = castsPerGUID[args.sourceGUID] + 1
 		local count = castsPerGUID[args.sourceGUID]
 		if self:CheckInterruptFilter(args.sourceGUID, false, false) then
-			specWarnShurikenBlitz:Show(args.sourceName, count)
+			warnShurikenBlitz:Show(args.sourceName, count)
 			if count == 1 then
-				specWarnShurikenBlitz:Play("kick1r")
+				warnShurikenBlitz:Play("kick1r")
 			elseif count == 2 then
-				specWarnShurikenBlitz:Play("kick2r")
+				warnShurikenBlitz:Play("kick2r")
 			elseif count == 3 then
-				specWarnShurikenBlitz:Play("kick3r")
+				warnShurikenBlitz:Play("kick3r")
 			elseif count == 4 then
-				specWarnShurikenBlitz:Play("kick4r")
+				warnShurikenBlitz:Play("kick4r")
 			elseif count == 5 then
-				specWarnShurikenBlitz:Play("kick5r")
+				warnShurikenBlitz:Play("kick5r")
 			else
-				specWarnShurikenBlitz:Play("kickcast")
+				warnShurikenBlitz:Play("kickcast")
 			end
 		end
 	elseif spellId == 350875 then
 		self.vb.hyperlightCount = self.vb.hyperlightCount + 1
 		warnHyperlightJolt:Show(self.vb.hyperlightCount)
 	elseif spellId == 351096 then
-		specWarnEnergyFragmentation:Show()
-		specWarnEnergyFragmentation:Play("watchwave")--wave or orb?
+		warnEnergyFragmentation:Show()
+		warnEnergyFragmentation:Play("watchwave")--wave or orb?
 		timerEnergyFragmentationCD:Start()
 	elseif spellId == 351646 and self:AntiSpam(3, 2) then
-		specWarnHyperlightNova:Show()
-		specWarnHyperlightNova:Play("watchstep")
+		warnHyperlightNova:Show()
+		warnHyperlightNova:Play("watchstep")
 		timerHyperlightNovaCD:Start()
 	end
 end
@@ -176,8 +176,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerEnergyFragmentationCD:Start(19.4)
 		timerHyperlightNovaCD:Start(40)
 	elseif spellId == 351124 then
-		specWarnSummonAssassins:Show()
-		specWarnSummonAssassins:Play("mobsoon")
+		warnSummonAssassins:Show()
+		warnSummonAssassins:Play("mobsoon")
 		timerSummonAssassinsCD:Start()
 	end
 end
@@ -195,8 +195,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		end
 	elseif spellId == 351086 then
 		self.vb.hyperlightCount = 0
-		specWarnPowerOverwhelming:Show()
-		specWarnPowerOverwhelming:Play("specialsoon")
+		warnPowerOverwhelming:Show()
+		warnPowerOverwhelming:Play("specialsoon")
 		--Below timers are 38 unless overwhelming happens, then at least 12 seconds added to both because of the two 6 second jolt casts
 		--However there is still a 50-57 variance once time is added. This is just spell queuing
 		--Could probably further correct by detecting when either of these will collide with collapsing star, but it's a 5 man boss so meh

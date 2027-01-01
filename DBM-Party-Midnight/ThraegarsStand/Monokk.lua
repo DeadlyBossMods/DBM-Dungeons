@@ -7,10 +7,10 @@ mod:SetZone(3062)
 
 mod:RegisterCombat("combat")
 
---local specWarnRuptureSpires		= mod:NewSpecialWarningCount(1323219, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnReverberatingSmash	= mod:NewSpecialWarningCount(1323499, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnChargedQuake		= mod:NewSpecialWarningCount(1323664, nil, nil, nil, 2, 2, nil, nil, "placeholder")
---local specWarnAzeriteBastion		= mod:NewSpecialWarningCount(1323684, nil, nil, nil, 2, 2, nil, nil, "placeholder")--Mythic only
+--local warnRuptureSpires		= mod:Warning({type = "count", spellId = 1323219, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnReverberatingSmash	= mod:Warning({type = "count", spellId = 1323499, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnChargedQuake		= mod:Warning({type = "count", spellId = 1323664, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+--local warnAzeriteBastion		= mod:Warning({type = "count", spellId = 1323684, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})--Mythic only
 
 --Likely primary timers
 --local timerRuptureSpiresCD		= mod:NewCDCountTimer(20.5, 1323219, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
@@ -31,10 +31,10 @@ mod:RegisterCombat("combat")
 ---@param dontSetAlerts boolean?
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		--specWarnRuptureSpires:SetAlert(1134, "placeholder", 2, 2)
-		--specWarnReverberatingSmash:SetAlert(1135, "placeholder", 2, 2)
-		--specWarnChargedQuake:SetAlert(1136, "placeholder", 2, 2)
-		--specWarnAzeriteBastion:SetAlert(1137, "placeholder", 2, 2)
+		--warnRuptureSpires:SetAlert(1134, "placeholder", 2, 2)
+		--warnReverberatingSmash:SetAlert(1135, "placeholder", 2, 2)
+		--warnChargedQuake:SetAlert(1136, "placeholder", 2, 2)
+		--warnAzeriteBastion:SetAlert(1137, "placeholder", 2, 2)
 	end
 	--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	--Likely primary timers

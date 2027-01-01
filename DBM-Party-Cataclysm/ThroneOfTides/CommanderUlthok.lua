@@ -30,12 +30,14 @@ if (wowToc >= 100200) then
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
 	--TODO, more timer data needed (longer pulls)
-	local warnAwakenOoze								= mod:NewCountAnnounce(427456, 3)
+	--Regular Warnings
+	local warnAwakenOoze								= mod:Warning({type = "count", spellId = 427456, color = 2, legacyOption = "announce427456count"})
 
-	local specWarnBubblingFissure						= mod:NewSpecialWarningDodge(427672, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnFesteringShockwave					= mod:NewSpecialWarningCount(427668, nil, nil, nil, 2, 2, nil, nil, "carefly")
-	local specWarnCrushingClaw							= mod:NewSpecialWarningDefensive(427670, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnGTFO									= mod:NewSpecialWarningGTFO(427559, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	--Special Warnings
+	local warnBubblingFissure						= mod:Warning({type = "dodge", spellId = 427672, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn427672dodge"})
+	local warnFesteringShockwave					= mod:Warning({type = "count", spellId = 427668, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn427668count"})
+	local warnCrushingClaw							= mod:Warning({type = "defensive", spellId = 427670, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn427670defensive"})
+	local warnGTFO									= mod:Warning({type = "gtfo", spellId = 427559, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn427559gtfo"})
 
 	local timerBubblingFissureCD						= mod:NewCDTimer(32.3, 427672, nil, nil, nil, 3)--32-34
 	local timerAwakenOozeCD								= mod:NewCDCountTimer(48.5, 427456, nil, nil, nil, 1)
@@ -63,8 +65,8 @@ if (wowToc >= 100200) then
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 427672 then
-			specWarnBubblingFissure:Show()
-			specWarnBubblingFissure:Play("watchstep")
+			warnBubblingFissure:Show()
+			warnBubblingFissure:Play("watchstep")
 			timerBubblingFissureCD:Start()
 		elseif spellId == 427456 then
 			self.vb.oozeCount = self.vb.oozeCount + 1
@@ -72,14 +74,14 @@ if (wowToc >= 100200) then
 			timerAwakenOozeCD:Start(nil, self.vb.oozeCount+1)
 		elseif spellId == 427668 then
 			self.vb.festeringCount = self.vb.festeringCount + 1
-			specWarnFesteringShockwave:Show(self.vb.festeringCount)
-			specWarnFesteringShockwave:Play("carefly")
+			warnFesteringShockwave:Show(self.vb.festeringCount)
+			warnFesteringShockwave:Play("carefly")
 			timerFesteringShockwaveCD:Start(nil, self.vb.festeringCount+1)
 		elseif spellId == 427670 then
 			self.vb.clawCount = self.vb.clawCount + 1
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnCrushingClaw:Show()
-				specWarnCrushingClaw:Play("defensive")
+				warnCrushingClaw:Show()
+				warnCrushingClaw:Play("defensive")
 			end
 			local timer = clawTimers[self.vb.clawCount+1] or 26.7
 			timerCrushingClawCD:Start(timer, self.vb.clawCount+1)
@@ -89,8 +91,8 @@ if (wowToc >= 100200) then
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 427559 and args:IsPlayer() and self:AntiSpam(3, 1) then
-			specWarnGTFO:Show(args.spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(args.spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 else
@@ -101,12 +103,14 @@ else
 	)
 
 	--TODO, GTFO for void zones
-	local warnDarkFissure		= mod:NewSpellAnnounce(76047, 4)
-	local warnSqueeze			= mod:NewTargetNoFilterAnnounce(76026, 3)
-	local warnEnrage			= mod:NewSpellAnnounce(76100, 2, nil, "Tank")
+	--Regular Warnings
+	local warnDarkFissure		= mod:Warning({type = "spell", spellId = 76047, color = 3, legacyOption = "announce76047spell"})
+	local warnSqueeze			= mod:Warning({type = "target", spellId = 76026, color = 2, noFilter = true, legacyOption = "announce76026target"})
+	local warnEnrage			= mod:Warning({type = "spell", spellId = 76100, color = 1, optionDefault = "Tank", legacyOption = "announce76100spell"})
 
-	local specWarnCurse			= mod:NewSpecialWarningDispel(76094, "RemoveCurse", nil, 2, 1, 2, nil, nil, "helpdispel")
-	local specWarnFissure		= mod:NewSpecialWarningDodge(76047, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
+	--Special Warnings
+	local warnCurse			= mod:Warning({type = "dispel", spellId = 76094, color = 1, special = true, optionDefault = "RemoveCurse", optionVersion = 2, voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn76094dispel2"})
+	local warnFissure		= mod:Warning({type = "dodge", spellId = 76047, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn76047dodge"})
 
 	local timerDarkFissureCD	= mod:NewCDTimer(18.4, 76047, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 	local timerSqueeze			= mod:NewTargetTimer(6, 76026, nil, nil, nil, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
@@ -115,8 +119,8 @@ else
 
 	function mod:SPELL_AURA_APPLIED(args)
 		if args.spellId == 76094 and self:CheckDispelFilter("curse") then
-			specWarnCurse:Show(args.destName)
-			specWarnCurse:Play("helpdispel")
+			warnCurse:Show(args.destName)
+			warnCurse:Play("helpdispel")
 		elseif args.spellId == 76100 then
 			timerEnrage:Start()
 		elseif args.spellId == 76026 then
@@ -128,9 +132,9 @@ else
 
 	function mod:SPELL_CAST_START(args)
 		if args.spellId == 76047 then
-			if self.Options.SpecWarn76047dodge then
-				specWarnFissure:Show()
-				specWarnFissure:Play("shockwave")
+			if (warnFissure.option and self.Options[warnFissure.option]) then
+				warnFissure:Show()
+				warnFissure:Play("shockwave")
 			else
 				warnDarkFissure:Show()
 			end

@@ -18,10 +18,12 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, is razorshards 29 seconds now?
-local warnShatter					= mod:NewCountAnnounce(188114, 2)
+--Regular Warnings
+local warnShatter					= mod:Warning({type = "count", spellId = 188114, color = 1, legacyOption = "announce188114count"})
 
-local specWarnRazorShards			= mod:NewSpecialWarningSpell(188169, "Tank", nil, nil, 1, 2, nil, nil, "shockwave")
-local specWarnGas					= mod:NewSpecialWarningGTFO(192800, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnRazorShards			= mod:Warning({type = "spell", spellId = 188169, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn188169spell"})
+local warnGas					= mod:Warning({type = "gtfo", spellId = 192800, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn192800gtfo"})
 
 local timerShatterCD				= mod:NewCDTimer(24.2, 188114, nil, nil, nil, 2)
 local timerRazorShardsCD			= mod:NewCDTimer(29, 188169, nil, "Tank", nil, 5)
@@ -37,8 +39,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 188169 then
-		specWarnRazorShards:Show()
-		specWarnRazorShards:Play("shockwave")
+		warnRazorShards:Show()
+		warnRazorShards:Play("shockwave")
 		timerRazorShardsCD:Start()
 	elseif spellId == 188114 then
 		self.vb.shatterCount = self.vb.shatterCount + 1
@@ -49,8 +51,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 192800 and destGUID == UnitGUID("player") and self:AntiSpam(2.5, 1) then
-		specWarnGas:Show(spellName)
-		specWarnGas:Play("watchfeet")
+		warnGas:Show(spellName)
+		warnGas:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

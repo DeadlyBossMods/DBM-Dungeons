@@ -10,6 +10,8 @@ mod:SetZone(2287)
 
 mod:RegisterCombat("combat")
 
+DBM:RegisterAltSpellName(319941, 47482)--Stone Shattering Leap -> Leap
+
 --Custom Sounds on cast/cooldown expiring
 mod:AddCustomAlertSoundOption(326389, true, 2)--Blood Torrent
 mod:AddCustomAlertSoundOption(319733, true, 1)--Stone Call
@@ -50,16 +52,16 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
  --[[
-local warnStoneShatteringLeap		= mod:NewTargetNoFilterAnnounce(319941, 3)
-local warnStonesCall				= mod:NewCountAnnounce(319733, 2)
+local warnStoneShatteringLeap		= mod:Warning({type = "target", spellId = 319941, color = 2, noFilter = true, legacyOption = "announce319941target"})
+local warnStonesCall				= mod:Warning({type = "count", spellId = 319733, color = 1, legacyOption = "announce319733count"})
 
-local specWarnCurseofStoneDispel	= mod:NewSpecialWarningDispel(328206, "RemoveCurse", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnCurseofStone			= mod:NewSpecialWarningYou(328206, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnBloodTorrent			= mod:NewSpecialWarningCount(326389, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnStoneShatteringLeap	= mod:NewSpecialWarningYou(319941, nil, 47482, nil, 1, 2, nil, nil, "targetyou")
+local warnCurseofStoneDispel	= mod:Warning({type = "dispel", spellId = 328206, color = 1, special = true, optionDefault = "RemoveCurse", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn328206dispel"})
+local warnCurseofStone			= mod:Warning({type = "you", spellId = 328206, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn328206you"})
+local warnBloodTorrent			= mod:Warning({type = "count", spellId = 326389, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn326389count"})
+local warnStoneShatteringLeapYou	= mod:Warning({type = "you", spellId = 319941, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn319941you"})
 local yellStoneShatteringLeap		= mod:NewYell(319941, 47482)
 local yellStoneShatteringLeapFades	= mod:NewShortFadesYell(319941, 47482)
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(257274, nil, nil, nil, 1, 8)
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 257274, color = 1, special = true, voiceVersion = 8})
 
 local timerStoneCallCD				= mod:NewVarCountTimer("v42.5-53", 319733, nil, nil, nil, 1, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerStoneShatteringLeapCD	= mod:NewVarCountTimer("v28.3-32.7", 319941, 47482, nil, nil, 3)--shortText "Leap"
@@ -76,8 +78,8 @@ mod.vb.torrentCount = 0
 function mod:LeapTarget(targetname, _, _, scanningTime)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnStoneShatteringLeap:Show()
-		specWarnStoneShatteringLeap:Play("targetyou")
+		warnStoneShatteringLeapYou:Show()
+		warnStoneShatteringLeapYou:Play("targetyou")
 		yellStoneShatteringLeap:Yell()
 		yellStoneShatteringLeapFades:Countdown(5-scanningTime)
 	else
@@ -125,8 +127,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 		timerCurseofStoneCD:Start(nil, self.vb.curseCount+1)
 	elseif spellId == 326389 then
 		self.vb.torrentCount = self.vb.torrentCount + 1
-		specWarnBloodTorrent:Show(self.vb.torrentCount)
-		specWarnBloodTorrent:Play("aesoon")
+		warnBloodTorrent:Show(self.vb.torrentCount)
+		warnBloodTorrent:Play("aesoon")
 		timerBloodTorrentCD:Start(nil, self.vb.torrentCount+1)
 	end
 end
@@ -134,12 +136,12 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 319603 then
-		if self.Options.SpecWarn319603dispel and self:CheckDispelFilter("curse") then
-			specWarnCurseofStoneDispel:CombinedShow(0.3, args.destName)
-			specWarnCurseofStoneDispel:ScheduleVoice(0.3, "helpdispel")
+		if warnCurseofStoneDispel.option and self.Options[warnCurseofStoneDispel.option] and self:CheckDispelFilter("curse") then
+			warnCurseofStoneDispel:CombinedShow(0.3, args.destName)
+			warnCurseofStoneDispel:ScheduleVoice(0.3, "helpdispel")
 		elseif args:IsPlayer() then
-			specWarnCurseofStone:Show()
-			specWarnCurseofStone:Play("targetyou")
+			warnCurseofStone:Show()
+			warnCurseofStone:Play("targetyou")
 		end
 	elseif spellId == 319724 then
 		if self.Options.NPAuraOnStoneForm then

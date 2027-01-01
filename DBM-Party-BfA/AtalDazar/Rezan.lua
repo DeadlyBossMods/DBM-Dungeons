@@ -32,13 +32,15 @@ mod:RegisterEventsInCombat(
 --]]
 --TODO, Bone Quake deleted in M+? It's in journal but never cast
 --TODO, no two pulls are same timer wise. pursuit kinda fucks timers to hell. makes it hard to learn ACTUAL cds since spells get delayed by ICDs and spell queues
-local warnPursuit				= mod:NewTargetAnnounce(257407, 2)
+--Regular Warnings
+local warnPursuit				= mod:Warning({type = "target", spellId = 257407, color = 1, legacyOption = "announce257407target"})
 
-local specWarnTeeth				= mod:NewSpecialWarningDefensive(255434, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnFear				= mod:NewSpecialWarningMoveTo(255371, nil, nil, nil, 3, 13, nil, nil, "breaklos")
+--Special Warnings
+local warnTeeth				= mod:Warning({type = "defensive", spellId = 255434, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn255434defensive"})
+local warnFear				= mod:Warning({type = "moveto", spellId = 255371, color = 3, special = true, voiceVersion = 13, voice = "breaklos", legacyOption = "SpecWarn255371moveto"})
 local yellPursuit				= mod:NewYell(257407)
-local specWarnPursuit			= mod:NewSpecialWarningRun(257407, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnBoneQuake			= mod:NewSpecialWarningSpell(260683, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
+local warnPursuitRun			= mod:Warning({type = "run", spellId = 257407, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn257407run"})
+local warnBoneQuake			= mod:Warning({type = "spell", spellId = 260683, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn260683spell"})
 
 local timerTeethCD				= mod:NewCDCountTimer(25, 255434, nil, "Tank|Healer", nil, 5, nil, DBM_COMMON_L.TANK_ICON)--actual minimum timer not known
 local timerFearCD				= mod:NewCDCountTimer(35.1, 255371, nil, nil, nil, 2)--actual minimum timer not known
@@ -89,8 +91,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 257407 and self:AntiSpam(5, args.destName) then--Backup if CHAT_MSG_RAID_BOSS_EMOTE/RAID_BOSS_WHISPER doesn't work
 		if args:IsPlayer() then
-			specWarnPursuit:Show()
-			specWarnPursuit:Play("justrun")
+			warnPursuitRun:Show()
+			warnPursuitRun:Play("justrun")
 			yellPursuit:Yell()
 		else
 			warnPursuit:Show(args.destName)
@@ -109,16 +111,16 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 255371 then
 		self.vb.fearCount = self.vb.fearCount + 1
-		specWarnFear:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnFear:Play("breaklos")
+		warnFear:Show(DBM_COMMON_L.BREAK_LOS)
+		warnFear:Play("breaklos")
 		timerFearCD:Start(nil, self.vb.fearCount+1)
 		updateAllTimers(self, 9.5)
 	elseif spellId == 257407 then
 		self.vb.pursuitCount = self.vb.pursuitCount + 1
 		timerPursuitCD:Start(nil, self.vb.pursuitCount+1)
 	elseif spellId == 260683 then
-		specWarnBoneQuake:Show()
-		specWarnBoneQuake:Play("mobsoon")
+		warnBoneQuake:Show()
+		warnBoneQuake:Play("mobsoon")
 	end
 end
 
@@ -127,8 +129,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 255434 then
 		self.vb.teethCount = self.vb.teethCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnTeeth:Show()
-			specWarnTeeth:Play("defensive")
+			warnTeeth:Show()
+			warnTeeth:Play("defensive")
 		end
 		timerTeethCD:Start(nil, self.vb.teethCount+1)
 		updateAllTimers(self, 3.5)
@@ -138,8 +140,8 @@ end
 --10.2 switched event to WHISPER
 function mod:RAID_BOSS_WHISPER(msg)
 	if msg:find("spell:255421") then
-		specWarnPursuit:Show()
-		specWarnPursuit:Play("justrun")
+		warnPursuitRun:Show()
+		warnPursuitRun:Play("justrun")
 		yellPursuit:Yell()
 	end
 end
@@ -157,8 +159,8 @@ function mod:CHAT_MSG_RAID_BOSS_EMOTE(msg, _, _, _, targetName)
 	if msg:find("spell:255421") then
 		if targetName and self:AntiSpam(5, targetName) then
 			if targetName == UnitName("player") then
-				specWarnPursuit:Show()
-				specWarnPursuit:Play("justrun")
+				warnPursuitRun:Show()
+				warnPursuitRun:Play("justrun")
 				yellPursuit:Yell()
 			else
 				warnPursuit:Show(targetName)

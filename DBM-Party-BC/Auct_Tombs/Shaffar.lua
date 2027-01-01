@@ -21,7 +21,7 @@ mod:RegisterEventsInCombat(
 	"UNIT_SPELLCAST_SUCCEEDED"
 )
 
-local specWarnAdds	= mod:NewSpecialWarningAdds(32371, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
+local warnAdds	= mod:Warning({type = "adds", spellId = 32371, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn32371adds"})
 
 function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 	if spellId == 32371 then
@@ -32,7 +32,7 @@ end
 function mod:OnSync(msg)
 	if not self:IsInCombat() then return end
 	if msg == "Adds" and self:AntiSpam(5, 1) then
-		specWarnAdds:Show()
-		specWarnAdds:Play("killmob")
+		warnAdds:Show()
+		warnAdds:Play("killmob")
 	end
 end

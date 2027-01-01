@@ -24,22 +24,22 @@ mod:RegisterEventsInCombat(
  or (ability.id = 322818 or ability.id = 322893 or ability.id = 322908) and type = "cast"
  --]]
 --General
-local warnPhase						= mod:NewPhaseChangeAnnounce(2, nil, nil, nil, nil, nil, nil, 2)
+local warnPhase						= mod:Warning({type = "stagechange", spellId = 0, color = 1, voiceVersion = 2, legacyOption = "announce0stagechange"})
 --Stage 1
-local warnLostConfidence			= mod:NewTargetNoFilterAnnounce(322818, 2)
-local warnRunThrough				= mod:NewTargetNoFilterAnnounce(323943, 3)
+local warnLostConfidence			= mod:Warning({type = "target", spellId = 322818, color = 1, noFilter = true, legacyOption = "announce322818target"})
+local warnRunThrough				= mod:Warning({type = "target", spellId = 323943, color = 2, noFilter = true, legacyOption = "announce323943target"})
 --Stage 2
-local warnSlipStream				= mod:NewSpellAnnounce(322893, 4)
-local warnBackdraft					= mod:NewSpellAnnounce(322908, 4)
-local warnSpear						= mod:NewSpellAnnounce(322921, 1)
+local warnSlipStream				= mod:Warning({type = "spell", spellId = 322893, color = 3, legacyOption = "announce322893spell"})
+local warnBackdraft					= mod:Warning({type = "spell", spellId = 322908, color = 3, legacyOption = "announce322908spell"})
+local warnSpear						= mod:Warning({type = "spell", spellId = 322921, color = 0, legacyOption = "announce322921spell"})
 
 --Stage 1
-local specWarnAbyssalDetonation		= mod:NewSpecialWarningMoveTo(334625, nil, nil, nil, 3, 2, nil, nil, "findshelter")
-local specWarnLostConfidence		= mod:NewSpecialWarningMoveAway(322818, nil, nil, nil, 1, 2, nil, nil, "scatter")
+local warnAbyssalDetonation		= mod:Warning({type = "moveto", spellId = 334625, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn334625moveto"})
+local warnLostConfidenceMoveAway		= mod:Warning({type = "moveaway", spellId = 322818, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn322818moveaway"})
 local yellLostConfidence			= mod:NewYell(322818)
-local specWarnRunThrough			= mod:NewSpecialWarningMoveAway(323943, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnRunThroughMoveAway			= mod:Warning({type = "moveaway", spellId = 323943, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn323943moveaway"})
 local yellRunThrough				= mod:NewYell(323943)
---local specWarnGTFO					= mod:NewSpecialWarningGTFO(322817, nil, nil, nil, 1, 8)
+--local warnGTFO					= mod:Warning({type = "gtfo", spellId = 322817, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn322817gtfo"})
 
 --Stage 1
 local timerAbyssalDetonationCD		= mod:NewCDTimer(20.6, 334625, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
@@ -64,8 +64,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 334625 then
-		specWarnAbyssalDetonation:Show(shelter)
-		specWarnAbyssalDetonation:Play("findshelter")
+		warnAbyssalDetonation:Show(shelter)
+		warnAbyssalDetonation:Play("findshelter")
 		timerAbyssalDetonationCD:Start()
 	elseif spellId == 322999 then--Stage 2
 		warnPhase:Show(DBM_CORE_L.AUTO_ANNOUNCE_TEXTS.stage:format(2))
@@ -98,8 +98,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 322818 then
 		if args:IsPlayer() then
-			specWarnLostConfidence:Show()
-			specWarnLostConfidence:Play("scatter")
+			warnLostConfidenceMoveAway:Show()
+			warnLostConfidenceMoveAway:Play("scatter")
 			yellLostConfidence:Yell()
 		else
 			warnLostConfidence:CombinedShow(0.5, args.destName)
@@ -122,8 +122,8 @@ do
 		if msg == "Spear" and sender then
 			targetname = Ambiguate(targetname, "none")
 			if targetname == playerName then
-				specWarnRunThrough:Show()
-				specWarnRunThrough:Play("targetyou")
+				warnRunThroughMoveAway:Show()
+				warnRunThroughMoveAway:Play("targetyou")
 				yellRunThrough:Yell()
 			else
 				warnRunThrough:Show(targetname)
@@ -135,8 +135,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 322817 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

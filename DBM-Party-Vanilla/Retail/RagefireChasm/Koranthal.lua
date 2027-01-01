@@ -13,12 +13,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 119300"
 )
 
-local specWarnTwistedElements			= mod:NewSpecialWarningInterrupt(119300, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnTwistedElements			= mod:Warning({type = "interrupt", spellId = 119300, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn119300interrupt"})
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 119300 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnTwistedElements:Show(args.sourceName)
-		specWarnTwistedElements:Play("kickcast")
+		warnTwistedElements:Show(args.sourceName)
+		warnTwistedElements:Play("kickcast")
 	end
 end
 

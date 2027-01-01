@@ -12,12 +12,14 @@ mod.respawnTime = 29
 
 mod:RegisterCombat("combat")
 
-local warnDevouringEntropy				= mod:NewCountAnnounce(1215897, 3)
+--Regular Warnings
+local warnDevouringEntropy				= mod:Warning({type = "count", spellId = 1215897, color = 2, legacyOption = "announce1215897count"})
 
-local specWarnUnstableVoidEssence		= mod:NewSpecialWarningCount(1215087, nil, nil, nil, 2, 12, nil, nil, "catchballs")
-local specWarnHulkingFragment			= mod:NewSpecialWarningCount(1280113, nil, nil, nil, 1, 2, nil, nil, "defensive")
+--Special Warnings
+local warnUnstableVoidEssence		= mod:Warning({type = "count", spellId = 1215087, color = 2, special = true, voiceVersion = 12, voice = "catchballs", legacyOption = "SpecWarn1215087count"})
+local warnHulkingFragment			= mod:Warning({type = "count", spellId = 1280113, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn1280113count"})
 --12.2 only
---local specWarnVoidRay				= mod:NewSpecialWarningCount(1332555, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+--local warnVoidRay				= mod:Warning({type = "count", spellId = 1332555, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 local timerDevouringEntropyCD			= mod:NewCDCountTimer(20.5, 1215897, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
 local timerUnstableVoidEssenceCD		= mod:NewCDCountTimer(20.5, 1215087, nil, nil, nil, 5)
@@ -40,12 +42,12 @@ local badStateDetected = DBM:GetTOC() >= 120200--Set to false for 12.2 when hard
 ---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
-		specWarnUnstableVoidEssence:SetAlert(292, "catchballs", 12, 2)
+		warnUnstableVoidEssence:SetAlert(292, "catchballs", 12, 2)
 		if self:IsTank() then
-			specWarnHulkingFragment:SetAlert(420, "defensive", 2, 1)
+			warnHulkingFragment:SetAlert(420, "defensive", 2, 1)
 		end
 		--12.2 only
-		--specWarnVoidRay:SetAlert(1255, "placeholder", 2, 2)
+		--warnVoidRay:SetAlert(1255, "placeholder", 2, 2)
 	end
 	local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 	timerDevouringEntropyCD:SetTimeline(290, onlyColor)
@@ -154,12 +156,12 @@ else
 					if eventType == "entropy" then
 						warnDevouringEntropy:Show(eventCount)
 					elseif eventType == "essence" then
-						specWarnUnstableVoidEssence:Show(eventCount)
-						specWarnUnstableVoidEssence:Play("catchballs")
+						warnUnstableVoidEssence:Show(eventCount)
+						warnUnstableVoidEssence:Play("catchballs")
 					elseif eventType == "fragment" then
 						if self:IsTank() then
-							specWarnHulkingFragment:Show(eventCount)
-							specWarnHulkingFragment:Play("defensive")
+							warnHulkingFragment:Show(eventCount)
+							warnHulkingFragment:Play("defensive")
 						end
 					end
 				end

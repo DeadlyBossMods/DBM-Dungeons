@@ -17,13 +17,15 @@ mod:RegisterEventsInCombat(
 	"CHAT_MSG_MONSTER_YELL"
 )
 
-local warnDesecration		= mod:NewSpellAnnounce(93687, 3)
-local warnMaleficStrike		= mod:NewSpellAnnounce(93685, 2, nil, false)
-local warnShield			= mod:NewSpellAnnounce(93693, 4)
-local warnWordShame			= mod:NewTargetAnnounce(93852, 3)
+--Regular Warnings
+local warnDesecration		= mod:Warning({type = "spell", spellId = 93687, color = 2, legacyOption = "announce93687spell"})
+local warnMaleficStrike		= mod:Warning({type = "spell", spellId = 93685, color = 1, optionDefault = false, legacyOption = "announce93685spell"})
+local warnShield			= mod:Warning({type = "spell", spellId = 93693, color = 3, legacyOption = "announce93693spell"})
+local warnWordShame			= mod:Warning({type = "target", spellId = 93852, color = 2, legacyOption = "announce93852target"})
 
-local specWarnDesecration	= mod:NewSpecialWarningMove(93691, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-local specWarnEmpowerment	= mod:NewSpecialWarningInterrupt(93844, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnDesecrationMove	= mod:Warning({type = "move", spellId = 93691, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn93691move"})
+local warnEmpowerment	= mod:Warning({type = "interrupt", spellId = 93844, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn93844interrupt"})
 
 local timerAdds				= mod:NewTimer(40, "TimerAdds", "136116", nil, nil, 1)
 local timerMaleficStrike	= mod:NewNextTimer(6, 93685, nil, false, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -42,8 +44,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 93844 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnEmpowerment:Show(args.sourceName)
-		specWarnEmpowerment:Play("kickcast")
+		warnEmpowerment:Show(args.sourceName)
+		warnEmpowerment:Play("kickcast")
 	end
 end
 
@@ -58,8 +60,8 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 93691 and destGUID == UnitGUID("player") and self:AntiSpam(4) then
-		specWarnDesecration:Show()
-		specWarnDesecration:Play("watchfeet")
+		warnDesecrationMove:Show()
+		warnDesecrationMove:Play("watchfeet")
 	end
 end
 

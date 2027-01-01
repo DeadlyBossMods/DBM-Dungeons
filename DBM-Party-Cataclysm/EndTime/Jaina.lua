@@ -17,9 +17,11 @@ mod:RegisterEventsInCombat(
 	"SPELL_DAMAGE 101980"
 )
 
-local warnFrostBlades			= mod:NewSpellAnnounce(101339, 3)
+--Regular Warnings
+local warnFrostBlades			= mod:Warning({type = "spell", spellId = 101339, color = 2, legacyOption = "announce101339spell"})
 
-local specWarnFlarecore			= mod:NewSpecialWarningSpell(101927, nil, nil, nil, 2, 2, nil, nil, "specialsoon")
+--Special Warnings
+local warnFlarecore			= mod:Warning({type = "spell", spellId = 101927, color = 2, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn101927spell"})
 
 --local timerFlarecore			= mod:NewCDTimer(13.4, 101927, nil, nil, nil, 5)
 local timerFlarecoreDetonate	= mod:NewTimer(10, "TimerFlarecoreDetonate", 101927, nil, nil, 2)
@@ -32,8 +34,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 101927 then
-		specWarnFlarecore:Show()
-		specWarnFlarecore:Play("specialsoon")
+		warnFlarecore:Show()
+		warnFlarecore:Play("specialsoon")
 --		timerFlarecore:Start()
 		timerFlarecoreDetonate:Start()
 	elseif args.spellId == 101812 then	-- Frost Blades is cast immediately after Blink (Frost Blades = 3 events, Blink = 1 event)

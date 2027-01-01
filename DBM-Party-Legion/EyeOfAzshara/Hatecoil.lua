@@ -25,11 +25,13 @@ mod:RegisterEventsInCombat(
 5. 1 healer, 1 tank, 1 dps--193716+17
 6. Everyone--193717+19
 --]]
-local warnCurseofWitch				= mod:NewTargetNoFilterAnnounce(193698, 3)
+--Regular Warnings
+local warnCurseofWitch				= mod:Warning({type = "target", spellId = 193698, color = 2, noFilter = true, legacyOption = "announce193698target"})
 
-local specWarnStaticNova			= mod:NewSpecialWarning("specWarnStaticNova", nil, DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.dodge:format(193597), nil, 3, 2, nil, nil, nil, nil, "findshelter")
-local specWarnFocusedLightning		= mod:NewSpecialWarning("specWarnFocusedLightning", nil, DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.soon:format(193611), nil, 1)
-local specWarnAdds					= mod:NewSpecialWarningSwitch(193682, "Tank", nil, nil, 1, 2, nil, nil, "mobsoon")
+--Special Warnings
+local warnStaticNova				= mod:Warning({type = "text", text = "specWarnStaticNova", color = 3, special = true, optionName = DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.dodge:format(193597), voiceVersion = 2, voice = "findshelter"})
+local warnFocusedLightning			= mod:Warning({type = "text", text = "specWarnFocusedLightning", color = 1, special = true, optionName = DBM_CORE_L.AUTO_SPEC_WARN_OPTIONS.soon:format(193611)})
+local warnAdds					= mod:Warning({type = "switch", spellId = 193682, color = 1, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn193682switch"})
 local yellCurseofWitch				= mod:NewShortFadesYell(193698)
 
 local timerAddsCD					= mod:NewCDTimer(47, 193682, nil, nil, nil, 1)--47-51
@@ -54,13 +56,13 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 193682 then
-		specWarnAdds:Show()
-		specWarnAdds:Play("mobsoon")
+		warnAdds:Show()
+		warnAdds:Play("mobsoon")
 		timerAddsCD:Start()
 	elseif spellId == 193597 then
-		specWarnStaticNova:Show()
-		specWarnStaticNova:Play("findshelter")
+		warnStaticNova:Show()
+		warnStaticNova:Play("findshelter")
 		timerFocusedLightningCD:Start()
-		specWarnFocusedLightning:Schedule(10)--5 seconds before focused lightning cast
+		warnFocusedLightning:Schedule(10)--5 seconds before focused lightning cast
 	end
 end

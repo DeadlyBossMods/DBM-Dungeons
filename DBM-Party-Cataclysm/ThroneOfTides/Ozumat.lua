@@ -38,18 +38,20 @@ if (wowToc >= 100200) then
  or ability.id = 428526 and type = "begincast"
 	--]]
 	--NOTE: "Foul Bolt now has an 8 second initial cool up"
-	local warnPhase2									= mod:NewPhaseAnnounce(2, 2, nil, nil, nil, nil, nil, 2)
+	local warnPhase2									= mod:Warning({type = "stage", spellId = 2, color = 1, voiceVersion = 2, legacyOption = "announce2stage"})
 	--Ink of Ozumat
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(28235))
-	local warnBlottingBarrage							= mod:NewTargetAnnounce(428407, 3)
-	local warnFoulBolt									= mod:NewSpellAnnounce(428889, 3, nil, "Tank")
+	--Regular Warnings
+	local warnBlottingBarrage							= mod:Warning({type = "target", spellId = 428407, color = 2, legacyOption = "announce428407target"})
+	local warnFoulBolt									= mod:Warning({type = "spell", spellId = 428889, color = 2, optionDefault = "Tank", legacyOption = "announce428889spell"})
 
 
-	local specWarnBlottingBarrage						= mod:NewSpecialWarningYou(428407, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnBlottingBarrageYou						= mod:Warning({type = "you", spellId = 428407, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn428407you"})
 	local yellBlottingBarrage							= mod:NewShortYell(428407)
-	local specWarnPutridRoar							= mod:NewSpecialWarningCount(428868, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	local specWarnMurkSpew								= mod:NewSpecialWarningDefensive(428530, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	--local specWarnGTFO								= mod:NewSpecialWarningGTFO(409058, nil, nil, nil, 1, 8)
+	local warnPutridRoar							= mod:Warning({type = "count", spellId = 428868, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn428868count"})
+	local warnMurkSpew								= mod:Warning({type = "defensive", spellId = 428530, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn428530defensive"})
+	--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 409058, color = 1, special = true, voiceVersion = 8})
 
 	local timerRP										= mod:NewRPTimer(68)
 	local timerBlottingBarrageCD						= mod:NewCDCountTimer(30.3, 428407, nil, nil, nil, 3)
@@ -57,17 +59,21 @@ if (wowToc >= 100200) then
 	local timerMurkSpewCD								= mod:NewCDCountTimer(32.7, 428530, nil, nil, nil, 2, nil, DBM_COMMON_L.TANK_ICON)
 	--Neptulon
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(28246))
-	local warnCleansingFlux								= mod:NewTargetNoFilterAnnounce(428668, 1)
+	--Regular Warnings
+	local warnCleansingFlux								= mod:Warning({type = "target", spellId = 428668, color = 0, noFilter = true, legacyOption = "announce428668target"})
 
-	local specWarnCleansingFlux							= mod:NewSpecialWarningMoveTo(428668, nil, nil, nil, 1, 15, nil, nil, "movetopool")
+	--Special Warnings
+	local warnCleansingFluxMoveTo							= mod:Warning({type = "moveto", spellId = 428668, color = 1, special = true, voiceVersion = 15, voice = "movetopool", legacyOption = "SpecWarn428668moveto"})
 	local yellCleansingFlux								= mod:NewShortYell(428668)
 
 	local timerCleansingFluxCD							= mod:NewNextTimer(30.3, 428668, nil, nil, nil, 5)
 	--Ozumat
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(28238))
-	local warnDelugeofFilth								= mod:NewCountAnnounce(428594, 3)
+	--Regular Warnings
+	local warnDelugeofFilth								= mod:Warning({type = "count", spellId = 428594, color = 2, legacyOption = "announce428594count"})
 
-	local specWarnInkBlast								= mod:NewSpecialWarningInterrupt(428526, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	--Special Warnings
+	local warnInkBlast								= mod:Warning({type = "interrupt", spellId = 428526, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn428526interrupt"})
 
 	local timerDelugeofFilthCD							= mod:NewCDCountTimer(30.3, 428594, nil, nil, nil, 1)--30-31.5
 	local timerInkBlastCD								= mod:NewCDNPTimer(4.2, 428526, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--4.2-4.9 CD, nameplate only bar
@@ -97,14 +103,14 @@ if (wowToc >= 100200) then
 			timerBlottingBarrageCD:Start(nil, self.vb.barrageCount+1)
 		elseif spellId == 428868 then
 			self.vb.putridCount = self.vb.putridCount + 1
-			specWarnPutridRoar:Show(self.vb.putridCount)
-			specWarnPutridRoar:Play("aesoon")
+			warnPutridRoar:Show(self.vb.putridCount)
+			warnPutridRoar:Play("aesoon")
 			timerPutridRoarCD:Start(nil, self.vb.putridCount+1)
 		elseif spellId == 428530 then
 			self.vb.murkCount = self.vb.murkCount + 1
 			if self:IsTanking("player", nil, nil, true, args.sourceGUID) then--GUID used to scan all potential boss unitids
-				specWarnMurkSpew:Show()
-				specWarnMurkSpew:Play("defensive")
+				warnMurkSpew:Show()
+				warnMurkSpew:Play("defensive")
 			end
 			timerMurkSpewCD:Start(nil, self.vb.murkCount+1)
 		elseif spellId == 428889 then
@@ -112,8 +118,8 @@ if (wowToc >= 100200) then
 		elseif spellId == 428526 then
 			timerInkBlastCD:Start(nil, args.sourceGUID)
 			if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-				specWarnInkBlast:Show(args.sourceName)
-				specWarnInkBlast:Play("kickcast")
+				warnInkBlast:Show(args.sourceName)
+				warnInkBlast:Play("kickcast")
 			end
 		end
 	end
@@ -134,15 +140,15 @@ if (wowToc >= 100200) then
 		if spellId == 428407 then
 			warnBlottingBarrage:PreciseShow(3, args.destName)
 			if args:IsPlayer() then
-				specWarnBlottingBarrage:Show()
-				specWarnBlottingBarrage:Play("targetyou")
+				warnBlottingBarrageYou:Show()
+				warnBlottingBarrageYou:Play("targetyou")
 				yellBlottingBarrage:Yell()
 			end
 		elseif spellId == 428668 then
 			warnCleansingFlux:PreciseShow(2, args.destName)
 			if args:IsPlayer() then
-				specWarnCleansingFlux:Show(DBM_COMMON_L.POOL)
-				specWarnCleansingFlux:Play("movetopool")
+				warnCleansingFluxMoveTo:Show(DBM_COMMON_L.POOL)
+				warnCleansingFluxMoveTo:Play("movetopool")
 			end
 		end
 	end
@@ -185,8 +191,8 @@ else
 		"UNIT_SPELLCAST_SUCCEEDED"
 	)
 
-	local warnPhase			= mod:NewPhaseChangeAnnounce(2, nil, nil, nil, nil, nil, nil, 2)
-	local warnBlightSpray	= mod:NewSpellAnnounce(83985, 2)
+	local warnPhase			= mod:Warning({type = "stagechange", spellId = 0, color = 1, voiceVersion = 2, legacyOption = "announce0stagechange"})
+	local warnBlightSpray	= mod:Warning({type = "spell", spellId = 83985, color = 1, legacyOption = "announce83985spell"})
 
 	local timerPhase		= mod:NewTimer(95, "TimerPhase", nil, nil, nil, 6)
 	local timerBlightSpray	= mod:NewBuffActiveTimer(4, 83985, nil, nil, nil, 3)

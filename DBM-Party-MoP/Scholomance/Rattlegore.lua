@@ -26,12 +26,14 @@ mod:RegisterEventsInCombat(
 )
 
 
-local warnBoneSpike		= mod:NewTargetNoFilterAnnounce(113999, 3)
+--Regular Warnings
+local warnBoneSpike		= mod:Warning({type = "target", spellId = 113999, color = 2, noFilter = true, legacyOption = "announce113999target"})
 
-local specWarnGetBoned	= mod:NewSpecialWarning("SpecWarnGetBoned", nil, nil, nil, 1, 2, nil, nil, nil, nil, "getboned")
-local specWarnSoulFlame	= mod:NewSpecialWarningGTFO(114009, nil, nil, nil, 1, 6, nil, nil, "watchfeet")--Not really sure what the point of this is yet. It's stupid easy to avoid and seems to serve no fight purpose yet, besides maybe cover some of the bone's you need for buff.
-local specWarnRusting	= mod:NewSpecialWarningStack(113765, "Tank", 5, nil, nil, 1, 6, nil, nil, "stackhigh")
-local SpecWarnDoctor	= mod:NewSpecialWarning("SpecWarnDoctor", nil, nil, nil, 1, 2, nil, nil, nil, nil, "bigmob")
+--Special Warnings
+local warnGetBoned	= mod:Warning({type = "text", text = "SpecWarnGetBoned", color = 1, special = true, voiceVersion = 2, voice = "getboned"})
+local warnSoulFlame	= mod:Warning({type = "gtfo", spellId = 114009, color = 1, special = true, voiceVersion = 6, voice = "watchfeet", legacyOption = "SpecWarn114009gtfo"})--Not really sure what the point of this is yet. It's stupid easy to avoid and seems to serve no fight purpose yet, besides maybe cover some of the bone's you need for buff.
+local warnRusting	= mod:Warning({type = "stackyou", spellId = 113765, color = 1, special = true, optionDefault = "Tank", stacks = 5, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn113765stack"})
+local warnDoctor		= mod:Warning({type = "text", text = "SpecWarnDoctor", color = 1, special = true, voiceVersion = 2, voice = "bigmob"})
 
 local timerBoneSpikeCD	= mod:NewCDTimer(8, 113999)
 local timerRusting		= mod:NewBuffActiveTimer(15, 113765, nil, "Tank")
@@ -49,8 +51,8 @@ end
 function mod:OnCombatStart(delay)
 	timerBoneSpikeCD:Start(6.5-delay)
 	if not DBM:UnitDebuff("player", boned) then
-		specWarnGetBoned:Show()
-		specWarnGetBoned:Play("getboned")
+		warnGetBoned:Show()
+		warnGetBoned:Play("getboned")
 	end
 	if self.Options.InfoFrame then
 		DBM.InfoFrame:SetHeader(L.PlayerDebuffs)
@@ -68,8 +70,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 113765 then
 		timerRusting:Start()
 		if (args.amount or 0) >= 5 and self:AntiSpam(1, 3) then
-			specWarnRusting:Show(args.amount)
-			specWarnRusting:Play("stackhigh")
+			warnRusting:Show(args.amount)
+			warnRusting:Play("stackhigh")
 		end
 	end
 end
@@ -77,8 +79,8 @@ mod.SPELL_AURA_APPLIED_DOSE = mod.SPELL_AURA_APPLIED
 
 function mod:SPELL_AURA_REMOVED(args)
 	if args.spellId == 113996 and args:IsPlayer() then
-		specWarnGetBoned:Show()
-		specWarnGetBoned:Play("getboned")
+		warnGetBoned:Show()
+		warnGetBoned:Play("getboned")
 	elseif args.spellId == 113765 then
 		timerRusting:Cancel()
 	end
@@ -93,14 +95,14 @@ end
 
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 114009 and destGUID == UnitGUID("player") and self:AntiSpam(2, 2) then
-		specWarnSoulFlame:Show(spellName)
-		specWarnSoulFlame:Play("watchfeet")
+		warnSoulFlame:Show(spellName)
+		warnSoulFlame:Play("watchfeet")
 	end
 end
 
 function mod:CHAT_MSG_MONSTER_YELL(msg, npc)
 	if npc and not UnitIsFriend("player", npc) and (msg == L.TheolenSpawn or msg:find(L.TheolenSpawn)) then
-		SpecWarnDoctor:Show()
-		SpecWarnDoctor:Play("bigmob")
+		warnDoctor:Show()
+		warnDoctor:Play("bigmob")
 	end
 end

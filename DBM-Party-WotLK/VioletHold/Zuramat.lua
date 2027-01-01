@@ -12,11 +12,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED"
 )
 
-local warningVoidShift			= mod:NewTargetNoFilterAnnounce(59743, 2)
-local warningShroudofDarkness	= mod:NewTargetNoFilterAnnounce(59745, 3)
+--Regular Warnings
+local warningVoidShift			= mod:Warning({type = "target", spellId = 59743, color = 1, noFilter = true, legacyOption = "announce59743target"})
+local warningShroudofDarkness	= mod:Warning({type = "target", spellId = 59745, color = 2, noFilter = true, legacyOption = "announce59745target"})
 
-local specWarnVoidShifted		= mod:NewSpecialWarningYou(54343, nil, nil, nil, 1, 2, nil, nil, "targetyou")
-local specWarnShroud			= mod:NewSpecialWarningDispel(59745, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+--Special Warnings
+local warnVoidShifted		= mod:Warning({type = "you", spellId = 54343, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn54343you"})
+local warnShroud			= mod:Warning({type = "dispel", spellId = 59745, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn59745dispel"})
 
 local timerVoidShifted			= mod:NewTargetTimer(15, 54343, nil, nil, nil, 5)
 
@@ -27,14 +29,14 @@ function mod:SPELL_AURA_APPLIED(args)
 		warningVoidShift:Show(args.destName)
 	elseif args.spellId == 54343 then
 		if args:IsPlayer() then
-			specWarnVoidShifted:Show()
-			specWarnVoidShifted:Play("targetyou")
+			warnVoidShifted:Show()
+			warnVoidShifted:Play("targetyou")
 		end
 		timerVoidShifted:Start(args.destName)
 	elseif args:IsSpellID(59745, 54524) then		-- Shroud of Darkness    59745 (HC)   54524 (nonHC)
-		if self.Options.SpecWarn59745dispel then
-			specWarnShroud:Show(args.destName)
-			specWarnShroud:Play("dispelboss")
+		if (warnShroud.option and self.Options[warnShroud.option]) then
+			warnShroud:Show(args.destName)
+			warnShroud:Play("dispelboss")
 		else
 			warningShroudofDarkness:Show(args.destName)
 		end

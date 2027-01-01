@@ -18,12 +18,14 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 75823 82362"
 )
 
-local warnDarkCommand		= mod:NewTargetNoFilterAnnounce(75823, 4)
-local warnAdd				= mod:NewAnnounce("WarnAdd", 4)
+--Regular Warnings
+local warnDarkCommand		= mod:Warning({type = "target", spellId = 75823, color = 3, noFilter = true, legacyOption = "announce75823target"})
+local warnAdd				= mod:Warning({type = "text", text = "WarnAdd", color = 3})
 
-local specWarnShadowStrike	= mod:NewSpecialWarningInterrupt(82362, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDarkCommand	= mod:NewSpecialWarningInterrupt(75823, nil, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnEvolution		= mod:NewSpecialWarningStack(75697, true, 80, nil, nil, 1, 6, nil, nil, "stackhigh")
+--Special Warnings
+local warnShadowStrike	= mod:Warning({type = "interrupt", spellId = 82362, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn82362interrupt"})
+local warnDarkCommandInterrupt	= mod:Warning({type = "interrupt", spellId = 75823, color = 1, special = true, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn75823interrupt"})
+local warnEvolution		= mod:Warning({type = "stackyou", spellId = 75697, color = 1, special = true, optionDefault = true, stacks = 80, voiceVersion = 6, voice = "stackhigh", legacyOption = "SpecWarn75697stack"})
 
 local timerDarkCommand		= mod:NewTargetTimer(4, 75823, nil, nil, nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerDarkCommandCD	= mod:NewCDTimer(23, 75823, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
@@ -40,8 +42,8 @@ function mod:SPELL_AURA_APPLIED(args)
 	elseif args.spellId == 75697 and args:IsPlayer() then
 		timerEvolution:Start()
 		if (args.amount or 1) >= 80 and self:AntiSpam(5) then
-			specWarnEvolution:Show(args.amount)
-			specWarnEvolution:Play("stackhigh")
+			warnEvolution:Show(args.amount)
+			warnEvolution:Play("stackhigh")
 		end
 	end
 end
@@ -56,14 +58,14 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 75823 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnDarkCommand:Show(args.sourceName)
-			specWarnDarkCommand:Play("kickcast")
+			warnDarkCommandInterrupt:Show(args.sourceName)
+			warnDarkCommandInterrupt:Play("kickcast")
 		end
 		timerDarkCommandCD:Start()
 	elseif args.spellId == 82362 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnShadowStrike:Show(args.sourceName)
-			specWarnShadowStrike:Play("kickcast")
+			warnShadowStrike:Show(args.sourceName)
+			warnShadowStrike:Play("kickcast")
 		end
 	end
 end

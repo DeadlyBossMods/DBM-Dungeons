@@ -31,15 +31,17 @@ else
 	-- I guess we want a GTFO warning if that gets fixed.
 
 
-	local warnShadow    = mod:NewCastAnnounce(470457, 3)
-	local specWarnSlash = mod:NewSpecialWarningSoak(470280, nil, nil, nil, 2, 2, nil, nil, "frontal")
+	--Regular Warnings
+	local warnShadow    = mod:Warning({type = "cast", spellId = 470457, color = 2, legacyOption = "announce470457cast"})
+	--Special Warnings
+	local warnSlash = mod:Warning({type = "soak", spellId = 470280, color = 2, special = true, voiceVersion = 2, voice = "frontal", legacyOption = "SpecWarn470280soak"})
 	local timerSlash    = mod:NewCastTimer(470280)
 
 
 	function mod:SPELL_CAST_START(args)
 		if args:IsSpell(470280) then
-			specWarnSlash:Show()
-			specWarnSlash:Play("frontal")
+			warnSlash:Show()
+			warnSlash:Play("frontal")
 			timerSlash:Start()
 		elseif args:IsSpellID(470457) then
 			warnShadow:Show()

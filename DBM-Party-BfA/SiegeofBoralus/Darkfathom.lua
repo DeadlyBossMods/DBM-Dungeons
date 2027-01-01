@@ -19,9 +19,9 @@ mod:RegisterEventsInCombat(
 (ability.id = 257882 or ability.id = 276068 or ability.id = 257862) and type = "begincast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local specWarnCrashingTide			= mod:NewSpecialWarningDodgeCount(261563, nil, nil, 2, 1, 15, nil, nil, "frontal")
-local specWarnBreakWater			= mod:NewSpecialWarningDodgeCount(257882, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnTidalSurge			= mod:NewSpecialWarningMoveTo(276068, nil, nil, nil, 3, 2, nil, nil, "findshelter")
+local warnCrashingTide			= mod:Warning({type = "dodgecount", spellId = 261563, color = 1, special = true, optionVersion = 2, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn261563dodgecount2"})
+local warnBreakWater			= mod:Warning({type = "dodgecount", spellId = 257882, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn257882dodgecount"})
+local warnTidalSurge			= mod:Warning({type = "moveto", spellId = 276068, color = 3, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn276068moveto"})
 
 local timerCrashingTideCD			= mod:NewCDCountTimer(23, 261563, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)--15.8 before
 local timerBreakWaterCD				= mod:NewCDCountTimer(20.6, 257882, nil, nil, nil, 3)--30 before
@@ -44,21 +44,21 @@ function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 257882 then
 		self.vb.breakwaterCount = self.vb.breakwaterCount + 1
-		specWarnBreakWater:Show(self.vb.breakwaterCount)
-		specWarnBreakWater:Play("watchstep")
+		warnBreakWater:Show(self.vb.breakwaterCount)
+		warnBreakWater:Play("watchstep")
 		timerBreakWaterCD:Start(nil, self.vb.breakwaterCount+1)
 	elseif spellId == 276068 then
 		self.vb.tidalSurgeCount = self.vb.tidalSurgeCount + 1
-		specWarnTidalSurge:Show(DBM_COMMON_L.BREAK_LOS)
-		specWarnTidalSurge:Play("findshelter")
+		warnTidalSurge:Show(DBM_COMMON_L.BREAK_LOS)
+		warnTidalSurge:Play("findshelter")
 		--"Break Water-257882-npc:128651-00007B64C4 = pull:7.2, 29.1, 20.6, 29.2",
 		--https://www.warcraftlogs.com/reports/14taVJYZ3KHRm9n6#fight=56&pins=2%24Off%24%23244F4B%24expression%24ability.id%20%3D%20257882%20and%20type%20%3D%20%22begincast%22&view=events
 		timerTidalSurgeCD:Start(self.vb.tidalSurgeCount % 2 == 0 and 20.6 or 29.1, self.vb.tidalSurgeCount+1)
 	elseif spellId == 257862 and self:AntiSpam(5, 1) then--TWW has it in combat log now
 		self.vb.crashingTideCount = self.vb.crashingTideCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnCrashingTide:Show(self.vb.crashingTideCount)
-			specWarnCrashingTide:Play("frontal")
+			warnCrashingTide:Show(self.vb.crashingTideCount)
+			warnCrashingTide:Play("frontal")
 		end
 		timerCrashingTideCD:Start(nil, self.vb.crashingTideCount+1)
 	end
@@ -68,8 +68,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(_, _, spellId)
 	if spellId == 257861 and self:AntiSpam(5, 1) then--Crashing Tide (Legacy)
 		self.vb.crashingTideCount = self.vb.crashingTideCount + 1
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnCrashingTide:Show(self.vb.crashingTideCount)
-			specWarnCrashingTide:Play("frontal")
+			warnCrashingTide:Show(self.vb.crashingTideCount)
+			warnCrashingTide:Play("frontal")
 		end
 		timerCrashingTideCD:Start(nil, self.vb.crashingTideCount+1)
 	end

@@ -20,17 +20,17 @@ mod:RegisterEventsInCombat(
 )
 
 --Vashj
-local warnCharge		= mod:NewTargetAnnounce(38280, 4)
+local warnCharge		= mod:Warning({type = "target", spellId = 38280, color = 3, legacyOption = "announce38280target"})
 --Archimonde
-local warnBurst			= mod:NewTargetAnnounce(32014, 3)
+local warnBurst			= mod:Warning({type = "target", spellId = 32014, color = 2, legacyOption = "announce32014target"})
 
 --Vashj
-local specWarnCharge	= mod:NewSpecialWarningMoveAway(38280, nil, nil, nil, 1, 2, nil, nil, "runout")
+local warnChargeMoveAway	= mod:Warning({type = "moveaway", spellId = 38280, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn38280moveaway"})
 local yellCharge		= mod:NewYell(38280)
-local specWarnToxic		= mod:NewSpecialWarningMove(38575, nil, nil, nil, 1, 2, nil, nil, "runaway")
+local warnToxic		= mod:Warning({type = "move", spellId = 38575, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn38575move"})
 --Archimonde
-local specWarnFear		= mod:NewSpecialWarningSpell(31970, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
-local specWarnBurst		= mod:NewSpecialWarningYou(32014, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnFear		= mod:Warning({type = "spell", spellId = 31970, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn31970spell"})
+local warnBurstYou		= mod:Warning({type = "you", spellId = 32014, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn32014you"})
 
 
 mod.vb.phase = 0
@@ -46,28 +46,28 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 31970 then
-		specWarnFear:Show()
-		specWarnFear:Play("fearsoon")
+		warnFear:Show()
+		warnFear:Play("fearsoon")
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 38280 then
 		if args:IsPlayer() then
-			specWarnCharge:Show()
-			specWarnCharge:Play("runout")
+			warnChargeMoveAway:Show()
+			warnChargeMoveAway:Play("runout")
 			yellCharge:Yell()
 		else
 			warnCharge:Show(args.destName)
 		end
 	elseif args.spellId == 38575 and args:IsPlayer() and self:AntiSpam() then
-		specWarnToxic:Show()
-		specWarnToxic:Play("runaway")
+		warnToxic:Show()
+		warnToxic:Play("runaway")
 	elseif args.spellId == 32014 then
 		warnBurst:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnBurst:Show()
-			specWarnBurst:Play("targetyou")
+			warnBurstYou:Show()
+			warnBurstYou:Play("targetyou")
 		end
 	end
 end

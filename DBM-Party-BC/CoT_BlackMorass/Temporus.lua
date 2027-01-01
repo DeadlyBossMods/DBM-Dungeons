@@ -24,20 +24,20 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, actual CD timers
-local specWarnSpellReflect	= mod:NewSpecialWarningReflect(38592, "SpellCaster", nil, 2, 1, 2, nil, nil, "stopattack")
-local specWarnHasten		= mod:NewSpecialWarningDispel(31458, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+local warnSpellReflect	= mod:Warning({type = "reflect", spellId = 38592, color = 1, special = true, optionDefault = "SpellCaster", optionVersion = 2, voiceVersion = 2, voice = "stopattack", legacyOption = "SpecWarn38592reflect2"})
+local warnHasten		= mod:Warning({type = "dispel", spellId = 31458, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn31458dispel"})
 
 local timerSpellReflect		= mod:NewBuffActiveTimer(6, 38592, nil, "SpellCaster", 2, 5, nil, DBM_COMMON_L.DAMAGE_ICON)
 local timerHasten			= mod:NewTargetTimer(10, 31458, nil, "MagicDispeller|Healer|Tank", 2, 5, nil, DBM_COMMON_L.TANK_ICON)
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 31458 and not args:IsDestTypePlayer() then     --Hasten
-		specWarnHasten:Show(args.destName)
-		specWarnHasten:Play("dispelboss")
+		warnHasten:Show(args.destName)
+		warnHasten:Play("dispelboss")
 		timerHasten:Start(args.destName)
 	elseif args.spellId == 38592 then
-		specWarnSpellReflect:Show(args.destName)
-		specWarnSpellReflect:Play("stopattack")
+		warnSpellReflect:Show(args.destName)
+		warnSpellReflect:Play("stopattack")
 		timerSpellReflect:Start()
 	end
 end

@@ -15,11 +15,13 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_SUCCESS 73872 80352"
 )
 
-local warnBlessing		= mod:NewSpellAnnounce(76355, 3)
-local warnLeap			= mod:NewSpellAnnounce(87653, 2)
-local warnSunStrike		= mod:NewSpellAnnounce(73872, 3)
+--Regular Warnings
+local warnBlessing		= mod:Warning({type = "spell", spellId = 76355, color = 2, legacyOption = "announce76355spell"})
+local warnLeap			= mod:Warning({type = "spell", spellId = 87653, color = 1, legacyOption = "announce87653spell"})
+local warnSunStrike		= mod:Warning({type = "spell", spellId = 73872, color = 2, legacyOption = "announce73872spell"})
 
-local specWarnSunOrb	= mod:NewSpecialWarningInterrupt(80352, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnSunOrb	= mod:Warning({type = "interrupt", spellId = 80352, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn80352interrupt"})
 
 local timerBlessing		= mod:NewBuffActiveTimer(23, 76355, nil, nil, nil, 5)
 local timerSunStrike	= mod:NewCDTimer(27, 73872, nil, nil, nil, 3)
@@ -40,8 +42,8 @@ end
 
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 80352 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSunOrb:Show(args.sourceName)
-		specWarnSunOrb:Play("kickcast")
+		warnSunOrb:Show(args.sourceName)
+		warnSunOrb:Play("kickcast")
 	elseif args.spellId == 73872 then
 		warnSunStrike:Show()
 		timerSunStrike:Start()

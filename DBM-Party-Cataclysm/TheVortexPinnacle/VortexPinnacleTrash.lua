@@ -34,21 +34,23 @@ mod:RegisterEvents(
 (ability.id = 88061 or ability.id = 88010 or ability.id = 88201 or ability.id = 88194 or ability.id = 87762 or ability.id = 87761 or ability.id = 87779 or ability.id = 411012 or ability.id = 411000 or ability.id = 410870 or ability.id = 410999 or ability.id = 411002 or ability.id = 411001 or ability.id = 413385) and type = "begincast"
  or (ability.id = 88055 or ability.id = 87759 or ability.id = 87923 or ability.id = 411004 or ability.id = 410998) and type = "cast"
 --]]
-local warnCyclone								= mod:NewTargetNoFilterAnnounce(88010, 4)
-local warnGaleStrike							= mod:NewCastAnnounce(88061, 3, nil, nil, "Tank|Healer|MagicDispeller")
-local warnIcyBuffet								= mod:NewCastAnnounce(88194, 3, nil, nil, "Tank|Healer")
-local warnRally									= mod:NewCastAnnounce(87761, 3, nil, nil, "Tank|Healer")
-local warnHealingWell							= mod:NewCastAnnounce(88201, 2)
-local warnWindblast								= mod:NewSpellAnnounce(87923, 2, nil, "RemoveMagic|Tank")
-local warnLightningLash							= mod:NewTargetAnnounce(87762, 3)
+--Regular Warnings
+local warnCyclone								= mod:Warning({type = "target", spellId = 88010, color = 3, noFilter = true, legacyOption = "announce88010target"})
+local warnGaleStrike							= mod:Warning({type = "cast", spellId = 88061, color = 2, optionDefault = "Tank|Healer|MagicDispeller", legacyOption = "announce88061cast"})
+local warnIcyBuffet								= mod:Warning({type = "cast", spellId = 88194, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce88194cast"})
+local warnRally									= mod:Warning({type = "cast", spellId = 87761, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce87761cast"})
+local warnHealingWell							= mod:Warning({type = "cast", spellId = 88201, color = 1, legacyOption = "announce88201cast"})
+local warnWindblast								= mod:Warning({type = "spell", spellId = 87923, color = 1, optionDefault = "RemoveMagic|Tank", legacyOption = "announce87923spell"})
+local warnLightningLash							= mod:Warning({type = "target", spellId = 87762, color = 2, legacyOption = "announce87762target"})
 
-local specWarnStormSurge						= mod:NewSpecialWarningRun(88055, nil, nil, nil, 4, 2, nil, nil, "justrun")--Mob is immune to displacements and interrupts, this is an 8 yard range run out
+--Special Warnings
+local warnStormSurge						= mod:Warning({type = "run", spellId = 88055, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn88055run"})--Mob is immune to displacements and interrupts, this is an 8 yard range run out
 
-local specWarnLightningLash						= mod:NewSpecialWarningMoveTo(87762, nil, nil, nil, 1, 2, nil, nil, "findshelter")
-local specWarnCyclone							= mod:NewSpecialWarningInterrupt(88010, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGreaterHeal						= mod:NewSpecialWarningInterrupt(87779, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnVaporForm							= mod:NewSpecialWarningDispel(88186, "MagicDispeller", nil, nil, 1, 2, nil, nil, "helpdispel")
-local specWarnGTFO								= mod:NewSpecialWarningGTFO(88171, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnLightningLashMoveTo						= mod:Warning({type = "moveto", spellId = 87762, color = 1, special = true, voiceVersion = 2, voice = "findshelter", legacyOption = "SpecWarn87762moveto"})
+local warnCycloneInterrupt							= mod:Warning({type = "interrupt", spellId = 88010, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn88010interrupt"})
+local warnGreaterHeal						= mod:Warning({type = "interrupt", spellId = 87779, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn87779interrupt"})
+local warnVaporForm							= mod:Warning({type = "dispel", spellId = 88186, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "helpdispel", legacyOption = "SpecWarn88186dispel"})
+local warnGTFO								= mod:Warning({type = "gtfo", spellId = 88171, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn88171gtfo"})
 
 local timerCycloneCD							= mod:NewCDNPTimer(19.4, 88010, nil, nil, nil, 3)--19.4-21
 local timerStormSurgeCD							= mod:NewCDNPTimer(16.1, 88055, nil, nil, nil, 2)
@@ -63,19 +65,21 @@ local timerLightningLashCD						= mod:NewCDNPTimer(19, 87762, nil, nil, nil, 3)
 local timerGreaterHealCD						= mod:NewCDNPTimer(14.1, 87779, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)--Post retial May 30th 2023 hotfix, in cataclysm this will still be like 3 second CD
 
 local warnCloudGuard, warnPressurizedBlast, warnBombCyclone, warnWindFlurry, warnLethalCurrent, warnOverloadGroundingField
-local specWarnTurbulence, specWarnChillingBreath, specWarnOverloadGroundingField
+local warnTurbulence, warnChillingBreath, warnOverloadGroundingFieldRun
 local timerCloudGuardCD, timerPressurizedBlastCD, timerBombCycloneCD, timerTurbulenceCD, timerWindFlurryCD, timerOverloadGroundingFieldCD
 if mod:IsRetail() then
-	warnCloudGuard								= mod:NewCastAnnounce(411000, 2)
-	warnPressurizedBlast						= mod:NewCastAnnounce(410999, 4)
-	warnBombCyclone								= mod:NewSpellAnnounce(411005, 3)
-	warnWindFlurry								= mod:NewSpellAnnounce(410998, 3, nil, "Tank|Healer")
-	warnLethalCurrent							= mod:NewCastAnnounce(411001, 4)
-	warnOverloadGroundingField					= mod:NewCastAnnounce(413385, 4)
+	--Regular Warnings
+	warnCloudGuard								= mod:Warning({type = "cast", spellId = 411000, color = 1, legacyOption = "announce411000cast"})
+	warnPressurizedBlast						= mod:Warning({type = "cast", spellId = 410999, color = 3, legacyOption = "announce410999cast"})
+	warnBombCyclone								= mod:Warning({type = "spell", spellId = 411005, color = 2, legacyOption = "announce411005spell"})
+	warnWindFlurry								= mod:Warning({type = "spell", spellId = 410998, color = 2, optionDefault = "Tank|Healer", legacyOption = "announce410998spell"})
+	warnLethalCurrent							= mod:Warning({type = "cast", spellId = 411001, color = 3, legacyOption = "announce411001cast"})
+	warnOverloadGroundingField					= mod:Warning({type = "cast", spellId = 413385, color = 3, legacyOption = "announce413385cast"})
 
-	specWarnTurbulence							= mod:NewSpecialWarningSpell(411002, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-	specWarnChillingBreath						= mod:NewSpecialWarningDodge(411012, nil, nil, nil, 2, 2, nil, nil, "breathsoon")
-	specWarnOverloadGroundingField				= mod:NewSpecialWarningRun(413385, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	--Special Warnings
+	warnTurbulence							= mod:Warning({type = "spell", spellId = 411002, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn411002spell"})
+	warnChillingBreath						= mod:Warning({type = "dodge", spellId = 411012, color = 2, special = true, voiceVersion = 2, voice = "breathsoon", legacyOption = "SpecWarn411012dodge"})
+	warnOverloadGroundingFieldRun				= mod:Warning({type = "run", spellId = 413385, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn413385run"})
 
 	timerCloudGuardCD							= mod:NewCDNPTimer(19.1, 411000, nil, nil, nil, 5)
 	timerPressurizedBlastCD						= mod:NewCDNPTimer(21.8, 410999, nil, nil, nil, 2)
@@ -95,8 +99,8 @@ local playerGrounded = false
 function mod:LitTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnLightningLash:Show(groundingName)
-		specWarnLightningLash:Play("findshelter")
+		warnLightningLashMoveTo:Show(groundingName)
+		warnLightningLashMoveTo:Play("findshelter")
 	else
 		warnLightningLash:Show(targetname)
 	end
@@ -113,8 +117,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 88010 or spellId == 410870 then--Pre 10.1, post 10.1
 		timerCycloneCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnCyclone:Show(args.sourceName)
-			specWarnCyclone:Play("kickcast")
+			warnCycloneInterrupt:Show(args.sourceName)
+			warnCycloneInterrupt:Play("kickcast")
 		end
 	elseif spellId == 87762 then
 		timerLightningLashCD:Start(nil, args.sourceGUID)
@@ -122,8 +126,8 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 87779 then
 		timerGreaterHealCD:Start(nil, args.sourceGUID)
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnGreaterHeal:Show(args.sourceName)
-			specWarnGreaterHeal:Play("kickcast")
+			warnGreaterHeal:Show(args.sourceName)
+			warnGreaterHeal:Play("kickcast")
 		end
 	elseif spellId == 88201 then--No throttle on purpose. this particular spell always needs awareness
 		warnHealingWell:Show()
@@ -138,8 +142,8 @@ function mod:SPELL_CAST_START(args)
 			warnRally:Show()
 		end
 	elseif spellId == 411012 and self:AntiSpam(2, 2) then
-		specWarnChillingBreath:Show()
-		specWarnChillingBreath:Play("breathsoon")
+		warnChillingBreath:Show()
+		warnChillingBreath:Play("breathsoon")
 	elseif spellId == 411000 then
 		timerCloudGuardCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 6) then
@@ -153,18 +157,18 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 411002 then
 		timerTurbulenceCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 4) then
-			specWarnTurbulence:Show()
-			specWarnTurbulence:Play("aesoon")
+			warnTurbulence:Show()
+			warnTurbulence:Play("aesoon")
 		end
---		specWarnTurbulence:ScheduleVoice("pushbackincoming")
+--		warnTurbulence:ScheduleVoice("pushbackincoming")
 	elseif spellId == 411002 and self:AntiSpam(3, 6) then
 		warnLethalCurrent:Show()
 	elseif spellId == 413385 then
 		timerOverloadGroundingFieldCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
 			if playerGrounded then
-				specWarnOverloadGroundingField:Show()
-				specWarnOverloadGroundingField:Play("justrun")
+				warnOverloadGroundingFieldRun:Show()
+				warnOverloadGroundingFieldRun:Play("justrun")
 			else
 				warnOverloadGroundingField:Show()
 			end
@@ -177,8 +181,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if spellId == 88055 then
 		timerStormSurgeCD:Start(nil, args.sourceGUID)
 		if self:AntiSpam(3, 1) then
-			specWarnStormSurge:Show()
-			specWarnStormSurge:Play("justrun")
+			warnStormSurge:Show()
+			warnStormSurge:Play("justrun")
 		end
 	elseif spellId == 87759 then
 		timerShockwaveCD:Start(nil, args.sourceGUID)
@@ -206,11 +210,11 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 88010 or spellId == 410870 then
 		warnCyclone:Show(args.destName)
 	elseif spellId == 88171 and args:IsPlayer() and self:AntiSpam(2, 7) then
-		specWarnGTFO:Show(args.spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(args.spellName)
+		warnGTFO:Play("watchfeet")
 	elseif spellId == 88186 and self:AntiSpam(4, 5) then
-		specWarnVaporForm:Show(args.destName)
-		specWarnVaporForm:Play("helpdispel")
+		warnVaporForm:Show(args.destName)
+		warnVaporForm:Play("helpdispel")
 	elseif spellId == 87726 and args:IsPlayer() then
 		playerGrounded = true
 	end
@@ -261,8 +265,8 @@ end
 --[[
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 	if spellId == 340324 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-		specWarnGTFO:Show(spellName)
-		specWarnGTFO:Play("watchfeet")
+		warnGTFO:Show(spellName)
+		warnGTFO:Play("watchfeet")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

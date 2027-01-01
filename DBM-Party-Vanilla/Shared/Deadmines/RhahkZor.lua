@@ -28,7 +28,7 @@ else
 		"SPELL_AURA_APPLIED 6304"
 	)
 
-	local warningSlam			= mod:NewTargetNoFilterAnnounce(6304, 2)
+	local warningSlam			= mod:Warning({type = "target", spellId = 6304, color = 1, noFilter = true, legacyOption = "announce6304target"})
 
 	local timerSlamCD			= mod:NewAITimer(180, 6304, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 

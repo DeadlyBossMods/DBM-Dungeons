@@ -20,13 +20,15 @@ mod:RegisterEventsInCombat(
 )
 
 --Chi blast warns very spammy. and not useful.
-local warnTharbek			= mod:NewSpellAnnounce(-10276, 3, "134170")
-local warnIronReaver		= mod:NewTargetNoFilterAnnounce(161989, 3)
-local warnImbuedIronAxe		= mod:NewTargetAnnounce(162090, 4)
+local warnTharbek			= mod:Warning({type = "spell", spellId = -10276, color = 2, icon = "134170", legacyOption = "announce-10276spell"})
+--Regular Warnings
+local warnIronReaver		= mod:Warning({type = "target", spellId = 161989, color = 2, noFilter = true, legacyOption = "announce161989target"})
+local warnImbuedIronAxe		= mod:Warning({type = "target", spellId = 162090, color = 3, legacyOption = "announce162090target"})
 
-local specWarnImbuedIronAxe	= mod:NewSpecialWarningYou(162090, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnImbuedIronAxeYou	= mod:Warning({type = "you", spellId = 162090, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn162090you"})
 local yellImbuedIronAxe		= mod:NewYell(162090)
-local specWarnNoxiousSpit	= mod:NewSpecialWarningMove(161833, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+local warnNoxiousSpit	= mod:Warning({type = "move", spellId = 161833, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn161833move"})
 
 local timerIronReaverCD		= mod:NewCDTimer(20.5, 161989, nil, nil, nil, 3)--Not enough data to really verify this
 local timerImbuedIronAxeCD	= mod:NewCDTimer(29, 162090, nil, nil, nil, 3)--29-37sec variation
@@ -44,8 +46,8 @@ function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 162090 then
 		timerImbuedIronAxeCD:Start()
 		if args:IsPlayer() then
-			specWarnImbuedIronAxe:Show()
-			specWarnImbuedIronAxe:Play("targetyou")
+			warnImbuedIronAxeYou:Show()
+			warnImbuedIronAxeYou:Play("targetyou")
 			yellImbuedIronAxe:Yell()
 		else
 			warnImbuedIronAxe:Show(args.destName)
@@ -55,15 +57,15 @@ end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 161833 and args:IsPlayer() and self:AntiSpam(3, 1) then
-		specWarnNoxiousSpit:Show()
-		specWarnNoxiousSpit:Play("runaway")
+		warnNoxiousSpit:Show()
+		warnNoxiousSpit:Play("runaway")
 	end
 end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 161833 and destGUID == UnitGUID("player") and self:AntiSpam(3, 1) then--Goriona's Void zones
-		specWarnNoxiousSpit:Show()
-		specWarnNoxiousSpit:Play("watchfeet")
+		warnNoxiousSpit:Show()
+		warnNoxiousSpit:Play("watchfeet")
 	end
 end
 mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

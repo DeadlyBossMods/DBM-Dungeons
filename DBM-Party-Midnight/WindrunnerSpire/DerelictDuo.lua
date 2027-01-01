@@ -12,13 +12,15 @@ mod.respawnTime = 29
 mod:RegisterCombat("combat")
 
 --NOTE: Heaving Yank happens at same time as Shriek and doesn't need it's own timer/warnings
-local warnSplatteringSpew			= mod:NewCountAnnounce(472745, 2)
+--Regular Warnings
+local warnSplatteringSpew			= mod:Warning({type = "count", spellId = 472745, color = 1, legacyOption = "announce472745count"})
 
-local specWarnHeavingYank			= mod:NewSpecialWarningBlizzYou(472793, nil, nil, nil, 3, 2, nil, nil, "behindboss")
-local specWarnSplatteringSpew		= mod:NewSpecialWarningBlizzYou(472745, nil, nil, nil, 1, 2, nil, nil, "poolyou")
-local specWarnBoneHack				= mod:NewSpecialWarningCount(472888, nil, nil, nil, 1, 2, nil, nil, "defensive")
-local specWarnDebilitatingShriek	= mod:NewSpecialWarningCount(472736, nil, nil, nil, 2, 2, nil, nil, "aesoon")
-local specWarnCurseofDarkness		= mod:NewSpecialWarningCount(474105, nil, nil, nil, 2, 2, nil, nil, "mobsoon")
+--Special Warnings
+local warnHeavingYank			= mod:Warning({type = "blizzyou", spellId = 472793, color = 3, special = true, voiceVersion = 2, voice = "behindboss", legacyOption = "SpecWarn472793blizzyou"})
+local warnSplatteringSpewBlizzYou		= mod:Warning({type = "blizzyou", spellId = 472745, color = 1, special = true, voiceVersion = 2, voice = "poolyou", legacyOption = "SpecWarn472745blizzyou"})
+local warnBoneHack				= mod:Warning({type = "count", spellId = 472888, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn472888count"})
+local warnDebilitatingShriek	= mod:Warning({type = "count", spellId = 472736, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn472736count"})
+local warnCurseofDarkness		= mod:Warning({type = "count", spellId = 474105, color = 2, special = true, voiceVersion = 2, voice = "mobsoon", legacyOption = "SpecWarn474105count"})
 
 local timerBoneHackCD				= mod:NewCDCountTimer(17.3, 472888, nil, "Tank", nil, 2, nil, DBM_COMMON_L.TANK_ICON)
 local timerCurseofDarknessCD		= mod:NewCDCountTimer(22.7, 474105, nil, nil, 2, 3, nil, DBM_COMMON_L.CURSE_ICON)
@@ -44,12 +46,12 @@ local shriekTiming = {}
 local function setFallback(self, dontSetAlerts)
 	if not dontSetAlerts then
 		if self:IsTank() then
-			specWarnBoneHack:SetAlert(25, "defensive", 2)
+			warnBoneHack:SetAlert(25, "defensive", 2)
 		end
-		specWarnCurseofDarkness:SetAlert(26, "mobsoon", 2)
-		specWarnDebilitatingShriek:SetAlert(27, "aesoon", 2)
-		specWarnHeavingYank:SetAlert(29, "behindboss", 2, 4, 0)
-		specWarnSplatteringSpew:SetAlert(28, "poolyou", 18, 2, 0)
+		warnCurseofDarkness:SetAlert(26, "mobsoon", 2)
+		warnDebilitatingShriek:SetAlert(27, "aesoon", 2)
+		warnHeavingYank:SetAlert(29, "behindboss", 2, 4, 0)
+		warnSplatteringSpewBlizzYou:SetAlert(28, "poolyou", 18, 2, 0)
 	end
 	--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -142,15 +144,15 @@ do
 			if finishedEventType and eventCount then
 				if finishedEventType == "splatteringSpew" then
 					warnSplatteringSpew:Show(eventCount)
-					specWarnSplatteringSpew:Show(eventCount, "poolyou")
+					warnSplatteringSpewBlizzYou:Show(eventCount, "poolyou")
 				elseif finishedEventType == "boneHack" then
 					if self:IsTank() then
-						specWarnBoneHack:Show(eventCount)
-						specWarnBoneHack:Play("defensive")
+						warnBoneHack:Show(eventCount)
+						warnBoneHack:Play("defensive")
 					end
 				elseif finishedEventType == "curseofDarkness" then
-					specWarnCurseofDarkness:Show(eventCount)
-					specWarnCurseofDarkness:Play("mobsoon")
+					warnCurseofDarkness:Show(eventCount)
+					warnCurseofDarkness:Play("mobsoon")
 				end
 			end
 		elseif eventState == 3 then
@@ -163,9 +165,9 @@ do
 				if timing and math.abs(elapsed - duration) <= 1.0 then
 					local finishedEventType, eventCount = self:TLCountFinish(eventID)
 					if finishedEventType == "debilitatingShriek" and eventCount then
-						specWarnDebilitatingShriek:Show(eventCount)
-						specWarnDebilitatingShriek:Play("aesoon")
-						specWarnHeavingYank:Show(eventCount, "behindboss")
+						warnDebilitatingShriek:Show(eventCount)
+						warnDebilitatingShriek:Play("aesoon")
+						warnHeavingYank:Show(eventCount, "behindboss")
 					end
 				else
 					self:TLCountCancel(eventID)

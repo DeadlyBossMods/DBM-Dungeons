@@ -13,16 +13,18 @@ mod:RegisterCombat("combat")
 mod:SetReCombatTime(20, 5)--Basically killing of recombat restriction. mage tower lets you spam retry, we want the mod to let you
 
 if DBM:IsRestricted() then
-	--local warnHurlAxe					= mod:NewSpellAnnounce(237870, 2, nil, false)
-	--local warnAdvance					= mod:NewSpellAnnounce(237849, 2)
+	--Regular Warnings
+	--local warnHurlAxe					= mod:Warning({type = "spell", spellId = 237870, color = 1, optionDefault = false})
+	--local warnAdvance					= mod:Warning({type = "spell", spellId = 237849, color = 1})
 
-	--local specWarnThrowSpear			= mod:NewSpecialWarningDodge(238694, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-	--local specWarnBloodFather			= mod:NewSpecialWarningTarget(237945, nil, nil, nil, 3, 7, nil, nil, "crowdcontrol")
-	--local specWarnDarkWings			= mod:NewSpecialWarningDodge(237772, nil, nil, nil, 2, 2, nil, nil, "stilldanger")
-	--local specWarnBerserkersRage		= mod:NewSpecialWarningRun(237947, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	--local specWarnBladeStorm			= mod:NewSpecialWarningRun(237857, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	--local specWarnRunicDetonation		= mod:NewSpecialWarningMoveTo(237914, nil, nil, nil, 1, 12, nil, nil, "getinyellowrunes")
-	--local specWarnKnowledge			= mod:NewSpecialWarningSwitch(237952, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+	--Special Warnings
+	--local warnThrowSpear			= mod:Warning({type = "dodge", spellId = 238694, color = 1, special = true, voiceVersion = 2, voice = "watchstep"})
+	--local warnBloodFather			= mod:Warning({type = "target", spellId = 237945, color = 3, special = true, voiceVersion = 7, voice = "crowdcontrol"})
+	--local warnDarkWings			= mod:Warning({type = "dodge", spellId = 237772, color = 2, special = true, voiceVersion = 2, voice = "stilldanger"})
+	--local warnBerserkersRage		= mod:Warning({type = "run", spellId = 237947, color = 4, special = true, voiceVersion = 2, voice = "justrun"})
+	--local warnBladeStorm			= mod:Warning({type = "run", spellId = 237857, color = 4, special = true, voiceVersion = 2, voice = "justrun"})
+	--local warnRunicDetonation		= mod:Warning({type = "moveto", spellId = 237914, color = 1, special = true, voiceVersion = 12, voice = "getinyellowrunes"})
+	--local warnKnowledge			= mod:Warning({type = "switch", spellId = 237952, color = 1, special = true, voiceVersion = 2, voice = "targetchange"})
 
 	--local timerThrowSpearCD			= mod:NewCDCountTimer(0, 238694, nil, nil, nil, 3)
 	--local timerBloodFatherCD			= mod:NewCDCountTimer(0, 237945, nil, nil, nil, 2)
@@ -34,13 +36,13 @@ if DBM:IsRestricted() then
 	local badStateDetected = false
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnThrowSpear:SetAlert(0, "watchstep", 2)
-			--specWarnBloodFather:SetAlert(0, "crowdcontrol", 2)
-			--specWarnDarkWings:SetAlert(0, "stilldanger", 2)
-			--specWarnBerserkersRage:SetAlert(0, "justrun", 2)
-			--specWarnBladeStorm:SetAlert(0, "justrun", 2)
-			--specWarnRunicDetonation:SetAlert(0, "getinyellowrunes", 2)
-			--specWarnKnowledge:SetAlert(0, "targetchange", 2)
+			--warnThrowSpear:SetAlert(0, "watchstep", 2)
+			--warnBloodFather:SetAlert(0, "crowdcontrol", 2)
+			--warnDarkWings:SetAlert(0, "stilldanger", 2)
+			--warnBerserkersRage:SetAlert(0, "justrun", 2)
+			--warnBladeStorm:SetAlert(0, "justrun", 2)
+			--warnRunicDetonation:SetAlert(0, "getinyellowrunes", 2)
+			--warnKnowledge:SetAlert(0, "targetchange", 2)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--timerThrowSpearCD:SetTimeline(0, onlyColor)
@@ -90,19 +92,19 @@ else
 	--Damage
 
 	--Sigryn
-	local warnHurlAxe				= mod:NewSpellAnnounce(237870, 2, nil, false)
-	local warnAdvance				= mod:NewSpellAnnounce(237849, 2)
+	local warnHurlAxe				= mod:Warning({type = "spell", spellId = 237870, color = 1, optionDefault = false, legacyOption = "announce237870spell"})
+	local warnAdvance				= mod:Warning({type = "spell", spellId = 237849, color = 1, legacyOption = "announce237849spell"})
 
 	--Sigryn
-	local specWarnThrowSpear		= mod:NewSpecialWarningDodge(238694, nil, nil, nil, 1, 2, nil, nil, "watchstep")
-	local specWarnBloodFather		= mod:NewSpecialWarningTarget(237945, nil, nil, nil, 3, 7, nil, nil, "crowdcontrol")
-	local specWarnDarkWings			= mod:NewSpecialWarningDodge(237772, nil, nil, nil, 2, 2, nil, nil, "stilldanger")
+	local warnThrowSpear		= mod:Warning({type = "dodge", spellId = 238694, color = 1, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn238694dodge"})
+	local warnBloodFather		= mod:Warning({type = "target", spellId = 237945, color = 3, special = true, voiceVersion = 7, voice = "crowdcontrol", legacyOption = "SpecWarn237945target"})
+	local warnDarkWings			= mod:Warning({type = "dodge", spellId = 237772, color = 2, special = true, voiceVersion = 2, voice = "stilldanger", legacyOption = "SpecWarn237772dodge"})
 	--Jarl Velbrand
-	local specWarnBerserkersRage	= mod:NewSpecialWarningRun(237947, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnBladeStorm		= mod:NewSpecialWarningRun(237857, nil, nil, nil, 4, 2, nil, nil, "justrun")
+	local warnBerserkersRage	= mod:Warning({type = "run", spellId = 237947, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn237947run"})
+	local warnBladeStorm		= mod:Warning({type = "run", spellId = 237857, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn237857run"})
 	--
-	local specWarnRunicDetonation	= mod:NewSpecialWarningMoveTo(237914, nil, nil, nil, 1, 12, nil, nil, "getinyellowrunes")
-	local specWarnKnowledge			= mod:NewSpecialWarningSwitch(237952, nil, nil, nil, 1, 2, nil, nil, "targetchange")
+	local warnRunicDetonation	= mod:Warning({type = "moveto", spellId = 237914, color = 1, special = true, voiceVersion = 12, voice = "getinyellowrunes", legacyOption = "SpecWarn237914moveto"})
+	local warnKnowledge			= mod:Warning({type = "switch", spellId = 237952, color = 1, special = true, voiceVersion = 2, voice = "targetchange", legacyOption = "SpecWarn237952switch"})
 
 	--Sigryn
 	--Timers obviously affected by CC usage
@@ -165,39 +167,39 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 238694 then
-			specWarnThrowSpear:Show()
-			specWarnThrowSpear:Play("watchstep")
+			warnThrowSpear:Show()
+			warnThrowSpear:Play("watchstep")
 			timerThrowSpearCD:Start()
 		elseif spellId == 237870 then
 			warnHurlAxe:Show()
 		elseif spellId == 237947 then
 			berserkerCount = berserkerCount + 1
-			specWarnBerserkersRage:Show()
-			specWarnBerserkersRage:Play("justrun")
+			warnBerserkersRage:Show()
+			warnBerserkersRage:Play("justrun")
 			local timer = berserkerRageTimers[berserkerCount+1]
 			if timer and timer > 0 then
 				timerBerserkersRageCD:Start(timer, berserkerCount+1)
 			end
 		elseif spellId == 237945 then
 			bloodCount = bloodCount + 1
-			specWarnBloodFather:Show(args.sourceName)
-			specWarnBloodFather:Play("crowdcontrol")
+			warnBloodFather:Show(args.sourceName)
+			warnBloodFather:Play("crowdcontrol")
 			local timer = bloodFatherTimers[bloodCount+1]
 			if timer and timer > 0 then
 				timerBloodFatherCD:Start(timer, bloodCount+1)
 			end
 		elseif spellId == 237857 then
 			bladeCount = bladeCount + 1
-			specWarnBladeStorm:Show()
-			specWarnBladeStorm:Play("justrun")
+			warnBladeStorm:Show()
+			warnBladeStorm:Play("justrun")
 			local timer = bladeStormTimers[bladeCount+1]
 			if timer and timer > 0 then
 				timerBladeStormCD:Start(timer, bladeCount+1)
 			end
 		elseif spellId == 237952 then
 			knowledgeCast = knowledgeCast + 1
-			specWarnKnowledge:Show()
-			specWarnKnowledge:Play("targetchange")
+			warnKnowledge:Show()
+			warnKnowledge:Play("targetchange")
 			local timer = ancestralKnowledgeTimers[knowledgeCast+1] or 25
 			if timer and timer > 0 then
 				timerKnowledgeCD:Start(timer, knowledgeCast+1)
@@ -244,12 +246,12 @@ else
 	function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 		if spellId == 237914 then--Runic Detonation
 			runicDetonationCount = runicDetonationCount + 1
-			specWarnRunicDetonation:Show(RUNES)
-			specWarnRunicDetonation:Play("getinyellowrunes")
+			warnRunicDetonation:Show(RUNES)
+			warnRunicDetonation:Play("getinyellowrunes")
 			timerRunicDetonationCD:Start()
 		elseif spellId == 237772 then--Dark Wings
-			specWarnDarkWings:Show()
-			specWarnDarkWings:Play("stilldanger")
+			warnDarkWings:Show()
+			warnDarkWings:Play("stilldanger")
 			timerDarkWingsCD:Start()
 		end
 	end

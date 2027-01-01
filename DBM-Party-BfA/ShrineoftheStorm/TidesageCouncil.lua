@@ -22,20 +22,22 @@ mod:RegisterEventsInCombat(
 
 --Galecaller Faye
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(17970))
-local warnBlessingofTempest			= mod:NewTargetNoFilterAnnounce(267830, 4)
+--Regular Warnings
+local warnBlessingofTempest			= mod:Warning({type = "target", spellId = 267830, color = 3, noFilter = true, legacyOption = "announce267830target"})
 
-local specWarnSwiftnessWardT		= mod:NewSpecialWarningMove(267891, nil, nil, nil, 1, 2, nil, nil, "bossout")
-local specWarnSwiftnessWard			= mod:NewSpecialWarningMoveTo(267891, nil, nil, nil, 1, 2, nil, nil, "findshield")
-local specWarnSlicingBlast			= mod:NewSpecialWarningInterrupt(267818, "HasInterrupt", nil, 4, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnSwiftnessWardT		= mod:Warning({type = "move", spellId = 267891, color = 1, special = true, voiceVersion = 2, voice = "bossout", legacyOption = "SpecWarn267891move"})
+local warnSwiftnessWard			= mod:Warning({type = "moveto", spellId = 267891, color = 1, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn267891moveto"})
+local warnSlicingBlast			= mod:Warning({type = "interrupt", spellId = 267818, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 4, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn267818interrupt4"})
 
 local timerSwiftnessWardCD			= mod:NewCDTimer(36.4, 267891, nil, nil, nil, 5)--More data needed
 --Brother Ironhull
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(18154))
-local specWarnReinforcingWardT		= mod:NewSpecialWarningMove(267905, nil, nil, nil, 1, 2, nil, nil, "bossout")
-local specWarnReinforcingWard		= mod:NewSpecialWarningMoveTo(267905, nil, nil, nil, 1, 2, nil, nil, "findshield")
+local warnReinforcingWardT		= mod:Warning({type = "move", spellId = 267905, color = 1, special = true, voiceVersion = 2, voice = "bossout", legacyOption = "SpecWarn267905move"})
+local warnReinforcingWard		= mod:Warning({type = "moveto", spellId = 267905, color = 1, special = true, voiceVersion = 2, voice = "findshield", legacyOption = "SpecWarn267905moveto"})
 
-local specWarnBlessingofIronsides	= mod:NewSpecialWarningRun(267901, "Tank", nil, 2, 4, 2, nil, nil, "justrun")
-local specWarnHinderingCleave		= mod:NewSpecialWarningDefensive(267899, nil, nil, nil, 1, 2, nil, nil, "defensive")
+local warnBlessingofIronsides	= mod:Warning({type = "run", spellId = 267901, color = 4, special = true, optionDefault = "Tank", optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn267901run2"})
+local warnHinderingCleave		= mod:Warning({type = "defensive", spellId = 267899, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn267899defensive"})
 
 local timerReinforcingWardCD		= mod:NewCDTimer(30.2, 267905, nil, nil, nil, 5, nil, DBM_COMMON_L.IMPORTANT_ICON)
 local timerBlessingofIronsidesCD	= mod:NewCDTimer(32.4, 267901, nil, "Tank", nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -73,28 +75,28 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 267905 then
 		timerReinforcingWardCD:Start()
 		if self:IsTank() then
-			specWarnReinforcingWardT:Show()
-			specWarnReinforcingWardT:Play("bossout")
+			warnReinforcingWardT:Show()
+			warnReinforcingWardT:Play("bossout")
 		else
-			specWarnReinforcingWard:Show(args.spellName)
-			specWarnReinforcingWard:Play("findshield")
+			warnReinforcingWard:Show(args.spellName)
+			warnReinforcingWard:Play("findshield")
 		end
 	elseif spellId == 267891 then
 		timerSwiftnessWardCD:Start()
 		if self:IsTank() then
-			specWarnSwiftnessWardT:Show()
-			specWarnSwiftnessWardT:Play("bossout")
+			warnSwiftnessWardT:Show()
+			warnSwiftnessWardT:Play("bossout")
 		else
-			specWarnSwiftnessWard:Show(args.spellName)
-			specWarnSwiftnessWard:Play("findshield")
+			warnSwiftnessWard:Show(args.spellName)
+			warnSwiftnessWard:Play("findshield")
 		end
 	elseif spellId == 267818 and not self.vb.bossTempest and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSlicingBlast:Show(args.sourceName)
-		specWarnSlicingBlast:Play("kickcast")
+		warnSlicingBlast:Show(args.sourceName)
+		warnSlicingBlast:Play("kickcast")
 	elseif spellId == 267899 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnHinderingCleave:Show()
-			specWarnHinderingCleave:Play("defensive")
+			warnHinderingCleave:Show()
+			warnHinderingCleave:Play("defensive")
 		end
 		timerHinderingCleaveCD:Start()
 	end
@@ -103,8 +105,8 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if spellId == 267901 then
-		specWarnBlessingofIronsides:Show()
-		specWarnBlessingofIronsides:Play("justrun")
+		warnBlessingofIronsides:Show()
+		warnBlessingofIronsides:Play("justrun")
 		timerBlessingofIronsidesCD:Start()
 	end
 end

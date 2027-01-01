@@ -21,17 +21,19 @@ mod:RegisterEventsInCombat(
 	"SPELL_PERIODIC_MISSED 38385"
 )
 
-local warnHammer                = mod:NewTargetNoFilterAnnounce(13005, 2)
+--Regular Warnings
+local warnHammer                = mod:Warning({type = "target", spellId = 13005, color = 1, noFilter = true, legacyOption = "announce13005target"})
 
-local specWarnHeal				= mod:NewSpecialWarningInterrupt(29427, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnConsecration		= mod:NewSpecialWarningMove(38385, nil, nil, nil, 1, 2, nil, nil, "runaway")
+--Special Warnings
+local warnHeal				= mod:Warning({type = "interrupt", spellId = 29427, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn29427interrupt"})
+local warnConsecration		= mod:Warning({type = "move", spellId = 38385, color = 1, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn38385move"})
 
 local timerHammer               = mod:NewTargetTimer(6, 13005, nil, nil, nil, 3)
 
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 29427 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHeal:Show(args.sourceName)
-		specWarnHeal:Play("kickcast")
+		warnHeal:Show(args.sourceName)
+		warnHeal:Play("kickcast")
 	end
 end
 
@@ -50,8 +52,8 @@ end
 
 function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if spellId == 38385 and destGUID == UnitGUID("player") and self:AntiSpam() then
-		specWarnConsecration:Show()
-		specWarnConsecration:Play("runaway")
+		warnConsecration:Show()
+		warnConsecration:Play("runaway")
 	end
 end
 mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

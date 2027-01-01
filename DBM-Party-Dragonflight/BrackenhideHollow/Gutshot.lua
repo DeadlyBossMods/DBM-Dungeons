@@ -29,16 +29,18 @@ mod:RegisterEventsInCombat(
  or ability.id = 383979 and type = "cast"
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
 --]]
-local warnEnsnaringTrap							= mod:NewTargetNoFilterAnnounce(384148, 3)--Trap going out
-local warnSmellLikeMeat							= mod:NewTargetNoFilterAnnounce(384425, 3)
-local warnCallHyenas							= mod:NewSpellAnnounce(384827, 2)
+--Regular Warnings
+local warnEnsnaringTrap							= mod:Warning({type = "target", spellId = 384148, color = 2, noFilter = true, legacyOption = "announce384148target"})--Trap going out
+local warnSmellLikeMeat							= mod:Warning({type = "target", spellId = 384425, color = 2, noFilter = true, legacyOption = "announce384425target"})
+local warnCallHyenas							= mod:Warning({type = "spell", spellId = 384827, color = 1, legacyOption = "announce384827spell"})
 
-local specWarnEnsnaringTrap						= mod:NewSpecialWarningMoveAway(384148, nil, nil, nil, 1, 2, nil, nil, "scatter")--Trap going out
+--Special Warnings
+local warnEnsnaringTrapMoveAway						= mod:Warning({type = "moveaway", spellId = 384148, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn384148moveaway"})--Trap going out
 local yellEnsnaringTrap							= mod:NewYell(384148, nil, false)--Trap going out
-local specWarnFeedingFrenzy						= mod:NewSpecialWarningDispel(384764, "RemoveEnrage", nil, nil, 1, 2, nil, nil, "enrage")--Buff on mob
-local specWarnFeedingFrenzyYou					= mod:NewSpecialWarningRun(384725, nil, nil, nil, 4, 2, nil, nil, "justrun")--Debuff on player
-local specWarnMastersCall						= mod:NewSpecialWarningInterrupt(384638, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnGutShot							= mod:NewSpecialWarningDefensive(384343, nil, nil, nil, 1, 2, nil, nil, "carefly")--Trap going out
+local warnFeedingFrenzy						= mod:Warning({type = "dispel", spellId = 384764, color = 1, special = true, optionDefault = "RemoveEnrage", voiceVersion = 2, voice = "enrage", legacyOption = "SpecWarn384764dispel"})--Buff on mob
+local warnFeedingFrenzyYou					= mod:Warning({type = "run", spellId = 384725, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn384725run"})--Debuff on player
+local warnMastersCall						= mod:Warning({type = "interrupt", spellId = 384638, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn384638interrupt"})
+local warnGutShot							= mod:Warning({type = "defensive", spellId = 384343, color = 1, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn384343defensive"})--Trap going out
 
 --mod:AddTimerLine(DBM:EJ_GetSectionInfo(24883))
 local timerEnsnaringTrapCD						= mod:NewCDTimer(17, 384148, nil, nil, nil, 3)--Trap going out
@@ -81,13 +83,13 @@ function mod:SPELL_CAST_START(args)
 	elseif spellId == 384633 then
 --		timerMastersCallCD:Start()
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnMastersCall:Show(args.sourceName)
-			specWarnMastersCall:Play("kickcast")
+			warnMastersCall:Show(args.sourceName)
+			warnMastersCall:Play("kickcast")
 		end
 	elseif spellId == 384353 then
 		if self:IsTanking("player", "boss1", nil, true) then
-			specWarnGutShot:Show()
-			specWarnGutShot:Play("carefly")
+			warnGutShot:Show()
+			warnGutShot:Play("carefly")
 		end
 		timerGutShotCD:Start()
 	end
@@ -105,19 +107,19 @@ function mod:SPELL_AURA_APPLIED(args)
 	if spellId == 385356 then
 		warnEnsnaringTrap:CombinedShow(0.3, args.destName)
 		if args:IsPlayer() then
-			specWarnEnsnaringTrap:Show()
-			specWarnEnsnaringTrap:Play("scatter")
+			warnEnsnaringTrapMoveAway:Show()
+			warnEnsnaringTrapMoveAway:Play("scatter")
 			yellEnsnaringTrap:Yell()
 		end
 	elseif spellId == 384425 then
 		warnSmellLikeMeat:Show(args.destName)
 	elseif spellId == 384764 and self:AntiSpam(3, 1) then
-		specWarnFeedingFrenzy:Show(args.destName)
-		specWarnFeedingFrenzy:Play("enrage")
+		warnFeedingFrenzy:Show(args.destName)
+		warnFeedingFrenzy:Play("enrage")
 	elseif spellId == 384725 and args:IsPlayer() then
 		if self:AntiSpam(3, 2) then
-			specWarnFeedingFrenzyYou:Show()
-			specWarnFeedingFrenzyYou:Play("justrun")
+			warnFeedingFrenzyYou:Show()
+			warnFeedingFrenzyYou:Play("justrun")
 		end
 		if self.Options.NPAuraOnFixate then
 			DBM.Nameplate:Show(true, args.sourceGUID, spellId, nil, 10)

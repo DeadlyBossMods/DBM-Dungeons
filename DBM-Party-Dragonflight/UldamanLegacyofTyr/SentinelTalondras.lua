@@ -13,10 +13,10 @@ mod.sendMainBossGUID = true
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	--local specWarnCrushingStomp	= mod:NewSpecialWarningCount(372701, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnRadiantEjection	= mod:NewSpecialWarningCount(1329833, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnUnstablePower	= mod:NewSpecialWarningCount(1329758, nil, nil, nil, 2, 2, nil, nil, "placeholder")
-	--local specWarnResonatingOrbs	= mod:NewSpecialWarningCount(372623, nil, nil, nil, 2, 2, nil, nil, "placeholder")
+	--local warnCrushingStomp	= mod:Warning({type = "count", spellId = 372701, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnRadiantEjection	= mod:Warning({type = "count", spellId = 1329833, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnUnstablePower	= mod:Warning({type = "count", spellId = 1329758, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
+	--local warnResonatingOrbs	= mod:Warning({type = "count", spellId = 372623, color = 2, special = true, voiceVersion = 2, voice = "placeholder"})
 
 	--Likely primary timers
 	--local timerCrushingStompCD	= mod:NewCDCountTimer(20.5, 372701, nil, nil, nil, 3)
@@ -34,10 +34,10 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean?
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			--specWarnCrushingStomp:SetAlert(1227, "placeholder", 2, 2)
-			--specWarnRadiantEjection:SetAlert(1228, "placeholder", 2, 2)
-			--specWarnUnstablePower:SetAlert(1229, "placeholder", 2, 2)
-			--specWarnResonatingOrbs:SetAlert(1230, "placeholder", 2, 2)
+			--warnCrushingStomp:SetAlert(1227, "placeholder", 2, 2)
+			--warnRadiantEjection:SetAlert(1228, "placeholder", 2, 2)
+			--warnUnstablePower:SetAlert(1229, "placeholder", 2, 2)
+			--warnResonatingOrbs:SetAlert(1230, "placeholder", 2, 2)
 		end
 		--local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		--Likely primary timers
@@ -105,16 +105,18 @@ else
 	 or ability.id = 372600 or ability.id = 372652 and target.id = 184124
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
-	local warnInexorable							= mod:NewSpellAnnounce(372600, 2)
-	local warnInexorableOver						= mod:NewFadesAnnounce(372600, 1)
-	local warnResonatingOrb							= mod:NewTargetNoFilterAnnounce(382071, 3)
-	local warnEarthenShards							= mod:NewTargetNoFilterAnnounce(372718, 3, nil, "Healer")
+	--Regular Warnings
+	local warnInexorable							= mod:Warning({type = "spell", spellId = 372600, color = 1, legacyOption = "announce372600spell"})
+	local warnInexorableOver						= mod:Warning({type = "fades", spellId = 372600, color = 0, legacyOption = "announce372600fades"})
+	local warnResonatingOrb							= mod:Warning({type = "target", spellId = 382071, color = 2, noFilter = true, legacyOption = "announce382071target"})
+	local warnEarthenShards							= mod:Warning({type = "target", spellId = 372718, color = 2, optionDefault = "Healer", noFilter = true, legacyOption = "announce372718target"})
 
-	local specWarnTitanicEmpowerment				= mod:NewSpecialWarningSpell(372719, nil, nil, nil, 3, 2, nil, nil, "specialsoon")
-	local specWarnResonatingOrb						= mod:NewSpecialWarningYouPos(382071, nil, nil, nil, 1, 2, nil, nil, "mm1")
+	--Special Warnings
+	local warnTitanicEmpowerment				= mod:Warning({type = "spell", spellId = 372719, color = 3, special = true, voiceVersion = 2, voice = "specialsoon", legacyOption = "SpecWarn372719spell"})
+	local warnResonatingOrbYouPos						= mod:Warning({type = "youpos", spellId = 382071, color = 1, special = true, voiceVersion = 2, voice = "mm1", legacyOption = "SpecWarn382071youpos"})
 	local yellResonatingOrb							= mod:NewShortPosYell(382071)
 	local yellResonatingOrbFades					= mod:NewIconFadesYell(382071)
-	local specWarnCrushingStomp						= mod:NewSpecialWarningCount(372701, nil, nil, nil, 2, 2, nil, nil, "carefly")
+	local warnCrushingStomp						= mod:Warning({type = "count", spellId = 372701, color = 2, special = true, voiceVersion = 2, voice = "carefly", legacyOption = "SpecWarn372701count"})
 
 	local timerTitanicEmpowermentCD					= mod:NewCDTimer(35, 372719, nil, nil, nil, 2, nil, DBM_COMMON_L.DEADLY_ICON)
 	local timerResonatingOrbCD						= mod:NewCDTimer(25.6, 382071, nil, nil, nil, 3, nil, nil, true)--25-30ish
@@ -139,8 +141,8 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 372719 then
-			specWarnTitanicEmpowerment:Show()
-			specWarnTitanicEmpowerment:Play("specialsoon")
+			warnTitanicEmpowerment:Show()
+			warnTitanicEmpowerment:Play("specialsoon")
 		elseif spellId == 372600 then
 			warnInexorable:Show()
 			if not self:IsNormal() then
@@ -152,8 +154,8 @@ else
 			timerResonatingOrbCD:Start()
 		elseif spellId == 372701 then
 			self.vb.stompCount = self.vb.stompCount + 1
-			specWarnCrushingStomp:Show(self.vb.stompCount)
-			specWarnCrushingStomp:Play("carefly")
+			warnCrushingStomp:Show(self.vb.stompCount)
+			warnCrushingStomp:Play("carefly")
 			timerCrushingStompCD:Start(nil, self.vb.stompCount+1)
 		end
 	end
@@ -173,8 +175,8 @@ else
 				self:SetIcon(args.destName, icon)
 			end
 			if args:IsPlayer() then
-				specWarnResonatingOrb:Show(self:IconNumToTexture(icon))
-				specWarnResonatingOrb:Play("mm"..icon)
+				warnResonatingOrbYouPos:Show(self:IconNumToTexture(icon))
+				warnResonatingOrbYouPos:Play("mm"..icon)
 				yellResonatingOrb:Yell(icon, icon)
 				yellResonatingOrbFades:Countdown(spellId, nil, icon)
 			end

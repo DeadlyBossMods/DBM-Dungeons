@@ -17,14 +17,17 @@ mod:RegisterEventsInCombat(
 	"SPELL_CAST_START 96914 96338 96342"
 )
 
-local warnZanzilElixir		= mod:NewSpellAnnounce(96316, 4)
-local warnZanzilFire		= mod:NewSpellAnnounce(96914, 3)
-local warnZanzilGas			= mod:NewSpellAnnounce(96338, 3)
-local warnGaze				= mod:NewTargetNoFilterAnnounce(96342, 3)
+--Regular Warnings
+local warnZanzilElixir		= mod:Warning({type = "spell", spellId = 96316, color = 3, legacyOption = "announce96316spell"})
+local warnZanzilFire		= mod:Warning({type = "spell", spellId = 96914, color = 2, legacyOption = "announce96914spell"})
+local warnZanzilGas			= mod:Warning({type = "spell", spellId = 96338, color = 2, legacyOption = "announce96338spell"})
+local warnGaze				= mod:Warning({type = "target", spellId = 96342, color = 2, noFilter = true, legacyOption = "announce96342target"})
 
-local specWarnGaze			= mod:NewSpecialWarningRun(96342, nil, nil, nil, 4, 2, nil, nil, "justrun")
-local specWarnToxic			= mod:NewSpecialWarning("SpecWarnToxic", nil, nil, nil, 8, 2, nil, nil, nil, nil, "useitem")
-local specWarnFire			= mod:NewSpecialWarningMove(96916, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+--Special Warnings
+local warnGazeRun			= mod:Warning({type = "run", spellId = 96342, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn96342run"})
+local warnToxic				= mod:Warning({type = "text", text = "SpecWarnToxic", color = 2, special = true, optionVersion = 2, voiceVersion = 8, voice = "useitem"})
+local warnFire			= mod:Warning({type = "move", spellId = 96916, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn96916move"})
+mod.localization.options.SpecWarnToxic2 = mod.localization.options.SpecWarnToxic
 
 local timerZanzilGas		= mod:NewBuffActiveTimer(7, 96338, nil, nil, nil, 2)
 local timerGaze				= mod:NewTargetTimer(17, 96342, nil, nil, nil, 3)
@@ -43,8 +46,8 @@ function mod:GazeTarget()
 		self:SetIcon(targetname, 8, 17)
 	end
 	if targetname == UnitName("player") then
-		specWarnGaze:Show()
-		specWarnGaze:Play("justrun")
+		warnGazeRun:Show()
+		warnGazeRun:Play("justrun")
 	else
 		warnGaze:Show(targetname)
 	end
@@ -70,8 +73,8 @@ function mod:SPELL_AURA_APPLIED(args)
 		warnZanzilElixir:Show()
 		timerZanzilElixir:Start()
 	elseif args.spellId == 96916 and args:IsPlayer() and self:AntiSpam() then
-		specWarnFire:Show()
-		specWarnFire:Play("watchfeet")
+		warnFire:Show()
+		warnFire:Play("watchfeet")
 	end
 end
 
@@ -81,8 +84,8 @@ function mod:SPELL_CAST_START(args)
 	elseif args.spellId == 96338 then
 		warnZanzilGas:Show()
 		if not DBM:UnitDebuff("player", args.spellName) and not UnitIsDeadOrGhost("player") then
-			specWarnToxic:Show()
-			specWarnToxic:Play("useitem")
+			warnToxic:Show()
+			warnToxic:Play("useitem")
 		end
 	elseif args.spellId == 96342 and self:IsInCombat() then
 		self:ScheduleMethod(0.2, "GazeTarget")

@@ -18,18 +18,20 @@ mod:RegisterEvents(
 )
 
 --TODO, change fel slam to dodge if tank can actually dodge it.
-local warnSummonBeasts				= mod:NewSpellAnnounce(204966, 2)
-local warnShadowBomb				= mod:NewTargetAnnounce(204962, 3)
---local warningPortalNow				= mod:NewAnnounce("WarningPortalNow", 2, 57687)
-local warningPortalSoon				= mod:NewAnnounce("WarningPortalSoon", 1, 57687)
---local warningBossNow				= mod:NewAnnounce("WarningBossNow", 4, 33341)
+--Regular Warnings
+local warnSummonBeasts				= mod:Warning({type = "spell", spellId = 204966, color = 1, legacyOption = "announce204966spell"})
+local warnShadowBomb				= mod:Warning({type = "target", spellId = 204962, color = 2, legacyOption = "announce204962target"})
+--local warningPortalNow				= mod:Warning({type = "text", text = "WarningPortalNow", color = 1, icon = 57687})
+local warningPortalSoon				= mod:Warning({type = "text", text = "WarningPortalSoon", color = 0, icon = 57687})
+--local warningBossNow				= mod:Warning({type = "text", text = "WarningBossNow", color = 3, icon = 33341})
 
-local specWarnShadowBomb			= mod:NewSpecialWarningMoveAway(204962, nil, nil, nil, 1, 2, nil, nil, "runout")--Malgath bomb debuff.
-local specWarnShadowBoltVolley		= mod:NewSpecialWarningInterrupt(204963, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Malgath interruptable aoe
-local specWarnHellfire				= mod:NewSpecialWarningInterrupt(205088, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")--Infernal AOE
-local specWarnFelSlam				= mod:NewSpecialWarningSpell(205090, "Tank", nil, nil, 2, 2, nil, nil, "shockwave")--Infernal frontal fel line/shockwave thingy
-local specWarnFelEnergy				= mod:NewSpecialWarningMove(204762, nil, nil, nil, 2, 2, nil, nil, "runaway")--Felguard Axe damage
-local specWarnFelPrison				= mod:NewSpecialWarningSwitch(204608, "Dps", nil, nil, 1, 2, nil, nil, "helpme")
+--Special Warnings
+local warnShadowBombMoveAway			= mod:Warning({type = "moveaway", spellId = 204962, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn204962moveaway"})--Malgath bomb debuff.
+local warnShadowBoltVolley		= mod:Warning({type = "interrupt", spellId = 204963, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn204963interrupt"})--Malgath interruptable aoe
+local warnHellfire				= mod:Warning({type = "interrupt", spellId = 205088, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn205088interrupt"})--Infernal AOE
+local warnFelSlam				= mod:Warning({type = "spell", spellId = 205090, color = 2, special = true, optionDefault = "Tank", voiceVersion = 2, voice = "shockwave", legacyOption = "SpecWarn205090spell"})--Infernal frontal fel line/shockwave thingy
+local warnFelEnergy				= mod:Warning({type = "move", spellId = 204762, color = 2, special = true, voiceVersion = 2, voice = "runaway", legacyOption = "SpecWarn204762move"})--Felguard Axe damage
+local warnFelPrison				= mod:Warning({type = "switch", spellId = 204608, color = 1, special = true, optionDefault = "Dps", voiceVersion = 2, voice = "helpme", legacyOption = "SpecWarn204608switch"})
 local yellFelPrison					= mod:NewYell(204608)
 
 local timerPortal					= mod:NewTimer(122, "TimerPortal", 57687, nil, nil, 6)
@@ -41,11 +43,11 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 204966 and self:AntiSpam(2, 1) then
 		warnSummonBeasts:Show()
 	elseif spellId == 204963 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnShadowBoltVolley:Show(args.sourceName)
-		specWarnShadowBoltVolley:Play("kickcast")
+		warnShadowBoltVolley:Show(args.sourceName)
+		warnShadowBoltVolley:Play("kickcast")
 	elseif spellId == 205090 then
-		specWarnFelSlam:Show()
-		specWarnFelSlam:Play("shockwave")
+		warnFelSlam:Show()
+		warnFelSlam:Play("shockwave")
 	end
 end
 
@@ -54,20 +56,20 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 204962 then
 		if args:IsPlayer() then
-			specWarnShadowBomb:Show()
-			specWarnShadowBomb:Play("runout")
+			warnShadowBombMoveAway:Show()
+			warnShadowBombMoveAway:Play("runout")
 		else
 			warnShadowBomb:CombinedShow(0.3, args.destName)
 		end
 	elseif spellId == 205088 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnHellfire:Show(args.sourceName)
-		specWarnHellfire:Play("kickcast")
+		warnHellfire:Show(args.sourceName)
+		warnHellfire:Play("kickcast")
 	elseif spellId == 204608 then
 		if args:IsPlayer() then
 			yellFelPrison:Yell()
 		else
-			specWarnFelPrison:Show()
-			specWarnFelPrison:Play("helpme")
+			warnFelPrison:Show()
+			warnFelPrison:Play("helpme")
 		end
 	end
 end
@@ -76,8 +78,8 @@ end
 function mod:SPELL_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 	if not self.Options.Enabled then return end
 	if spellId == 204762 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-		specWarnFelEnergy:Show()
-		specWarnFelEnergy:Play("runaway")
+		warnFelEnergy:Show()
+		warnFelEnergy:Play("runaway")
 	end
 end
 mod.SPELL_MISSED = mod.SPELL_DAMAGE

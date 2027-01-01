@@ -15,12 +15,14 @@ DBM:RegisterAltSpellName(265910, DBM_COMMON_L.TANKBUSTER)--Tail Thrash --> Tank 
 DBM:RegisterAltSpellName(265923, DBM_COMMON_L.ADDS)--Lucre Call --> Kill Mob
 if DBM:IsRestricted() then
 	DBM:RegisterAltSpellName(1311987, DBM_COMMON_L.PUSHBACK)--Serpentine --> Pushback
-	local warnSpitGold					= mod:NewCountAnnounce(265773, 2)--Cast count for use in hardode only
+	--Regular Warnings
+	local warnSpitGold					= mod:Warning({type = "count", spellId = 265773, color = 1, legacyOption = "announce265773count"})--Cast count for use in hardode only
 
-	local specWarnTailThrash			= mod:NewSpecialWarningDefensive(265910, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnSpitGold				= mod:NewSpecialWarningBlizzYou(265773, nil, nil, nil, 1, 2, nil, nil, "runout")
-	local specWarnLucreCall				= mod:NewSpecialWarningCount(265923, nil, nil, nil, 1, 2, nil, nil, "killmob")
-	local specWarnSerpentine			= mod:NewSpecialWarningCount(1311987, nil, nil, nil, 2, 13, nil, nil, "pushbackincoming")
+	--Special Warnings
+	local warnTailThrash			= mod:Warning({type = "defensive", spellId = 265910, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn265910defensive"})
+	local warnSpitGoldYou				= mod:Warning({type = "blizzyou", spellId = 265773, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn265773blizzyou"})
+	local warnLucreCallCount			= mod:Warning({type = "count", spellId = 265923, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn265923count"})
+	local warnSerpentine				= mod:Warning({type = "count", spellId = 1311987, color = 2, special = true, voiceVersion = 13, voice = "pushbackincoming", legacyOption = "SpecWarn1311987count"})
 
 	local timerTailThrashCD				= mod:NewCDCountTimer(0, 265910, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
 	local timerSpitGoldCD				= mod:NewCDCountTimer(0, 265773, nil, nil, nil, 3)
@@ -41,14 +43,14 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnTailThrash:SetAlert(891, "defensive", 2, 2)
-			--specWarnSpitGold:SetAlert(767, "runout", 2, 2, 0)--Use only after confirming. commented for now
+			warnTailThrash:SetAlert(891, "defensive", 2, 2)
+			--warnSpitGoldYou:SetAlert(767, "runout", 2, 2, 0)--Use only after confirming. commented for now
 			if self:IsTank() then
-				specWarnLucreCall:SetAlert(893, "kite", 2)
+				warnLucreCallCount:SetAlert(893, "kite", 2)
 			else
-				specWarnLucreCall:SetAlert(893, "killmob", 2)
+				warnLucreCallCount:SetAlert(893, "killmob", 2)
 			end
-			specWarnSerpentine:SetAlert(892, "pushbackincoming", 13)
+			warnSerpentine:SetAlert(892, "pushbackincoming", 13)
 		end
 		local onlyColor = not DBM.Options.HideDBMBars and not badStateDetected
 		timerTailThrashCD:SetTimeline(891, onlyColor)
@@ -131,22 +133,22 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType == "tailThrash" then
 					if self:IsTanking("player", "boss1", nil, true) then
-						specWarnTailThrash:Show()
-						specWarnTailThrash:Play("defensive")
+						warnTailThrash:Show()
+						warnTailThrash:Play("defensive")
 					end
 				elseif eventType == "spitGold" and eventCount then
 					warnSpitGold:Show(eventCount)
-					specWarnSpitGold:Show(eventCount, "runout")
+					warnSpitGoldYou:Show(eventCount, "runout")
 				elseif eventType == "lucreCall" and eventCount then
-					specWarnLucreCall:Show(eventCount)
+					warnLucreCallCount:Show(eventCount)
 					if self:IsTank() then
-						specWarnLucreCall:Play("kite")
+						warnLucreCallCount:Play("kite")
 					else
-						specWarnLucreCall:Play("killmob")
+						warnLucreCallCount:Play("killmob")
 					end
 				elseif eventType == "serpentine" and eventCount then
-					specWarnSerpentine:Show(eventCount)
-					specWarnSerpentine:Play("pushbackincoming")
+					warnSerpentine:Show(eventCount)
+					warnSerpentine:Play("pushbackincoming")
 				end
 			elseif eventState == 3 then
 				self:TLCountCancel(eventID)
@@ -163,16 +165,18 @@ else
 	)
 
 	--(ability.id = 265923 or ability.id = 265773 or ability.id = 265781 or ability.id = 265910) and type = "begincast"
-	local warnSpitGold					= mod:NewTargetAnnounce(265773, 2)
+	--Regular Warnings
+	local warnSpitGold					= mod:Warning({type = "target", spellId = 265773, color = 1, legacyOption = "announce265773target"})
 
-	local specWarnTailThrash			= mod:NewSpecialWarningDefensive(265910, nil, nil, nil, 1, 2, nil, nil, "defensive")
-	local specWarnSpitGold				= mod:NewSpecialWarningMoveAway(265773, nil, nil, nil, 1, 2, nil, nil, "runout")
+	--Special Warnings
+	local warnTailThrash			= mod:Warning({type = "defensive", spellId = 265910, color = 1, special = true, voiceVersion = 2, voice = "defensive", legacyOption = "SpecWarn265910defensive"})
+	local warnSpitGoldMoveAway			= mod:Warning({type = "moveaway", spellId = 265773, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn265773moveaway"})
 	local yellSpitGold					= mod:NewYell(265773)
 	local yellSpitGoldFades				= mod:NewShortFadesYell(265773)
-	local specWarnLucreCall				= mod:NewSpecialWarningSwitch(265923, nil, nil, nil, 1, 2, nil, nil, "killmob")--Only non Tank
-	local specWarnLucreCallTank			= mod:NewSpecialWarningMove(265923, nil, nil, nil, 1, 2, nil, nil, "moveboss")--Only Tank
-	local specWarnSerpentine			= mod:NewSpecialWarningRun(265781, nil, nil, nil, 4, 2, nil, nil, "justrun")
-	local specWarnGTFO					= mod:NewSpecialWarningGTFO(265914, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
+	local warnLucreCallSwitch			= mod:Warning({type = "switch", spellId = 265923, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn265923switch"})--Only non Tank
+	local warnLucreCallTank			= mod:Warning({type = "move", spellId = 265923, color = 1, special = true, voiceVersion = 2, voice = "moveboss", legacyOption = "SpecWarn265923move"})--Only Tank
+	local warnSerpentine				= mod:Warning({type = "run", spellId = 265781, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn265781run"})
+	local warnGTFO					= mod:Warning({type = "gtfo", spellId = 265914, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn265914gtfo"})
 
 	local timerTailThrashCD				= mod:NewCDTimer(16.6, 265910, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON..DBM_COMMON_L.DEADLY_ICON)
 	local timerSpitGoldCD				= mod:NewCDTimer(10.9, 265773, nil, nil, nil, 3)
@@ -191,8 +195,8 @@ else
 		if spellId == 265773 then
 			warnSpitGold:CombinedShow(0.3, args.destName)
 			if args:IsPlayer() then
-				specWarnSpitGold:Show()
-				specWarnSpitGold:Play("runout")
+				warnSpitGoldMoveAway:Show()
+				warnSpitGoldMoveAway:Play("runout")
 				yellSpitGold:Yell()
 				yellSpitGoldFades:Countdown(9)
 			end
@@ -214,11 +218,11 @@ else
 			timerSpitGoldCD:Start(10.9)
 		elseif spellId == 265923 then
 			if self:IsTank() then
-				specWarnLucreCall:Show()
-				specWarnLucreCall:Play("killmob")
+				warnLucreCallSwitch:Show()
+				warnLucreCallSwitch:Play("killmob")
 			else
-				specWarnLucreCallTank:Show()
-				specWarnLucreCallTank:Play("moveboss")
+				warnLucreCallTank:Show()
+				warnLucreCallTank:Play("moveboss")
 			end
 			timerLucreCallCD:Start()--Probably wrong, didn't get to log this far, but guessed similar to pull on 3x gold rule
 			if timerSpitGoldCD:GetRemaining() < 3.6 then
@@ -229,13 +233,13 @@ else
 				timerSpitGoldCD:Update(elapsed, total+extend)
 			end
 		elseif spellId == 265781 then
-			specWarnSerpentine:Show()
-			specWarnSerpentine:Play("justrun")
+			warnSerpentine:Show()
+			warnSerpentine:Play("justrun")
 			timerSerpentineCD:Start(21.9)
 		elseif spellId == 265910 then
 			if self:IsTanking("player", "boss1", nil, true) then
-				specWarnTailThrash:Show()
-				specWarnTailThrash:Play("defensive")
+				warnTailThrash:Show()
+				warnTailThrash:Play("defensive")
 			end
 			timerTailThrashCD:Start()
 		end
@@ -243,8 +247,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId)
 		if spellId == 265914 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show()
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show()
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE

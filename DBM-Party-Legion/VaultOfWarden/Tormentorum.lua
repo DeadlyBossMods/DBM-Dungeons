@@ -18,12 +18,14 @@ mod:RegisterEventsInCombat(
 )
 
 --TODO, voice file "face eye" or "face orb" (212564)
-local warnTeleport				= mod:NewSpellAnnounce(200898, 2)
+--Regular Warnings
+local warnTeleport				= mod:Warning({type = "spell", spellId = 200898, color = 1, legacyOption = "announce200898spell"})
 
-local specWarnSapSoul			= mod:NewSpecialWarningInterrupt(200905, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnSapSoulHard		= mod:NewSpecialWarningCast(200905, nil, nil, nil, 1, 2, nil, nil, "stopcast")
-local specWarnFear				= mod:NewSpecialWarningSpell(201488, nil, nil, nil, 2, 2, nil, nil, "fearsoon")
-local specWarnStare				= mod:NewSpecialWarningYou(212564, nil, nil, nil, 1, 2, nil, nil, "targetyou")--Disable by default if spammy
+--Special Warnings
+local warnSapSoul			= mod:Warning({type = "interrupt", spellId = 200905, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn200905interrupt"})
+local warnSapSoulHard		= mod:Warning({type = "stopcast", spellId = 200905, color = 1, special = true, voiceVersion = 2, voice = "stopcast", legacyOption = "SpecWarn200905cast"})
+local warnFear				= mod:Warning({type = "spell", spellId = 201488, color = 2, special = true, voiceVersion = 2, voice = "fearsoon", legacyOption = "SpecWarn201488spell"})
+local warnStare				= mod:Warning({type = "you", spellId = 212564, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn212564you"})--Disable by default if spammy
 
 local timerSapSoulCD			= mod:NewCDTimer(21.5, 200905, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON, nil, 1, 4)
 local timerTormOrbCD			= mod:NewNextTimer(15, 212567, nil, nil, nil, 1)
@@ -38,8 +40,8 @@ end
 function mod:SPELL_CAST_START(args)
 	local spellId = args.spellId
 	if spellId == 201488 then
-		specWarnFear:Show()
-		specWarnFear:Play("fearsoon")
+		warnFear:Show()
+		warnFear:Play("fearsoon")
 	elseif spellId == 200898 then
 		warnTeleport:Show()
 	end
@@ -49,12 +51,12 @@ function mod:SPELL_CAST_SUCCESS(args)
 	local spellId = args.spellId
 	if args.spellId == 200905 or spellId == 206303 then
 		if self:IsHard() then--Mythic and mythic + only
-			specWarnSapSoulHard:Show()
-			specWarnSapSoulHard:Play("stopcast")
+			warnSapSoulHard:Show()
+			warnSapSoulHard:Play("stopcast")
 			timerSapSoulCD:Start(15.4)
 		else--Everything else
-			specWarnSapSoul:Show(args.sourceName)
-			specWarnSapSoul:Play("kickcast")
+			warnSapSoul:Show(args.sourceName)
+			warnSapSoul:Play("kickcast")
 			timerSapSoulCD:Start()
 		end
 	end
@@ -63,8 +65,8 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 212564 and args:IsPlayer() and self:AntiSpam(4, 1) then
-		specWarnStare:Show()
-		specWarnStare:Play("targetyou")
+		warnStare:Show()
+		warnStare:Play("targetyou")
 	end
 end
 

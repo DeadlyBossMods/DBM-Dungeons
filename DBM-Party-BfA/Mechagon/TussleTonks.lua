@@ -36,30 +36,36 @@ mod:RegisterEventsInCombat(
  or type = "dungeonencounterstart" or type = "dungeonencounterend"
  --]]
 --General
-local warnElectricalStorm			= mod:NewSpellAnnounce(1216443, 2)
---local specWarnGTFO				= mod:NewSpecialWarningGTFO(238028, nil, nil, nil, 1, 8)
+--Regular Warnings
+local warnElectricalStorm			= mod:Warning({type = "spell", spellId = 1216443, color = 1, legacyOption = "announce1216443spell"})
+--Special Warnings
+--local warnGTFO				= mod:Warning({type = "gtfo", spellId = 238028, color = 1, special = true, voiceVersion = 8})
 
 local timerRP						= mod:NewRPTimer(68)
 --The Platinum Pummeler
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(19237))
-local warnPlatingCast				= mod:NewCastAnnounce(282801, 2)
-local warnPlating					= mod:NewFadesAnnounce(282801, 1)
+--Regular Warnings
+local warnPlatingCast				= mod:Warning({type = "cast", spellId = 282801, color = 1, legacyOption = "announce282801cast"})
+local warnPlating					= mod:Warning({type = "fades", spellId = 282801, color = 0, legacyOption = "announce282801fades"})
 
-local specWarnPlatinumPummel		= mod:NewSpecialWarningDodgeCount(1215065, nil, nil, nil, 1, 15, nil, nil, "frontal")
-local specWarnGroundPound			= mod:NewSpecialWarningCount(1215102, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+--Special Warnings
+local warnPlatinumPummel		= mod:Warning({type = "dodgecount", spellId = 1215065, color = 1, special = true, voiceVersion = 15, voice = "frontal", legacyOption = "SpecWarn1215065dodgecount"})
+local warnGroundPound			= mod:Warning({type = "count", spellId = 1215102, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1215102count"})
 
 local timerPlatinumPlatingCD		= mod:NewCDCountTimer(36.2, 282801, nil, nil, nil, 5)
 local timerPlatinumPummelCD			= mod:NewVarCountTimer("v15.2-27.9", 1215065, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
 local timerGroundPoundCD			= mod:NewCDCountTimer(18.1, 1215102, nil, nil, nil, 3, nil, DBM_COMMON_L.HEALER_ICON)
 --Gnomercy
 mod:AddTimerLine(DBM:EJ_GetSectionInfo(19236))
-local warnMaxThrust					= mod:NewTargetNoFilterAnnounce(283565, 2)
-local warnFoeFlipper				= mod:NewTargetNoFilterAnnounce(285153, 2)
+--Regular Warnings
+local warnMaxThrust					= mod:Warning({type = "target", spellId = 283565, color = 1, noFilter = true, legacyOption = "announce283565target"})
+local warnFoeFlipper				= mod:Warning({type = "target", spellId = 285153, color = 1, noFilter = true, legacyOption = "announce285153target"})
 
-local specWarnMaxThrust				= mod:NewSpecialWarningYouCount(283565, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+--Special Warnings
+local warnMaxThrustYouCount				= mod:Warning({type = "youcount", spellId = 283565, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn283565youcount"})
 local yellMaxThrust					= mod:NewYell(283565)
-local specWarnBattleMine			= mod:NewSpecialWarningDodgeCount(1216431, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-local specWarnFoeFlipper			= mod:NewSpecialWarningYouCount(285153, nil, nil, nil, 1, 2, nil, nil, "targetyou")
+local warnBattleMine			= mod:Warning({type = "dodgecount", spellId = 1216431, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn1216431dodgecount"})
+local warnFoeFlipperYouCount			= mod:Warning({type = "youcount", spellId = 285153, color = 1, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn285153youcount"})
 local yellFoeFlipper				= mod:NewYell(285153)
 
 local timerMaxThrustCD				= mod:NewCDCountTimer(35.2, 283565, nil, nil, nil, 3)
@@ -76,8 +82,8 @@ mod.vb.foeCount = 0
 function mod:ThrustTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnMaxThrust:Show(self.vb.trustCount)
-		specWarnMaxThrust:Play("targetyou")
+		warnMaxThrustYouCount:Show(self.vb.trustCount)
+		warnMaxThrustYouCount:Play("targetyou")
 		yellMaxThrust:Yell()
 	else
 		warnMaxThrust:Show(targetname)
@@ -87,8 +93,8 @@ end
 function mod:FoeTarget(targetname)
 	if not targetname then return end
 	if targetname == UnitName("player") then
-		specWarnFoeFlipper:Show(self.vb.foeCount)
-		specWarnFoeFlipper:Play("targetyou")
+		warnFoeFlipperYouCount:Show(self.vb.foeCount)
+		warnFoeFlipperYouCount:Play("targetyou")
 		yellFoeFlipper:Yell()
 	else
 		warnFoeFlipper:Show(targetname)
@@ -118,15 +124,15 @@ function mod:SPELL_CAST_START(args)
 		timerMaxThrustCD:Start(self.vb.trustCount+1)
 		self:BossTargetScanner(args.sourceGUID, "ThrustTarget", 0.1, 7)
 	elseif spellId == 1215065 then
-		specWarnPlatinumPummel:Show(self.vb.platinumPummelCount+1)
-		specWarnPlatinumPummel:Play("frontal")
+		warnPlatinumPummel:Show(self.vb.platinumPummelCount+1)
+		warnPlatinumPummel:Play("frontal")
 	elseif spellId == 1215102 then
-		specWarnGroundPound:Show(self.vb.groundPoundCount+1)
-		specWarnGroundPound:Play("aesoon")
+		warnGroundPound:Show(self.vb.groundPoundCount+1)
+		warnGroundPound:Play("aesoon")
 	elseif spellId == 1216431 then
 		self.vb.mineCount = self.vb.mineCount + 1
-		specWarnBattleMine:Show(self.vb.mineCount)
-		specWarnBattleMine:Play("watchstep")
+		warnBattleMine:Show(self.vb.mineCount)
+		warnBattleMine:Play("watchstep")
 		--"B.4.T.T.L.3. Mine-1216431-npc:145185-000032308F = pull:13.1, 17.0, 28.0, 35.2, 35.2, 35.2",
 		if self.vb.mineCount == 1 then
 			timerBattlemineCD:Start(17, 2)

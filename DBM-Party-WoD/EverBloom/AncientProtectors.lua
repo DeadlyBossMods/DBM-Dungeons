@@ -39,29 +39,35 @@ if (wowToc >= 100200) then
 	 or type = "dungeonencounterstart" or type = "dungeonencounterend"
 	--]]
 	--General
-	--local specWarnGTFO								= mod:NewSpecialWarningGTFO(409058, nil, nil, nil, 1, 8)
+	--local warnGTFO								= mod:Warning({type = "gtfo", spellId = 409058, color = 1, special = true, voiceVersion = 8, legacyOption = "SpecWarn409058gtfo"})
 	--Life Warden Gola
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10409))
-	local warnTorrentialFury							= mod:NewCountAnnounce(427498, 4)
+	--Regular Warnings
+	local warnTorrentialFury							= mod:Warning({type = "count", spellId = 427498, color = 3, legacyOption = "announce427498count"})
 
-	local specWarnRevitalize							= mod:NewSpecialWarningInterruptCount(168082, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
-	local specWarnRevitalizeDispel						= mod:NewSpecialWarningDispel(168082, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
+	--Special Warnings
+	local warnRevitalize							= mod:Warning({type = "interruptcount", spellId = 168082, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn168082interruptcount"})
+	local warnRevitalizeDispel						= mod:Warning({type = "dispel", spellId = 168082, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn168082dispel"})
 
 	local timerRevitalizeCD								= mod:NewCDCountTimer(17, 168082, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerTorrentialFuryCD							= mod:NewCDCountTimer(50.9, 427498, nil, nil, nil, 2)
 	--Earthshaper Telu
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10413))
-	local warnTerrestrialFury							= mod:NewCountAnnounce(427509, 4)
+	--Regular Warnings
+	local warnTerrestrialFury							= mod:Warning({type = "count", spellId = 427509, color = 3, legacyOption = "announce427509count"})
 
-	local specWarnToxicBloom							= mod:NewSpecialWarningInterruptCount(427459, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kick2r")
+	--Special Warnings
+	local warnToxicBloom							= mod:Warning({type = "interruptcount", spellId = 427459, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kick2r", legacyOption = "SpecWarn427459interruptcount"})
 
 	local timerToxicBloomCD								= mod:NewCDCountTimer(17, 427459, nil, nil, nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 	local timerTerrestrialFuryCD						= mod:NewCDCountTimer(50.9, 427509, nil, nil, nil, 2)
 	--Dulhu
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10417))
-	local warnNoxiousCharge								= mod:NewTargetNoFilterAnnounce(427510, 3)
+	--Regular Warnings
+	local warnNoxiousCharge								= mod:Warning({type = "target", spellId = 427510, color = 2, noFilter = true, legacyOption = "announce427510target"})
 
-	local specWarnNoxiousCharge							= mod:NewSpecialWarningYou(427510, nil, nil, nil, 3, 2, nil, nil, "targetyou")
+	--Special Warnings
+	local warnNoxiousChargeYou							= mod:Warning({type = "you", spellId = 427510, color = 3, special = true, voiceVersion = 2, voice = "targetyou", legacyOption = "SpecWarn427510you"})
 	local yellNoxiousCharge								= mod:NewShortYell(427510)
 
 	local timerNoxiousChargeCD							= mod:NewCDCountTimer(16.2, 427510, nil, nil, nil, 5, nil, DBM_COMMON_L.TANK_ICON)
@@ -118,20 +124,20 @@ if (wowToc >= 100200) then
 		if spellId == 168082 then
 			self.vb.revitalizeCount = self.vb.revitalizeCount + 1
 			local count = self.vb.revitalizeCount
-			specWarnRevitalize:Show(args.sourceName, count)
+			warnRevitalize:Show(args.sourceName, count)
 			timerRevitalizeCD:Start(nil, self.vb.revitalizeCount+1, args.sourceGUID)
 			if count == 1 then
-				specWarnRevitalize:Play("kick1r")
+				warnRevitalize:Play("kick1r")
 			elseif count == 2 then
-				specWarnRevitalize:Play("kick2r")
+				warnRevitalize:Play("kick2r")
 			elseif count == 3 then
-				specWarnRevitalize:Play("kick3r")
+				warnRevitalize:Play("kick3r")
 			elseif count == 4 then
-				specWarnRevitalize:Play("kick4r")
+				warnRevitalize:Play("kick4r")
 			elseif count == 5 then
-				specWarnRevitalize:Play("kick5r")
+				warnRevitalize:Play("kick5r")
 			else
-				specWarnRevitalize:Play("kickcast")
+				warnRevitalize:Play("kickcast")
 			end
 		elseif spellId == 427459 then
 			if not self.vb.teluGUID then--In cases of late IEEU and failure to cache guid on engage
@@ -139,20 +145,20 @@ if (wowToc >= 100200) then
 			end
 			self.vb.bloomCount = self.vb.bloomCount + 1
 			local count = self.vb.bloomCount
-			specWarnToxicBloom:Show(args.sourceName, count)
+			warnToxicBloom:Show(args.sourceName, count)
 			timerToxicBloomCD:Start(nil, self.vb.bloomCount+1, args.sourceGUID)
 			if count == 1 then
-				specWarnToxicBloom:Play("kick1r")
+				warnToxicBloom:Play("kick1r")
 			elseif count == 2 then
-				specWarnToxicBloom:Play("kick2r")
+				warnToxicBloom:Play("kick2r")
 			elseif count == 3 then
-				specWarnToxicBloom:Play("kick3r")
+				warnToxicBloom:Play("kick3r")
 			elseif count == 4 then
-				specWarnToxicBloom:Play("kick4r")
+				warnToxicBloom:Play("kick4r")
 			elseif count == 5 then
-				specWarnToxicBloom:Play("kick5r")
+				warnToxicBloom:Play("kick5r")
 			else
-				specWarnToxicBloom:Play("kickcast")
+				warnToxicBloom:Play("kickcast")
 			end
 		elseif spellId == 427498 then
 			if not self.vb.golaGUID then--In cases of late IEEU and failure to cache guid on engage
@@ -189,12 +195,12 @@ if (wowToc >= 100200) then
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 168082 then
-			specWarnRevitalizeDispel:Show(args.destName)
-			specWarnRevitalizeDispel:Play("dispelboss")
+			warnRevitalizeDispel:Show(args.destName)
+			warnRevitalizeDispel:Play("dispelboss")
 		elseif spellId == 427510 then
 			if args:IsPlayer() then
-				specWarnNoxiousCharge:Show()
-				specWarnNoxiousCharge:Play("targetyou")
+				warnNoxiousChargeYou:Show()
+				warnNoxiousChargeYou:Play("targetyou")
 				yellNoxiousCharge:Yell()
 			else
 				warnNoxiousCharge:Show(args.destName)
@@ -205,8 +211,8 @@ if (wowToc >= 100200) then
 	--[[
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 409058 and destGUID == UnitGUID("player") and self:AntiSpam(2, 4) then
-			specWarnGTFO:Show(spellName)
-			specWarnGTFO:Play("watchfeet")
+			warnGTFO:Show(spellName)
+			warnGTFO:Play("watchfeet")
 		end
 	end
 	mod.SPELL_PERIODIC_MISSED = mod.SPELL_PERIODIC_DAMAGE
@@ -287,26 +293,28 @@ else
 	--Timers are too difficult to do, rapidTides messes up any chance of ever having decent timers.
 	--TODO, check if timers more stable in DF version, probably not
 	--General
-	local warnShapersFortitude			= mod:NewTargetNoFilterAnnounce(168520, 3)
+	local warnShapersFortitude			= mod:Warning({type = "target", spellId = 168520, color = 2, noFilter = true, legacyOption = "announce168520target"})
 
 	local timerShapersFortitude			= mod:NewTargetTimer(8, 168520, nil, false, 2, 5)
 
 	mod:AddNamePlateOption("NPAuraOnFort", 168520)
 	--Life Warden Gola
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10409))
-	local specWarnRevitalizingWaters	= mod:NewSpecialWarningInterrupt(168082, "HasInterrupt", nil, 2, 1, 2, nil, nil, "kickcast")
-	local specWarnRapidTidesDispel		= mod:NewSpecialWarningDispel(168105, "MagicDispeller", nil, nil, 3, 2, nil, nil, "dispelboss")
+	local warnRevitalizingWaters	= mod:Warning({type = "interrupt", spellId = 168082, color = 1, special = true, optionDefault = "HasInterrupt", optionVersion = 2, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn168082interrupt2"})
+	local warnRapidTidesDispel		= mod:Warning({type = "dispel", spellId = 168105, color = 3, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn168105dispel"})
 	--Earthshaper Telu
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10413))
-	local specWarnBramble				= mod:NewSpecialWarningGTFO(167977, nil, nil, nil, 1, 8, nil, nil, "watchfeet")
-	local specWarnBriarskin				= mod:NewSpecialWarningInterrupt(168041, false, nil, nil, 1, 2, nil, nil, "kickcast")--if you have more than one interruptor, great. but off by default because we can't assume you can interrupt every bosses abilities. and heal takes priority
-	local specWarnBriarskinDispel		= mod:NewSpecialWarningDispel(168041, false, nil, nil, 1, 2, nil, nil, "dispelboss")--Not as important as rapid Tides and to assume you have at least two dispellers is big assumption
+	local warnBramble				= mod:Warning({type = "gtfo", spellId = 167977, color = 1, special = true, voiceVersion = 8, voice = "watchfeet", legacyOption = "SpecWarn167977gtfo"})
+	local warnBriarskin				= mod:Warning({type = "interrupt", spellId = 168041, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn168041interrupt"})--if you have more than one interruptor, great. but off by default because we can't assume you can interrupt every bosses abilities. and heal takes priority
+	local warnBriarskinDispel		= mod:Warning({type = "dispel", spellId = 168041, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn168041dispel"})--Not as important as rapid Tides and to assume you have at least two dispellers is big assumption
 	--Dulhu
 	mod:AddTimerLine(DBM:EJ_GetSectionInfo(10417))
-	local warnGraspingVine				= mod:NewTargetNoFilterAnnounce(168375, 2)
+	--Regular Warnings
+	local warnGraspingVine				= mod:Warning({type = "target", spellId = 168375, color = 1, noFilter = true, legacyOption = "announce168375target"})
 
-	local specWarnNoxious				= mod:NewSpecialWarningRun(175997, nil, nil, 2, 4, 2, nil, nil, "justrun")
-	local specWarnSlash					= mod:NewSpecialWarningDodge(168383, nil, nil, nil, 2, 2, nil, nil, "watchstep")
+	--Special Warnings
+	local warnNoxious				= mod:Warning({type = "run", spellId = 175997, color = 4, special = true, optionVersion = 2, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn175997run2"})
+	local warnSlash					= mod:Warning({type = "dodge", spellId = 168383, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn168383dodge"})
 	local yellSlash						= mod:NewYell(168383)
 
 	local timerNoxiousCD				= mod:NewCDTimer(16, 175997, nil, "Melee", nil, 2)
@@ -339,22 +347,22 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 168082 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnRevitalizingWaters:Show(args.sourceName)
-			specWarnRevitalizingWaters:Play("kickcast")
+			warnRevitalizingWaters:Show(args.sourceName)
+			warnRevitalizingWaters:Play("kickcast")
 		elseif spellId == 168041 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnBriarskin:Show(args.sourceName)
-			specWarnBriarskin:Play("kickcast")
+			warnBriarskin:Show(args.sourceName)
+			warnBriarskin:Play("kickcast")
 		elseif spellId == 168383 then
 			if self.vb.lastGrasping and self.vb.lastGrasping == UnitName("player") then
 				yellSlash:Yell()
 			else
-				specWarnSlash:Show()
-				specWarnSlash:Play("watchstep")
+				warnSlash:Show()
+				warnSlash:Play("watchstep")
 			end
 		elseif spellId == 175997 then
-			specWarnNoxious:Show()
+			warnNoxious:Show()
 			timerNoxiousCD:Start(nil, args.sourceGUID)
-			specWarnNoxious:Play("justrun")
+			warnNoxious:Play("justrun")
 		end
 	end
 
@@ -368,11 +376,11 @@ else
 	function mod:SPELL_AURA_APPLIED(args)
 		local spellId = args.spellId
 		if spellId == 168105 then
-			specWarnRapidTidesDispel:Show(args.destName)
-			specWarnRapidTidesDispel:Play("dispelboss")
+			warnRapidTidesDispel:Show(args.destName)
+			warnRapidTidesDispel:Play("dispelboss")
 		elseif spellId == 168041 then
-			specWarnBriarskinDispel:Show(args.destName)
-			specWarnBriarskinDispel:Play("dispelboss")
+			warnBriarskinDispel:Show(args.destName)
+			warnBriarskinDispel:Play("dispelboss")
 		elseif spellId == 168520 then
 			warnShapersFortitude:Show(args.destName)
 			timerShapersFortitude:Start(args.destName)
@@ -394,8 +402,8 @@ else
 
 	function mod:SPELL_PERIODIC_DAMAGE(_, _, _, _, destGUID, _, _, _, spellId, spellName)
 		if spellId == 167977 and destGUID == UnitGUID("player") and self:AntiSpam(2, 1) then
-			specWarnBramble:Show(spellName)
-			specWarnBramble:Play("watchfeet")
+			warnBramble:Show(spellName)
+			warnBramble:Play("watchfeet")
 		end
 	end
 	mod.SPELL_ABSORBED = mod.SPELL_PERIODIC_DAMAGE

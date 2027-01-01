@@ -14,19 +14,21 @@ mod:RegisterEvents(
 	"SPELL_AURA_APPLIED 249077 249081"
 )
 
-local warnCorruptingVoid			= mod:NewTargetAnnounce(245510, 3)
-local warnSupField					= mod:NewTargetAnnounce(249081, 3)
-local warnWildSummon				= mod:NewCastAnnounce(248304, 3)
+--Regular Warnings
+local warnCorruptingVoid			= mod:Warning({type = "target", spellId = 245510, color = 2, legacyOption = "announce245510target"})
+local warnSupField					= mod:Warning({type = "target", spellId = 249081, color = 2, legacyOption = "announce249081target"})
+local warnWildSummon				= mod:Warning({type = "cast", spellId = 248304, color = 2, legacyOption = "announce248304cast"})
 
-local specWarnCorruptingVoid		= mod:NewSpecialWarningMoveAway(245510, nil, nil, nil, 1, 2, nil, nil, "runout")
-local specWarnDarkMatter			= mod:NewSpecialWarningSwitch(248227, nil, nil, nil, 1, 2, nil, nil, "killmob")
+--Special Warnings
+local warnCorruptingVoidMoveAway		= mod:Warning({type = "moveaway", spellId = 245510, color = 1, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn245510moveaway"})
+local warnDarkMatter			= mod:Warning({type = "switch", spellId = 248227, color = 1, special = true, voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn248227switch"})
 local yellCorruptingVoid			= mod:NewYell(245510)
-local specWarnSupField				= mod:NewSpecialWarningYou(249081, nil, nil, nil, 1, 2, nil, nil, "stopmove")
+local warnSupFieldYou				= mod:Warning({type = "you", spellId = 249081, color = 1, special = true, voiceVersion = 2, voice = "stopmove", legacyOption = "SpecWarn249081you"})
 local yellSupField					= mod:NewYell(249081)
-local specWarnVoidDiffusion			= mod:NewSpecialWarningInterrupt(245585, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnConsumeEssence		= mod:NewSpecialWarningInterrupt(245727, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnStygianBlast			= mod:NewSpecialWarningInterrupt(248133, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnDarkFlay				= mod:NewSpecialWarningInterrupt(248184, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+local warnVoidDiffusion			= mod:Warning({type = "interrupt", spellId = 245585, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn245585interrupt"})
+local warnConsumeEssence		= mod:Warning({type = "interrupt", spellId = 245727, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn245727interrupt"})
+local warnStygianBlast			= mod:Warning({type = "interrupt", spellId = 248133, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn248133interrupt"})
+local warnDarkFlay				= mod:Warning({type = "interrupt", spellId = 248184, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn248184interrupt"})
 
 function mod:SPELL_CAST_START(args)
 	if not self.Options.Enabled then return end
@@ -34,20 +36,20 @@ function mod:SPELL_CAST_START(args)
 	if spellId == 248304 then
 		warnWildSummon:Show()
 	elseif spellId == 245585 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnVoidDiffusion:Show(args.sourceName)
-		specWarnVoidDiffusion:Play("kickcast")
+		warnVoidDiffusion:Show(args.sourceName)
+		warnVoidDiffusion:Play("kickcast")
 	elseif spellId == 245727 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnConsumeEssence:Show(args.sourceName)
-		specWarnConsumeEssence:Play("kickcast")
+		warnConsumeEssence:Show(args.sourceName)
+		warnConsumeEssence:Play("kickcast")
 	elseif spellId == 248133 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnStygianBlast:Show(args.sourceName)
-		specWarnStygianBlast:Play("kickcast")
+		warnStygianBlast:Show(args.sourceName)
+		warnStygianBlast:Play("kickcast")
 	elseif spellId == 248184 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnDarkFlay:Show(args.sourceName)
-		specWarnDarkFlay:Play("kickcast")
+		warnDarkFlay:Show(args.sourceName)
+		warnDarkFlay:Play("kickcast")
 	elseif spellId == 248227 then
-		specWarnDarkMatter:Show()
-		specWarnDarkMatter:Play("killmob")
+		warnDarkMatter:Show()
+		warnDarkMatter:Play("killmob")
 	end
 end
 
@@ -56,16 +58,16 @@ function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 249077 and self:AntiSpam(3, args.destName) then
 		if args:IsPlayer() then
-			specWarnCorruptingVoid:Show()
-			specWarnCorruptingVoid:Play("runout")
+			warnCorruptingVoidMoveAway:Show()
+			warnCorruptingVoidMoveAway:Play("runout")
 			yellCorruptingVoid:Yell()
 		else
 			warnCorruptingVoid:Show(args.destName)
 		end
 	elseif spellId == 249081 and self:AntiSpam(3, args.destName) then
 		if args:IsPlayer() then
-			specWarnSupField:Show()
-			specWarnSupField:Play("stopmove")
+			warnSupFieldYou:Show()
+			warnSupFieldYou:Play("stopmove")
 			yellSupField:Yell()
 		else
 			warnSupField:Show(args.destName)

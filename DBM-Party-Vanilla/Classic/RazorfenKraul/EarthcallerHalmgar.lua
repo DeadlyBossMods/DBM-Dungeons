@@ -23,7 +23,7 @@ else
 
 	--Guide mentions a totem, but no data for it in wowhead
 	--Rumbler spawned on engage
-	local warningSummonEarthRumbler		= mod:NewSpellAnnounce(8270, 2)
+	local warningSummonEarthRumbler		= mod:Warning({type = "spell", spellId = 8270, color = 1, legacyOption = "announce8270spell"})
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(8270) then

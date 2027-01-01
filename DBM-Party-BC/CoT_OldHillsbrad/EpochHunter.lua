@@ -19,7 +19,7 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_APPLIED 33834 31914"
 )
 
-local warnSandBreath		= mod:NewSpellAnnounce(31914, 2)
+local warnSandBreath		= mod:Warning({type = "spell", spellId = 31914, color = 1, legacyOption = "announce31914spell"})
 
 local timerManaDisruption	= mod:NewBuffActiveTimer(15, 33834, nil, nil, nil, 1)
 

@@ -22,7 +22,7 @@ mod:RegisterEventsInCombat(
 	"CRITERIA_COMPLETE"
 )
 
-local specWarnRage				= mod:NewSpecialWarningRun(337419, nil, nil, nil, 4, 2, nil, nil, "justrun")
+local warnRage				= mod:Warning({type = "run", spellId = 337419, color = 4, special = true, voiceVersion = 2, voice = "justrun", legacyOption = "SpecWarn337419run"})
 
 --local berserkTimer								= mod:NewBerserkTimer(480)
 
@@ -33,8 +33,8 @@ local specWarnRage				= mod:NewSpecialWarningRun(337419, nil, nil, nil, 4, 2, ni
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 337419 then
-		specWarnRage:Show()
-		specWarnRage:Play("justrun")
+		warnRage:Show()
+		warnRage:Play("justrun")
 	end
 end
 

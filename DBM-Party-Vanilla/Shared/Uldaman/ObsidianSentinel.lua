@@ -22,8 +22,8 @@ else
 		"SPELL_AURA_APPLIED 9941"
 	)
 
-	local warningReflection				= mod:NewTargetNoFilterAnnounce(9941, 2)
-	local warningSplinteredObsidian		= mod:NewSpellAnnounce(10072, 2)
+	local warningReflection				= mod:Warning({type = "target", spellId = 9941, color = 1, noFilter = true, legacyOption = "announce9941target"})
+	local warningSplinteredObsidian		= mod:Warning({type = "spell", spellId = 10072, color = 1, legacyOption = "announce10072spell"})
 
 	function mod:SPELL_CAST_SUCCESS(args)
 		if args:IsSpell(10072) and self:AntiSpam(3, 1) then

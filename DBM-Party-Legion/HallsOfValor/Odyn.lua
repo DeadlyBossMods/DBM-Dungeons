@@ -30,13 +30,15 @@ mod:RegisterEvents(
  or ability.id = 198750 and type = "begincast"
 --]]
 --TODO, does boss still have old random tempest timers system from legion or are 10.0.2 changes universal?
-local warnSpear						= mod:NewSpellAnnounce(198072, 2)--Target not available so no target warning.
+--Regular Warnings
+local warnSpear						= mod:Warning({type = "spell", spellId = 198072, color = 1, legacyOption = "announce198072spell"})--Target not available so no target warning.
 
-local specWarnTempest				= mod:NewSpecialWarningRunCount(198263, nil, nil, nil, 4, 2, nil, nil, "runout")
-local specWarnShatterSpears			= mod:NewSpecialWarningDodge(198077, nil, nil, nil, 2, 2, nil, nil, "watchorb")
-local specWarnRunicBrand			= mod:NewSpecialWarningMoveTo(197961, nil, nil, nil, 2, 6, nil, nil, "mm3")
-local specWarnAdd					= mod:NewSpecialWarningSwitch(201221, "-Healer", nil, nil, 1, 2, nil, nil, "killmob")
-local specWarnSurge					= mod:NewSpecialWarningInterrupt(198750, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+--Special Warnings
+local warnTempest				= mod:Warning({type = "runcount", spellId = 198263, color = 4, special = true, voiceVersion = 2, voice = "runout", legacyOption = "SpecWarn198263runcount"})
+local warnShatterSpears			= mod:Warning({type = "dodge", spellId = 198077, color = 2, special = true, voiceVersion = 2, voice = "watchorb", legacyOption = "SpecWarn198077dodge"})
+local warnRunicBrand			= mod:Warning({type = "moveto", spellId = 197961, color = 2, special = true, voiceVersion = 6, voice = "mm3", legacyOption = "SpecWarn197961moveto"})
+local warnAdd					= mod:Warning({type = "switch", spellId = 201221, color = 1, special = true, optionDefault = "-Healer", voiceVersion = 2, voice = "killmob", legacyOption = "SpecWarn201221switch"})
+local warnSurge					= mod:Warning({type = "interrupt", spellId = 198750, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn198750interrupt"})
 
 local timerRP						= mod:NewRPTimer(28.5)--Timer for when dialog option appears. when triggered, he still has 3 seconds til entering combat
 --local timerSpearCD				= mod:NewCDTimer(8, 198077, nil, nil, nil, 3)--More data needed
@@ -90,8 +92,8 @@ function mod:SPELL_CAST_START(args)
 		warnSpear:Show()
 	elseif spellId == 198263 then
 		self.vb.tempestCount = self.vb.tempestCount + 1
-		specWarnTempest:Show(self.vb.tempestCount)
-		specWarnTempest:Play("runout")
+		warnTempest:Show(self.vb.tempestCount)
+		warnTempest:Play("runout")
 		timerTempestCD:Start(55, self.vb.tempestCount+1)
 --		timerSpearCD:Start(12)
 --		local timers = tempestTimers[self.vb.temptestMode]
@@ -102,12 +104,12 @@ function mod:SPELL_CAST_START(args)
 --			end
 --		end
 	elseif spellId == 198077 then
-		specWarnShatterSpears:Show()
-		specWarnShatterSpears:Play("watchorb")
+		warnShatterSpears:Show()
+		warnShatterSpears:Play("watchorb")
 		timerShatterSpearsCD:Start()
 	elseif spellId == 198750 and self:CheckInterruptFilter(args.sourceGUID, false, true) then
-		specWarnSurge:Show(args.sourceName)
-		specWarnSurge:Play("kickcast")
+		warnSurge:Show(args.sourceName)
+		warnSurge:Play("kickcast")
 	end
 end
 
@@ -126,59 +128,59 @@ end
 function mod:SPELL_AURA_APPLIED(args)
 	local spellId = args.spellId
 	if spellId == 197963 and args:IsPlayer() then--Purple K (NE)
-		specWarnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Purple.blp:12:12|tNE|TInterface\\Icons\\Boss_OdunRunes_Purple.blp:12:12|t")
+		warnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Purple.blp:12:12|tNE|TInterface\\Icons\\Boss_OdunRunes_Purple.blp:12:12|t")
 		if self.Options.RuneBehavior == "Entrance" then
-			specWarnRunicBrand:Play("frontleft")
+			warnRunicBrand:Play("frontleft")
 		elseif self.Options.RuneBehavior == "Icon" then
-			specWarnRunicBrand:Play("mm3")--Purple Diamond
+			warnRunicBrand:Play("mm3")--Purple Diamond
 		elseif self.Options.RuneBehavior == "Minimap" then
-			specWarnRunicBrand:Play("frontright")
+			warnRunicBrand:Play("frontright")
 		else
-			specWarnRunicBrand:Play("targetyou")
+			warnRunicBrand:Play("targetyou")
 		end
 	elseif spellId == 197964 and args:IsPlayer() then--Orange N (SE)
-		specWarnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Orange.blp:12:12|tSE|TInterface\\Icons\\Boss_OdunRunes_Orange.blp:12:12|t")
+		warnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Orange.blp:12:12|tSE|TInterface\\Icons\\Boss_OdunRunes_Orange.blp:12:12|t")
 		if self.Options.RuneBehavior == "Entrance" then
-			specWarnRunicBrand:Play("backleft")
+			warnRunicBrand:Play("backleft")
 		elseif self.Options.RuneBehavior == "Icon" then
-			specWarnRunicBrand:Play("mm2")--Orange Circle
+			warnRunicBrand:Play("mm2")--Orange Circle
 		elseif self.Options.RuneBehavior == "Minimap" then
-			specWarnRunicBrand:Play("backright")
+			warnRunicBrand:Play("backright")
 		else
-			specWarnRunicBrand:Play("targetyou")
+			warnRunicBrand:Play("targetyou")
 		end
 	elseif spellId == 197965 and args:IsPlayer() then--Yellow H (SW)
-		specWarnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Yellow.blp:12:12|tSW|TInterface\\Icons\\Boss_OdunRunes_Yellow.blp:12:12|t")
+		warnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Yellow.blp:12:12|tSW|TInterface\\Icons\\Boss_OdunRunes_Yellow.blp:12:12|t")
 		if self.Options.RuneBehavior == "Entrance" then
-			specWarnRunicBrand:Play("backright")
+			warnRunicBrand:Play("backright")
 		elseif self.Options.RuneBehavior == "Icon" then
-			specWarnRunicBrand:Play("mm1")--Yellow Star
+			warnRunicBrand:Play("mm1")--Yellow Star
 		elseif self.Options.RuneBehavior == "Minimap" then
-			specWarnRunicBrand:Play("backleft")
+			warnRunicBrand:Play("backleft")
 		else
-			specWarnRunicBrand:Play("targetyou")
+			warnRunicBrand:Play("targetyou")
 		end
 	elseif spellId == 197966 and args:IsPlayer() then--Blue fishies (NW)
-		specWarnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Blue.blp:12:12|tNW|TInterface\\Icons\\Boss_OdunRunes_Blue.blp:12:12|t")
+		warnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Blue.blp:12:12|tNW|TInterface\\Icons\\Boss_OdunRunes_Blue.blp:12:12|t")
 		if self.Options.RuneBehavior == "Entrance" then
-			specWarnRunicBrand:Play("frontright")
+			warnRunicBrand:Play("frontright")
 		elseif self.Options.RuneBehavior == "Icon" then
-			specWarnRunicBrand:Play("mm6")--Blue Square
+			warnRunicBrand:Play("mm6")--Blue Square
 		elseif self.Options.RuneBehavior == "Minimap" then
-			specWarnRunicBrand:Play("frontleft")
+			warnRunicBrand:Play("frontleft")
 		else
-			specWarnRunicBrand:Play("targetyou")
+			warnRunicBrand:Play("targetyou")
 		end
 	elseif spellId == 197967 and args:IsPlayer() then--Green box (N)
-		specWarnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Green.blp:12:12|tN|TInterface\\Icons\\Boss_OdunRunes_Green.blp:12:12|t")
+		warnRunicBrand:Show("|TInterface\\Icons\\Boss_OdunRunes_Green.blp:12:12|tN|TInterface\\Icons\\Boss_OdunRunes_Green.blp:12:12|t")
 		if self.Options.RuneBehavior == "Entrance" then
-			specWarnRunicBrand:Play("frontcenter")
+			warnRunicBrand:Play("frontcenter")
 		elseif self.Options.RuneBehavior == "Icon" then
-			specWarnRunicBrand:Play("mm4")--Green Triangle
+			warnRunicBrand:Play("mm4")--Green Triangle
 		elseif self.Options.RuneBehavior == "Minimap" then
-			specWarnRunicBrand:Play("frontcenter")
+			warnRunicBrand:Play("frontcenter")
 		else
-			specWarnRunicBrand:Play("targetyou")
+			warnRunicBrand:Play("targetyou")
 		end
 	end
 end
@@ -187,8 +189,8 @@ function mod:UNIT_SPELLCAST_SUCCEEDED(uId, _, spellId)
 	if spellId == 198396 then
 		warnSpear:Show()
 	elseif spellId == 201221 then--Summon Stormforged
-		specWarnAdd:Show()
-		specWarnAdd:Play("killmob")
+		warnAdd:Show()
+		warnAdd:Play("killmob")
 		timerAddCD:Start()
 	end
 end

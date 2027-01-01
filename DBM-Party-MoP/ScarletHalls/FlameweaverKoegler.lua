@@ -16,14 +16,16 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 113641"
 )
 
-local warnQuickenedMind			= mod:NewSpellAnnounce(113682, 3)--This is Magic dispelable, you can't interrupt anything if you don't dispel this.
-local warnBookBurner			= mod:NewSpellAnnounce(113364, 3)
+--Regular Warnings
+local warnQuickenedMind			= mod:Warning({type = "spell", spellId = 113682, color = 2, legacyOption = "announce113682spell"})--This is Magic dispelable, you can't interrupt anything if you don't dispel this.
+local warnBookBurner			= mod:Warning({type = "spell", spellId = 113364, color = 2, legacyOption = "announce113364spell"})
 
-local specWarnFireballVolley	= mod:NewSpecialWarningInterrupt(113691, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnPyroblast			= mod:NewSpecialWarningInterrupt(113690, false, nil, nil, 1, 2, nil, nil, "kickcast")
-local specWarnQuickenedMind		= mod:NewSpecialWarningDispel(113682, "MagicDispeller", nil, nil, 1, 2, nil, nil, "dispelboss")
---local specWarnDragonsBreathDispel		= mod:NewSpecialWarningDispel(113641, "MagicDispeller", nil, nil, 1, 2)
-local specWarnDragonsBreath		= mod:NewSpecialWarningDodge(113641, nil, nil, nil, 2, 8, nil, nil, "behindboss")
+--Special Warnings
+local warnFireballVolley	= mod:Warning({type = "interrupt", spellId = 113691, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn113691interrupt"})
+local warnPyroblast			= mod:Warning({type = "interrupt", spellId = 113690, color = 1, special = true, optionDefault = false, voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn113690interrupt"})
+local warnQuickenedMindDispel		= mod:Warning({type = "dispel", spellId = 113682, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2, voice = "dispelboss", legacyOption = "SpecWarn113682dispel"})
+--local warnDragonsBreathDispel		= mod:Warning({type = "dispel", spellId = 113641, color = 1, special = true, optionDefault = "MagicDispeller", voiceVersion = 2})
+local warnDragonsBreath		= mod:Warning({type = "dodge", spellId = 113641, color = 2, special = true, voiceVersion = 8, voice = "behindboss", legacyOption = "SpecWarn113641dodge"})
 
 local timerPyroblastCD			= mod:NewCDTimer(6, 113690, nil, "HasInterrupt", nil, 4, nil, DBM_COMMON_L.INTERRUPT_ICON)
 --local timerQuickenedMindCD	= mod:NewCDTimer(30, 113682)--Needs more data. I see both 30 sec and 1 min cds, so I just need larger sample size.
@@ -43,14 +45,14 @@ end
 function mod:SPELL_CAST_START(args)
 	if args.spellId == 113690 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnPyroblast:Show(args.sourceName)
-			specWarnPyroblast:Play("kickcast")
+			warnPyroblast:Show(args.sourceName)
+			warnPyroblast:Play("kickcast")
 		end
 		timerPyroblastCD:Start()
 	elseif args.spellId == 113691 then
 		if self:CheckInterruptFilter(args.sourceGUID, false, true) then
-			specWarnFireballVolley:Show(args.sourceName)
-			specWarnFireballVolley:Play("kickcast")
+			warnFireballVolley:Show(args.sourceName)
+			warnFireballVolley:Play("kickcast")
 		end
 --		timerFireballVolleyCD:Start()
 	elseif args.spellId == 113364 then
@@ -62,19 +64,19 @@ end
 function mod:SPELL_CAST_SUCCESS(args)
 	if args.spellId == 113626 then--Teleport, cast before dragons breath. Provides an earlier warning by almost 1 sec.
 		timerPyroblastCD:Cancel()--Will just cast it instantly when dragon breath ends, Cd is irrelevant at this point.
-		specWarnDragonsBreath:Show()
-		specWarnDragonsBreath:Play("behindboss")
+		warnDragonsBreath:Show()
+		warnDragonsBreath:Play("behindboss")
 		timerDragonsBreathCD:Start()
 	end
 end
 
 function mod:SPELL_AURA_APPLIED(args)
 	if args.spellId == 113682 and not args:IsDestTypePlayer() then
-		specWarnQuickenedMind:Show(args.destName)
-		specWarnQuickenedMind:Play("dispelboss")
+		warnQuickenedMindDispel:Show(args.destName)
+		warnQuickenedMindDispel:Play("dispelboss")
 --		timerQuickenedMindCD:Start()
 	elseif args.spellId == 113641 then--Actual dragons breath buff, don't want to give a dispel warning too early
---		specWarnDragonsBreath:Show(args.destName)
+--		warnDragonsBreath:Show(args.destName)
 		timerDragonsBreath:Start()
 	end
 end

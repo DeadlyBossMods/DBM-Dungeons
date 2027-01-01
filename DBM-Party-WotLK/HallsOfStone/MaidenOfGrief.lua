@@ -15,10 +15,12 @@ mod:RegisterEventsInCombat(
 	"SPELL_AURA_REMOVED 50761 59727"
 )
 
-local warningWoe		= mod:NewTargetNoFilterAnnounce(50761, 2, nil, "Healer", 2)
-local warningStorm		= mod:NewSpellAnnounce(50752, 2)
+--Regular Warnings
+local warningWoe		= mod:Warning({type = "target", spellId = 50761, color = 1, optionDefault = "Healer", optionVersion = 2, noFilter = true, legacyOption = "announce50761target2"})
+local warningStorm		= mod:Warning({type = "spell", spellId = 50752, color = 1, legacyOption = "announce50752spell"})
 
-local specWarnSorrow	= mod:NewSpecialWarningMoveTo(50760, nil, nil, nil, 2, 2, nil, nil, "takedamage")
+--Special Warnings
+local warnSorrow	= mod:Warning({type = "moveto", spellId = 50760, color = 2, special = true, voiceVersion = 2, voice = "takedamage", legacyOption = "SpecWarn50760moveto"})
 
 local timerWoe			= mod:NewTargetTimer(10, 50761, nil, "Healer", nil, 5, nil, DBM_COMMON_L.HEALER_ICON..DBM_COMMON_L.MAGIC_ICON)
 local timerStormCD		= mod:NewCDTimer(20, 50752, nil, nil, nil, 3)
@@ -35,8 +37,8 @@ end
 
 function mod:SPELL_CAST_START(args)
 	if args:IsSpellID(50760, 59726) then
-		specWarnSorrow:Show(stormName)
-		specWarnSorrow:Play("takedamage")
+		warnSorrow:Show(stormName)
+		warnSorrow:Play("takedamage")
 		timerSorrowCD:Start()
 	end
 end

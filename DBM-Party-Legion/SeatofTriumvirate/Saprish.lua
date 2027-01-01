@@ -9,11 +9,13 @@ mod:SetZone(1753)
 mod:RegisterCombat("combat")
 
 if DBM:IsRestricted() then
-	local warnPhaseDash					= mod:NewCountAnnounce(1280064, 2)
-	local warnShadowPounce				= mod:NewCountAnnounce(245738, 2)
+	--Regular Warnings
+	local warnPhaseDash					= mod:Warning({type = "count", spellId = 1280064, color = 1, legacyOption = "announce1280064count"})
+	local warnShadowPounce				= mod:Warning({type = "count", spellId = 245738, color = 1, legacyOption = "announce245738count"})
 
-	local specWarnVoidBomb				= mod:NewSpecialWarningCount(247175, nil, nil, nil, 1, 2, nil, nil, "bombsoon")
-	local specWarnOverload				= mod:NewSpecialWarningCount(1263523, nil, nil, nil, 2, 2, nil, nil, "aesoon")
+	--Special Warnings
+	local warnVoidBomb				= mod:Warning({type = "count", spellId = 247175, color = 1, special = true, voiceVersion = 2, voice = "bombsoon", legacyOption = "SpecWarn247175count"})
+	local warnOverload				= mod:Warning({type = "count", spellId = 1263523, color = 2, special = true, voiceVersion = 2, voice = "aesoon", legacyOption = "SpecWarn1263523count"})
 
 	local timerVoidBombCD				= mod:NewCDCountTimer(20.5, 247175, nil, nil, nil, 3, nil, DBM_COMMON_L.IMPORTANT_ICON)
 	local timerPhaseDashCD				= mod:NewCDCountTimer(20.5, 1280064, nil, nil, nil, 3)
@@ -36,8 +38,8 @@ if DBM:IsRestricted() then
 	---@param dontSetAlerts boolean? Called on engage when we only want to set timeline parameters and not touch encounter alerts
 	local function setFallback(self, dontSetAlerts)
 		if not dontSetAlerts then
-			specWarnVoidBomb:SetAlert(234, "bombsoon", 1, 2)
-			specWarnOverload:SetAlert(243, "aesoon", 2, 2)
+			warnVoidBomb:SetAlert(234, "bombsoon", 1, 2)
+			warnOverload:SetAlert(243, "aesoon", 2, 2)
 		end
 		--If user has DBM bars enabled, we only want to register colors to the blizz api so that the blizz bars are also colorized.
 	--If user has bars disabled, or we are in a bad state, onlyColor is false and we register countdowns as well.
@@ -119,15 +121,15 @@ if DBM:IsRestricted() then
 				local eventType, eventCount = self:TLCountFinish(eventID)
 				if eventType and eventCount then
 					if eventType == "voidbomb" then
-						specWarnVoidBomb:Show(eventCount)
-						specWarnVoidBomb:Play("bombsoon")
+						warnVoidBomb:Show(eventCount)
+						warnVoidBomb:Play("bombsoon")
 					elseif eventType == "phasedash" then
 						warnPhaseDash:Show(eventCount)
 					elseif eventType == "shadowpounce" then
 						warnShadowPounce:Show(eventCount)
 					elseif eventType == "overload" then
-						specWarnOverload:Show(eventCount)
-						specWarnOverload:Play("aesoon")
+						warnOverload:Show(eventCount)
+						warnOverload:Play("aesoon")
 					end
 				end
 			elseif eventState == 3 then
@@ -136,8 +138,8 @@ if DBM:IsRestricted() then
 					overloadBuggedEventIDs[eventID] = nil
 					local eventType, eventCount = self:TLCountFinish(eventID)
 					if eventType == "overload" and eventCount then
-						specWarnOverload:Show(eventCount)
-						specWarnOverload:Play("aesoon")
+						warnOverload:Show(eventCount)
+						warnOverload:Play("aesoon")
 					end
 				else
 					self:TLCountCancel(eventID)
@@ -156,16 +158,18 @@ else
 
 	--TODO, see if swoop/screech target can be identified
 	--Void Hunter
-	local warnUmbralFlanking				= mod:NewTargetAnnounce(247245, 3)
-	local warnVoidTrap						= mod:NewSpellAnnounce(246026, 3, nil, nil, nil, nil, nil, 2)
-	--local warnDreadScreech					= mod:NewCastAnnounce(248831, 2)
+	--Regular Warnings
+	local warnUmbralFlanking				= mod:Warning({type = "target", spellId = 247245, color = 2, legacyOption = "announce247245target"})
+	local warnVoidTrap						= mod:Warning({type = "spell", spellId = 246026, color = 2, voiceVersion = 2, legacyOption = "announce246026spell"})
+	--local warnDreadScreech					= mod:Warning({type = "cast", spellId = 248831, color = 1, legacyOption = "announce248831cast"})
 
-	--local specWarnHuntersRush				= mod:NewSpecialWarningDefensive(247145, nil, nil, nil, 1, 2)
-	local specWarnOverloadTrap				= mod:NewSpecialWarningDodge(247206, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnUmbralFlanking			= mod:NewSpecialWarningMoveAway(247245, nil, nil, nil, 1, 2, nil, nil, "scatter")
+	--Special Warnings
+	--local warnHuntersRush				= mod:Warning({type = "defensive", spellId = 247145, color = 1, special = true, voiceVersion = 2})
+	local warnOverloadTrap				= mod:Warning({type = "dodge", spellId = 247206, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn247206dodge"})
+	local warnUmbralFlankingMoveAway			= mod:Warning({type = "moveaway", spellId = 247245, color = 1, special = true, voiceVersion = 2, voice = "scatter", legacyOption = "SpecWarn247245moveaway"})
 	local yellUmbralFlanking				= mod:NewYell(247245)
-	local specWarnRavagingDarkness			= mod:NewSpecialWarningDodge(245802, nil, nil, nil, 2, 2, nil, nil, "watchstep")
-	local specWarnDreadScreech				= mod:NewSpecialWarningInterrupt(248831, "HasInterrupt", nil, nil, 1, 2, nil, nil, "kickcast")
+	local warnRavagingDarkness			= mod:Warning({type = "dodge", spellId = 245802, color = 2, special = true, voiceVersion = 2, voice = "watchstep", legacyOption = "SpecWarn245802dodge"})
+	local warnDreadScreechInterrupt				= mod:Warning({type = "interrupt", spellId = 248831, color = 1, special = true, optionDefault = "HasInterrupt", voiceVersion = 2, voice = "kickcast", legacyOption = "SpecWarn248831interrupt"})
 
 	local timerVoidTrapCD					= mod:NewCDTimer(15.8, 246026, nil, nil, nil, 3)
 	local timerOverloadTrapCD				= mod:NewCDTimer(20.6, 247206, nil, nil, nil, 3)
@@ -187,12 +191,12 @@ else
 	function mod:SPELL_CAST_START(args)
 		local spellId = args.spellId
 		if spellId == 245802 then
-			specWarnRavagingDarkness:Show()
-			specWarnRavagingDarkness:Play("watchstep")
+			warnRavagingDarkness:Show()
+			warnRavagingDarkness:Play("watchstep")
 			timerRavagingDarknessCD:Start()
 		elseif spellId == 248831 then
-			specWarnDreadScreech:Show(args.sourceName)
-			specWarnDreadScreech:Play("kickcast")
+			warnDreadScreechInterrupt:Show(args.sourceName)
+			warnDreadScreechInterrupt:Play("kickcast")
 			timerScreechCD:Start()
 		end
 	end
@@ -209,14 +213,14 @@ else
 		if spellId == 247245 then
 			warnUmbralFlanking:CombinedShow(0.3, args.destName)
 			if args:IsPlayer() then
-				specWarnUmbralFlanking:Show()
-				specWarnUmbralFlanking:Play("scatter")
+				warnUmbralFlankingMoveAway:Show()
+				warnUmbralFlankingMoveAway:Play("scatter")
 				yellUmbralFlanking:Yell()
 			end
 	--	elseif spellId == 247145 then
 	--		if self:IsTanking("player", "boss1", nil, true) then
-	--			specWarnHuntersRush:Show()
-	--			specWarnHuntersRush:Play("defensive")
+	--			warnHuntersRush:Show()
+	--			warnHuntersRush:Play("defensive")
 	--		end
 		end
 	end
@@ -242,8 +246,8 @@ else
 			warnVoidTrap:Play("watchstep")
 			timerVoidTrapCD:Start()
 		elseif spellId == 247206 then--Overload Trap
-			specWarnOverloadTrap:Show()
-			specWarnOverloadTrap:Play("watchstep")
+			warnOverloadTrap:Show()
+			warnOverloadTrap:Play("watchstep")
 			timerOverloadTrapCD:Start()
 		end
 	end
